@@ -18,3 +18,5 @@ from . import termos_desfazer
 # Obra 2011, onda 3, O3B (25/11/2026): que termo cada ato da alteração do contrato pede
 # (`TERMO_DO_ATO`; o gancho `_gz_termos_dos_atos` do núcleo).
 from . import ato_termo
+# S9 (obra ARQ F3): a cláusula da multa própria do dependente, pela versão do termo.
+from . import multa_dependente

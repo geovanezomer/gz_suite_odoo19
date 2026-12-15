@@ -37,6 +37,7 @@ from odoo.exceptions import UserError
 
 from odoo.addons.gz_base.hoje import hoje as hoje_da_unidade
 
+from .familia_frases import recusa
 from .gz_marcas import MARCA, gz_na_carga_do_modulo
 
 #: Q47: a idade mínima de quem é titular (e de quem assina a própria saída, Q49)
@@ -66,28 +67,33 @@ class PacienteConvenioTitularAdulto(models.Model):
         return anos is not None and anos >= IDADE_ADULTO
 
     @api.model
-    def _gz_exigir_titular_adulto(self, pessoa, empresa, acao=None):
-        """Q47: `UserError` com o texto pronto quando `pessoa` (res.partner) não tem data de
-        nascimento ou tem menos de 18 anos na data de hoje da `empresa` (a unidade); não devolve
-        nada quando pode. `acao`: o que só adulto pode (padrão: "ser titular de contrato")."""
+    def _gz_recusa_titular_adulto(self, pessoa, empresa, acao=None):
+        """Q47: a recusa ({"codigo", "texto"}, `familia_frases`) quando `pessoa` (res.partner) não
+        tem data de nascimento (`sem_nascimento`) ou tem menos de 18 anos na data de hoje da
+        `empresa` (`menor_de_18`); None quando pode. `acao`: o que só adulto pode (padrão: "ser
+        titular de contrato"). O motor de família lê o código; `_gz_exigir_titular_adulto`
+        levanta com o texto (obra ARQ F3, REV-11: o texto mora nas frases da família)."""
         pessoa = pessoa.sudo()
-        nome = pessoa.name or _("A pessoa")
-        acao = acao or _("ser titular de contrato")
+        valores = {"p": pessoa.name or _("A pessoa"), "acao": acao or _("ser titular de contrato")}
         anos = self._gz_idade_na_unidade(pessoa, empresa)
         if anos is None:
-            raise UserError(_(
-                "%(p)s está sem a data de nascimento no cadastro. Só adulto (18 anos ou mais) "
-                "pode %(acao)s: preencha a data de nascimento e tente de novo.",
-                p=nome, acao=acao))
+            return recusa("sem_nascimento", **valores)
         if anos < IDADE_ADULTO:
-            raise UserError(_(
-                "%(p)s tem %(a)s anos. Só adulto (18 anos ou mais, na data de hoje da unidade) "
-                "pode %(acao)s.", p=nome, a=anos, acao=acao))
+            return recusa("menor_de_18", a=anos, **valores)
+        return None
+
+    @api.model
+    def _gz_exigir_titular_adulto(self, pessoa, empresa, acao=None):
+        """Q47: `UserError` com o texto pronto quando `pessoa` não pode (`_gz_recusa_titular_adulto`);
+        não devolve nada quando pode."""
+        motivo = self._gz_recusa_titular_adulto(pessoa, empresa, acao)
+        if motivo:
+            raise UserError(motivo["texto"])
 
     def _gz_empresa_da_regra(self, convenio=None):
         """A unidade cuja data vale para a regra: a "Filial que atende" do convênio ou, sem ela, a
         empresa ativa."""
-        convenio = (convenio or self.convenio_id).sudo()
+        convenio = (convenio if convenio is not None else self[:1].convenio_id).sudo()
         return convenio.convenio_company_id or self.env.company
 
     def _gz_valvula_de_sistema(self):
@@ -157,7 +163,7 @@ class PacienteConvenioTitularAdulto(models.Model):
                                        acao=_("assinar a própria saída"))
         vinc._gz_exigir_saida_livre()       # Q60: a mesma trava de toda saída
         texto = _("Saiu da família de %(t)s a pedido próprio: assinou a própria saída na clínica "
-                  "(não conta como substituição), com %(q)s.", t=titular.name,
+                  "(não conta como troca), com %(q)s.", t=titular.name,
                   q=self.env.user.name)
         if motivo:
             texto = "%s %s" % (texto, " ".join(str(motivo).split())[:300])

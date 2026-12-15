@@ -15,7 +15,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import fields
 from odoo.tests import tagged
 
-from .comum import GzClinicaTestCase
+from .comum import GzClinicaTestCase, afirmar_entra_a_mais
 
 
 @tagged("post_install", "-at_install", "gz_a3_1211")
@@ -189,8 +189,8 @@ class TestCli2SemTroca(GzClinicaTestCase):
 
     def test_saida_por_escolha_continua_sendo_troca(self):
         self.v_filho.write({"ativo": False})
-        with self.assertRaisesRegex(Exception, "substitui"):
-            self._dep(self._gz_paciente("Outra CLI-2"))
+        # S1 (obra ARQ F3): conta como troca, e o plano sem troca a faz entrar A MAIS (não recusa)
+        afirmar_entra_a_mais(self, self._dep(self._gz_paciente("Outra CLI-2")))
 
     def test_marca_do_cliente_nao_poupa_a_troca(self):
         """`gz_sem_troca` vindo do contexto de uma RPC (o cliente) não vale: só a do servidor."""

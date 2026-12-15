@@ -45,6 +45,8 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from odoo.addons.gz_clinica.models.alteracao_regra import normal
+# a frase da versão que mudou é a do núcleo (obra ARQ F3: a cópia daqui saiu)
+from odoo.addons.gz_clinica.models.familia_frases import TEXTO_MUDOU_CONTRATO
 from odoo.addons.gz_clinica_adesao.models.adesao import TERMO_FORA, celular_do_cadastro, \
     so_digitos
 from odoo.addons.gz_clinica_adesao.models.cadastro import CANAL_EQUIPE, SEM_EMAIL_MOTIVO_MAX
@@ -86,8 +88,6 @@ ORIGEM_EDITAR = "Gestão de Contratos (Editar contrato)"
 #: O3T3A (D2): o detalhe do registro de acessos quando o Editar gravou dado sem termo
 CAMPO_DADO_LIVRE = "dado livre"
 EDITAR_POR_HORA = 30
-TEXTO_MUDOU_CONTRATO = ("O contrato mudou desde que você abriu esta página (outra pessoa editou ou "
-                        "o cadastro foi atualizado). Abra de novo e confira.")
 #: o formulário → o cadastro do titular
 CAMPOS_TITULAR_FORM = ("nome", "nascimento", "sexo", "email", "cep", "endereco", "numero",
                        "complemento", "bairro", "cidade", "uf")

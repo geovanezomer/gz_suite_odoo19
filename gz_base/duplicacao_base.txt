@@ -96,7 +96,6 @@ constante	SECOES~diferentes	gz_portal/controllers/portal.py:SECOES | gz_portal/m
 constante	SEMANA_DIAS=902ba3cda188	gz_portal_recepcao/models/dia.py:SEMANA_DIAS | gz_portal_recepcao/models/o4b_papel.py:SEMANA_DIAS | gz_portal_recepcao/models/relatorio_semanal.py:SEMANA_DIAS
 constante	SEM_REFERER=cbbba87d5749	gz_clinica_adesao/controllers/main.py:SEM_REFERER | gz_sign/controllers/main.py:SEM_REFERER
 constante	TENTATIVAS_MAX=ac3478d69a3c	gz_clinica/models/aceite_contrato.py:TENTATIVAS_MAX | gz_clinica/models/contato_troca.py:TENTATIVAS_MAX
-constante	TEXTO_MUDOU_CONTRATO=f671d15bdbc9	gz_clinica/models/alteracao_contrato.py:TEXTO_MUDOU_CONTRATO | gz_portal_recepcao/models/editar.py:TEXTO_MUDOU_CONTRATO
 constante	TEXTO_SO_GESTOR~diferentes	gz_clinica/models/vinculo_transferencia.py:TEXTO_SO_GESTOR | gz_clinica/models/vinculo_troca_convenio.py:TEXTO_SO_GESTOR
 constante	TIPOS_DOCUMENTO~diferentes	gz_clinica_adesao/models/cadastro.py:TIPOS_DOCUMENTO | gz_portal_recepcao/models/contrato_dependentes.py:TIPOS_DOCUMENTO
 constante	TIPOS_LIQUIDEZ=d9e00aac9175	gz_conciliacao/services/aplicador.py:TIPOS_LIQUIDEZ | gz_conciliacao/services/contexto.py:TIPOS_LIQUIDEZ | gz_conciliacao/tools/exportar_corpus_real.py:TIPOS_LIQUIDEZ
@@ -106,8 +105,6 @@ constante	TRIGGERS=01c36f8423c0	gz_conciliacao/motor/tipos.py:TRIGGERS | gz_conc
 constante	USER_AGENT~diferentes	gz_emissao_notas_focus/models/focus_nfe_client.py:USER_AGENT | payment_asaas_novo/models/asaas_client.py:USER_AGENT
 funcao	_check_paciente_da_consulta	gz_clinica/models/atestado.py:Atestado._check_paciente_da_consulta | gz_clinica/models/exame.py:Exame._check_paciente_da_consulta | gz_clinica/models/prescricao.py:Prescricao._check_paciente_da_consulta
 funcao	_compute_fechamento_id	gz_fechamento/models/gz_arquivo_mensal.py:GzArquivoMensal._compute_fechamento_id | gz_fechamento/models/gz_fechamento_mes.py:GzFechamentoMes._compute_arquivo_mensal_id
-funcao	_compute_previa	gz_clinica/wizard/mudar_titular_wizard.py:GzVinculoMudarTitularWizard._compute_previa | gz_clinica/wizard/troca_convenio_wizard.py:GzTrocaConvenioWizard._compute_previa
-funcao	_compute_texto	gz_clinica/wizard/confirmar_acao_wizard.py:GzClinicaVinculoConfirmarWizard._compute_texto | gz_clinica/wizard/desfazer_cancelamento_wizard.py:GzClinicaVinculoDesfazerCancelamentoWizard._compute_texto
 funcao	_compute_vencimento	gz_rh_clts_pjs/models/gz_aso.py:GzRhAso._compute_vencimento | gz_rh_clts_pjs/models/gz_vacina.py:GzRhVacina._compute_vencimento
 funcao	_cron_expirar	gz_clinica/models/consentimento_autorizacao.py:GzClinicaConsentimento._cron_expirar | gz_clinica/models/referral_resgate.py:GzClinicaResgate._cron_expirar
 funcao	_documento_br	gz_contratos/models/contrato.py:_documento_br | gz_sign/models/gz_sign_seguranca.py:gz_sign_documento_legivel
@@ -130,7 +127,6 @@ funcao	action_view_whatsapp_messages	gz_clinica_whatsapp/models/consulta.py:Cons
 funcao	action_voltar_consulta	gz_clinica/models/plano_tratamento.py:PlanoTratamento.action_voltar_consulta | gz_clinica/models/relatorio_atendimento.py:GzClinicaRelatorioAtendimento.action_gz_abrir_consulta
 funcao	action_whatsapp_multi	gz_addons/models/account_move.py:AccountMove.action_whatsapp_multi | gz_addons/models/sale_order.py:SaleOrder.action_whatsapp_multi
 funcao	codigo	gz_clinica_adesao/controllers/main.py:GzAdesaoController.assinar_codigo | gz_clinica_adesao/controllers/main.py:GzAdesaoController.codigo | gz_clinica_adesao/controllers/pedido.py:GzAdesaoPedidoController.pedido_codigo
-funcao	cpf_valido	gz_clinica/models/contato.py:cpf_valido | gz_clinica_adesao/models/adesao.py:cpf_valido
 funcao	gz_rc_contrato_anexar_papel	gz_portal_recepcao/controllers/contrato.py:GzRecepcaoContratoCtl.gz_rc_contrato_anexar_papel | gz_portal_recepcao/controllers/o4b.py:GzRecepcaoO4bCtl.gz_rc_contrato_anexar_papel
 funcao	gz_rc_liberar_codigo	gz_portal_recepcao/controllers/acoes.py:GzRecepcaoAcoes.gz_rc_liberar_codigo | gz_portal_recepcao/controllers/contato.py:GzRecepcaoContatoCtl.gz_rc_numero_errado_desfazer
 funcao	gz_rc_saida_anexar	gz_portal_recepcao/controllers/o4b.py:GzRecepcaoO4bCtl.gz_rc_saida_anexar | gz_portal_recepcao/controllers/saida.py:GzRecepcaoSaidaCtl.gz_rc_saida_anexar
@@ -237,7 +233,6 @@ texto	473ec128ac45	gz_rh_clts_pjs/wizards/gz_ponto_config_views.xml | gz_rh_clts
 texto	480e8b388c8a	gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/triagem_views.xml
 texto	489504ef7c88	gz_clinica/views/relatorios_extra_views.xml | gz_clinica/views/relatorios_extra_views.xml
 texto	4abd9be1beea	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
-texto	4c35c0819b30	gz_clinica/models/portal_autonomia.py | gz_portal_recepcao/models/portal_exclusao.py
 texto	4c50bf0d7b63	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/models/account_move_send.py
 texto	4d2b7d3b36c0	gz_clinica_adesao/controllers/pedido.py | gz_clinica_adesao/models/edicao.py | gz_clinica_adesao/models/edicao.py
 texto	4e6b786f8c16	gz_clinica_cobranca_balcao/models/emissao_registro.py | gz_emissao_rapida/models/gz_emissao_registro.py

@@ -123,9 +123,18 @@ _nova_pessoa, _novo_convenio, _novo_plano = pessoa, convenio, plano
 # ── vínculo: o ponto único ────────────────────────────────────────────────────────────────────
 def vinculo(env, vals):
     """O ÚNICO `create` do vínculo (`gz.clinica.paciente.convenio`) da fábrica. O `env` leva o
-    usuário e o contexto de quem grava (recepção, `sudo`, marca do servidor). Na E1 do motor, o
-    interior passa a chamar o motor; quem chama a fábrica não muda."""
-    return env["gz.clinica.paciente.convenio"].create(vals)
+    usuário e o contexto de quem grava (recepção, `sudo`, marca do servidor).
+
+    Obra ARQ, F3 (E1): grava PELO MOTOR — `efetivar("carregar", …, Ator.sistema(env, "teste"))`,
+    o `create` de sempre com as regras do modelo (o erro da regra sobe como antes: é o sistema) e
+    o canal "teste" no histórico. Quem chama a fábrica não muda."""
+    from odoo.addons.gz_clinica.models.familia_ator import Ator
+    Vinculo = env["gz.clinica.paciente.convenio"]
+    resultado = env["gz.clinica.familia"].efetivar(
+        "carregar", Vinculo, Ator.sistema(env, "teste"), dados=dict(vals))
+    if not resultado["ok"]:
+        raise AssertionError("fábrica: o motor recusou a carga: %s" % (resultado["recusa"],))
+    return Vinculo.browse(resultado["vinculo_ids"])
 
 
 def uc_nova(prefixo="UC-F2"):

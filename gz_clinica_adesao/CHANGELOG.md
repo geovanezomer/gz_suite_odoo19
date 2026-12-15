@@ -8,6 +8,13 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.5.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.5.50.3 — 2026-12-15 (obra ARQ, F3)
+
+PATCH (sem efeito externo).
+
+- `cpf_valido` saiu daqui: é o do cadastro do núcleo (`gz_clinica/models/contato.py`), importado
+  com o mesmo nome (o site e o balcão não mudam).
+
 ## 19.0.5.50.2 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
 
 PATCH (só testes; sem migração).

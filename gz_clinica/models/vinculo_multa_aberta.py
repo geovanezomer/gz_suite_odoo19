@@ -97,6 +97,18 @@ class GzClinicaVinculoMultaAberta(models.Model):
             and fatura.payment_state not in FATURA_SEM_DEBITO
 
     @api.model
+    def _gz_multa_de_dependente_em_aberto(self, titular, convenio):
+        """S2g (sabatina do dono, 06/12): quanto a família de `titular` (res.partner) em
+        `convenio` deve de multa PRÓPRIA de dependente (S2) ainda em aberto (a fatura sem baixa).
+        Enquanto houver, a inclusão é recusada (`gz_previa_entrada`, `_gz_incluir_dependente`)."""
+        if not (titular and convenio):
+            return 0.0
+        eventos = self.env["gz.clinica.vinculo.evento"].sudo().search([
+            ("titular_id", "=", titular.id), ("convenio_id", "=", convenio.id),
+            ("tipo", "=", "multa"), ("vinculo_id.tipo_titularidade", "=", "dependente")])
+        return sum(e.valor or 0.0 for e in eventos if self._gz_fatura_em_aberto(e.fatura_id))
+
+    @api.model
     def _gz_multas_a_conferir(self, vinculos):
         """Ponto de contribuição (D5): a multa que AINDA não virou evento — espera a conferência
         do gestor no módulo que a guarda. [{"vinculo", "valor", "texto", "depois_de"}], onde

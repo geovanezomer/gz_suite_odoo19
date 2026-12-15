@@ -41,6 +41,7 @@ from markupsafe import Markup
 from odoo import _, api, models
 from odoo.exceptions import UserError
 
+from .familia_trava import ESPERA_TRAVA_FAMILIA
 from .gestor_caixa import TIPO_GESTOR
 from .gz_marcas import MARCA
 from .uc import so_digitos
@@ -55,8 +56,7 @@ CAMPOS_DEPENDENTE_ADITIVO = ("name", "data_nascimento", "vat", "gz_nome_mae", "g
 CAMPOS_DATA = ("data_nascimento",)
 #: o tamanho da UC (só os dígitos): a mesma régua do autoatendimento (4 a 20)
 UC_MINIMO, UC_MAXIMO = 4, 20
-#: quanto a troca de UC espera pela trava das linhas da família (a remessa, outra troca)
-ESPERA_TRAVA_FAMILIA = "5s"
+#: quanto a troca de UC espera pela trava das linhas da família: `familia_trava.ESPERA_TRAVA_FAMILIA`
 
 
 def _valor_json(pessoa, campo):

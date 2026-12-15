@@ -4,6 +4,37 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.14.0 — 2026-12-15 (obra ARQ, F3: o motor de família, E1–E2 + sabatina)
+
+MINOR (acréscimo; sem migração de dados: colunas e tabela novas nascem vazias).
+
+- Motor de família `gz.clinica.familia` (`models/familia_motor.py`): `acoes`/`previa`/`efetivar`
+  com o `Ator` (`familia_ator.py`), o contrato de prévia/resultado (todos os campos, sempre), a
+  autorização nas três portas antes do `sudo` ("não existe" = "não é seu"), a trava da família com
+  espera de 5 s (D1, `familia_ocupada`), a versão e a chave contra o clique duplo (D4,
+  `gz.clinica.ato`, só para resultado ok; rotina de expurgo de 90 dias). As ações DELEGAM às regras
+  de hoje (excluir, sair pelo próprio, virar titular, mudar de titular, incluir, cancelar,
+  transferir, desfazer a saída, desfazer o cancelamento, carregar pelo sistema).
+- Q62: o dependente falecido (confirmado pelo gestor) sai pela recepção, sem termo e sem gastar
+  troca (`excluir` com `falecimento`).
+- Frases e recusas num arquivo só (`familia_frases.py`: `RECUSAS`); `TEXTO_MUDOU_CONTRATO`,
+  `TEXTO_EXCLUSAO_GESTOR`, a recusa neutra e as do "só adulto" moram lá.
+- Histórico: o evento guarda o `canal` de onde veio a ação.
+- R1/D8: o "hoje" do contrato é o da UNIDADE (`_gz_hoje_do_vinculo`): saíram os 8
+  `context_today` do `vinculo_contrato.py` e o do assistente de cancelamento; `gz_calcular_multa`
+  usa a data da unidade.
+- R3: uma fórmula de troca (`regra_troca`) na gravação e na prévia. S1: troca acima do limite NÃO
+  é recusada — entra a mais, com a taxa de inclusão. A palavra é "troca" (saiu "substituição").
+- Multa por pessoa (sabatina 06/12): S2/S4/S7 (`_gz_multa_propria`, `gz_permanencia_desde`), S6
+  (`gz_multa_por_pessoa`, a soma), S9 (só com a cláusula do termo: `_gz_tem_clausula_multa_dependente`,
+  despacho), S2c/S10 (a pedido próprio e mudar de titular sem multa; mudar de titular herda as
+  datas), S5 (quem volta começa do zero), S8 (isenção, falecimento, janela do reajuste), S2g (multa
+  de dependente em aberto trava a inclusão), S3 (as consultas de quem sai ficam particulares).
+- Backend: as janelas "Tirar do contrato", "Cancelar por falecimento" e "Mudar de titular" chamam
+  o motor (mixin `gz.clinica.familia.janela`: versão e chave da janela).
+- Testes: `test_f3_motor.py`, `test_f3_sabatina.py`; a fábrica grava o vínculo pelo motor
+  (`Ator.sistema("teste")`). Testes antigos ajustados à decisão S1 e à palavra "troca".
+
 ## 19.0.85.13.1 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
 
 PATCH (só testes; sem migração).

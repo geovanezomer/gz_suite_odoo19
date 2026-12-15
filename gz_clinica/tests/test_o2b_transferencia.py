@@ -30,7 +30,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
-from .comum import GzClinicaTestCase
+from .comum import GzClinicaTestCase, afirmar_entra_a_mais
 from .fabrica import cpf as _cpf
 
 UC = "777.091-30"
@@ -267,8 +267,8 @@ class TestO2bTrocasNaoZeram(_Transferencia):
         novo = deps[0]
         # o novo titular tira alguém e põe outro: a segunda troca do período passa do limite
         deps[1].write({"ativo": False})
-        with self.assertRaisesRegex(UserError, "substitui"):
-            self._dependente(novo, "Segunda troca")
+        # S1 (obra ARQ F3): a segunda troca do período não é recusada: entra a mais
+        afirmar_entra_a_mais(self, self._dependente(novo, "Segunda troca"))
 
     def test_transferir_nao_zera_a_quarentena(self):
         titular, deps = self._familia(dependentes=2)

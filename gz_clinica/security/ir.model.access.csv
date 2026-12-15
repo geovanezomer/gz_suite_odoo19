@@ -376,3 +376,4 @@ access_gz_clinica_multa_aberta_wizard_system,gz.clinica.multa.aberta.wizard admi
 access_gz_clinica_vinculo_desfazer_cancelamento_wizard_system,gz.clinica.vinculo.desfazer.cancelamento.wizard admin,model_gz_clinica_vinculo_desfazer_cancelamento_wizard,base.group_system,1,1,1,0
 access_gz_clinica_troca_convenio_wizard_gestor,gz.clinica.troca.convenio.wizard gestor,model_gz_clinica_troca_convenio_wizard,gz_clinica.group_gestor,1,1,1,0
 access_gz_clinica_troca_convenio_wizard_system,gz.clinica.troca.convenio.wizard admin,model_gz_clinica_troca_convenio_wizard,base.group_system,1,1,1,0
+access_gz_clinica_ato_admin,gz.clinica.ato.admin,model_gz_clinica_ato,base.group_system,1,0,0,0

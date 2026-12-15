@@ -40,6 +40,14 @@ _logger = logging.getLogger(__name__)
 #: o modelo do vínculo (a família)
 MODELO_VINCULO = "gz.clinica.paciente.convenio"
 
+#: a chave da trava por família (`pg_advisory_xact_lock(TRAVA_FAMILIA, titular)`) — a inclusão, o
+#: "Desfazer saída", o cancelamento, a cascata (ODO-4) e o motor (D1). Morava em
+#: `vinculo_contrato.py` (o nome continua importável de lá).
+TRAVA_FAMILIA = 73011
+#: D1: quanto se espera pela família ocupada antes de desistir ("família ocupada, tente de novo") —
+#: a troca de UC (`aditivo._gz_travar_linhas`) e o motor (`_motor_travar`). Morava em `aditivo.py`.
+ESPERA_TRAVA_FAMILIA = "5s"
+
 #: Os campos do vínculo que SÃO a família (quem, de quem, ativo, aguardando, datas do contrato,
 #: plano, UC). Uma lista só: a importação recusa quando um deles é importado. Conferidos no código
 #: (o teste `test_campos_familia_existem` reprova um nome que não seja campo do vínculo).
@@ -47,6 +55,7 @@ CAMPOS_FAMILIA = (
     "paciente_id", "convenio_id", "tipo_titularidade", "titular_id", "ativo",
     "aguardando_aprovacao", "data_adesao", "data_inicio_contrato", "plano_id", "gz_prazo_desde",
     "gz_titular_unico_legado", "gz_cancelamento_cascata", "uc_id", "numero_identificacao",
+    "gz_permanencia_desde",
 )
 
 #: As marcas do servidor dos caminhos de saída de dependente (ver o docstring do módulo).

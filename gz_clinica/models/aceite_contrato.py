@@ -323,12 +323,14 @@ class VinculoAceite(models.Model):
     # ── Multa só com aceite ───────────────────────────────────────────
     # API em Python (assistente do aceite, gz_sign, ponte dos termos), não RPC: grava em `sudo`
     # o que é prova do contrato — `@api.private` (INTA4, 16/10/2026, item A.5).
-    @api.private
-    def gz_calcular_multa(self, data=None):
+    def _gz_multa_da_familia(self, data=None):
+        """Sem aceite, a multa da família não é cobrada. Obra ARQ F3: na regra única da multa
+        (`_gz_multa_da_familia`), para valer igual no total (`gz_calcular_multa`) e por pessoa
+        (`gz_multa_por_pessoa`, S6). A multa própria do dependente (S2) é do termo dele, à parte."""
         self.ensure_one()
         if self.aceite_estado != "aceito":
-            return 0.0, 0
-        return super().gz_calcular_multa(data)
+            return 0.0, 0, []
+        return super()._gz_multa_da_familia(data)
 
     def _gz_readesao(self):
         resultado = super()._gz_readesao()

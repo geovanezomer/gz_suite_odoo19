@@ -27,6 +27,8 @@ from datetime import date
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from odoo.addons.gz_clinica.models.familia_frases import TEXTO_NAO_E_DEPENDENTE
+
 from .saida import ESTADOS_A_ASSINAR
 
 _logger = logging.getLogger(__name__)
@@ -108,7 +110,7 @@ class GzRecepcaoSaidaPortal(models.AbstractModel):
         titular = dependente._gz_vinculo_titular_da_familia()
         if not titular or not titular.ativo or titular.paciente_id != parceiro.sudo() \
                 or dependente.titular_id != parceiro.sudo() or not dependente.ativo:
-            raise UserError(_("Esta pessoa não está entre os seus dependentes."))
+            raise UserError(_(TEXTO_NAO_E_DEPENDENTE))
         nome_unidade = unidade._gz_adesao_nome_unidade() or unidade.name or ""
         Editar = self.env["gz.recepcao.editar"]
         # a mesma trava do balcão: o pedido do portal e a recepcionista ao mesmo tempo → um espera

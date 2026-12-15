@@ -34,6 +34,7 @@ from odoo.addons.gz_base import dias_uteis
 from odoo.addons.gz_base.hoje import hoje as hoje_da_unidade
 
 from .gestor_caixa import TIPO_GESTOR
+from .familia_frases import TEXTO_SAIDA_SO_DEPENDENTE, frase_troca_sem_vaga
 from .gz_marcas import MARCA
 from .vinculo_contrato import MARCA_ISENCAO
 
@@ -151,9 +152,7 @@ class PacienteConvenioConfirmacao(models.Model):
         """S1: tirar ESTE dependente do contrato."""
         v = self
         if v.tipo_titularidade != "dependente" or not v.ativo:
-            return {"linhas": [], "erro": _(
-                "Só um dependente ativo sai por \"Tirar do contrato\". O titular encerra o "
-                "contrato da família por \"Cancelar contrato\".")}
+            return {"linhas": [], "erro": _(TEXTO_SAIDA_SO_DEPENDENTE)}
         nome, titular = v.paciente_id.name, v.titular_id
         hoje = hoje_da_unidade(self.env, v.convenio_id.convenio_company_id or None)
         # Q57 (correção 1 da obra 0512): a saída é a do balcão — o termo de exclusão nasce agora e
@@ -170,19 +169,22 @@ class PacienteConvenioConfirmacao(models.Model):
             _saidas, trocas = v._gz_trocas_no_periodo(plano, titular, v.convenio_id,
                                                       do_contrato, agora)
             maximo, meses = plano.trocas_max or 0, plano.trocas_periodo_meses
+            # S1 (sabatina do dono, 06/12): sem troca no plano, quem entrar no lugar NÃO é
+            # recusado — entra como inclusão a mais, com a taxa de inclusão do plano
             if not maximo:
                 linhas.append(_(
-                    "Conta como substituição, e o plano %(p)s não permite substituir: nos próximos "
-                    "%(m)s meses ninguém entra no lugar de %(d)s (incluir alguém A MAIS, sem "
-                    "tirar ninguém, continua possível).") % {"p": plano.name, "m": meses, "d": nome})
+                    "Conta como troca, e o plano %(p)s não tem troca: nos próximos %(m)s meses quem "
+                    "entrar no lugar de %(d)s conta como inclusão a mais, com a taxa de inclusão do "
+                    "plano.") % {"p": plano.name, "m": meses, "d": nome})
             elif trocas >= maximo:
                 linhas.append(_(
-                    "Conta como substituição, e a família já usou %(n)s de %(max)s substituições "
-                    "nos últimos %(m)s meses: ninguém entra no lugar de %(d)s até o período "
-                    "virar.") % {"n": trocas, "max": maximo, "m": meses, "d": nome})
+                    "Conta como troca, e a família já usou %(n)s de %(max)s troca(s) nos últimos "
+                    "%(m)s meses: quem entrar no lugar de %(d)s até o período virar conta como "
+                    "inclusão a mais, com a taxa de inclusão do plano.") % {
+                    "n": trocas, "max": maximo, "m": meses, "d": nome})
             else:
                 linhas.append(_(
-                    "Conta como substituição: quem entrar no lugar de %(d)s usa uma troca do plano "
+                    "Conta como troca: quem entrar no lugar de %(d)s usa uma troca do plano "
                     "(%(n)s de %(max)s usadas nos últimos %(m)s meses).") % {
                     "d": nome, "n": trocas, "max": maximo, "m": meses})
         antes = v._gz_mensalidade_total(titular)
@@ -199,12 +201,12 @@ class PacienteConvenioConfirmacao(models.Model):
             quarentena = plano.quarentena_reinclusao_dias or 0
             if quarentena:
                 linhas.append(_(
-                    "Para voltar depois: %(inclusao)s, conta como substituição, e "
+                    "Para voltar depois: %(inclusao)s, conta como troca, e "
                     "quarentena de %(q)s dias (só a partir de %(dia)s).") % {
                     "inclusao": v._gz_frase_inclusao(plano), "q": quarentena,
                     "dia": fields.Date.add(hoje, days=quarentena).strftime("%d/%m/%Y")})
             else:
-                linhas.append(_("Para voltar depois: %s, conta como substituição.")
+                linhas.append(_("Para voltar depois: %s, conta como troca.")
                               % v._gz_frase_inclusao(plano))
         # Q60 (correção 1 da obra 0512): a multa ou a permanência do próprio vínculo (o
         # ex-titular que ficou como dependente) BARRA a saída aqui também, com o texto único
@@ -266,12 +268,17 @@ class PacienteConvenioConfirmacao(models.Model):
                                                       do_contrato, agora)
             if previa["trocas"]:
                 linhas.append(_(
-                    "Conta como substituição (no lugar de quem saiu): %(n)s de %(max)s usadas nos "
+                    "Conta como troca (no lugar de quem saiu): %(n)s de %(max)s usadas nos "
                     "últimos %(m)s meses, com esta.") % {
                     "n": trocas + previa["trocas"], "max": plano.trocas_max or 0,
                     "m": plano.trocas_periodo_meses})
+            elif previa.get("a_mais"):
+                # S1: no lugar de quem saiu, sem troca no plano — entra a mais, com a taxa
+                linhas.append(frase_troca_sem_vaga(trocas, plano.trocas_max or 0,
+                                                   plano.trocas_periodo_meses,
+                                                   plano.taxa_inclusao_dependente))
             else:
-                linhas.append(_("Entra a mais na família (não é substituição: não gasta troca)."))
+                linhas.append(_("Entra a mais na família (não gasta troca)."))
             if plano.quarentena_reinclusao_dias:
                 linhas.append(_("Se sair de novo, a quarentena de %s dias recomeça.")
                               % plano.quarentena_reinclusao_dias)

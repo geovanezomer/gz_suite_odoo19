@@ -2,6 +2,13 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.41.2 — 2026-12-15 (obra ARQ, F3)
+
+PATCH (sem efeito externo).
+
+- As cópias de `TEXTO_MUDOU_CONTRATO` (`editar.py`) e da recusa "Esta pessoa não está entre os seus
+  dependentes." (`portal_exclusao.py`) saíram: os textos são os do núcleo (`familia_frases`).
+
 ## 19.0.6.41.1 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
 
 PATCH (só testes; sem migração).

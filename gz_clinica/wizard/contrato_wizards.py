@@ -17,7 +17,7 @@ class GzContratoCancelarWizard(models.TransientModel):
 
     vinculo_id = fields.Many2one(
         "gz.clinica.paciente.convenio", required=True, readonly=True, help="Vínculo do titular — o contrato da família inteira.")
-    data = fields.Date(default=fields.Date.context_today, required=True, help="Data do cancelamento. Define os meses restantes da permanência.")
+    data = fields.Date(default=lambda s: s._default_data(), required=True, help="Data do cancelamento. Define os meses restantes da permanência.")
     motivo = fields.Text(required=True, help="Fica no histórico do contrato de cada pessoa da família.")
     permanencia_ate = fields.Date(related="vinculo_id.gz_permanencia_ate", help="Fim da permanência mínima da família.")
     aceite_estado = fields.Selection(
@@ -54,6 +54,13 @@ class GzContratoCancelarWizard(models.TransientModel):
         compute="_compute_consulta_linha_ids", store=True, readonly=False,
         help="Perdem o convênio e continuam pacientes: a consulta fica como particular (o "
              "padrão) ou é desmarcada.")
+
+    @api.model
+    def _default_data(self):
+        """R1 (obra ARQ F3, E2): o dia de hoje da UNIDADE do contrato, não o fuso do usuário."""
+        vinculo = self.env["gz.clinica.paciente.convenio"].browse(
+            self.env.context.get("default_vinculo_id") or [])
+        return vinculo.exists()._gz_hoje_do_vinculo()
 
     @api.depends("vinculo_id", "data", "isentar_multa")
     def _compute_gz_resumo(self):

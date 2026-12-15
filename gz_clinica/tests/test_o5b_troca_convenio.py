@@ -29,7 +29,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
-from .comum import GzClinicaTestCase
+from .comum import GzClinicaTestCase, afirmar_entra_a_mais
 from .fabrica import cpf as _cpf
 
 PDF = base64.b64encode(b"%PDF-1.4\n% termo de adesao da cooperativa nova assinado\n")
@@ -313,8 +313,8 @@ class TestO5bNadaReabre(_Troca):
         novo = self._trocar(titular)
         sai = self._ativo_em(deps[1].paciente_id, self.coop_b)
         sai.write({"ativo": False})
-        with self.assertRaisesRegex(UserError, "substitui"):
-            self._dependente(novo, "Segunda troca")
+        # S1 (obra ARQ F3): a segunda troca do período não é recusada: entra a mais
+        afirmar_entra_a_mais(self, self._dependente(novo, "Segunda troca"))
 
     def test_quarentena_nao_reabre(self):
         titular, deps = self._familia(dependentes=2)

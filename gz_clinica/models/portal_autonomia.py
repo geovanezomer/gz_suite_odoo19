@@ -81,6 +81,7 @@ from datetime import datetime
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .familia_frases import TEXTO_NAO_E_DEPENDENTE
 from .uc import so_digitos
 
 _logger = logging.getLogger(__name__)
@@ -504,7 +505,7 @@ class ResPartnerPortalAutonomia(models.Model):
         if not alvo or not vinculos:
             # Frase fixa: nunca o nome de quem foi pedido (o id vem da URL; devolver o nome, como
             # o antigo "X não é seu dependente.", era ler o cadastro alheio pelo portal).
-            raise UserError(_("Esta pessoa não está entre os seus dependentes."))
+            raise UserError(_(TEXTO_NAO_E_DEPENDENTE))
         resultados = [self._gz_portal_exclusao_registrar(v) for v in vinculos]
         _logger.info("GZ portal: o titular %s pediu a saída de um dependente (%s).", self.id,
                      ", ".join(resultados))

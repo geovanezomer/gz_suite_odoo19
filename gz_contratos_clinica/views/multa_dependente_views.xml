@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S9 (obra ARQ F3): a marca da cláusula da multa do dependente na versão do termo. -->
+<odoo>
+    <record id="view_gz_contrato_versao_form_multa_dependente" model="ir.ui.view">
+        <field name="name">gz.contrato.modelo.versao.form.multa.dependente</field>
+        <field name="model">gz.contrato.modelo.versao</field>
+        <field name="inherit_id" ref="gz_contratos.view_gz_contrato_versao_form"/>
+        <field name="arch" type="xml">
+            <field name="numero" position="after">
+                <field name="gz_multa_dependente" readonly="estado == 'publicada'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

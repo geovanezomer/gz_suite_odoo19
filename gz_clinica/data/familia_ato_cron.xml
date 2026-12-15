@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obra ARQ, F3 (motor de família, D4): a chave contra o clique duplo (`gz.clinica.ato`) serve só
+     contra a repetição; guardada 90 dias (`GUARDA_DIAS`), depois a rotina apaga.
+     noupdate: o horário pode ser ajustado em produção. -->
+<odoo noupdate="1">
+    <record id="cron_gz_clinica_ato_expurgar" model="ir.cron">
+        <field name="name">Clínica: apagar as chaves antigas do motor de família</field>
+        <field name="model_id" ref="model_gz_clinica_ato"/>
+        <field name="state">code</field>
+        <field name="code">model._gz_expurgar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 07:10:00')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -3,7 +3,7 @@ from odoo.exceptions import ValidationError
 from odoo import _, api, fields, models
 
 from .familia_trava import registrar_saida_por_fora
-from .gz_marcas import gz_marca
+from .gz_marcas import MARCA, gz_marca
 
 
 class PacienteConvenio(models.Model):
@@ -180,7 +180,9 @@ class PacienteConvenio(models.Model):
                 titular.paciente_id, titular.convenio_id)
             if not dependentes:
                 continue
-            dependentes.write({"ativo": False})
+            # S6 (obra ARQ F3): a multa de quem cai junto já está na soma do titular — a marca
+            # do servidor diz à saída do dependente que não cobre de novo
+            dependentes.with_context(gz_cascata_familia=MARCA).write({"ativo": False})
             for dep in dependentes:
                 dep.paciente_id.with_context(
                     gz_registro_clinico=True).message_post(body=_(

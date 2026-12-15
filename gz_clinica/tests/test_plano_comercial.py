@@ -9,7 +9,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from .comum import GzClinicaTestCase
+from .comum import GzClinicaTestCase, afirmar_entra_a_mais
 from .comum import docs_da_transferencia, marca_do_servidor
 
 
@@ -76,8 +76,8 @@ class TestPlanoComercial(GzClinicaTestCase):
         self.assertTrue(avo.evento_ids.filtered(
             lambda e: e.tipo == "inclusao").eh_troca)
         avo.ativo = False
-        with self.assertRaisesRegex(UserError, "substitui"):
-            self._dep("Tio")
+        # S1 (obra ARQ F3): sem troca, o tio entra a mais (não é recusado)
+        afirmar_entra_a_mais(self, self._dep("Tio"))
 
     def test_vaivem_barrado_pela_quarentena(self):
         filho = self._dep("Filho")
@@ -232,8 +232,8 @@ class TestPlanoComercial(GzClinicaTestCase):
         self._dep("Sobrinho")
         segundo = self._dep("Tia")
         segundo.ativo = False
-        with self.assertRaisesRegex(UserError, "substitui"):
-            self._dep("Primo")
+        # S1 (obra ARQ F3): o limite conta igual, e quem passa dele entra a mais
+        afirmar_entra_a_mais(self, self._dep("Primo"))
 
     def test_trocar_a_pessoa_do_vinculo_e_recusado(self):
         dep = self._dep("Filho")

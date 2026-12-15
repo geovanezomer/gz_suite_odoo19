@@ -489,7 +489,7 @@ class TestO4aVirarTitular(_Porta, HttpCase):
         resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "previa"})
         self.assertEqual(resposta.status_code, 200)
         texto = _texto(resposta.text)
-        self.assertIn("sai da família de Carlos Pereira Dias (sem gastar substituição) e entra "
+        self.assertIn("sai da família de Carlos Pereira Dias (sem gastar troca) e entra "
                       "na de Bruno Novo Titular", texto)
         self.assertIn("Sim, prosseguir", texto)
         # Q53 (correção 1 da obra 0512): o termo da família nova nasce SEMPRE

@@ -190,12 +190,15 @@ class TestO3AlteracaoNucleo(GzClinicaTestCase):
         self.assertIn("até 3", previa["erro"])
 
     def test_trocas_esgotadas_na_previa(self):
-        """trocas_max = 1: duas trocas (sai 2, entram 2) são recusadas na prévia (nada sai)."""
+        """trocas_max = 1: sai 2, entram 2 — uma é troca e a outra, S1 (obra ARQ F3), entra a mais
+        com a taxa de inclusão (antes, recusada na prévia)."""
         outro = self._dep(self.titular, "Ivo Outro")
         previa = self.titular._gz_previa_alteracao({
             "excluir": {self.filho.id: "pedido_titular", outro.id: "mudou"},
             "incluir": [{"nome": "Jade Entra"}, {"nome": "Kai Entra"}]})
-        self.assertIn("troca", previa["erro"])
+        self.assertFalse(previa["erro"], previa["erro"])
+        self.assertEqual((previa["limite"]["trocas"], previa["limite"]["a_mais"]), (1, 1))
+        self.assertTrue(any("inclusão a mais" in f for f in previa["frases"]))
         self.assertTrue(self.filho.ativo and outro.ativo)
         uma = self.titular._gz_previa_alteracao({"excluir": {self.filho.id: "pedido_titular"},
                                                  "incluir": [{"nome": "Jade Entra"}]})

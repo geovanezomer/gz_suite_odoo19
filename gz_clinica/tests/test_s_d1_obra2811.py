@@ -129,7 +129,7 @@ class TestSd1TaxasZero(GzClinicaTestCase):
         _titular, dep = self._familia(convenio)
         saida = self._janela(dep.with_user(self.recepcao).action_gz_tirar_do_contrato())
         self.assertFalse(saida.erro)
-        self.assertIn("Para voltar depois: inclusão sem taxa, conta como substituição.",
+        self.assertIn("Para voltar depois: inclusão sem taxa, conta como troca.",
                       saida.texto)
         self.assertNotIn("com sem taxa", saida.texto)
         dep.with_user(self.recepcao).with_context(gz_motivo="teste").write({"ativo": False})  # Q57: a saída (o efeito do termo)

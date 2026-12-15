@@ -8,6 +8,14 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.35.0 — 2026-12-15 (obra ARQ, F3: S9, a cláusula da multa do dependente)
+
+MINOR (campo novo; sem migração).
+
+- `gz.contrato.modelo.versao.gz_multa_dependente` ("Tem a cláusula da multa do dependente") e a
+  resposta ao despacho `_gz_tem_clausula_multa_dependente` do núcleo: tem multa própria quem entrou
+  por termo de adesão/inclusão assinado numa versão marcada. O texto jurídico não é deste pacote.
+
 ## 19.0.2.34.1 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
 
 PATCH (só testes; sem migração).

@@ -51,6 +51,8 @@ from .aditivo import CAMPOS_DEPENDENTE_ADITIVO, CAMPOS_TITULAR_ADITIVO, _valor_j
 from .alteracao_regra import CAMPOS_CONTATO_DEPENDENTE, CAMPOS_IDENTIDADE, \
     CAMPOS_LIVRES_TITULAR, classificar, normal
 from .contato import email_valido
+from .familia_frases import TEXTO_EXCLUSAO_GESTOR, TEXTO_MUDOU_CONTRATO, \
+    frase_troca_sem_vaga  # noqa: F401
 from .gz_marcas import MARCA
 from .uc import so_digitos
 
@@ -72,11 +74,8 @@ ROTULO_ENTRA = "Entra no contrato"
 TEXTO_OUTRA_PESSOA = ("Mudou o %(c)s de %(n)s: parece OUTRA pessoa. Para trocar, use \"Pôr "
                       "outra pessoa no lugar\" (sai %(n)s, entra a nova). Se é a mesma pessoa com o cadastro "
                       "errado, fale com o gestor.")
-#: Q60 (correção 1 da obra 0512): o texto ÚNICO da saída barrada (multa ou permanência do próprio
-#: vínculo), em TODOS os canais — `_gz_recusa_saida` / `_gz_exigir_saida_livre`.
-TEXTO_EXCLUSAO_GESTOR = ("%(n)s não sai agora: %(m)s. Procure o gestor da unidade.")
-TEXTO_MUDOU_CONTRATO = ("O contrato mudou desde que você abriu esta página (outra pessoa editou ou "
-                        "o cadastro foi atualizado). Abra de novo e confira.")
+#: Q60 (o texto ÚNICO da saída barrada) e a versão que mudou: moram nas frases da família
+#: (`familia_frases.py`, obra ARQ F3); os nomes continuam aqui para quem já os importava.
 TEXTO_DEPENDENTE_FORA = ("O contrato mudou nesta página (um dependente saiu ou não é desta "
                          "família). Recarregue e tente de novo.")
 TEXTO_NADA_MUDOU = "Nada mudou: inclua um dependente ou corrija um dado para continuar."
@@ -569,6 +568,11 @@ class VinculoAlteracao(models.Model):
                             "período).") % {"n": limite["trocas"],
                                             "u": limite.get("trocas_usadas", 0),
                                             "m": limite.get("trocas_max", 0)})
+        if limite.get("a_mais"):
+            frases.append(frase_troca_sem_vaga(
+                limite.get("trocas_usadas", 0), limite.get("trocas_max", 0),
+                self.sudo().plano_id.trocas_periodo_meses,
+                self.sudo().plano_id.taxa_inclusao_dependente))
         if round(antes, 2) != round(depois, 2):
             frases.append(_("Mensalidade da família: de %(a)s para %(d)s.") % {
                 "a": _moeda(antes), "d": _moeda(depois)})

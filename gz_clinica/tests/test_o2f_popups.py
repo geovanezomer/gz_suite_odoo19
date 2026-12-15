@@ -138,7 +138,7 @@ class TestO2fPopups(GzClinicaTestCase):
         self.assertIn("Gera agora o termo de exclusão de %s para %s assinar" % (
             dep.paciente_id.name, titular.paciente_id.name), texto)
         self.assertIn("só sai do contrato quando o termo estiver assinado", texto)
-        self.assertIn("Conta como substituição", texto)
+        self.assertIn("Conta como troca", texto)
         self.assertIn("0 de 2 usadas nos últimos 12 meses", texto)
         self.assertIn("Mensalidade da família: R$ 54,00 → R$ 36,00", texto)
         self.assertIn("1 consulta(s) marcada(s)", texto)
@@ -151,7 +151,7 @@ class TestO2fPopups(GzClinicaTestCase):
         _titular, dep = self._familia(self._convenio(quarentena=0))
         saida = self._janela(dep.with_user(self.recepcao).action_gz_tirar_do_contrato())
         self.assertIn("Para voltar depois: inclusão com taxa de inclusão de R$ 25,00", saida.texto)
-        self.assertIn("conta como substituição", saida.texto)
+        self.assertIn("conta como troca", saida.texto)
         self.assertNotIn("quarentena", saida.texto.lower())
         # Q57 (correção 1 da obra 0512): o "Sim" gera o termo; a saída é o efeito dele
         dep.with_user(self.recepcao).with_context(gz_motivo="teste").write({"ativo": False})  # Q57: a saída (o efeito do termo)
@@ -197,7 +197,7 @@ class TestO2fPopups(GzClinicaTestCase):
         self.assertIn("%s volta ao contrato de %s" % (dep.paciente_id.name,
                                                       titular.paciente_id.name), janela.texto)
         self.assertIn("taxa de inclusão de R$ 25,00", janela.texto)
-        self.assertIn("Conta como substituição", janela.texto)
+        self.assertIn("Conta como troca", janela.texto)
         self.assertIn("1 de 2 usadas", janela.texto)
         janela.action_sim()
         self.assertTrue(dep.ativo)

@@ -229,7 +229,7 @@ class TestO2cMudarTitular(_Pais):
         form.novo_id = self.v_pai
         texto = form.previa_texto or ""
         self.assertIn("Laura Filha O2C sai da família de Marina Mãe O2C", texto)
-        self.assertIn("(sem gastar substituição)", texto)
+        self.assertIn("(sem gastar troca)", texto)
         self.assertIn("entra na de Paulo Pai O2C", texto)
         self.assertIn("taxa de inclusão R$ 25,00", texto)
         self.assertFalse(form.previa_erro)

@@ -2,7 +2,7 @@
     "name": "GZ Contratos — Clínica",
     "summary": "Termos automáticos da clínica: adesão, inclusão, exclusão e "
                "cancelamento enviados ao titular para assinar",
-    "version": "19.0.2.34.1",
+    "version": "19.0.2.35.0",
     "category": "Productivity",
     "author": "GZ Consultoria",
     "license": "LGPL-3",
@@ -24,6 +24,8 @@
         "views/config_views.xml",
         "data/termo_link_dados.xml",
         "views/termo_link_views.xml",
+        # S9 (obra ARQ F3): a cláusula da multa própria do dependente na versão do termo.
+        "views/multa_dependente_views.xml",
         "views/termos_publico_templates.xml",
         # FR7 (24/10/2026): o arquivo diário dos termos assinados por e-mail (corte e rotina).
         "data/arquivo_email_dados.xml",

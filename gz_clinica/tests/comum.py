@@ -153,3 +153,12 @@ class GzClinicaTestCase(RelogioDaUnidade, TransactionCase):
         vira titular, e o cenário comum põe o paciente como titular). Quem testa a idade passa
         `data_nascimento` (inclusive `False`)."""
         return fabrica.pessoa(cls.env, nome, **extra)
+
+
+def afirmar_entra_a_mais(caso, vinculo):
+    """S1 (sabatina do dono, 06/12/2026; obra ARQ F3): a entrada "no lugar" de quem saiu, sem troca
+    no plano, NÃO é recusada — entra a mais (não gasta troca), com a taxa de inclusão."""
+    inclusao = vinculo.evento_ids.filtered(lambda e: e.tipo == "inclusao")[:1]
+    caso.assertTrue(inclusao, "a pessoa entrou")
+    caso.assertFalse(inclusao.eh_troca, "acima do limite: não conta como troca")
+    caso.assertIn("inclusão a mais", inclusao.motivo or "")

@@ -208,7 +208,7 @@ class PacienteConvenioTransferencia(models.Model):
                 vinculo.paciente_id.id, vinculo.convenio_id.id))
             _exclusoes, trocas = self._gz_trocas_no_periodo(
                 plano, vinculo.paciente_id, vinculo.convenio_id, do_contrato, agora)
-            frases.append(_("vagas de substituição: restam %(r)s de %(m)s no período") % {
+            frases.append(_("trocas: restam %(r)s de %(m)s no período") % {
                 "r": max(0, plano.trocas_max - trocas), "m": plano.trocas_max})
         return {"frases": frases, "texto": " · ".join(frases)}
 

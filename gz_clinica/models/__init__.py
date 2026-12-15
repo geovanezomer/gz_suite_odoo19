@@ -317,3 +317,8 @@ from . import identidade_associado
 # PASSAR a titular, e a saída do dependente adulto a pedido próprio (Q49). No FIM: a trava do
 # `create`/`write` roda antes das regras dos outros arquivos (recusa cedo, nada gravado).
 from . import vinculo_titular_adulto
+# Obra ARQ, F3 (15/12/2026): o MOTOR DE FAMÍLIA (`gz.clinica.familia`: acoes/previa/efetivar), a
+# chave contra o clique duplo (`gz.clinica.ato`) e o canal no histórico. No FIM: delega às regras de
+# todos os arquivos acima (o motor CHAMA a regra existente).
+from . import familia_ato
+from . import familia_motor

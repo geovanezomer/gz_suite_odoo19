@@ -124,7 +124,7 @@ class GzClinicaPlanoComercial(models.Model):
     quarentena_reinclusao_dias = fields.Integer(
         string="Quarentena para reincluir (dias)", default=0,
         help="Quem saiu da família só volta depois deste prazo. Zero (o padrão) = sem quarentena: "
-             "a pessoa volta na hora, contando como substituição (e com a taxa de inclusão, se o "
+             "a pessoa volta na hora, contando como troca (e com a taxa de inclusão, se o "
              "plano tiver uma).")
     # Obra 0512 (regra do dependente, dono 05/12/2026): "idade máxima do dependente" e "ao atingir
     # a idade" saíram — dependente é qualquer um que o titular inclua, de qualquer idade, e nunca

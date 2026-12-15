@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Gestão de Clínica Médica e Odontológica",
-    "version": "19.0.85.13.1",
+    "version": "19.0.85.14.0",
     "category": "Healthcare",
     "summary": "Recepção, triagem, consultório, odontologia — 100% PT-BR",
     "description": """
@@ -209,6 +209,8 @@ Módulo de gestão para clínicas médicas e odontológicas.
         "views/vinculo_desfazer_cancelamento_views.xml",
         # O5B (onda 5): "Trocar de cooperativa ou convênio" (D1, 6b) — a janela do gestor.
         "views/vinculo_troca_convenio_views.xml",
+        # Obra ARQ, F3 (motor de família, D4): a rotina que apaga as chaves antigas do clique duplo.
+        "data/familia_ato_cron.xml",
     ],
     "assets": {
         "web.assets_backend": [

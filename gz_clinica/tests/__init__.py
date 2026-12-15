@@ -326,3 +326,6 @@ from . import test_0512_correcao1
 from . import test_0512_correcao2
 # Obra ARQ, F2 (15/12/2026): a fábrica única dos dados de teste da família (`fabrica.py`).
 from . import test_f2_fabrica
+# Obra ARQ, F3 (15/12/2026): o motor de família (contrato, autorização, chave, trava, Q62).
+from . import test_f3_motor
+from . import test_f3_sabatina

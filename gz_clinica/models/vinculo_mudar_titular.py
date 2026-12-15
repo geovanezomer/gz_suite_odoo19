@@ -210,13 +210,16 @@ class PacienteConvenioTitularUnico(models.Model):
         previa = novo.gz_previa_entrada(saem=0, entram=1)
         if previa["erro"]:
             return {"texto": "", "erro": previa["erro"]}
-        partes = [_("%(p)s sai da família de %(a)s (sem gastar substituição) e entra na de %(b)s",
+        partes = [_("%(p)s sai da família de %(a)s (sem gastar troca) e entra na de %(b)s",
                     p=pessoa, a=de, b=para)]
         taxa = novo.plano_id.taxa_inclusao_dependente
         partes.append(_("taxa de inclusão %s", _reais(taxa)) if taxa
                       else _("sem taxa de inclusão"))
         if previa["trocas"]:
-            partes.append(_("conta como substituição na família de %s", para))
+            partes.append(_("conta como troca na família de %s", para))
+        elif previa.get("a_mais"):
+            partes.append(_("a família de %s não tem troca: entra a mais, com a taxa de inclusão",
+                            para))
         # Q53 (correção 1 da obra 0512): o termo da família nova nasce SEMPRE que há modelo (mesmo
         # com o envio automático de inclusão desligado) — `_gz_termo_garantir`, no ato
         if self._gz_termo_tem_modelo("inclusao"):
@@ -278,8 +281,16 @@ class PacienteConvenioTitularUnico(models.Model):
         # de família"): o prazo de uso do desconto já cumprido segue com a pessoa — a mesma
         # herança do D4(c), sem recomeçar na família nova
         inicio = antigo.gz_prazo_desde or antigo.data_adesao
+        herda = {}
         if inicio and entra.data_adesao and inicio < entra.data_adesao:
-            entra.with_context(gz_transferencia=MARCA).write({"gz_prazo_desde": inicio})
+            herda["gz_prazo_desde"] = inicio
+        # S10 (sabatina do dono, 06/12): mudar de titular HERDA as datas — a permanência própria
+        # (a multa do dependente, S2) segue contando de quando a pessoa entrou, sem multa na saída
+        permanencia = antigo.gz_permanencia_desde or antigo.data_adesao
+        if permanencia and permanencia != entra.data_adesao:
+            herda["gz_permanencia_desde"] = permanencia
+        if herda:
+            entra.with_context(gz_transferencia=MARCA).write(herda)
         nota = Markup("🔁 %s") % texto
         for parceiro in (pessoa | de | novo.paciente_id):
             parceiro.with_context(gz_registro_clinico=True).sudo().message_post(
@@ -294,8 +305,9 @@ class PacienteConvenioTitularUnico(models.Model):
 
     # ── D4: o dependente que vira titular ─────────────────────────────
     def _gz_empresa_do_vinculo(self):
+        """A unidade do vínculo: a regra única `_gz_empresa_da_regra` (obra ARQ F3)."""
         self.ensure_one()
-        return self.sudo().convenio_id.convenio_company_id or self.env.company
+        return self._gz_empresa_da_regra()
 
     @api.private
     def gz_sair_para_ser_titular(self, motivo=None):
@@ -321,7 +333,7 @@ class PacienteConvenioTitularUnico(models.Model):
                                        acao=_("ter o próprio contrato"))
         vinc._gz_exigir_saida_livre()       # Q60: a mesma trava de toda saída
         texto = _("Saiu da família de %(t)s para ter o próprio contrato (não conta como "
-                  "substituição), por %(q)s.", t=titular.name, q=self.env.user.name)
+                  "troca), por %(q)s.", t=titular.name, q=self.env.user.name)
         if motivo:
             texto = "%s %s" % (texto, " ".join(str(motivo).split())[:300])
         vinc.with_context(gz_motivo=texto, gz_sem_troca=MARCA).write({"ativo": False})

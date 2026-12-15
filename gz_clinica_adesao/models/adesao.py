@@ -48,6 +48,9 @@ from odoo.addons.gz_clinica.models.paciente_filiacao import (
     filiacao_limpa, filiacao_problema, filiacao_tipo_problema, tem_controle)
 from odoo.addons.whatsapp_mkt.models.wl_conexao import numero_sem_whatsapp, telefone_fixo  # noqa: F401
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA, gz_marca
+# o CPF válido (módulo 11) é do cadastro do núcleo (obra ARQ F3: a cópia daqui saiu); o nome continua
+# importável daqui para o site e o balcão
+from odoo.addons.gz_clinica.models.contato import cpf_valido  # noqa: F401
 
 _logger = logging.getLogger(__name__)
 
@@ -88,19 +91,6 @@ def idade_em(nascimento, hoje):
     """Anos completos de quem nasceu em `nascimento`, na data `hoje` (29/02 faz aniversário em
     01/03 nos anos comuns)."""
     return hoje.year - nascimento.year - ((hoje.month, hoje.day) < (nascimento.month, nascimento.day))
-
-
-def cpf_valido(cpf):
-    """Dígitos verificadores do CPF (módulo 11)."""
-    d = so_digitos(cpf)
-    if len(d) != 11 or d == d[0] * 11:
-        return False
-    for tamanho in (9, 10):
-        soma = sum(int(d[i]) * (tamanho + 1 - i) for i in range(tamanho))
-        digito = (soma * 10) % 11 % 10
-        if digito != int(d[tamanho]):
-            return False
-    return True
 
 
 class GzClinicaAdesao(models.Model):

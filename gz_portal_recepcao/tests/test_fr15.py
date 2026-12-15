@@ -133,7 +133,10 @@ class TestFr15(_R4, HttpCase):
         self.assertIn("Confira os dados antes de enviar", revisao.text, revisao.text[-1500:])
         self.assertIn("Termo aditivo", revisao.text)
 
-    def test_troca_com_as_trocas_esgotadas_e_recusada_antes_de_gerar_termos(self):
+    def test_troca_com_as_trocas_esgotadas_entra_a_mais_sem_recusa(self):
+        """S1 (sabatina do dono, 06/12; obra ARQ F3): com as trocas esgotadas, a troca NÃO é
+        recusada — quem entra conta como inclusão a mais, com a taxa de inclusão (antes, a recusa
+        "vaga(s) de substituição" do núcleo)."""
         vinculo = self._contrato_aprovado().titular_vinculo_id
         vinculo.plano_id.sudo().with_context(gz_plano_sem_versao=marca_do_servidor()).write(
             {"trocas_max": 0, "trocas_periodo_meses": 12})
@@ -145,7 +148,8 @@ class TestFr15(_R4, HttpCase):
                 "nome": "Theo Pereira Dias", "data_nascimento": "2021-02-02",
                 "parentesco": "filho", "cpf": "", "nome_mae": "Rosa Pereira Dias",
                 "nome_pai": "Não declarado"}])
-        self.assertIn("vaga(s) de substituição", revisao.text)  # a recusa é do núcleo (gz_clinica)
+        self.assertNotIn("substituição", revisao.text)
+        self.assertIn("Confira os dados antes de enviar", revisao.text, revisao.text[-1500:])
         self.assertEqual(self.env["gz.contrato"].sudo().search_count([]), termos_antes)
 
     def test_exclusao_com_a_chave_desligada_vai_para_o_papel(self):
