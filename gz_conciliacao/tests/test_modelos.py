@@ -225,15 +225,17 @@ class TestDecisaoImutavel(GzcCommon):
                 'statement_line_id': self.linha.id, 'acao': 'lancar', 'resultado': 'manual',
                 'canal': 'ui', 'chave': 'k-1'})
 
-    def test_decisao_sobrevive_a_linha_apagada(self):
+    def test_linha_com_decisao_nao_se_apaga(self):
+        """CONC12 (finding 9): the line of a decision is never deleted (it used to leave the
+        decision orphaned)."""
         linha = self.criar_linha(valor=5.0)
         decisao = self.env['gzc.decisao'].sudo().create({
             'statement_line_id': linha.id, 'acao': 'lancar', 'resultado': 'manual',
             'canal': 'ui', 'chave': 'k-x'})
-        linha.sudo().unlink()
-        self.assertTrue(decisao.exists())
-        self.assertFalse(decisao.statement_line_id)
-        self.assertEqual(decisao.company_id, self.empresas['A'])
+        with self.assertRaisesRegex(UserError, 'cannot be deleted'):
+            linha.sudo().unlink()
+        self.assertTrue(linha.exists())
+        self.assertEqual(decisao.statement_line_id, linha)
 
 
 @tagged('post_install', '-at_install')

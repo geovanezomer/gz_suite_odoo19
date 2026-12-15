@@ -40,16 +40,7 @@
                         <span class="o_gzc_osso" style="height: 4rem"/>
                         <span class="o_gzc_osso" style="height: 2rem"/>
                     </div>
-                    <section t-elif="modo === 'feita'" class="o_gzc_estado o_gzc_estado_feita" aria-live="polite">
-                        <div class="o_gzc_selo_grande badge fs-6 o_gzc_selo_feita">
-                            <i class="fa fa-check-circle me-1" aria-hidden="true"/>Reconciled
-                        </div>
-                        <div class="mt-2" t-esc="linha.resumo"/>
-                        <div class="small text-muted mt-1">Undoing removes the entry's matching and teaches the engine it was wrong.</div>
-                        <button type="button" class="btn btn-sm btn-link px-0 mt-1 o_gzc_abrir_lancamento" t-on-click="abrirLancamento">
-                            <i class="fa fa-external-link me-1" aria-hidden="true"/>Open the journal entry (O)
-                        </button>
-                    </section>
+                    <PainelFeita t-elif="modo === 'feita'" model="model" onAbrirLancamento.bind="abrirMove"/>
                     <section t-elif="modo === 'revisar'" class="o_gzc_estado o_gzc_estado_revisar" aria-live="polite">
                         <div class="o_gzc_selo_grande badge fs-6 o_gzc_selo_atencao">
                             <i class="fa fa-flag me-1" aria-hidden="true"/>To review

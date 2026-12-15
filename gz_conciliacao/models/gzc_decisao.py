@@ -58,7 +58,7 @@ class GzcDecisao(models.Model):
     exibicao = fields.Selection(_selecoes.EXIBICOES, string='Suggested level', readonly=True)
     resultado = fields.Selection(
         [('aceitou', 'Accepted'), ('ajustou', 'Adjusted'), ('manual', 'Manual'),
-         ('rejeitou', 'Rejected'), ('desfeita', 'Undo')],
+         ('rejeitou', 'Rejected'), ('desfeita', 'Undo'), ('corrigida', 'Corrected')],
         string='Outcome', required=True, readonly=True)
     canal = fields.Selection(
         [('ui', 'Screen'), ('lote', 'Batch'), ('auto', 'Automatic'), ('mcp', 'MCP'),
@@ -73,6 +73,13 @@ class GzcDecisao(models.Model):
         'gzc.decisao', string='Undone decision', ondelete='set null', check_company=True,
         index='btree_not_null')
     justificativa = fields.Text(string='Justification', readonly=True)
+    # CONC12: versions of the booking. A correction is a new decision (``resultado =
+    # 'corrigida'``) pointing to the version it replaced; ``gravado_json`` is what each
+    # version left on the bank entry (counterpart lines), so Undo can go back to it.
+    decisao_anterior_id = fields.Many2one(
+        'gzc.decisao', string='Previous version', ondelete='set null', check_company=True,
+        index='btree_not_null', readonly=True)
+    gravado_json = fields.Json(string='What was booked', readonly=True)
     # Indexed by the partial index ``_company_revisar_idx`` below.
     revisar = fields.Boolean(string='To review',
                              help="Applied outside the company policy: waits in the Manager's "

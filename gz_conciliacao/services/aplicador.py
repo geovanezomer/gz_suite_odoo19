@@ -43,7 +43,7 @@ from odoo.tools.misc import formatLang
 
 from ..motor import VERSAO_MOTOR
 from ..motor import diferenca as motor_diferenca
-from . import aprendizado, auditoria, contexto, sugestoes
+from . import aprendizado, auditoria, contexto, preencher, sugestoes
 from . import contas as svc_contas
 from .snapshot import centavos
 
@@ -55,6 +55,8 @@ GRUPO_GESTOR = 'gz_conciliacao.group_gzc_gestor'
 ACOES = ('casar', 'lancar', 'transferir', 'intercompany')
 MODOS_DIFERENCA = ('baixar', 'parcial', 'adiantamento')
 RESULTADOS_EFETIVOS = ('aceitou', 'ajustou', 'manual')
+#: CONC12: a correction is a version too (the line keeps being reconciled).
+RESULTADOS_VERSAO = RESULTADOS_EFETIVOS + ('corrigida',)
 CANAIS = ('ui', 'lote', 'auto', 'mcp', 'importacao')
 CANAIS_SEM_CLIQUE = ('lote', 'auto')
 TIPOS_LIQUIDEZ = ('asset_cash', 'liability_credit_card')
@@ -141,7 +143,7 @@ def aplicar(env, st_line, decisao, chave, canal='ui', sugestao=None, lote=None):
     return resultado
 
 
-def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None):
+def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None, texto=None):
     """Undo the reconciliation of ``st_lines`` (decisao_admin §3.7 "Desfazer").
 
     Native ``action_undo_reconciliation`` per line, plus: intercompany pair
@@ -150,9 +152,16 @@ def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None):
     'desfez')``. Each line runs in its own savepoint: a refused line does not
     stop the others.
 
-    Operators undo one line they reconciled themselves today (not automatic
-    ones); everything else (several lines, automatic, other users, lines
-    reconciled outside this module) needs a Manager.
+    Operators undo one line they reconciled themselves today — the day of the
+    branch (CONC12, ``versoes.exigir_autoria``) — not automatic ones; everything
+    else (several lines, automatic, other users, lines reconciled outside this
+    module) needs a Manager, who must also write a free text when it is not
+    their own work of the day.
+
+    CONC12: ``motivo`` is one of the four one-tap reasons (``versoes.MOTIVOS``)
+    or a free text; ``texto`` adds a free text. When the current version of the
+    line is a correction, Undo goes back to the previous version (the line stays
+    reconciled); otherwise the line goes back to "To reconcile".
 
     :return: ``{feitas: [ids], repetidas: [ids], recusadas: [{id, motivo}],
         decisao_ids: [ids]}``.
@@ -160,7 +169,8 @@ def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None):
     _exigir_grupo(env, GRUPO_OPERADOR)
     if not chave:
         raise UserError(env._("This undo request has no key. Reload the screen and try again."))
-    motivo = (motivo or '').strip()
+    from . import versoes
+    motivo, livre = versoes.texto_motivo(env, motivo, texto)
     if not motivo:
         raise UserError(env._(
             "Tell why you are undoing this reconciliation: the reason is kept in the audit "
@@ -189,7 +199,8 @@ def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None):
                     lotes[company.id] = auditoria.obter_lote(lenv, company, chave, 'desfazer')[0]
                 lote_linha = lotes[company.id]
             with lenv.cr.savepoint():
-                novas = _desfazer_linha(lenv, linha, motivo, chave, canal, lote_linha, gestor)
+                novas = _desfazer_linha(lenv, linha, motivo, chave, canal, lote_linha, gestor,
+                                        livre)
             feitas.extend(d.statement_line_id.id for d in novas)
             decisoes.extend(novas.ids)
         except UserError as erro:  # AccessError and LockError are UserErrors
@@ -199,6 +210,20 @@ def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None):
             "gzc desfazer: lines %s, decisions %s, channel %s", feitas, decisoes, canal))
     return {'feitas': feitas, 'repetidas': repetidas, 'recusadas': recusadas,
             'decisao_ids': decisoes}
+
+
+def aviso_produto_conta(env, company, produto, conta, saida):
+    """Product and account must tell the same story (management report by product, accounting
+    by account). A different account is allowed but goes to the Manager's review: the text of
+    that review, or ``None``. One owner for Apply and Correct (CONC12)."""
+    da_produto = svc_contas.conta_do_produto(produto, company, saida)
+    if produto and da_produto and da_produto != conta:
+        return env._(
+            "Account %(conta)s differs from the account of product %(produto)s "
+            "(%(esperada)s).", conta=conta.with_company(company).display_name,
+            produto=produto.display_name,
+            esperada=da_produto.with_company(company).display_name)
+    return None
 
 
 # =============================================================================
@@ -269,12 +294,22 @@ def _decisao_da_chave(env, st_line, chave):
 
 
 def _ultima_decisao_efetiva(env, st_line):
-    """Last apply decision of the line that was not undone afterwards."""
+    """The current version of the line: last apply or correction not undone afterwards.
+
+    CONC12: an undone CORRECTION only removes that version (the previous one is current
+    again); an undone apply ends the history (the line went back to "To reconcile").
+    """
     Decisao = env['gzc.decisao']
+    desfeitas = set()
     for decisao in Decisao.search([('statement_line_id', '=', st_line.id)], order='id desc'):
         if decisao.resultado == 'desfeita':
-            return Decisao
-        if decisao.resultado in RESULTADOS_EFETIVOS:
+            if decisao.decisao_desfeita_id.resultado != 'corrigida':
+                return Decisao
+            desfeitas.add(decisao.decisao_desfeita_id.id)
+            continue
+        if decisao.id in desfeitas:
+            continue
+        if decisao.resultado in RESULTADOS_VERSAO:
             return decisao
     return Decisao
 
@@ -905,8 +940,13 @@ class _Aplicacao:
             self.revisar.append(self._(
                 "Material difference of %(dif)s written off.", dif=self._fmt(abs(delta))))
         self.diferenca, self.diferenca_conta = delta, conta
-        return self._spec(self._validar_conta(conta, linha, self._("difference")), balance,
-                          parceiro=parceiro, nome=self._nome_diferenca(linha, conta))
+        conta = self._validar_conta(conta, linha, self._("difference"))
+        # CONC12: the write-off line is a nature line — product from the account; a bank fee
+        # or interest without partner takes the bank.
+        produto = preencher.produto(conta, company, L < 0)
+        parceiro = parceiro or preencher.parceiro(conta, linha.journal_id)
+        return self._spec(conta, balance, parceiro=parceiro, produto=produto,
+                          nome=self._nome_diferenca(linha, conta))
 
     def _nome_diferenca(self, linha, conta):
         """2611 (owner): the write-off line says where it came from — the nature of the
@@ -938,6 +978,7 @@ class _Aplicacao:
         if self.resultado == 'aceitou' and self.sugestao.regra_id:
             regra = self.sugestao.regra_id
         self.regra = regra
+        encargos = preencher.contas_encargo(self.company)
         specs = []
         for item in d['rateio']:
             if not item['account_id']:
@@ -955,16 +996,14 @@ class _Aplicacao:
                     raise UserError(self._(
                         "The product of a split line is not available in %(company)s. Choose "
                         "another product.", company=self.company.display_name))
-                # Product and account must tell the same story (management report by product,
-                # accounting by account). A different account is allowed but goes to review.
-                da_produto = svc_contas.conta_do_produto(produto, self.company, L < 0)
-                if da_produto and da_produto != conta:
-                    self.revisar.append(self._(
-                        "Account %(conta)s differs from the account of product %(produto)s "
-                        "(%(esperada)s).", conta=conta.with_company(self.company).display_name,
-                        produto=produto.display_name,
-                        esperada=da_produto.with_company(self.company).display_name))
-            parceiro = self._parceiro(item['partner_id']) or parceiro_padrao or linha.partner_id
+                aviso = aviso_produto_conta(self.env, self.company, produto, conta, L < 0)
+                if aviso:
+                    self.revisar.append(aviso)
+            else:
+                # CONC12: the common case fills itself — the product comes from the account.
+                produto = preencher.produto(conta, self.company, L < 0)
+            parceiro = self._parceiro(item['partner_id']) or parceiro_padrao or linha.partner_id \
+                or preencher.parceiro(conta, linha.journal_id, encargos)
             specs.append(self._spec(conta, -sinal * item['valor'], parceiro=parceiro,
                                     nome=item['rotulo'] or linha.payment_ref,
                                     analitico=item['analytic_distribution'], produto=produto,
@@ -1183,6 +1222,7 @@ class _Aplicacao:
                 'product_id': spec['produto'].id or False,
                 'reconcile_model_id': spec['regra'].id or False,
             })
+            vals.update(spec.get('extra') or {})
             comandos.append(Command.update(transitoria.id, vals) if i == 0
                             else Command.create(vals))
         ids_antes = set(move.line_ids.ids)
@@ -1281,6 +1321,7 @@ class _Aplicacao:
             'journal_destino_id': d['journal_destino_id'],
             'company_destino_id': d['company_destino_id'], 'linha_par_id': d['linha_par_id'],
         }
+        from . import versoes
         decisoes = self.env['gzc.decisao']
         regra_txt = (self._(" · rule %(regra)s", regra=self.regra.name) if self.regra else '')
         for indice, (plano, gravada) in enumerate(zip(self.planos, gravadas)):
@@ -1309,6 +1350,7 @@ class _Aplicacao:
                 'justificativa': d['justificativa'] or False,
                 'revisar': bool(self.revisar),
                 'motivo_revisar': motivo_revisar,
+                'gravado_json': versoes.snapshot(linha),
             }
             decisao = auditoria.registrar_decisao(linha.env, **vals)
             decisoes |= decisao
@@ -1392,21 +1434,22 @@ def _liberar_reservas(env, linhas, amls):
 # Undo
 # =============================================================================
 
-def _desfazer_linha(env, linha, motivo, chave, canal, lote, gestor):
+def _desfazer_linha(env, linha, motivo, chave, canal, lote, gestor, livre=True):
     """Undo one line (and its intercompany pair); returns the ``desfeita`` decisions."""
+    from . import versoes
     _liquidez, _transitoria, outras = linha._seek_for_lines()
     if not linha.is_reconciled and not outras:
         raise UserError(env._(
             "This line is not reconciled, so there is nothing to undo. Reload the queue."))
     original = _ultima_decisao_efetiva(env, linha)
-    if not gestor:
-        hoje = fields.Date.context_today(linha)
-        if not original or original.user_id != env.user or original.canal == 'auto' \
-                or fields.Date.context_today(original, original.create_date) != hoje:
-            raise AccessError(env._(
-                "You can undo only a line you reconciled yourself today. Ask a Manager to undo "
-                "this one."))
+    # CONC12 (finding 10): the day is the branch's, and the refusal says who and when.
+    versoes.exigir_autoria(env, linha, original, livre, env._("undo"))
     _exigir_periodo_desfazer(env, linha)
+    if original and original.resultado == 'corrigida':
+        # One button: undoing a correction goes back to the previous version.
+        _travar(env, linha)
+        linha.invalidate_recordset()
+        return versoes.voltar_versao(env, linha, original, motivo, chave, canal, lote)
 
     # Intercompany pair: undone on both sides, or not at all.
     par_id = linha.gzc_linha_par_id.id

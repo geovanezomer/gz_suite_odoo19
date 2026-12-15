@@ -6049,14 +6049,6 @@ msgid "Undo the last action of the session"
 msgstr "Desfazer a última ação da sessão"
 
 #. module: gz_conciliacao
-#. odoo-javascript
-#: code:addons/gz_conciliacao/static/src/conciliar/painel_linha.xml:0
-msgid ""
-"Undoing removes the entry's matching and teaches the engine it was wrong."
-msgstr ""
-"Desfazer tira o casamento do lançamento e ensina ao motor que estava errado."
-
-#. module: gz_conciliacao
 #. odoo-python
 #: code:addons/gz_conciliacao/services/aplicador.py:0
 msgid ""
@@ -6366,16 +6358,6 @@ msgid ""
 msgstr ""
 "Baixar uma diferença de %(dif)s exige justificativa. Escreva por que a "
 "diferença é aceita."
-
-#. module: gz_conciliacao
-#. odoo-python
-#: code:addons/gz_conciliacao/services/aplicador.py:0
-msgid ""
-"You can undo only a line you reconciled yourself today. Ask a Manager to "
-"undo this one."
-msgstr ""
-"Você só pode desfazer uma linha que você mesmo conciliou hoje. Peça ao "
-"Gestor para desfazer esta."
 
 #. module: gz_conciliacao
 #. odoo-python
@@ -7388,3 +7370,650 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:gz_conciliacao.res_config_settings_view_form_gzc
 msgid "Show advanced settings"
 msgstr "Mostrar o avançado"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"%(conta)s is a bank, transfer, receivable or payable account: a correction "
+"cannot move the line there. Undo the reconciliation and match or transfer it"
+" instead."
+msgstr ""
+"%(conta)s é conta de banco, transferência, a receber ou a pagar: a correção "
+"não pode levar a linha para lá. Desfaça a conciliação e case ou transfira."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/simulacao.py:0
+msgid ""
+"%(conta)s will be booked without %(falta)s: the line goes to the Complete "
+"tab."
+msgstr ""
+"%(conta)s será lançada sem %(falta)s: a linha vai para a aba Completar."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"%(produto)s posts to %(esperada)s, the line is on %(conta)s: correct the "
+"account first."
+msgstr ""
+"%(produto)s lança em %(esperada)s, e a linha está em %(conta)s: corrija a "
+"conta primeiro."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "%(user)s did it on %(when)s"
+msgstr "%(user)s fez em %(when)s"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "%s line(s) completed."
+msgstr "%s linha(s) completada(s)."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "%s line(s) not completed"
+msgstr "%s linha(s) não completada(s)"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"A transfer has no account, product or partner of its own to correct. Undo it"
+" and transfer again."
+msgstr ""
+"Transferência não tem conta, produto ou parceiro próprio para corrigir. "
+"Desfaça e transfira de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Already redone."
+msgstr "Já refeito."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "Back to the previous version."
+msgstr "Voltou à versão anterior."
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,field_description:gz_conciliacao.field_account_journal__gzc_parceiro_banco_id
+msgid "Bank (partner)"
+msgstr "Banco (parceiro)"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Choose the reason of the correction: it is kept in the audit trail."
+msgstr "Escolha o motivo da correção: ele fica na trilha de auditoria."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"Choose what to correct: account, product, partner, analytic or label of a "
+"line."
+msgstr ""
+"Escolha o que corrigir: conta, produto, parceiro, centro de custo ou "
+"descrição de uma linha."
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,field_description:gz_conciliacao.field_res_company__gzc_completar_para_fechar
+#: model:ir.model.fields,field_description:gz_conciliacao.field_res_config_settings__gzc_completar_para_fechar
+msgid "Close the month only with the Complete queue empty"
+msgstr "Fechar o mês só com a fila Completar vazia"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#. odoo-python
+#: code:addons/gz_conciliacao/api/gzc_api.py:0
+#: code:addons/gz_conciliacao/services/versoes.py:0
+#: code:addons/gz_conciliacao/static/src/conciliar/abas_fila.js:0
+msgid "Complete"
+msgstr "Completar"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Complete automatically"
+msgstr "Completar automaticamente"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/barra_lote.xml:0
+msgid "Complete the"
+msgstr "Completar as"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Completed product/partner (Complete queue)."
+msgstr "Produto/parceiro completados (fila Completar)."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_linha.js:0
+msgid "Confirm the undo"
+msgstr "Confirmar o desfazer"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Correct"
+msgstr "Corrigir"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Correct what this reconciliation booked"
+msgstr "Corrigir o que esta conciliação lançou"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+#: model:ir.model.fields.selection,name:gz_conciliacao.selection__gzc_decisao__resultado__corrigida
+msgid "Corrected"
+msgstr "Corrigida"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/api/gzc_api.py:0
+msgid "Corrected by %(user)s"
+msgstr "Corrigida por %(user)s"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "Corrected."
+msgstr "Corrigido."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Correction by %(user)s: %(motivo)s"
+msgstr "Correção por %(user)s: %(motivo)s"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"Correction undone by %(user)s (back to the previous version): %(motivo)s"
+msgstr ""
+"Correção desfeita por %(user)s (de volta à versão anterior): %(motivo)s"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Cost center (100%)"
+msgstr "Centro de custo (100%)"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/aba_lancar.xml:0
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Credit"
+msgstr "Crédito"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/aba_lancar.xml:0
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Debit"
+msgstr "Débito"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Invalid analytic distribution. Choose the analytic account again."
+msgstr "Distribuição analítica inválida. Escolha o centro de custo de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Invalid correction request. Reload the line and try again."
+msgstr "Pedido de correção inválido. Recarregue a linha e tente de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/api/gzc_api.py:0
+msgid "Not reconciled."
+msgstr "Não conciliada."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Nothing changed: the line already has these values."
+msgstr "Nada mudou: a linha já tem esses valores."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Nothing to fill automatically: choose the product and/or the partner."
+msgstr "Nada a preencher automaticamente: escolha o produto e/ou o parceiro."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"On this line %(autoria)s. Besides the reason, write in a few words why you "
+"%(verbo)s it."
+msgstr ""
+"Nesta linha, %(autoria)s. Além do motivo, escreva em poucas palavras por que"
+" vai %(verbo)s."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"Only the lines that say what the money was (account, product, partner) can "
+"be corrected here. To change a matched item, an amount or the date, undo the"
+" reconciliation and do it again."
+msgstr ""
+"Aqui só se corrigem as linhas que dizem o que foi o dinheiro (conta, "
+"produto, parceiro). Para mudar título casado, valor ou data, desfaça a "
+"conciliação e faça de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Posted twice"
+msgstr "Lançado em dobro"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"Postings of the bank statement whose nature line lacks the catalogue product"
+" or the partner (Complete tab of the Reconcile screen). The management "
+"report by product and the partner statements miss them until they are "
+"completed."
+msgstr ""
+"Lançamentos do extrato cuja linha de natureza está sem o produto do catálogo"
+" ou sem o parceiro (aba Completar da tela Conciliar). O relatório gerencial "
+"por produto e os extratos de parceiro não os enxergam até serem completados."
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,field_description:gz_conciliacao.field_gzc_decisao__decisao_anterior_id
+msgid "Previous version"
+msgstr "Versão anterior"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Reconciled bank lines without product or partner"
+msgstr "Linhas de extrato conciliadas sem produto ou parceiro"
+
+#. module: gz_conciliacao
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao.res_config_settings_view_form_gzc
+msgid ""
+"Reconciled lines whose posting lacks the product or the partner wait in the "
+"Complete tab. When enabled, the month-end closing refuses to close the month"
+" until that tab is empty."
+msgstr ""
+"Linhas conciliadas sem produto ou sem parceiro esperam na aba Completar. "
+"Ligado, o fechamento recusa fechar o mês enquanto essa aba tiver linhas do "
+"mês."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "Redo"
+msgstr "Refazer"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"Redo works only right after your own undo. Reconcile or correct the line "
+"again instead."
+msgstr ""
+"Refazer só vale logo depois do seu próprio desfazer. Concilie ou corrija a "
+"linha de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Redo: %(motivo)s"
+msgstr "Refeito: %(motivo)s"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "Redone."
+msgstr "Refeito."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Same entry and number, changed in place."
+msgstr "Mesmo lançamento e número, alterado no lugar."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Same entry and number, undone and booked again (%s)."
+msgstr "Mesmo lançamento e número, desfeito e lançado de novo (%s)."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Same entry, changed in place."
+msgstr "Mesmo lançamento, alterado no lugar."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Same entry, undone and booked again."
+msgstr "Mesmo lançamento, desfeito e lançado de novo."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_linha.js:0
+msgid "Save the correction"
+msgstr "Gravar a correção"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The account no longer exists or is not of %(company)s. Choose another "
+"account."
+msgstr "A conta não existe mais ou não é da %(company)s. Escolha outra conta."
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,help:gz_conciliacao.field_account_journal__gzc_parceiro_banco_id
+msgid ""
+"The bank as a partner (e.g. BANCO SANTANDER (BRASIL) S.A.). Bank fees, IOF "
+"and interest posted from this journal's lines take it as partner when none "
+"is chosen."
+msgstr ""
+"O banco como parceiro (ex.: BANCO SANTANDER (BRASIL) S.A.). Tarifa, IOF e "
+"juros lançados nas linhas deste diário o recebem como parceiro quando nenhum"
+" é escolhido."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "The bank leg changed unexpectedly, so nothing was saved."
+msgstr "A perna do banco mudou sem explicação; nada foi gravado."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "The bank line no longer exists. Reload the queue."
+msgstr "A linha de extrato não existe mais. Recarregue a fila."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/models/account_bank_statement_line.py:0
+msgid ""
+"The bank line of %(data)s (%(historico)s) cannot be deleted: it has %(n)s "
+"reconciliation decision(s) in the audit trail, the last one by %(user)s. "
+"Undo its reconciliation in the Reconcile screen and keep the line; if it is "
+"a duplicate, leave it reconciled against the duplicate entry or ask a system"
+" administrator."
+msgstr ""
+"A linha de extrato de %(data)s (%(historico)s) não pode ser apagada: tem "
+"%(n)s decisão(ões) de conciliação na trilha de auditoria, a última de "
+"%(user)s. Desfaça a conciliação na tela Conciliar e mantenha a linha; se for"
+" duplicada, deixe-a conciliada contra o lançamento duplicado ou fale com o "
+"administrador do sistema."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The entry %(move)s is secured by its inalterability hash and cannot be "
+"changed."
+msgstr ""
+"O lançamento %(move)s está selado pelo hash de inalterabilidade e não pode "
+"ser alterado."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The entry %(move)s is secured by its inalterability hash and cannot be "
+"changed. Ask the accountant for a reversal entry."
+msgstr ""
+"O lançamento %(move)s está selado pelo hash de inalterabilidade e não pode "
+"ser alterado. Peça ao contador um lançamento de estorno."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The entry no longer has the same lines as that version, so it cannot be "
+"restored automatically. Correct it by hand or undo the reconciliation."
+msgstr ""
+"O lançamento não tem mais as mesmas linhas daquela versão e não pode ser "
+"restaurado sozinho. Corrija à mão ou desfaça a conciliação."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The journal entry changed state unexpectedly, so nothing was saved. Reload "
+"the line and try again."
+msgstr ""
+"O lançamento mudou de situação sem explicação; nada foi gravado. Recarregue "
+"a linha e tente de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "The label of a line cannot be empty."
+msgstr "A descrição da linha não pode ficar vazia."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/api/gzc_api.py:0
+msgid ""
+"The line belongs to %(company)s, which is not selected in the company "
+"switcher. Select it and try again."
+msgstr ""
+"A linha é da %(company)s, que não está marcada no seletor de empresas. "
+"Marque-a e tente de novo."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "The product is not available in %(company)s. Choose another product."
+msgstr "O produto não está disponível na %(company)s. Escolha outro produto."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "There is nothing to redo. Reload the line."
+msgstr "Não há nada para refazer. Recarregue a linha."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "This correction was already recorded."
+msgstr "Esta correção já foi gravada."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"This line is not reconciled: there is nothing to correct. Reconcile it "
+"first."
+msgstr ""
+"Esta linha não está conciliada: não há o que corrigir. Concilie primeiro."
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"This reconciliation has no line of its own to correct (it only settles "
+"documents). To change what it settled, undo it and match again."
+msgstr ""
+"Esta conciliação não tem linha própria para corrigir (só quita documentos). "
+"Para mudar o que ela quitou, desfaça e case de novo."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Undo (back to Pending)"
+msgstr "Desfazer (volta para Pendentes)"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Undo the correction (back to the previous version)"
+msgstr "Desfazer a correção (volta à versão anterior)"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "Undone: the line is back in Pending."
+msgstr "Desfeito: a linha voltou para Pendentes."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Versions"
+msgstr "Versões"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+#: model:ir.model.fields,field_description:gz_conciliacao.field_gzc_decisao__gravado_json
+msgid "What was booked"
+msgstr "O que foi gravado"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/aba_lancar.xml:0
+msgid "What will be booked"
+msgstr "O que vai ser gravado"
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,help:gz_conciliacao.field_res_company__gzc_completar_para_fechar
+#: model:ir.model.fields,help:gz_conciliacao.field_res_config_settings__gzc_completar_para_fechar
+msgid ""
+"When enabled, the month-end closing (if installed) does not close a month "
+"that still has reconciled bank lines whose posting lacks the product or the "
+"partner ('Complete' tab of the Reconcile screen)."
+msgstr ""
+"Ligado, o fechamento do mês (se instalado) não fecha um mês que ainda tenha "
+"linhas de extrato conciliadas sem produto ou sem parceiro (aba 'Completar' "
+"da tela Conciliar)."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "Why (required: it is someone else's or another day's work)"
+msgstr "Por quê (obrigatório: é trabalho de outra pessoa ou de outro dia)"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Wrong account or product"
+msgstr "Conta ou produto errado"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Wrong item matched"
+msgstr "Título errado"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Wrong partner"
+msgstr "Parceiro errado"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"You can %(verbo)s only what you did yourself today. On this line "
+"%(autoria)s: ask a Manager."
+msgstr ""
+"Você só pode %(verbo)s o que você mesmo fez hoje. Nesta linha, %(autoria)s: "
+"peça ao Gestor."
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/barra_lote.xml:0
+msgid "automatically"
+msgstr "automaticamente"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "correct"
+msgstr "corrigir"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "it was reconciled outside the Reconcile screen, with no history here"
+msgstr "a conciliação foi feita fora da tela Conciliar, sem histórico aqui"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/aba_lancar.xml:0
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "missing"
+msgstr "falta"
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+msgid "on"
+msgstr "em"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/simulacao.py:0
+msgid "partner"
+msgstr "parceiro"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/simulacao.py:0
+msgid "product"
+msgstr "produto"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "the automatic reconciliation did it on %(when)s"
+msgstr "a conciliação automática fez em %(when)s"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "the entry has taxes"
+msgstr "o lançamento tem impostos"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "the entry was not booked by this screen"
+msgstr "o lançamento não foi feito por esta tela"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "the journal is secured by hash"
+msgstr "o diário é protegido por hash"
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/aplicador.py:0
+msgid "undo"
+msgstr "desfazer"

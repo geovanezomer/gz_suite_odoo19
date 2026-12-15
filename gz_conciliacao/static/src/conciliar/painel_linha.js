@@ -5,6 +5,7 @@ import { AbaCasar } from "./aba_casar";
 import { AbaLancar } from "./aba_lancar";
 import { AbaTransferir } from "./aba_transferir";
 import { BarraSoma } from "./barra_soma";
+import { PainelFeita } from "./painel_feita";
 import { NIVEIS } from "./conciliar_model";
 import { useFocoCampo } from "./foco_campo";
 import { dataCurta, dataLonga, dinheiro, dinheiroComSinal } from "./formatos";
@@ -15,7 +16,7 @@ import { dataCurta, dataLonga, dinheiro, dinheiroComSinal } from "./formatos";
  */
 export class PainelLinha extends Component {
     static template = "gz_conciliacao.PainelLinha";
-    static components = { AbaCasar, AbaLancar, AbaTransferir, BarraSoma };
+    static components = { AbaCasar, AbaLancar, AbaTransferir, BarraSoma, PainelFeita };
     static props = {
         model: Object,
         telaCheia: { type: Boolean, optional: true },
@@ -166,7 +167,13 @@ export class PainelLinha extends Component {
             return _t("Mark as reviewed");
         }
         if (this.modo === "feita") {
-            return this.linha?.acao_principal?.rotulo || _t("Undo");
+            if (m.feita.modo === "corrigir") {
+                return _t("Save the correction");
+            }
+            if (m.feita.modo === "desfazer") {
+                return _t("Confirm the undo");
+            }
+            return _t("Undo");
         }
         if (p.origem === "sugestao" && this.linha?.acao_principal?.rotulo) {
             return this.linha.acao_principal.rotulo;
@@ -201,6 +208,11 @@ export class PainelLinha extends Component {
 
     get motivoRevisar() {
         return this.linha?.motivo_revisar || "";
+    }
+
+    /** CONC12: the Done panel opens the entry through the same callback. */
+    abrirMove(moveId) {
+        this.props.onAbrirLancamento?.(moveId);
     }
 
     abrirLancamento() {

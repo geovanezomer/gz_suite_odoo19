@@ -103,6 +103,30 @@
                     <i class="fa fa-search me-1" aria-hidden="true"/>Find a payable/receivable (F)
                 </button>
             </div>
+            <!-- CONC12: what will be booked, as the server would write it (gzc.api.simular) -->
+            <div t-if="previa" class="o_gzc_previa_lancar">
+                <div class="small fw-medium mb-1">What will be booked</div>
+                <table class="table table-sm small mb-1 o_gzc_previa_tabela">
+                    <thead>
+                        <tr><th>Account</th><th>Product</th><th>Partner</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="previa.linhas_lancamento" t-as="l" t-key="l_index">
+                            <td t-esc="l.conta"/>
+                            <td><t t-if="l.produto" t-esc="l.produto"/><span t-elif="l.natureza" class="o_gzc_texto_aviso">missing</span></td>
+                            <td><t t-if="l.parceiro" t-esc="l.parceiro"/><span t-elif="l.natureza" class="o_gzc_texto_aviso">missing</span></td>
+                            <td class="text-end o_gzc_num"><t t-if="l.debito" t-esc="fmt(l.debito)"/></td>
+                            <td class="text-end o_gzc_num"><t t-if="l.credito" t-esc="fmt(l.credito)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <ul t-if="previa.avisos and previa.avisos.length" class="small o_gzc_texto_aviso mb-0 ps-3">
+                    <li t-foreach="previa.avisos" t-as="a" t-key="a_index" t-esc="a"/>
+                </ul>
+                <ul t-if="previa.bloqueios and previa.bloqueios.length" class="small text-danger mb-0 ps-3">
+                    <li t-foreach="previa.bloqueios" t-as="b" t-key="b_index" t-esc="b"/>
+                </ul>
+            </div>
         </div>
     </t>
 

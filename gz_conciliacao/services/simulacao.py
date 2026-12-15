@@ -15,6 +15,7 @@ from odoo.exceptions import UserError
 
 from ..motor import diferenca as motor_diferenca
 from . import aplicador
+from . import contas as svc_contas
 from .snapshot import centavos
 from .apresentacao import rotulo_conta
 
@@ -169,7 +170,7 @@ def simular(env, st_line, decisao):
                     ap._planejar_transferencia(alvos, par)
                 else:
                     ap._planejar_intercompany()
-                plano = [(p['linha'], p['specs']) for p in ap.planos]
+                plano = [(p['linha'], p['specs'], p['parceiro_liquidez']) for p in ap.planos]
                 avisos.extend(ap.revisar)
             except UserError as erro:  # AccessError and LockError are UserErrors too
                 bloqueios.append(str(erro.args[0] if erro.args else erro))
@@ -177,18 +178,38 @@ def simular(env, st_line, decisao):
     except _Desfazer:
         pass
 
-    for linha, specs in plano:
+    # CONC12: "What will be booked" — every line with account, product and partner, as the
+    # applier would write them (the common case already filled: product from the account, the
+    # bank as partner of fees/IOF/interest). A nature line still without product or partner is
+    # flagged ``falta``: it will go to the Complete queue.
+    tecnicas = None
+    for linha, specs, parceiro_liq in plano:
         liquidez = linha.journal_id.default_account_id
         valor = linha.amount
-        linhas.append({'conta': rotulo_conta(liquidez), 'parceiro': linha.partner_id.name or '',
-                       'debito': max(valor, 0.0), 'credito': max(-valor, 0.0),
-                       'rotulo': linha.payment_ref or ''})
+        parceiro_banco = parceiro_liq or linha.partner_id
+        linhas.append({'conta': rotulo_conta(liquidez), 'parceiro': parceiro_banco.name or '',
+                       'produto': '', 'debito': max(valor, 0.0), 'credito': max(-valor, 0.0),
+                       'rotulo': linha.payment_ref or '', 'natureza': False, 'falta': []})
+        if tecnicas is None:
+            tecnicas = svc_contas.contas_tecnicas(env, company)
         for spec in specs:
             balance = spec['balance']
+            natureza = spec['conta'] not in tecnicas \
+                and spec['conta'].account_type not in svc_contas.TIPOS_PASSAGEM
+            falta = [campo for campo, valor in (('produto', spec['produto']),
+                                                ('parceiro', spec['parceiro'])) if not valor] \
+                if natureza else []
             linhas.append({'conta': rotulo_conta(spec['conta']),
                            'parceiro': spec['parceiro'].name or '',
+                           'produto': spec['produto'].display_name or '',
                            'debito': max(balance, 0.0), 'credito': max(-balance, 0.0),
-                           'rotulo': spec['nome'] or ''})
+                           'rotulo': spec['nome'] or '', 'natureza': natureza, 'falta': falta})
+            if falta:
+                avisos.append(env._(
+                    "%(conta)s will be booked without %(falta)s: the line goes to the Complete "
+                    "tab.", conta=rotulo_conta(spec['conta']),
+                    falta=' / '.join(env._("product") if f == 'produto' else env._("partner")
+                                     for f in falta)))
     return {
         'ok': not bloqueios,
         'linhas_lancamento': linhas,

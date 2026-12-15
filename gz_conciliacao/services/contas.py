@@ -57,3 +57,74 @@ def conta_do_produto(produto, company, saida):
     return (tmpl['property_account_%s_id' % tipo]
             or tmpl._get_category_account('property_account_%s_categ_id' % tipo)
             or produto.env['account.account'])
+
+
+def produto_da_conta(conta, company, saida):
+    """The ONE product whose account (:func:`conta_do_produto`) is ``conta`` in ``company``.
+
+    CONC12 (golden rule 2, "the product comes from the account"): the reverse of
+    :func:`conta_do_produto`, over the same source — the product's own account, else its
+    category's. Only a single, active, company-compatible product counts: with none or several
+    candidates nothing is guessed (the line goes to the "Complete" queue).
+    """
+    Produto = conta.env['product.product']
+    if not conta:
+        return Produto
+    tipo = 'expense' if saida else 'income'
+    campo, campo_categ = 'property_account_%s_id' % tipo, 'property_account_%s_categ_id' % tipo
+    Produto = Produto.with_company(company)
+    empresa = ['|', ('company_id', '=', False), ('company_id', '=', company.id)]
+    proprios = Produto.search(empresa + [(campo, '=', conta.id)], limit=2)
+    da_categoria = Produto.search(empresa + [(campo, '=', False),
+                                             ('categ_id.%s' % campo_categ, '=', conta.id)],
+                                  limit=2)
+    candidatos = (proprios | da_categoria).filtered(
+        lambda p: conta_do_produto(p, company, saida) == conta)
+    return candidatos if len(candidatos) == 1 else Produto.browse()
+
+
+#: Account types that are never a "nature" line: the bank itself and the open-item accounts
+#: (bills, invoices, advances) — passage legs, which carry no product (golden rule 2).
+TIPOS_PASSAGEM = ('asset_cash', 'liability_credit_card', 'asset_receivable', 'liability_payable')
+
+
+def linhas_natureza(move, tecnicas=None):
+    """Counterpart lines of a bank entry that say WHAT the money was (golden rules 2 and 4).
+
+    Everything but the passage legs: liquidity, suspense, receivable/payable (titles and
+    advances), technical accounts (internal transfer, outstanding, intercompany current
+    accounts) and lines reconciled with another document. These lines must carry the
+    catalogue product and the partner.
+    """
+    company = move.company_id
+    if tecnicas is None:
+        tecnicas = contas_tecnicas(move.env, company)
+    journal = move.journal_id
+    excluidas = tecnicas | journal.default_account_id | journal.suspense_account_id
+    return move.line_ids.filtered(
+        lambda l: l.display_type not in ('line_section', 'line_note')
+        and l.account_id not in excluidas
+        and l.account_id.account_type not in TIPOS_PASSAGEM
+        and not l.reconciled and not l.matched_debit_ids and not l.matched_credit_ids)
+
+
+def dominio_natureza_incompleta(env, company):
+    """Domain on ``account.move.line``: nature lines of reconciled bank entries of ``company``
+    without product or without partner (the "Complete" queue, CONC12)."""
+    tecnicas = contas_tecnicas(env, company)
+    journals = env['account.journal'].with_context(active_test=False).search(
+        [('company_id', '=', company.id), ('type', 'in', ('bank', 'cash', 'credit'))])
+    excluidas = tecnicas | journals.default_account_id | journals.suspense_account_id
+    return [
+        ('company_id', '=', company.id),
+        ('parent_state', '=', 'posted'),
+        ('statement_line_id', '!=', False),
+        ('statement_line_id.is_reconciled', '=', True),
+        ('display_type', 'not in', ('line_section', 'line_note')),
+        ('account_id', 'not in', excluidas.ids),
+        ('account_id.account_type', 'not in', TIPOS_PASSAGEM),
+        ('reconciled', '=', False),
+        ('matched_debit_ids', '=', False),
+        ('matched_credit_ids', '=', False),
+        '|', ('product_id', '=', False), ('partner_id', '=', False),
+    ]
