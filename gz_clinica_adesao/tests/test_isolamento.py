@@ -27,6 +27,7 @@ from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servi
 from odoo.addons.gz_clinica.tests.test_isolamento_acesso import (
     LIDOS_POR_TODO_INTERNO, modelos_do_gz_clinica)
 from .test_conferencia import _Cenario, _cpf
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 PDF = b"%PDF-1.4\n% termo de adesao AC5\n%%EOF\n"
 
@@ -39,7 +40,8 @@ class _CenarioIsolamento(_Cenario):
         cls.pedido_a = cls._pedido(cls.titular_a, cls.vinc_a, cls.emp_a, ["Ana Isolamento Lima"])
         cls.pedido_b = cls._pedido(cls.titular_b, cls.vinc_b, cls.emp_b, ["Beto Isolamento Lima"])
         cls.estranho = cls.env["res.partner"].create({
-            "name": "Paciente Sem Pedido AC5", "is_paciente": True, "vat": _cpf("712345551")})
+            "name": "Paciente Sem Pedido AC5", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712345551")})
 
     @classmethod
     def _termo_adesao(cls, vinculo, empresa):
@@ -88,9 +90,11 @@ class TestIsolamentoConferencia(GzClinicaTestCase, _CenarioIsolamento):
             "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0})
         Vinculo = self.env["gz.clinica.paciente.convenio"]
         pessoas = self.env["res.partner"].create([
-            {"name": "Com Pedido Geral AC5", "is_paciente": True, "vat": _cpf("712345552"),
+            {"name": "Com Pedido Geral AC5", "is_paciente": True,
+             "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712345552"),
              "phone": "+55 48 99903-0003"},
-            {"name": "Sem Pedido Geral AC5", "is_paciente": True, "vat": _cpf("712345553")}])
+            {"name": "Sem Pedido Geral AC5", "is_paciente": True,
+             "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712345553")}])
         com_pedido, sem_pedido = (Vinculo.create({
             "paciente_id": p.id, "convenio_id": geral.id, "numero_identificacao": "UC-GERAL-%d" % p.id,
             "data_adesao": hoje}) for p in pessoas)

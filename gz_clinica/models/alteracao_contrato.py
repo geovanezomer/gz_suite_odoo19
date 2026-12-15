@@ -72,8 +72,9 @@ ROTULO_ENTRA = "Entra no contrato"
 TEXTO_OUTRA_PESSOA = ("Mudou o %(c)s de %(n)s: parece OUTRA pessoa. Para trocar, use \"Pôr "
                       "outra pessoa no lugar\" (sai %(n)s, entra a nova). Se é a mesma pessoa com o cadastro "
                       "errado, fale com o gestor.")
-TEXTO_EXCLUSAO_GESTOR = ("%(n)s não sai pela Gestão de Contratos: %(m)s. Procure o gestor da "
-                         "unidade.")
+#: Q60 (correção 1 da obra 0512): o texto ÚNICO da saída barrada (multa ou permanência do próprio
+#: vínculo), em TODOS os canais — `_gz_recusa_saida` / `_gz_exigir_saida_livre`.
+TEXTO_EXCLUSAO_GESTOR = ("%(n)s não sai agora: %(m)s. Procure o gestor da unidade.")
 TEXTO_MUDOU_CONTRATO = ("O contrato mudou desde que você abriu esta página (outra pessoa editou ou "
                         "o cadastro foi atualizado). Abra de novo e confira.")
 TEXTO_DEPENDENTE_FORA = ("O contrato mudou nesta página (um dependente saiu ou não é desta "
@@ -139,6 +140,26 @@ class VinculoAlteracao(models.Model):
             return _("a permanência mínima dele vai até %s") % vinculo.gz_permanencia_ate.strftime(
                 "%d/%m/%Y")
         return ""
+
+    @api.private
+    def _gz_recusa_saida(self):
+        """Q60 (correção 1 da obra 0512): a RECUSA da saída deste dependente, com o texto único
+        (`TEXTO_EXCLUSAO_GESTOR`), ou "" quando pode sair. A regra é `_gz_bloqueio_exclusao`; todo
+        canal (backend, balcão, portal, termo, saída pelo próprio, virar titular, mudar de titular)
+        usa esta frase."""
+        self.ensure_one()
+        motivo = self._gz_bloqueio_exclusao()
+        if not motivo:
+            return ""
+        return TEXTO_EXCLUSAO_GESTOR % {
+            "n": _primeiro(self.sudo().paciente_id.name) or _("Este dependente"), "m": motivo}
+
+    @api.private
+    def _gz_exigir_saida_livre(self):
+        """Q60: `UserError` com a recusa única quando a saída deste dependente está barrada."""
+        recusa = self._gz_recusa_saida()
+        if recusa:
+            raise UserError(recusa)
 
     # ══ a versão (o contrato que a prévia viu) ════════════════════════════════════════════════
     @api.private
@@ -257,7 +278,8 @@ class VinculoAlteracao(models.Model):
     def _gz_previa_alteracao(self, mudancas):
         """O que vai acontecer, sem gravar nada. Devolve::
 
-            {"erro": "" ou a frase, "avisos": [...], "termos": [...] (`_gz_termos_dos_atos`),
+            {"erro": "" ou a frase, "avisos": [...], "desfazer_saida": [...] (as frases do
+             "Desfazer a saída", Q50 — chave própria, RA-10), "termos": [...] (`_gz_termos_dos_atos`),
              "resumo": [{"quem": "titular"|vid|"novo", "campo", "rotulo", "antes", "depois"}],
              "frases": [...], "mensalidade_antes", "mensalidade_depois" (texto),
              "mensalidade_muda": bool, "limite": {gz_previa_entrada}, "multa": float,
@@ -265,7 +287,8 @@ class VinculoAlteracao(models.Model):
              "atos": [...], "bloqueios": [...], "sem_termo": [...], "precisa_assinar": bool,
              "custo": {"mensalidade_antes", "mensalidade_depois", "taxa_inclusao", "multa"}}"""
         self.ensure_one()
-        vazio = {"erro": "", "avisos": [], "termos": [], "resumo": [], "frases": [],
+        vazio = {"erro": "", "avisos": [], "desfazer_saida": [], "termos": [], "resumo": [],
+                 "frases": [],
                  "mensalidade_antes": "", "mensalidade_depois": "", "mensalidade_muda": False,
                  "limite": {}, "multa": 0.0, "versao": "", "plano": {}, "atos": [],
                  "bloqueios": [], "sem_termo": [], "precisa_assinar": False, "custo": {}}
@@ -358,10 +381,7 @@ class VinculoAlteracao(models.Model):
                 if not motivo:
                     raise UserError(_("Escolha por que %s sai do contrato.")
                                     % (_primeiro(pessoa.name) or _("o dependente")))
-                bloqueio = dep._gz_bloqueio_exclusao()
-                if bloqueio:
-                    raise UserError(TEXTO_EXCLUSAO_GESTOR % {
-                        "n": _primeiro(pessoa.name) or _("Este dependente"), "m": bloqueio})
+                dep._gz_exigir_saida_livre()
                 excluir[chave] = motivo
                 saida.append({"quem": dep.id, "campo": "sair", "rotulo": ROTULO_SAI,
                               "antes": "No contrato", "depois": motivo})
@@ -433,10 +453,14 @@ class VinculoAlteracao(models.Model):
         atos = classificado["atos"]
 
         # ── o limite do plano (dependentes, trocas, quarentena: a conta da aprovação) ──
+        pessoas = vinculo._gz_pessoas_com_cadastro(incluir)
+        # Q50 (correção 1 da obra 0512, REV-2): quem volta e saiu por engano tem o "Desfazer a
+        # saída" do gestor — a frase do núcleo, ANTES da recusa (como no "Incluir de novo")
+        dicas = vinculo._gz_frases_desfazer_saida(pessoas)
         limite = vinculo.gz_previa_entrada(saem=len(excluir), entram=len(incluir),
-                                           pessoas=vinculo._gz_pessoas_com_cadastro(incluir))
+                                           pessoas=pessoas)
         if limite["erro"]:
-            raise UserError(limite["erro"])
+            raise UserError("\n\n".join(dicas + [limite["erro"]]))
 
         # ── o plano (o que gera os termos) ──
         sem_termo_chaves = {(ato["quem"], campo) for ato in atos if not ato["assina"]
@@ -463,7 +487,8 @@ class VinculoAlteracao(models.Model):
         nomes_saem = _curtos([por_id[c].paciente_id.name for c in excluir])
         nomes_entram = _curtos([str(p.get("nome") or "") for p in incluir])
         return {
-            "avisos": [], "termos": vinculo._gz_termos_dos_atos(atos),
+            "avisos": dicas, "desfazer_saida": list(dicas),
+            "termos": vinculo._gz_termos_dos_atos(atos),
             "resumo": resumo + saida + entrada_resumo,
             "frases": vinculo._gz_alteracao_frases(plano, limite, nomes_saem, nomes_entram,
                                                    mensal_antes, mensal_depois),
@@ -569,7 +594,7 @@ class VinculoAlteracao(models.Model):
             frases.append(_("Os dependentes saem junto: %s.") % ", ".join(
                 _curtos(s2["dependentes"])))
         atos = classificar({"ativo": True}, {"cancelar": cancelar})["atos"]
-        return {"avisos": [], "termos": vinculo._gz_termos_dos_atos(atos),
+        return {"avisos": [], "desfazer_saida": [], "termos": vinculo._gz_termos_dos_atos(atos),
                 "resumo": [{"quem": "titular", "campo": "contrato", "rotulo": _("Contrato"),
                             "antes": _("Ativo"), "depois": _("Cancelado")}],
                 "frases": frases, "mensalidade_antes": _moeda(antes),

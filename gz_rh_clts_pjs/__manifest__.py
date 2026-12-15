@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ RH — CLTs e PJs",
-    "version": "19.0.36.12.0",
+    "version": "19.0.36.14.0",
     "category": "Human Resources",
     "summary": "Ponto, repasse PJ, ASO, férias, vacinas, ocorrências e dashboard",
     "description": """
@@ -33,6 +33,7 @@ RH brasileiro para clínica de porte médio — ciclo laboral completo.
         "data/gz_ponto_cron.xml",
         "data/gz_rh_alerta_eventos.xml",
         "data/gz_folha_sequence.xml",
+        "views/gz_pj_valor_views.xml",
         "views/gz_repasse_views.xml",
         "wizards/gz_rh_relatorio_views.xml",
         "wizards/gz_ponto_config_views.xml",

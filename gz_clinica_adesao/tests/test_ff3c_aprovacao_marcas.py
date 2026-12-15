@@ -19,6 +19,8 @@ from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servi
 
 from ..models.adesao import so_digitos
 from .test_conferencia import PNG, _Cenario, _cpf
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 #: as marcas de fluxo (e as do núcleo), forjadas pela secretária junto com o "Aprovar"
 FORJADAS = ({"gz_transferencia": True}, {"gz_cancelamento_registrado": True},
@@ -51,6 +53,7 @@ class TestFF3cAprovacaoComMarcasForjadas(GzClinicaTestCase, _Cenario):
         n = self._numero()
         titular = self.env["res.partner"].create({
             "name": "Marina FF3c %02d Lima" % n, "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO,
             "vat": _cpf("7199%05d" % n), "phone": "+55 48 9%04d-%04d" % (8800 + n, n)})
         vinculo = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": titular.id, "convenio_id": self.coop_a.id,
@@ -90,6 +93,8 @@ class TestFF3cAprovacaoComMarcasForjadas(GzClinicaTestCase, _Cenario):
                     gz_adesao_cadastro_pendente=marca_do_servidor()).create({
                     "name": "Carlos FF3c %02d Dias" % n, "is_paciente": False,
                     "gz_cadastro_pendente": True, "vat": cpf,
+                    # obra 0512 (Q47): só adulto vira titular (o pedido do site exige 18 anos)
+                    "data_nascimento": NASCIMENTO_ADULTO,
                     "phone": "+55 48 9%04d-%04d" % (7700 + n, n)})
                 # O pré-cadastro como o sistema o deixa: inativo, aguardando a aprovação.
                 vinculo = self.env["gz.clinica.paciente.convenio"].sudo().create({
@@ -102,8 +107,10 @@ class TestFF3cAprovacaoComMarcasForjadas(GzClinicaTestCase, _Cenario):
                     "titular_criado": True, "convenio_id": self.coop_a.id,
                     "company_id": self.emp_a.id, "cpf": so_digitos(cpf),
                     "celular": so_digitos(novo.phone)[-11:], "t_nome": novo.name,
+                    "t_nascimento": NASCIMENTO_ADULTO,
                     "foto_conta": PNG, "foto_documento": PNG, "foto_selfie": PNG,
                     "estado": "pendente", "enviada_em": fields.Datetime.now()})
+                simular_termo_assinado(cadastro)   # Q59: aprova com o termo assinado
                 cadastro.with_user(self.sec_a).with_context(**contexto).action_aprovar()
                 self.assertEqual(cadastro.estado, "concluida")
                 self.assertTrue(novo.is_paciente)

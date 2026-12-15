@@ -29,6 +29,7 @@ from .test_r1_tours import UTIL
 from .test_r2_tours import _TelasR2
 from . import test_r3_tours as r3t
 from .test_r4_tours import _TelasR4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 RELATORIO = AREA + "/relatorio?periodo=30"
 
@@ -296,7 +297,8 @@ class _Telas2610nR2(_TelasR2):
         self.browser_js(AREA + "/contrato/novo", CEP, login=recep.login, timeout=120)
         # obra 0811 · REL: a pergunta é do arquivo baixado — o período precisa de uma linha
         coop, titular = d1["coop"], d1["titular"]
-        pessoa = self.env["res.partner"].create({"name": "Iara Inclusão Lima", "is_paciente": True})
+        pessoa = self.env["res.partner"].create({"name": "Iara Inclusão Lima", "is_paciente": True,
+                                                 "data_nascimento": NASCIMENTO_ADULTO})
         vinculo = self.env["gz.clinica.paciente.convenio"].with_context(gz_transferencia=MARCA).create({
             "paciente_id": pessoa.id, "convenio_id": coop.id, "tipo_titularidade": "dependente",
             "titular_id": titular.id, "numero_identificacao": "2610n-D"})

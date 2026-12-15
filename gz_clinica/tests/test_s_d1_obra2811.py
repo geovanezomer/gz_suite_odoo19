@@ -141,7 +141,7 @@ class TestSd1TaxasZero(GzClinicaTestCase):
         self.assertIn("Para voltar depois: inclusão sem taxa, conta como substituição.",
                       saida.texto)
         self.assertNotIn("com sem taxa", saida.texto)
-        saida.action_sim()
+        dep.with_user(self.recepcao).with_context(gz_motivo="teste").write({"ativo": False})  # Q57: a saída (o efeito do termo)
         volta = self._janela(dep.with_user(self.recepcao).action_gz_incluir_de_novo())
         self.assertFalse(volta.erro)
         self.assertIn("Inclusão sem taxa.", volta.texto)
@@ -244,9 +244,11 @@ class TestSd1ChavesDormentes(GzClinicaTestCase):
         from ..models.chaves_dormentes import CHAVES_DORMENTES
         from ..models.identidade_associado import PARAM_EXIGE_TERMO
         self.assertIn(PARAM_EXIGE_TERMO, CHAVES_DORMENTES)
-        self.assertIn("res.company.gz_saida_dependente_pelo_proprio", CHAVES_DORMENTES)
-        unidade = self.env["res.company"].create({"name": "Unidade s_d1 dormente"})
-        self.assertFalse(unidade.gz_saida_dependente_pelo_proprio)
+        # Obra 0512 (Q49): a D4a foi DECIDIDA (o ramo saiu) — não volta à lista nem ao modelo
+        self.assertNotIn("res.company.gz_saida_dependente_pelo_proprio", CHAVES_DORMENTES)
+        self.assertNotIn("gz_saida_dependente_pelo_proprio", self.env["res.company"]._fields)
+        self.assertNotIn("gz_saida_dependente_pelo_proprio",
+                         self.env["res.config.settings"]._fields)
         self.assertFalse(self.env["res.config.settings"]._fields["gz_identidade_exige_termo"]
                          .default)
         for chave, (onde, _o_que, _prazo) in CHAVES_DORMENTES.items():

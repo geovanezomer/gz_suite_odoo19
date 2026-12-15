@@ -96,7 +96,8 @@ class TestFiliacaoNoVinculo(GzClinicaTestCase):
         self.assertRegex(str(erro.exception),
                          RECUSA % ("Fábio Direto Souza", "nome da mãe e nome do pai"))
         self.assertFalse(self._vinculos_de(fabio))
-        # Importação (a planilha passa pelo mesmo `create`): a linha volta com a mensagem.
+        # Importação: desde a correção 2 da obra 0512 (Q63, D3) a planilha de família é recusada
+        # antes de qualquer gravação — a linha volta com a mensagem da importação proibida.
         fabio.gz_nome_mae = MAE                         # só a mãe
         resultado = Vinculo.with_context(import_file=True).load(
             ["paciente_id/.id", "convenio_id/.id", "tipo_titularidade", "titular_id/.id",
@@ -105,8 +106,8 @@ class TestFiliacaoNoVinculo(GzClinicaTestCase):
               "CART-FF2"]])
         self.assertFalse(resultado["ids"])
         mensagens = " ".join(m["message"] for m in resultado["messages"])
-        self.assertRegex(mensagens, RECUSA % ("Fábio Direto Souza", "nome do pai"))
-        self.assertNotIn(MAE, mensagens, "a recusa diz o que falta, nunca o valor")
+        self.assertIn("não se importam por planilha", mensagens)
+        self.assertNotIn(MAE, mensagens, "a recusa nunca traz o valor")
         self.assertFalse(self._vinculos_de(fabio))
 
     def test_padrao_do_proprio_usuario_nao_contorna(self):

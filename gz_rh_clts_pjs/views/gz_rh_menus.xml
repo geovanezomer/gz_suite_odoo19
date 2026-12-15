@@ -225,6 +225,13 @@
               action="action_gz_repasse"
               sequence="30"/>
 
+    <menuitem id="menu_gz_pj_valor"
+              name="Valores por unidade (PJ)"
+              parent="menu_gz_divisor_fechamentos"
+              action="action_gz_pj_valor"
+              groups="hr.group_hr_user"
+              sequence="35"/>
+
     <menuitem id="menu_gz_repasse_checklist"
               name="Fechamento mês PJs"
               parent="menu_gz_divisor_fechamentos"

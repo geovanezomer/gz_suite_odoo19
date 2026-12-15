@@ -67,6 +67,25 @@
         </xpath>
     </template>
 
+    <!-- Q65 (correção 2 da obra 0512): o dependente que assina a própria saída sem CPF no cadastro
+         — o termo leva o CPF de quem assina; a janela pede o CPF e a foto do documento (a regra do
+         "Completar CPF", `_gz_gravar_cpf`) antes de gerar o termo -->
+    <template id="saida_do_proprio_cpf" name="Gestão de Contratos — CPF de quem assina a própria saída">
+        <t t-if="j.get('pede_cpf')">
+            <p class="gz-dica" data-gz-pede-cpf="1">O cadastro de <t t-out="j['primeiro']"/> está sem CPF, e o termo leva o CPF de quem assina. Digite o CPF e tire a foto do documento.</p>
+            <div class="gz-grade">
+                <div>
+                    <label for="gz-saida-cpf">CPF de <t t-out="j['primeiro']"/></label>
+                    <input id="gz-saida-cpf" name="cpf" class="gz-campo" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" required="required" t-att-value="cpf"/>
+                </div>
+                <div>
+                    <label for="gz-saida-cpf-foto">Foto do documento com o CPF</label>
+                    <input id="gz-saida-cpf-foto" name="foto" type="file" accept="image/*,application/pdf" capture="environment" class="gz-campo" required="required"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
     <!-- Virar titular (O2C, D4): "O que vai acontecer" e o termo de saída que o titular assina -->
     <template id="familia_virar_titular" name="Gestão de Contratos — Virar titular">
         <t t-call="gz_portal_recepcao.layout">
@@ -80,23 +99,49 @@
                         <t t-foreach="j['o_que_acontece']" t-as="frase"><t t-out="frase"/><t t-if="not frase_last"> · </t></t>
                     </div>
                     <div t-if="j['recusa']" class="gz-erro" role="alert" t-out="j['recusa']"/>
-                    <t t-elif="j['pelo_proprio']">
-                        <p class="gz-dica">Nesta unidade a saída para virar titular é assinada pelo próprio <t t-out="j['primeiro']"/> e concluída pelo gestor. Faça o Contrato novo dele e registre para o gestor.</p>
-                        <div class="gz-dialogo-botoes">
-                            <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Não</a>
-                            <a class="gz-btn" t-att-href="j['gestor_url']">Registrar para o gestor</a>
-                        </div>
-                    </t>
                     <t t-else="">
                         <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
-                        <form method="post" t-att-action="acao">
+                        <form method="post" enctype="multipart/form-data" t-att-action="acao">
                             <input type="hidden" name="csrf_token" t-att-value="csrf"/>
                             <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <t t-call="gz_portal_recepcao.saida_do_proprio_cpf"/>
                             <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Conferi a conta de luz: está no nome de <t t-out="j['primeiro']"/>.</label>
                             <p class="gz-dica">A conta no nome de outra pessoa não serve: peça outra conta, ou <t t-out="j['primeiro']"/> continua como dependente.</p>
                             <div class="gz-dialogo-botoes">
                                 <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Não</a>
                                 <button type="submit" class="gz-btn" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'imprimir'"/></t>Sim, gerar o termo de saída para imprimir</button>
+                            </div>
+                        </form>
+                    </t>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- Sair do convênio (assinado por ele) (Q49, obra 0512): "O que vai acontecer" e o termo de saída
+         que o PRÓPRIO dependente adulto assina, no papel -->
+    <template id="familia_sair_proprio" name="Gestão de Contratos — Sair do convênio (assinado por ele)">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-familia">
+                <a class="gz-voltar" t-att-href="voltar">← Voltar</a>
+                <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-sair-proprio-tit">
+                    <h1 id="gz-sair-proprio-tit" class="gz-h2">Sair do convênio (assinado por ele)</h1>
+                    <p class="gz-sub"><t t-out="j['nome']"/> · hoje dependente de <t t-out="j['titular']"/></p>
+                    <div class="gz-aviso gz-aviso-info" role="note">
+                        <span class="gz-forte">O que vai acontecer: </span>
+                        <t t-foreach="j['o_que_acontece']" t-as="frase"><t t-out="frase"/><t t-if="not frase_last"> · </t></t>
+                    </div>
+                    <div t-if="j['recusa']" class="gz-erro" role="alert" data-gz-recusa="1" t-out="j['recusa']"/>
+                    <t t-else="">
+                        <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                        <form method="post" enctype="multipart/form-data" t-att-action="acao">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <t t-call="gz_portal_recepcao.saida_do_proprio_cpf"/>
+                            <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Conferi o documento com foto de <t t-out="j['primeiro']"/>, que está aqui e pede a própria saída.</label>
+                            <div class="gz-dialogo-botoes">
+                                <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Não</a>
+                                <button type="submit" class="gz-btn" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'imprimir'"/></t>Sim, gerar o termo para <t t-out="j['primeiro']"/> assinar</button>
                             </div>
                         </form>
                     </t>

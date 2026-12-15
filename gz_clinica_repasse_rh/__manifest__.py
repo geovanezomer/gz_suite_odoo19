@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Repasse no RH",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Healthcare",
     "summary": "Leva a produção da clínica para o repasse do RH, como "
                "acréscimo \"Produção da clínica\" na competência.",
@@ -23,6 +23,7 @@ Instala sozinho quando os dois lados estão instalados.
         "security/ir.model.access.csv",
         "views/gz_repasse_views.xml",
         "views/hr_employee_views.xml",
+        "views/gz_pj_valor_views.xml",
     ],
     "installable": True,
     "application": False,

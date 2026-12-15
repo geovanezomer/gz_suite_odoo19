@@ -27,12 +27,14 @@ from odoo.service.model import get_public_method
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tests.common import JsonRpcException
 
+from odoo.addons.gz_clinica.tests.comum import RelogioDaUnidade
+
 #: Chamados pela tela (`caixa.js`) e pelo botão do formulário: continuam públicos.
 DA_TELA = ("gz_tela", "gz_abrir", "gz_lancar", "gz_fechar", "gz_estornar", "action_contabilizar")
 
 
 @tagged("post_install", "-at_install", "gz_adesao_up", "gz_up_ac8")
-class TestCaixaRpc(HttpCase):
+class TestCaixaRpc(RelogioDaUnidade, HttpCase):
 
     @classmethod
     def setUpClass(cls):

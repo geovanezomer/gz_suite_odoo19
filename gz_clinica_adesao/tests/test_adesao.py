@@ -20,6 +20,8 @@ from odoo.tests.common import freeze_time
 
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, contato_de_teste
 from ..models.adesao import cpf_valido
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 ENVIO = "odoo.addons.whatsapp_mkt.models.wl_provider.send_text_safe"
 CPF_TITULAR = "529.982.247-25"
@@ -67,7 +69,8 @@ class _Base:
             "dependentes_max": dependentes_max, "trocas_max": 5,
             "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0})
         titular = env["res.partner"].create({
-            "name": "Marina Souza Lima" + sufixo, "is_paciente": True, "vat": cpf,
+            "name": "Marina Souza Lima" + sufixo, "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
             "phone": "+55 48 99988-7766"})
         vinculo = env["gz.clinica.paciente.convenio"].create({
             "paciente_id": titular.id, "convenio_id": coop.id,
@@ -155,6 +158,7 @@ class TestAdesao(GzClinicaTestCase, _Base):
 
     def test_cpf_ja_cadastrado_vai_para_conferencia(self):
         self.env["res.partner"].create({"name": "Pessoa Existente", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
         adesao = self._identificada()
         adesao._gz_incluir([self._pessoa("Pessoa Existente Nova", "11144477735"),
@@ -357,6 +361,7 @@ class TestAvisosAutoatendimento(GzClinicaTestCase, _Base):
         super().setUp()
         self.titular, self.vinculo = self._cenario(self.env)
         self.env["res.partner"].create({"name": "Já Cadastrado", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
         self.enviados = []
         trava = patch(ENVIO, side_effect=lambda env, fone, texto, source=None, **_kw:
@@ -448,6 +453,7 @@ class TestAvisosAutoatendimento(GzClinicaTestCase, _Base):
             "paciente_id": existente.id, "convenio_id": self.vinculo.convenio_id.id,
             "tipo_titularidade": "dependente", "titular_id": self.titular.id,
             "numero_identificacao": self.vinculo.numero_identificacao})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         adesao.action_aprovar()
         self.assertEqual(adesao.dependente_ids.situacao, "incluido")
         self.assertFalse(adesao.activity_ids)
@@ -552,7 +558,8 @@ class TestConvitePessoal(GzClinicaTestCase, _Base):
         r = self.titular.action_gz_enviar_link_inclusao()
         self.assertEqual(r["params"]["type"], "success")
         self.assertTrue(any("/adesao/k/" in t for f, t in self.enviados))
-        estranho = self.env["res.partner"].create({"name": "Sem Convênio", "is_paciente": True})
+        estranho = self.env["res.partner"].create({"name": "Sem Convênio", "is_paciente": True,
+                                                   "data_nascimento": NASCIMENTO_ADULTO})
         with self.assertRaises(UserError):
             estranho.action_gz_enviar_link_inclusao()
 
@@ -615,6 +622,7 @@ class TestAprovacaoHumana(GzClinicaTestCase, _Base):
                                  "foto": False} for n in nomes])
         # Simula o termo assinado (ou dispensado): a solicitação na conferência.
         adesao.sudo().write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         return adesao
 
     def test_aprovar_ativa_e_avisa_o_titular(self):
@@ -636,7 +644,8 @@ class TestAprovacaoHumana(GzClinicaTestCase, _Base):
         adesao = self._enviada(["Mel Souza Lima"])
         # Enquanto aguardava, a recepção pôs outros dois dependentes ativos.
         for nome in ("Ivo Souza Lima", "Gael Souza Lima"):
-            pessoa = self.env["res.partner"].create({"name": nome, "is_paciente": True})
+            pessoa = self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                                     "data_nascimento": NASCIMENTO_ADULTO})
             self.env["gz.clinica.paciente.convenio"].create({
                 "paciente_id": pessoa.id, "convenio_id": self.vinculo.convenio_id.id,
                 "tipo_titularidade": "dependente", "titular_id": self.titular.id,
@@ -664,6 +673,7 @@ class TestCasoMisto(GzClinicaTestCase, _Base):
         super().setUp()
         self.titular, self.vinculo = self._cenario(self.env)
         self.env["res.partner"].create({"name": "Já Cadastrada", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
         trava = patch(ENVIO, return_value={"status": "sent"})
         trava.start()

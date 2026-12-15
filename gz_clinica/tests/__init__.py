@@ -316,3 +316,11 @@ from . import test_s_a_obra2811
 from . import test_s_d1_obra2811          # obra 2811, frente D1 (segunda leva)
 # Obra 2811, frente E: o relógio, o modo do WhatsApp e o profissional da base dos testes.
 from . import test_s_e_base_testes
+# Obra 0512, frente NÚCLEO (05/12/2026): titular só adulto (Q47), a idade máxima do dependente sai,
+# a saída do dependente adulto a pedido próprio (Q49), a prévia do "Incluir de novo" aponta o
+# "Desfazer a saída" (Q50) e a guarda da regra do dependente.
+from . import test_obra0512_nucleo
+from . import test_0512_correcao1
+# Correção 2 da obra 0512 (reauditoria 0512a, Q63–Q65): trava da família (fase 1), desfazer com
+# uma regra só, "Resolvida" da remessa, prévia do falecimento.
+from . import test_0512_correcao2

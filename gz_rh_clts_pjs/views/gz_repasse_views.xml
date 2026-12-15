@@ -18,6 +18,13 @@
                             type="object" display="always"
                             string="Adicionar contratos PJ ativos"
                             class="btn-primary"/>
+                    <!-- Com prévia: mostra, por profissional e unidade, o
+                         que será criado e de onde vem cada valor (tabela
+                         por unidade ou padrão do cadastro). -->
+                    <button name="%(action_gz_repasse_gerar)d"
+                            type="action" display="always"
+                            string="Gerar com prévia"
+                            class="btn-secondary"/>
                     <button name="action_conferir" type="object"
                             string="Marcar como conferido"
                             class="btn-secondary"/>
@@ -68,6 +75,11 @@
                     <button name="action_voltar_rascunho" type="object"
                             string="Voltar ao rascunho" class="btn-secondary"
                             invisible="state == 'rascunho'"/>
+                    <button name="action_gz_atualizar_valores" type="object"
+                            string="Atualizar valores combinados"
+                            class="btn-secondary"
+                            invisible="state != 'rascunho' or not gz_valor_ids"
+                            help="Regrava turno, atendimento, mensal e os mensais à parte (direção técnica) com a tabela de valores desta unidade."/>
                     <button name="action_gz_aceitar_diferenca"
                             type="object" string="Aceitar diferença"
                             class="btn-secondary"
@@ -129,6 +141,8 @@
                                             <field name="tipo"/>
                                             <field name="descricao"
                                                    placeholder="Detalhe"/>
+                                            <field name="gz_valor_id"
+                                                   optional="hide"/>
                                             <field name="valor" sum="Total"/>
                                             <field name="currency_id"
                                                    column_invisible="1"/>
@@ -168,6 +182,29 @@
                                            class="text-primary fw-bold"/>
                                 </group>
                             </group>
+                        </page>
+
+                        <page string="Valores combinados" name="gz_valores"
+                              invisible="not gz_valor_ids">
+                            <p class="text-muted">
+                                Linhas de "Valores por unidade" que preencheram
+                                este repasse. Valor que pagou repasse apurado
+                                não muda: o reajuste cria outra linha.
+                            </p>
+                            <field name="gz_valor_ids" nolabel="1"
+                                   readonly="1">
+                                <list>
+                                    <field name="company_id"/>
+                                    <field name="tipo"/>
+                                    <field name="descricao"/>
+                                    <field name="forma"/>
+                                    <field name="valor"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                    <field name="vigencia_inicio"/>
+                                    <field name="vigencia_fim"/>
+                                </list>
+                            </field>
                         </page>
 
                         <page string="Nota Fiscal do Prestador" name="nota">

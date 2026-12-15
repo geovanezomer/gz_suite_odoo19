@@ -36,7 +36,7 @@ class TestRelatorios(TransactionCase):
             "is_convenio": True, "valor_mensalidade": 36.0,
         })
         cls.paciente = cls.env["res.partner"].create(
-            {"name": "Pac Relatório (teste)", "is_paciente": True})
+            {"name": "Pac Relatório (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cls.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": cls.paciente.id, "convenio_id": cls.convenio.id,
             "numero_identificacao": "REL1", "ativo": True,
@@ -180,12 +180,12 @@ class TestRelatorioAtendimentosFiltros(TransactionCase):
             "name": "Coop Filtros T10", "is_company": True,
             "is_convenio": True})
         cls.associado = cls.env["res.partner"].create(
-            {"name": "Associado Filtros T10", "is_paciente": True})
+            {"name": "Associado Filtros T10", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cls.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": cls.associado.id, "convenio_id": cls.convenio.id,
             "numero_identificacao": "T10F1", "ativo": True})
         cls.particular = cls.env["res.partner"].create(
-            {"name": "Particular Filtros T10", "is_paciente": True})
+            {"name": "Particular Filtros T10", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cls.prof = cls.env["hr.employee"].create(
             {"name": "Prof Filtros T10", "is_profissional_saude": True})
         cls.servico = cls.env["gz.clinica.tipo.consulta"].create(

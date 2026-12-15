@@ -20,6 +20,7 @@ try:
 except ImportError:  # o vermelho: a base (pr1) não tem o relatório
     qr_svg = None
 from .comum import AREA, CenarioRecepcao
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 
@@ -40,7 +41,8 @@ class TestR2Relatorio(CenarioRecepcao, HttpCase):
         estado = env["res.country.state"].search([("code", "=", "SC")], limit=1)
         # Contrato novo hoje: titular + 2 dependentes, com o termo assinado (QR)
         cls.rita = env["res.partner"].create({
-            "name": "Rita Relatório Souza", "is_paciente": True, "vat": _cpf("123456789"),
+            "name": "Rita Relatório Souza", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("123456789"),
             "phone": "+55 48 99770-1234", "city": "Forquilhinha", "state_id": estado.id})
         cls.vinc_rita = env["gz.clinica.paciente.convenio"].create({
             "paciente_id": cls.rita.id, "convenio_id": cls.coop1.id,
@@ -57,14 +59,16 @@ class TestR2Relatorio(CenarioRecepcao, HttpCase):
         # Adesão sem termo de adesão digital, com um termo de INCLUSÃO de outro dia no vínculo: a
         # linha "Contrato novo" não pode usar o comprovante da inclusão
         cls.otavio = env["res.partner"].create({
-            "name": "Otavio Relatório Bez", "is_paciente": True, "vat": _cpf("423456789")})
+            "name": "Otavio Relatório Bez", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("423456789")})
         cls.vinc_otavio = env["gz.clinica.paciente.convenio"].create({
             "paciente_id": cls.otavio.id, "convenio_id": cls.coop1.id,
             "numero_identificacao": "9988123-4", "data_adesao": fields.Date.today()})
         cls.termo_inclusao_otavio = cls._termo(cls.vinc_otavio, cls.u1,
                                                env["gz.clinica.paciente.convenio"])
         # FR5: a adesão só entra com dependente — o do Otavio entrou direto no Odoo, no mesmo dia
-        dep_otavio = env["res.partner"].create({"name": "Iris Balcão Bez", "is_paciente": True})
+        dep_otavio = env["res.partner"].create({"name": "Iris Balcão Bez", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
         vinc_dep_otavio = env["gz.clinica.paciente.convenio"].with_context(
             gz_transferencia=MARCA).create({
                 "paciente_id": dep_otavio.id, "convenio_id": cls.coop1.id,
@@ -77,7 +81,8 @@ class TestR2Relatorio(CenarioRecepcao, HttpCase):
         # Inclusão feita direto no Odoo há 10 dias (sem termo digital)
         cls.marina = cls.dados[cls.u1.id]["titular"]
         cls.vinc_marina = cls.dados[cls.u1.id]["vinculo"]
-        cls.dep_velho = env["res.partner"].create({"name": "Caio Balcão Lima", "is_paciente": True})
+        cls.dep_velho = env["res.partner"].create({"name": "Caio Balcão Lima", "is_paciente": True,
+                                                   "data_nascimento": NASCIMENTO_ADULTO})
         vinc_dep = Vinculo.with_context(gz_transferencia=MARCA).create({
             "paciente_id": cls.dep_velho.id, "convenio_id": cls.coop1.id,
             "tipo_titularidade": "dependente", "titular_id": cls.marina.id, "ativo": False,

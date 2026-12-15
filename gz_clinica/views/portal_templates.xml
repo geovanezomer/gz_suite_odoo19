@@ -355,13 +355,12 @@
                 Não encontramos um convênio ativo no seu nome como titular.
                 Fale com a recepção para incluir dependentes.
             </div>
+            <!-- Q58 (correção 1 da obra 0512): sem o fluxo do site instalado, a inclusão é na recepção -->
+            <div t-elif="request.params.get('erro') == 'recepcao'" class="alert alert-warning">
+                Para incluir dependentes, procure a recepção da sua unidade.
+            </div>
             <div t-elif="request.params.get('erro')" class="alert alert-danger">
                 <t t-esc="request.params.get('erro')"/>
-            </div>
-
-            <div t-if="request.params.get('ok')" class="alert alert-success">
-                Dependente cadastrado. A recepção confirma e os pontos
-                entram no seu saldo.
             </div>
 
             <!-- C9 (O2E): tirar dependente é um PEDIDO. A pessoa só sai do convênio quando o
@@ -418,31 +417,25 @@
             </div>
 
             <div class="card">
-                <div class="card-header">Cadastrar dependente</div>
+                <div class="card-header">Incluir dependente</div>
                 <div class="card-body">
+                    <!-- Q58 (correção 1 da obra 0512): o MESMO fluxo do site — os dados de cada
+                         pessoa, o termo para você assinar e a aprovação da recepção. Ninguém entra
+                         na hora. -->
+                    <p>
+                        Você preenche os dados de cada pessoa, assina o termo de inclusão no
+                        celular e a recepção confere. A pessoa entra no convênio depois da
+                        aprovação.
+                    </p>
                     <p class="text-muted" t-if="referral_ativo">
-                        Cada dependente cadastrado gera pontos que você
+                        Cada dependente incluído gera pontos que você
                         troca por exames e descontos.
                     </p>
                     <form action="/my/dependentes/novo" method="post">
                         <input type="hidden" name="csrf_token"
                                t-att-value="request.csrf_token()"/>
-                        <div class="mb-2">
-                            <input type="text" name="nome" class="form-control"
-                                   placeholder="Nome completo" required="required"/>
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-6">
-                                <input type="tel" name="telefone"
-                                       class="form-control" placeholder="Telefone"/>
-                            </div>
-                            <div class="col-md-6">
-                                <input type="email" name="email"
-                                       class="form-control" placeholder="E-mail"/>
-                            </div>
-                        </div>
                         <button type="submit" class="btn btn-primary">
-                            Cadastrar
+                            Incluir dependente
                         </button>
                     </form>
                 </div>

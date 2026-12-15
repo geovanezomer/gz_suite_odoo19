@@ -21,6 +21,7 @@ from odoo.tests.common import HOST
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf, so_digitos
 
 from .comum import AREA, CenarioRecepcao
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_2611b", "gz_portal_recepcao")
@@ -69,7 +70,8 @@ class Test2611bInclusao(CenarioRecepcao, HttpCase):
             "data_nascimento": "1990-01-01"})
         Vinculo.create({"paciente_id": pessoa.id, "convenio_id": coop.id,
                         "numero_identificacao": "UC-HUGO-1"})
-        filha = self.env["res.partner"].create({"name": "Iris Prado", "is_paciente": True})
+        filha = self.env["res.partner"].create({"name": "Iris Prado", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
         Vinculo.create({"paciente_id": filha.id, "convenio_id": coop.id,
                         "tipo_titularidade": "dependente", "titular_id": pessoa.id,
                         "numero_identificacao": "UC-HUGO-1"})

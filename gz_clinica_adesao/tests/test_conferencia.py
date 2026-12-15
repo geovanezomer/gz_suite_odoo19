@@ -34,6 +34,8 @@ from odoo.tests.common import JsonRpcException
 
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
 from ..models.adesao import so_digitos
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 ENVIO = "odoo.addons.whatsapp_mkt.models.wl_provider.send_text_safe"
 PNG = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJ"
@@ -90,7 +92,8 @@ class _Cenario:
             "vigencia_inicio": "2020-01-01", "permanencia_meses": 12, "dependentes_max": 5,
             "trocas_max": 5, "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0})
         titular = env["res.partner"].create({
-            "name": "Marina Conferência %s Lima" % letra, "is_paciente": True, "vat": cpf,
+            "name": "Marina Conferência %s Lima" % letra, "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
             "phone": fone})
         vinculo = env["gz.clinica.paciente.convenio"].create({
             "paciente_id": titular.id, "convenio_id": coop.id,
@@ -109,10 +112,14 @@ class _Cenario:
         return pessoas
 
     @classmethod
-    def _pedido(cls, titular, vinculo, empresa, nomes=(), termo=None, estado="pendente"):
+    def _pedido(cls, titular, vinculo, empresa, nomes=(), termo="padrao", estado="pendente"):
         """O pedido como o envio deixa: os dependentes AGUARDANDO aprovação (inativos), pela
         primitiva da inclusão; o termo (quando há) já assinado — montado ANTES do pedido, para os
-        ganchos da assinatura não mexerem nele."""
+        ganchos da assinatura não mexerem nele. Correção 1 da obra 0512 (Q59): o pedido NA
+        CONFERÊNCIA ("pendente") vem, por padrão, com o termo assinado (a aprovação o exige em todo
+        canal); nos outros estados, sem termo; `termo=None` monta sem termo."""
+        if termo == "padrao":
+            termo = "assinado" if estado == "pendente" else None
         env = cls.env
         pessoas = cls._pessoas(nomes)
         Vinculo = env["gz.clinica.paciente.convenio"].sudo().with_context(gz_termos_desligados=marca_do_servidor())
@@ -231,7 +238,7 @@ class TestConferencia(GzClinicaTestCase, _Cenario):
         novo = self.env["res.partner"].with_context(
             gz_adesao_cadastro_pendente=marca_do_servidor()).create({
             "name": "Carlos Conferência Dias", "is_paciente": False, "gz_cadastro_pendente": True,
-            "vat": cpf, "phone": "+55 48 99903-0003"})
+            "vat": cpf, "phone": "+55 48 99903-0003", "data_nascimento": NASCIMENTO_ADULTO})
         vinculo_novo = self.env["gz.clinica.paciente.convenio"].sudo().with_context(
             gz_transferencia=marca_do_servidor()).create({
                 "paciente_id": novo.id, "convenio_id": self.coop_a.id,
@@ -241,8 +248,10 @@ class TestConferencia(GzClinicaTestCase, _Cenario):
             "tipo": "cadastro", "titular_id": novo.id, "titular_vinculo_id": vinculo_novo.id,
             "titular_criado": True, "convenio_id": self.coop_a.id, "company_id": self.emp_a.id,
             "cpf": so_digitos(cpf), "celular": "48999030003", "t_nome": "Carlos Conferência Dias",
+            "t_nascimento": NASCIMENTO_ADULTO,
             "foto_conta": PNG, "foto_documento": PNG, "foto_selfie": PNG, "estado": "pendente",
             "enviada_em": fields.Datetime.now()})
+        simular_termo_assinado(cadastro)   # Q59: aprova com o termo assinado
         cadastro.with_user(self.sec_a).action_aprovar()
         self.assertEqual(cadastro.estado, "concluida")
         self.assertTrue(novo.is_paciente)
@@ -419,7 +428,10 @@ class TestConferencia(GzClinicaTestCase, _Cenario):
         cpf_ana = ana.vat
         self.assertTrue(cpf_ana)
         # Bia já tem convênio próprio; Caio já foi atendido: os dois ficam.
-        self.env["gz.clinica.paciente.convenio"].sudo().create({
+        # (obra 0512, Q47: a Bia tem 8 anos — o convênio próprio dela é legado, gravado pela
+        # válvula de sistema; hoje um menor não vira titular)
+        self.env["gz.clinica.paciente.convenio"].sudo().with_context(
+            gz_transferencia=marca_do_servidor()).create({
             "paciente_id": bia.id, "convenio_id": self.coop_b.id,
             "numero_identificacao": "UC-AD2G-BIA"})
         self.env["gz.clinica.consulta"].create({

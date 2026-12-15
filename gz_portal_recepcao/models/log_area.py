@@ -62,6 +62,8 @@ ATOS = [
     # R4 (FR4)
     ("registrou_cancelamento", "Registrou um pedido de desistência ou cancelamento"),
     ("avisou_cooperativa", "Respondeu \"Sim\" ao \"Já enviou?\" do lembrete da cooperativa"),
+    # correção 1 da obra 0512 (REV-1): a divergência da remessa resolvida no balcão
+    ("resolveu_divergencia", "Marcou como resolvida uma divergência da remessa da cooperativa"),
     # FR6
     ("exportou_pacote", "Exportou o pacote para o convênio (relatório + contratos)"),
     # FR9: a assinatura em papel (offline)

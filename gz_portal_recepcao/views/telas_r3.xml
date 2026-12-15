@@ -320,7 +320,7 @@
                                     <div class="gz-dep-sai">
                                         <t t-if="d['bloqueio']">
                                             <input type="hidden" name="ex_sai" value=""/>
-                                            <span class="gz-sub">Para tirar do contrato: procure o gestor (<t t-out="d['bloqueio']"/>).</span>
+                                            <span class="gz-sub" t-out="d['bloqueio']"/>
                                             <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'isencao_multa'"/></t>
                                         </t>
                                         <t t-elif="not form.get('exclusao_aqui')">
@@ -419,7 +419,7 @@
                             <button type="submit" name="etapa" value="revisar" class="gz-btn gz-btn-largo" data-gz-revisar-editar="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'seguir'"/></t>Revisar e enviar para nova assinatura</button>
                             <hr class="gz-sep"/>
                             <p class="gz-mini">Falecimento de alguém da família: registre para o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'falecimento'"/></t></p>
-                            <p class="gz-mini">Dependente adulto que quer sair sem o titular: só o titular assina a saída; registre para o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'separacao'"/></t></p>
+                            <p class="gz-mini">Dependente adulto que quer sair por conta própria: ele mesmo assina a saída, em "Sair do convênio (assinado por ele)" na ficha da família.</p>
                         </section>
                     </aside>
                 </form>
@@ -439,6 +439,15 @@
                     <div>
                         <p class="gz-sobre">Editar contrato</p>
                         <h1 class="gz-h2">Confira os dados antes de enviar</h1>
+                    </div>
+                    <!-- Q50 (correção 1 da obra 0512, REV-2): quem volta saiu por engano? O
+                         "Desfazer a saída" é do gestor (a frase vem do núcleo). -->
+                    <div t-if="previa.get('desfazer_saida')" class="gz-aviso gz-aviso-alerta" role="note" data-gz-desfazer-saida="1">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'alerta'"/></t>
+                        <div class="gz-pilha-curta">
+                            <p t-foreach="previa['desfazer_saida']" t-as="frase" t-out="frase"/>
+                            <a t-attf-href="/recepcao/contratos/familia/#{vinculo_id}/gestor?motivo=saida_engano">Foi engano? Registrar para o gestor: Saída por engano</a>
+                        </div>
                     </div>
                     <!-- FR15: o que vai acontecer, em palavras (o sistema deduz os termos) -->
                     <div class="gz-aviso gz-aviso-info gz-o-que-acontece" role="note">

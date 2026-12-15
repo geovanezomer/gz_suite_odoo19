@@ -12,8 +12,6 @@ from . import contato_wizard
 # Obra 0811 (N1a, correção 2): o "Registrar falecimento" do gestor (registra e confirma).
 from . import falecimento_wizard
 from . import vinculo_excecao_wizard
-# C3/S7 (2011): confirmação antes de desativar o convênio pela remessa.
-from . import remessa_desativar_wizard
 # O2C / S8 (onda 2): "Mudar de titular" com a janela "o que vai acontecer".
 from . import mudar_titular_wizard
 # O2F (2011, onda 2): "O que vai acontecer" antes de tirar/incluir de novo um dependente, cancelar

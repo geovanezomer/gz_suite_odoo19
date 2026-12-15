@@ -99,26 +99,6 @@ class TestFF3MarcasDosTermos(_CenarioTermosFF3):
                 self.assertEqual(len(self._termos_do_dependente(dep, "exclusao")), 1)
 
     # ── guardas: quem marca de dentro continua calando o termo ─────────────
-    def test_remessa_pelo_botao_nao_gera_termo_de_exclusao(self):
-        """A remessa (gestor) desliga o dependente cancelado pela cooperativa — sem termo: a marca
-        `gz_origem="remessa"` grava em `sudo` (`gz_clinica`, `convenio_remessa.py`). O titular
-        cancelado pela remessa sai pelo cancelamento do contrato, com o termo de cancelamento."""
-        v_tit = self._titular()
-        dep = self.Vinculo.create(self._linha_dep(v_tit, "Dependente Remessa Termos"))
-        remessa = self.env["gz.clinica.convenio.remessa"].create(
-            {"cooperativa_id": self.convenio.id, "competencia": "2026-10"})
-        Linha = self.env["gz.clinica.convenio.remessa.linha"]
-        Linha.create({"remessa_id": remessa.id, "nome": "Dependente", "situacao": "cancelado",
-                      "carteirinha_id": dep.id}).with_user(
-            self.gestor).action_gz_desativar_carteirinha()
-        self.assertFalse(dep.ativo)
-        self.assertFalse(self._termos_do_dependente(dep, "exclusao"))
-        Linha.create({"remessa_id": remessa.id, "nome": "Titular", "situacao": "cancelado",
-                      "carteirinha_id": v_tit.id}).with_user(
-            self.gestor).action_gz_desativar_carteirinha()
-        self.assertFalse(v_tit.ativo)
-        self.assertEqual(len(self._termos_do_titular(v_tit, "cancelamento")), 1)
-
     def test_cancelar_contrato_pela_tela_gera_um_termo(self):
         v_tit = self._titular()
         dep = self.Vinculo.create(self._linha_dep(v_tit, "Dependente Cancelado Termos"))

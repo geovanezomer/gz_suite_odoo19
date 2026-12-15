@@ -25,6 +25,15 @@
         <field name="model">gz.clinica.registro.gestor</field>
         <field name="arch" type="xml">
             <form create="false" delete="false" edit="false">
+                <!-- Obra 0512 (avaliação de 05/12, a): falecimento do titular ou separação → o
+                     assistente de transferência do núcleo, com o vínculo e o motivo preenchidos.
+                     Só para quem transfere (gestor, administrador) e com a família ativa. -->
+                <header>
+                    <field name="gz_pode_concluir_transferencia" invisible="1"/>
+                    <button name="action_gz_concluir_transferencia" type="object"
+                            string="Concluir transferência" class="btn-primary"
+                            invisible="not gz_pode_concluir_transferencia"/>
+                </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
                     <group>
@@ -79,7 +88,7 @@
             <p class="o_view_nocontent_smiling_face">Nenhum registro para o gestor</p>
             <p>A recepção registra aqui, pela Gestão de Contratos, o que o balcão não decide
                (cobrança, falecimento, conta de luz de outra pessoa, multa, separação sem o
-               titular). Cada registro tem um protocolo e uma tarefa com o prazo da resposta.</p>
+               titular, saída por engano). Cada registro tem um protocolo e uma tarefa com o prazo da resposta.</p>
             <p>Lista vazia? Confira as unidades marcadas no seletor de empresas (canto superior
                direito): marque as cinco para ver tudo.</p>
         </field>

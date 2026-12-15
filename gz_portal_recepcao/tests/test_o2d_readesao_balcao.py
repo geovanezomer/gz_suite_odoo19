@@ -16,6 +16,7 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 from odoo.addons.gz_clinica.tests.test_portal_agendar import _cpf
 
 from .comum_r4 import _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_o2d", "gz_portal_recepcao")
@@ -31,7 +32,8 @@ class TestO2dMultaDoBalcao(TransactionCase):
             "vigencia_inicio": "2020-01-01", "permanencia_meses": 12,
             "multa_modelo": "fixa", "multa_valor_fixo": 120.0})
         pessoa = self.env["res.partner"].create({
-            "name": "Titular Balcão o2d", "is_paciente": True, "vat": _cpf(733700001),
+            "name": "Titular Balcão o2d", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf(733700001),
             "phone": "48999770001"})
         antigo = Vinculo.create({"paciente_id": pessoa.id, "convenio_id": convenio.id,
                                  "numero_identificacao": "UC-O2D-BALCAO"})

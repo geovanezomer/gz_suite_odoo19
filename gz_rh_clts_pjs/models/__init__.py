@@ -20,3 +20,4 @@ from . import gz_rh_alertas
 from . import gz_holerite
 from . import gz_tolerancia_holerite
 from . import gz_rotulos
+from . import gz_pj_valor

@@ -5,8 +5,8 @@ dependente que vira titular (D4a), pelos caminhos de termo que já existem (`_gz
 
 * Mudar de titular: o termo de INCLUSÃO nasce na família NOVA (contratante = o novo titular), e a
   janela S8 promete esse termo só quando ele vai nascer.
-* D4(a) ligada (depende de parecer jurídico): o termo de EXCLUSÃO é do próprio dependente;
-  desligada, nenhum termo em nome do dependente (o fluxo de hoje).
+* Saída assinada pelo próprio dependente (obra 0512, Q49 — era a D4(a), com chave): com a marca do
+  servidor o termo de EXCLUSÃO é do próprio dependente; sem ela, nenhum termo em nome dele.
 
 Vermelhos no main 64d70ca (não havia `gz_mudar_titular` nem `gz_sair_para_ser_titular`).
 Etiqueta `gz_o2c`."""
@@ -15,6 +15,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import fields
 from odoo.tests import new_test_user, tagged
 
+from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_termos import _ligar_termos
@@ -85,20 +86,33 @@ class TestO2cTermos(GzClinicaTestCase):
         self.assertEqual(termo.parte_ids.filtered(lambda p: p.papel == "contratante").partner_id,
                          self.pai, "quem assina é o novo titular")
 
-    def test_janela_nao_promete_termo_desligado(self):
+    def test_janela_promete_o_termo_mesmo_com_envio_desligado(self):
+        """Q53 (correção 1 da obra 0512; antes: "não promete o termo desligado"): no "Mudar de
+        titular" o termo da família nova nasce SEMPRE que há modelo — a prévia o promete e o ato
+        o cria, com o envio automático de inclusão desligado."""
         self.env["ir.config_parameter"].sudo().set_param("gz_termos.inclusao_auto", "False")
+        previa = self.v_filha.with_user(self.recepcao).gz_mudar_titular_previa(self.v_pai)
+        self.assertIn("Pai O2C Termo assina o termo de inclusão", previa["texto"])
+        novo = self.v_filha.with_user(self.recepcao).gz_mudar_titular(self.v_pai)
+        termo = self._termos_de(novo, "inclusao")
+        self.assertEqual(len(termo), 1)
+        self.assertEqual(termo.parte_ids.filtered(lambda p: p.papel == "contratante").partner_id,
+                         self.pai)
+
+    def test_sem_modelo_nao_promete_nem_cria_termo(self):
+        """Guarda: sem modelo de inclusão escolhido, nada é prometido nem criado."""
+        self.env["ir.config_parameter"].sudo().set_param("gz_termos.inclusao_modelo_id", "0")
         previa = self.v_filha.gz_mudar_titular_previa(self.v_pai)
         self.assertNotIn("assina o termo", previa["texto"])
 
-    def test_d4a_ligada_o_termo_de_saida_e_do_proprio_dependente(self):
-        self.env["res.company"].search([]).write({"gz_saida_dependente_pelo_proprio": True})
-        self.Vinculo.sudo().create({
-            "paciente_id": self.filha.id, "convenio_id": self.conv_b.id,
-            "numero_identificacao": "O2CT-FILHA", "ativo": False, "aguardando_aprovacao": True})
-        self.v_filha.with_user(self.gestor).gz_sair_para_ser_titular()
-        termo = self._termos_de(self.v_filha, "exclusao")
-        self.assertEqual(len(termo), 1, "o termo de saída nasce mesmo com a exclusão automática "
-                                        "desligada")
+    def test_q49_com_a_marca_do_servidor_o_termo_de_saida_e_do_proprio_dependente(self):
+        """Obra 0512 (Q49; era a D4(a), que dependia da chave da empresa): o termo de exclusão
+        gerado com a marca do servidor `gz_saida_assina_dependente` (o balcão, "Sair do convênio
+        (assinado por ele)") é assinado pelo próprio dependente — sem chave nenhuma."""
+        self.assertNotIn("gz_saida_dependente_pelo_proprio", self.env["res.company"]._fields)
+        termo = self.v_filha.sudo().with_context(
+            gz_saida_assina_dependente=MARCA)._gz_termo_novo("exclusao", forcar=True)
+        self.assertEqual(len(termo), 1)
         self.assertEqual(termo.parte_ids.filtered(lambda p: p.papel == "contratante").partner_id,
                          self.filha, "quem assina a saída é o próprio dependente")
         # assinado, o registro diz quem assinou de fato (não "o titular")
@@ -110,8 +124,15 @@ class TestO2cTermos(GzClinicaTestCase):
         self.assertIn("assinado pelo próprio dependente, Filha O2C Termo", notas)
         self.assertNotIn("%s assinado pelo titular" % termo.name, notas)
 
-    def test_d4a_desligada_nada_em_nome_do_dependente(self):
+    def test_q49_marca_forjada_pelo_cliente_nao_troca_quem_assina(self):
+        """A marca vinda do cliente (`True`, não a sentinela) não vale: o termo é do titular."""
+        termo = self.v_filha.sudo().with_context(
+            gz_saida_assina_dependente=True)._gz_termo_novo("exclusao", forcar=True)
+        self.assertEqual(termo.parte_ids.filtered(lambda p: p.papel == "contratante").partner_id,
+                         self.mae)
+
+    def test_virar_titular_nada_em_nome_do_dependente(self):
         self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
         termos = self._termos_de(self.v_filha, "exclusao")
         self.assertFalse(termos.parte_ids.filtered(lambda p: p.partner_id == self.filha),
-                         "o fluxo de hoje: o termo de exclusão (se houver) é do titular")
+                         "o termo de exclusão (se houver) é do titular")

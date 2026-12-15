@@ -4,6 +4,70 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.13.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a — Q63, Q64, RA-3, RA-5, RA-7, RA-9)
+
+MINOR. Sem migração (nenhum campo novo; a trava é código).
+
+- Q63 / RA-2 (fase 1 da D2/D3 da obra ARQ, `models/familia_trava.py`): a importação de dado de família é recusada em qualquer modelo — o `load` do vínculo com um campo de `CAMPOS_FAMILIA` e a importação de Contatos (ou de qualquer modelo) com uma coluna que entra no vínculo por lista (`convenio_ids/...`); a carga do módulo passa. A saída de DEPENDENTE (ativo → inativo) gravada sem a marca do servidor de um caminho de saída (`MARCAS_SAIDA_DO_SERVIDOR`: termo, saída pelo próprio, mudar de titular, transferência, cancelamento) fica registrada: log `warning` e `ir.logging` (`gz_clinica.familia.gravacao_fora`, com usuário, canal provável e trecho do código). Ainda não recusa (a recusa vem com o motor).
+- RA-3: "a saída pode ser desfeita" tem UMA regra, `_gz_desfazer_conferir` (devolve a saída ou o porquê); `_gz_saida_desfazivel` (prévia) e `gz_desfazer_saida` (gestor) a leem. `_gz_excecao_conferir` ficou com papel, acesso e motivo; a regra comum das exceções é `_gz_excecao_impedimento` (também no "Reincluir sem quarentena").
+- Q64 / RA-4: o "Resolvida" da remessa sobrevive à reimportação da mesma competência (chave cooperativa + competência + pessoa, `_gz_chave_resolucao`): a linha nova nasce resolvida e a tarefa da recepção não volta.
+- RA-5: o `write` da linha da remessa conclui as tarefas da recepção quando "Resolvida" liga por QUALQUER caminho (o interruptor do gestor na lista também); `_gz_marcar_resolvida` grava por ele.
+- RA-10: a prévia do Editar contrato no núcleo devolve as frases do "Desfazer a saída" numa chave própria (`desfazer_saida`).
+- RA-9 / REV-10: a prévia do falecimento do titular com só dependentes menores fala em cancelar ("Cancelar por falecimento"), não em transferir; "precisa de" → "precisa".
+- RA-7 / REV-3: os textos da migração 19.0.85.9.0 e do plano dizem a verdade (o Odoo apaga as colunas que saem; o valor fica só no log).
+- RA-8: o filtro "Titular sem data de nascimento" é REV-Q57 (recomendação da revisão), não a ARQ-Q57.
+- Testes: `test_0512_correcao2.py` (etiqueta `gz_0512_corr2`); `test_obra0512_nucleo` (N5) sai pelo caminho do servidor, não pela gravação direta; `test_ff2_vinculo_filiacao` afirma a recusa da importação (D3).
+
+## 19.0.85.12.0 — 2026-12-05 (obra 0512, correção 1: canais com a mesma regra — dono 05/12 16:55)
+
+MINOR. Sem migração.
+
+- Q57 (D1/CAN-1): "Tirar do contrato" no backend (`gz_tirar_dependente`) PEDE a saída pelo termo de exclusão (`_gz_pedir_saida_por_termo`, ponto de despacho; o módulo da Gestão de Contratos usa o termo do balcão): o dependente só sai quando o titular assina. A prévia diz isso; o assistente abre o termo gerado. Sem o módulo dos termos, recusa (ninguém sai sem termo).
+- Q60 (D12/CAN-6): a saída barrada (multa ou permanência do próprio vínculo) tem UMA recusa, com UM texto (`_gz_recusa_saida` / `_gz_exigir_saida_livre`, `TEXTO_EXCLUSAO_GESTOR` neutro: "X não sai agora: … Procure o gestor da unidade."), em toda saída do núcleo: Tirar do contrato (antes só avisava), Editar contrato, saída pelo próprio, virar titular e mudar de titular (também na prévia).
+- Q58 (D5/CAN-2): o portal não ativa ninguém na hora — `/my/dependentes/novo` sem o autoatendimento manda à recepção (com ele, o fluxo do site, como já era); aprovar a solicitação de convênio do portal não cria titular ativo: o paciente recebe o caminho da adesão (`_gz_portal_link_adesao`, ponto de despacho). O cartão do portal vira "Incluir dependente" (o fluxo do site).
+- Testes: `test_0512_correcao1.py` (Q60 em todo canal); `test_o2f_popups`, `test_s_d1_obra2811`, `test_obra0512_nucleo` (a saída como efeito do termo), `test_o3_alteracao_nucleo` (texto único).
+- Testes ajustados ao Q57/Q58 (canais): `test_o2f_popups` (a janela fala do termo), `test_o1a_uc_titular` e `test_portal_autonomia` (a solicitação do portal não cria vínculo).
+
+## 19.0.85.11.0 — 2026-12-05 (obra 0512, correção 1, ajuste 2)
+
+MINOR. Sem migração.
+
+- REV-1: a gravação do "Resolvida" é UMA (`_gz_marcar_resolvida`, privada), chamada pelo botão do backend (que confere papel e regra da unidade) e pelo balcão (que confere a porta da unidade); a lista das divergências abertas de uma unidade é `_gz_divergencias_abertas(unidade)`.
+
+## 19.0.85.10.0 — 2026-12-05 (obra 0512, correção 1 da revisão independente)
+
+MINOR. Sem migração (o campo novo `unidade_ids` da linha da remessa é calculado no `-u`).
+
+- REV-1/Q51: a divergência "cancelado pela cooperativa e ainda ativo" chega à RECEPÇÃO da unidade da família: o menu Recepção › Divergências da remessa (a mesma lista do gestor), com a regra por unidade (`rule_remessa_linha_recepcao_unidade`, campo `unidade_ids` pela regra `_gz_unidades_da_familia`; o gestor continua vendo todas); o botão "Resolvida" (`action_gz_marcar_resolvida`: só esse campo, a ACL da recepção continua de leitura; conclui a tarefa); e UMA tarefa por divergência para a recepção da unidade (`res.company._gz_recepcao_responsaveis`: os usuários internos do papel Recepção da unidade; sem nenhum, a regra do gestor), na ficha do titular. Ninguém é desativado.
+- REV-2/Q50: a prévia do "Editar contrato" (`_gz_previa_alteracao`) traz nos `avisos` a frase do "Desfazer a saída" de quem volta e saiu por engano (`_gz_frases_desfazer_saida` → `_gz_frase_desfazer_saida`); com recusa, a frase vem antes dela.
+- Q53: "Mudar de titular" garante o termo de inclusão da família nova (`_gz_termo_garantir`, ponto de despacho do módulo dos termos); a prévia promete o termo quando há modelo (`_gz_termo_tem_modelo`).
+- Q56: `gz_sair_para_ser_titular` só para adulto (a regra do núcleo) e o titular é avisado; o aviso ao titular é uma função só (`_gz_avisar_titular_da_saida`), usada também por `gz_sair_pelo_proprio`.
+- REV-Q57 (recomendação da revisão, não a ARQ-Q57 do dono): o filtro "Titular sem data de nascimento" na busca de Pacientes.
+- Testes: `tests/test_0512_correcao1.py` (etiqueta `gz_0512_corr1`); REV-8: `test_obra0512_nucleo.py` usa a data da UNIDADE (`gz_base.hoje`) no "hoje" do teste.
+- Testes ajustados à mudança: `test_rpc_privado` (o botão "Resolvida" nas exceções, com o motivo).
+
+## 19.0.85.9.1 — 2026-12-05 (obra 0512, frente INTEGRAÇÃO)
+
+PATCH (só teste; nenhum efeito no sistema). Sem migração.
+
+- `tests/test_lote_b3_1211.py`, `test_carteirinha_que_vale_hoje_nao_vence_as_22h`: a validade de
+  partida da carteirinha era uma data fixa (30/10/2026 + 30 dias = 29/11) — depois dela a
+  carteirinha já nascia vencida e o teste ficava vermelho. Agora é relativa a hoje; o resto do
+  teste (a validade de 30/10 gravada por SQL e o relógio congelado às 22h de Brasília) não muda.
+
+## 19.0.85.9.0 — 2026-12-05 (obra 0512 "família e contrato", frente NÚCLEO; pacote 0512a)
+
+MINOR.
+Migrações em `migrations/19.0.85.9.0/` (rodam na subida; faça o backup antes): `pre-telas_orfas.py` (apaga, antes da carga, a tela da chave D4a nas Definições e a do assistente "Desativar convênio" da remessa — a primeira citava um campo que sai e travaria a validação das Definições), `post-idade_e_d4a.py` (remove a rotina "GZ Convênio: idade máxima de dependentes" e a ação dela; loga os planos com idade máxima e as unidades com a D4a ligada — esperado: nenhum). As colunas `idade_max_dependente`, `acao_idade` (plano) e `gz_saida_dependente_pelo_proprio` (unidade) ficam no banco.
+Decisões do dono que este pacote aplica: regra do dependente, Q47, Q48 (a idade máxima sai), Q49/Q49a, Q50, Q51 (05/12/2026).
+
+- Q47 — titular só ADULTO: 18 anos na data da UNIDADE, com a data de nascimento (sem ela, recusa; sem exceção de emancipado). Um ponto só, `_gz_exigir_titular_adulto(pessoa, empresa)` (`models/vinculo_titular_adulto.py`), aplicado no `create` do vínculo que nasce titular ativo ou aguardando, no `write` que faz alguém passar a titular ativo ou aguardando (religar, aprovar, trocar a pessoa) e na transferência (o novo titular, conferido antes de gravar; também no preparo da recepção). No falecimento em que nenhum dependente é adulto, a recusa aponta "Cancelar por falecimento (sem multa)". O titular que já existe e não muda fica como está. Válvulas: só as que já existiam (`gz_transferencia`, a sentinela do servidor em `sudo`; a carga dos dados do módulo).
+- Regra do dependente / Q48 — a idade máxima do dependente SAI: a rotina diária, `_gz_aplicar_idade`, `_gz_idade_vale_para`, o aviso da entrada (CLI-8, `_gz_aviso_idade_dependente`) e os campos "Idade máxima do dependente"/"Ao atingir a idade" do plano (modelo e tela). Os tipos de evento `aviso_idade`/`saida_idade` ficam (histórico). O gancho `_gz_parentesco` fica (o balcão o sobrescreve e o mostra).
+- Q51 — a conferência da remessa da cooperativa só APONTA a divergência: saem o botão "Desativar convênio", o assistente "o que vai acontecer" (`gz.clinica.remessa.desativar.wizard`) e as ações `action_gz_confirmar_desativacao`/`action_gz_desativar_carteirinha`. A recepção resolve com o titular e marca "Resolvida".
+- Q49 — `gz_sair_pelo_proprio(motivo=None)` no vínculo do dependente: o dependente ADULTO sai a pedido próprio (recepção ou administrador; sem gestor, sem UC no nome dele, sem multa), com o evento de exclusão que não gasta troca (`gz_sem_troca`) e o titular avisado na ficha (com notificação, sem veto). O termo assinado pela pessoa é de quem chama (o balcão); o automático do titular não nasce. A chave dormente D4a (`res.company.gz_saida_dependente_pelo_proprio`, a tela nas Definições, o ramo de `gz_sair_para_ser_titular` e a entrada em `chaves_dormentes.py`) sai; o guarda das chaves dormentes passa a conferir que ela não volta.
+- Q50 — a prévia do "Incluir de novo" aponta PRIMEIRO o "Desfazer a saída" do gestor quando ele é possível (a saída é o último fato do contrato da pessoa: `_gz_saida_desfazivel`), com o porquê: sem taxa, sem gastar troca, sem recomeçar o prazo de uso do desconto. Com recusa (quarentena, limite), a frase vem antes da recusa.
+- Testes: `tests/test_obra0512_nucleo.py` (etiqueta `gz_0512_nucleo`) e a seção 2 de `test_o1c_remessa.py`; a guarda da regra do dependente (família cancelada → um ex-dependente vira titular, outro entra como dependente de outro titular). O paciente de teste (`GzClinicaTestCase._gz_paciente`) nasce adulto (40 anos) quando o teste não diz a data. Os testes da idade máxima, da D4a e do "Desativar convênio" saíram ou passaram a provar o contrário.
+
 ## 19.0.85.8.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

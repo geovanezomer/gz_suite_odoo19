@@ -36,3 +36,8 @@ access_gz_rh_config,gz.rh.config,model_gz_rh_config,base.group_user,1,0,0,0
 access_gz_holerite_importado_user,gz.holerite.importado.user,model_gz_holerite_importado,hr.group_hr_user,1,1,1,1
 access_gz_holerite_rubrica_user,gz.holerite.rubrica.user,model_gz_holerite_rubrica,hr.group_hr_user,1,1,1,1
 access_gz_holerite_importar_user,gz.holerite.importar.user,model_gz_holerite_importar,hr.group_hr_user,1,1,1,1
+access_gz_pj_valor_user,gz.pj.valor.user,model_gz_pj_valor,hr.group_hr_user,1,1,1,0
+access_gz_pj_valor_mgr,gz.pj.valor.mgr,model_gz_pj_valor,hr.group_hr_manager,1,1,1,1
+access_gz_pj_valor_reajuste,gz.pj.valor.reajuste,model_gz_pj_valor_reajuste,hr.group_hr_user,1,1,1,1
+access_gz_repasse_gerar,gz.repasse.gerar,model_gz_repasse_gerar,hr.group_hr_user,1,1,1,1
+access_gz_repasse_gerar_linha,gz.repasse.gerar.linha,model_gz_repasse_gerar_linha,hr.group_hr_user,1,1,1,1

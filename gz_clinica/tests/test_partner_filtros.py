@@ -40,7 +40,7 @@ class TestPartnerFiltros(TransactionCase):
 
     def test_paciente_recebe_o_papel(self):
         p = self.Partner.create(
-            {"name": "Pac Filtro (teste)", "is_paciente": True})
+            {"name": "Pac Filtro (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         self.assertIn("paciente", self._codigos(p))
 
     def test_paciente_QUE_TAMBEM_e_funcionario_tem_os_DOIS(self):
@@ -51,7 +51,7 @@ class TestPartnerFiltros(TransactionCase):
         voltava vazio.
         """
         p = self.Partner.create(
-            {"name": "Dupla Filtro (teste)", "is_paciente": True})
+            {"name": "Dupla Filtro (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         self.env["hr.employee"].create(
             {"name": "Dupla Filtro (teste)", "work_contact_id": p.id})
         p.invalidate_recordset(["gz_papel_ids"])
@@ -106,7 +106,7 @@ class TestPartnerFiltros(TransactionCase):
         if "agent" not in self.Partner._fields:
             self.skipTest("commission_oca não instalado")
         r = self.Partner.create({
-            "name": "Ambos (teste)", "is_paciente": True, "agent": True})
+            "name": "Ambos (teste)", "is_paciente": True, "data_nascimento": "1985-01-01", "agent": True})
         self.assertEqual(self._codigos(r), {"paciente", "comissionado"})
 
     def test_tipo_de_contrato_vem_do_funcionario(self):
@@ -135,7 +135,7 @@ class TestPartnerFiltros(TransactionCase):
             "name": "Coop Vinc (teste)", "is_company": True,
             "is_convenio": True, "valor_mensalidade": 36.0})
         pac = self.Partner.create(
-            {"name": "Pac Vinc (teste)", "is_paciente": True})
+            {"name": "Pac Vinc (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         vinculo = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": pac.id, "convenio_id": coop.id,
             "numero_identificacao": "FILT1", "ativo": True})
@@ -375,5 +375,5 @@ class TestPartnerFiltros(TransactionCase):
         quem grava — aqui, a recepção."""
         recep = self._recepcionista()
         p = self.Partner.with_user(recep).create(
-            {"name": "Pac Recep (teste)", "is_paciente": True})
+            {"name": "Pac Recep (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         self.assertIn("paciente", self._codigos(p.sudo()))

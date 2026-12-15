@@ -25,10 +25,6 @@ _logger = logging.getLogger(__name__)
 #: CDC art. 49: a desistência em até 7 dias da assinatura é sem multa (CLI-5; a mesma conta da
 #: Gestão de Contratos, `gz_portal_recepcao/models/desistencia.py`)
 DIAS_DESISTENCIA = 7
-#: CLI-8 (Q6, dono 12/11 07:51): a idade máxima do dependente vale para filho e enteado; "Outro"
-#: (o padrão da Gestão de Contratos) pede a confirmação da recepção. Os códigos são os do
-#: parentesco do pedido (`gz_clinica_adesao`, `PARENTESCO`).
-PARENTESCOS_DA_IDADE = ("filho", "enteado")
 #: a chave da trava por família (`pg_advisory_xact_lock(73011, titular)`): inclusão, "Desfazer
 #: saída", cancelamento e a cascata (ODO-4) — `_gz_travar_familia`
 TRAVA_FAMILIA = 73011
@@ -206,13 +202,14 @@ class PacienteConvenioContrato(models.Model):
                 multas[v.id] = v.gz_calcular_multa()
         resultado = super().write(vals)
         motivo = self.env.context.get("gz_motivo")
-        # CLI-2 (pacote 0811p): a saída que a família NÃO escolheu (a idade máxima do plano) não
-        # gasta troca. Marca do servidor (a sentinela): `gz_sem_troca` do cliente não vale.
+        # CLI-2 (pacote 0811p): a saída que a família NÃO escolheu (mudar de titular, sair para ter
+        # o próprio contrato, sair a pedido próprio — Q49) não gasta troca. Marca do servidor (a
+        # sentinela): `gz_sem_troca` do cliente não vale.
         sem_troca = gz_marca(self.env, "gz_sem_troca")
         for v in saindo:
             if v.tipo_titularidade == "dependente":
-                # Integração da onda 2 (achado da O2F): o dependente que FALECEU sai sem gastar troca,
-                # como a saída por idade — a família não escolheu trocar ninguém. O fato é do
+                # Integração da onda 2 (achado da O2F): o dependente que FALECEU sai sem gastar troca
+                # — a família não escolheu trocar ninguém. O fato é do
                 # servidor (o cadastro da pessoa), não do cliente.
                 pessoa = v.paciente_id.sudo()
                 faleceu = bool(pessoa.falecido or pessoa.data_falecimento
@@ -516,7 +513,7 @@ class PacienteConvenioContrato(models.Model):
                               self._gz_dominio_convenio_familia(titular, convenio),
                               [("data", ">=", desde)], do_contrato])
         # a saída desfeita (engano) não conta como troca (`vinculo_excecoes.py`)
-        # nem a saída por idade (CLI-2, `gz_sem_troca`): a família não escolheu trocar ninguém
+        # nem a saída que a família não escolheu (CLI-2, `gz_sem_troca`)
         return (Evento.search_count(dominio & Domain([("tipo", "=", "exclusao"),
                                                       ("anulacao_ids", "=", False),
                                                       ("gz_sem_troca", "=", False)])),
@@ -867,7 +864,7 @@ class PacienteConvenioContrato(models.Model):
             v._gz_evento("transferencia", motivo=texto, titular=novo.paciente_id, extra=elo)
         if antigo_fica != "dependente":
             # N4 (porte do 20, BUG-CLI-03): quem sai na transferência SAI — evento de exclusão, que
-            # a família NÃO escolheu: não gasta troca (`gz_sem_troca`, como a saída por idade)
+            # a família NÃO escolheu: não gasta troca (`gz_sem_troca`)
             self._gz_evento("exclusao", motivo=texto, titular=novo.paciente_id, sem_troca=True)
         # as provas ficam no vínculo do novo titular (anexos soltos: não se trocam nem se apagam)
         rotulo = dict(self.env["gz.clinica.vinculo.evento"]._fields[
@@ -883,98 +880,19 @@ class PacienteConvenioContrato(models.Model):
         return novo
 
     # ------------------------------------------------------------------
-    # Idade máxima do dependente
+    # Parentesco do dependente
     # ------------------------------------------------------------------
-    @api.model
-    def _cron_gz_idade_dependentes(self, limite=500):
-        """Aviso ou saída pela idade máxima — só planos que a definem."""
-        hoje = fields.Date.context_today(self)
-        feitos = 0
-        planos = self.env["gz.clinica.plano.comercial"].sudo().search(
-            [("idade_max_dependente", ">", 0)], limit=200)
-        for plano in planos:
-            nascidos_ate = hoje - relativedelta(
-                years=plano.idade_max_dependente)
-            vinculos = self.sudo().search([
-                ("plano_id", "=", plano.id), ("ativo", "=", True),
-                ("tipo_titularidade", "=", "dependente"),
-                ("paciente_id.data_nascimento", "!=", False),
-                ("paciente_id.data_nascimento", "<=", nascidos_ate),
-            ], limit=max(limite - feitos, 0))
-            for v in vinculos:
-                # CLI-8 (Q6): só o parentesco que a regra alcança (cônjuge não sai pela idade);
-                # "Outro" pede a confirmação da recepção — vira AVISO, nunca saída automática
-                parentesco = v._gz_parentesco()
-                if not self._gz_idade_vale_para(parentesco):
-                    continue
-                with self.env.cr.savepoint():
-                    v._gz_aplicar_idade(plano, so_aviso=parentesco == "outro")
-                feitos += 1
-            if feitos >= limite:
-                break
-        return feitos
-
+    # Obra 0512 (regra do dependente, dono 05/12/2026): a "idade máxima do dependente" SAIU do
+    # sistema (nunca foi usada: os 6 planos com 0, nenhum evento de idade). Dependente é qualquer
+    # um que o titular inclua e nunca sai sozinho. Saíram a rotina diária, o aviso da entrada
+    # (CLI-8) e os campos do plano; os tipos de evento `aviso_idade`/`saida_idade` ficam (histórico).
     def _gz_parentesco(self):
         """O parentesco deste dependente com o titular (código do pedido: "filho", "outro"...), ou
         False quando não se sabe (o cadastro feito direto no Odoo). Ponto de contribuição: o
-        módulo que guarda o pedido responde (`gz_portal_recepcao`)."""
+        módulo que guarda o pedido responde (`gz_portal_recepcao`, que o mostra nos fluxos do
+        balcão)."""
         self.ensure_one()
         return False
-
-    @api.model
-    def _gz_idade_vale_para(self, parentesco):
-        """A idade máxima do plano alcança este parentesco? Filho e enteado: sim; "Outro": a
-        recepção confirma (a rotina só AVISA, `_gz_aplicar_idade(so_aviso=True)`); sem parentesco
-        conhecido (cadastro direto no Odoo): como sempre, sim. Cônjuge, pai/mãe etc.: não."""
-        return not parentesco or parentesco in PARENTESCOS_DA_IDADE + ("outro",)
-
-    @api.model
-    def _gz_aviso_idade_dependente(self, plano, nascimento, parentesco, nome, dia=None):
-        """CLI-8: o AVISO da entrada (nunca trava) quando o dependente já passou da idade máxima do
-        plano — texto para a recepção confirmar, ou "". Sem data de nascimento, nada se exige."""
-        if not (plano and plano.idade_max_dependente and nascimento):
-            return ""
-        dia = dia or fields.Date.context_today(self)
-        anos = relativedelta(dia, fields.Date.to_date(nascimento)).years
-        maximo = plano.idade_max_dependente
-        if anos < maximo:
-            return ""
-        nome = nome or _("O dependente")
-        if parentesco in PARENTESCOS_DA_IDADE:
-            depois = (_("A rotina diária o tira do convênio no dia seguinte.")
-                      if plano.acao_idade == "saida"
-                      else _("A recepção recebe o aviso da idade."))
-            return _("%(nome)s tem %(anos)s anos e passa da idade máxima de dependente do plano "
-                     "(%(max)s anos). %(depois)s Confirmo a inclusão mesmo assim.") % {
-                "nome": nome, "anos": anos, "max": maximo, "depois": depois}
-        if parentesco == "outro" or not parentesco:
-            return _("%(nome)s tem %(anos)s anos e o parentesco é \"Outro\": a idade máxima do "
-                     "plano (%(max)s anos) vale para filho e enteado. Confirmo que %(nome)s não é "
-                     "filho(a) nem enteado(a) do titular.") % {
-                "nome": nome, "anos": anos, "max": maximo}
-        return ""
-
-    def _gz_aplicar_idade(self, plano, so_aviso=False):
-        self.ensure_one()
-        texto = _("%(p)s atingiu %(i)s anos, a idade máxima de dependente "
-                  "do plano %(plano)s.") % {
-            "p": self.paciente_id.name, "i": plano.idade_max_dependente,
-            "plano": plano.name}
-        if so_aviso:
-            texto += " " + _("O parentesco é \"Outro\": a idade máxima vale para filho e "
-                             "enteado — confira o parentesco.")
-        if plano.acao_idade == "saida" and not so_aviso:
-            # CLI-2: a exclusão da idade não conta como troca (a família não escolheu); o evento
-            # `saida_idade` fica como o porquê — o painel conta a pessoa UMA vez (a exclusão)
-            self.with_context(gz_motivo=texto, gz_sem_troca=MARCA).write({"ativo": False})
-            self._gz_evento("saida_idade", motivo=texto)
-            return
-        ja_avisado = self.env["gz.clinica.vinculo.evento"].sudo().search_count(
-            [("vinculo_id", "=", self.id), ("tipo", "=", "aviso_idade")])
-        if not ja_avisado:
-            self._gz_evento("aviso_idade", motivo=texto)
-            self.paciente_id.with_context(
-                gz_registro_clinico=True).message_post(body=texto)
 
     def action_gz_cancelar_contrato(self):
         self.ensure_one()

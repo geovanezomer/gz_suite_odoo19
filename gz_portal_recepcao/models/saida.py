@@ -30,10 +30,11 @@ Quem pode: a recepção da unidade (a porta da área). O termo é da UNIDADE (`c
 confere o termo pela unidade e pela marca `gz_rc_saida` (404 neutro para o resto).
 
 Obra 0811 (lote R-FAM):
-* O9 (dono, 08/11 22:23: "só o titular pode assinar; ele decide quem entra ou sai na UC dele"): o CPF
-  de um DEPENDENTE na busca diz que só o titular pede a saída e devolve `gestor_url` — o "Registrar
-  para o gestor" da família com o motivo "separacao" (separação sem o titular) e a pessoa já
-  marcados. Nenhum termo assinado pelo dependente;
+* O9 (dono, 08/11 22:23) — revisto na obra 0512 (Q49/Q49a): o CPF de um DEPENDENTE na busca diz
+  que, para tirar alguém, se digita o CPF do titular; o dependente ADULTO que quer sair por conta
+  própria assina a PRÓPRIA saída no balcão — `sair_url`, a ação "Sair do convênio (assinado por
+  ele)" da linha dele na ficha da família (`porta_unica.py`). Não vai mais ao gestor como
+  "separacao";
 * BUG-11 / G6: concluída a exclusão assinada pelo titular, quem saiu com 18 anos ou mais ganha o
   "Abrir um Contrato novo para {nome}" (`contrato_novo` na ficha do termo; o Contrato novo vem
   preenchido com nome, CPF e nascimento por `_gz_contrato_novo_de`, sem contato).
@@ -120,12 +121,14 @@ NOME_MAX = 120
 #: até este tanto de dias (depois, a data é a do termo)
 DIAS_DO_REGISTRO = 30
 TEXTO_TETO = "Muitas tentativas nesta hora. Espere um pouco e tente de novo."
-#: O9 (dono, 08/11 22:23): o CPF de um dependente na busca da saída
+#: O9 (dono, 08/11 22:23; revisto na obra 0512, Q49): o CPF de um dependente na busca da saída
 #: a chave do erro "dependente pediu a saída" no retorno de `_gz_buscar` (O9; o L4 testa esta)
 ERRO_SO_O_TITULAR = "so_o_titular"
-TEXTO_SO_O_TITULAR = ("Este CPF é de um dependente. Só o titular pede a saída de alguém da família: "
-                      "digite o CPF do titular. Se %s quer sair sem o titular, registre para o "
-                      "gestor.")
+TEXTO_SO_O_TITULAR = ("Este CPF é de um dependente. Para tirar alguém da família, digite o CPF do "
+                      "titular.")
+#: Q49: o dependente adulto assina a própria saída, na ficha da família
+TEXTO_SAIR_PELO_PROPRIO = ("Se %s quer sair por conta própria, use \"Sair do convênio (assinado "
+                           "por ele)\" na ficha da família: ele mesmo assina, aqui.")
 
 
 def _limpo(texto, limite=NOME_MAX):
@@ -523,6 +526,14 @@ class GzContratoSaida(models.Model):
         pessoa = termo.vinculo_id.paciente_id
         return pessoa.name or "", so_digitos(pessoa.vat or "")
 
+    def _gz_rc_saida_assinante(self):
+        """(rótulo, nome, CPF em dígitos, assina_o_dependente) de quem assina este termo no papel:
+        o TITULAR. A saída assinada pelo próprio dependente (Q49/Q56, `porta_unica.py`) troca. O
+        que a pessoa declara está no TEXTO do termo (uma fonte só, Q54); a folha não o repete."""
+        self.ensure_one()
+        nome, cpf = self._gz_rc_saida_titular()
+        return _("Titular"), nome, cpf, False
+
     def _gz_rc_saida_uc(self):
         self.ensure_one()
         termo = self.sudo()
@@ -695,9 +706,9 @@ class GzRecepcaoSaida(models.AbstractModel):
             ativos = vinculos.filtered("ativo")
             titular = ativos.filtered(lambda v: v.tipo_titularidade == "titular")[:1]
             if not titular and ativos:
-                # O9: só o titular assina a saída (a chave `chave`/`erro_codigo` leva a tela a
-                # oferecer o registro para o gestor — separação — sem comparar o texto)
-                return self._gz_so_o_titular(ativos[:1])
+                # O9/Q49: o CPF de um dependente (a chave `chave`/`erro_codigo` leva a tela a
+                # oferecer a saída assinada por ele, quando adulto — sem comparar o texto)
+                return self._gz_so_o_titular(ativos[:1], unidade)
             if not titular and vinculos:
                 return {"erro": _("O convênio deste CPF já está encerrado em %s. Não há o que "
                                   "excluir ou cancelar.") % unidade._gz_adesao_nome_unidade()}
@@ -714,18 +725,29 @@ class GzRecepcaoSaida(models.AbstractModel):
                     convenios=[{"id": c.id, "nome": c.name} for c in convenios])
 
     @api.model
-    def _gz_so_o_titular(self, dependente):
-        """O9: o dependente não pede a própria saída. {"erro", "erro_codigo", "chave", "gestor_url"} — o
-        "Registrar para o gestor" da família dele, com o motivo "separacao" e a pessoa já marcados.
-        `erro_codigo == "so_o_titular"` (e `chave == "dependente"`, a que o controlador do L4 lê): a
-        tela testa a chave, nunca o texto."""
+    def _gz_so_o_titular(self, dependente, unidade=None):
+        """O CPF de um dependente na busca: {"erro", "erro_codigo", "chave", "familia_url",
+        "sair_url"}. `erro_codigo == "so_o_titular"` (e `chave == "dependente"`, a que o controlador
+        do L4 lê): a tela testa a chave, nunca o texto.
+
+        Obra 0512 (Q49, substitui a O9 de 08/11): o dependente ADULTO que quer sair por conta
+        própria assina a PRÓPRIA saída — `sair_url` é a ação "Sair do convênio (assinado por ele)"
+        da ficha da família (a mesma regra da linha dele: `_gz_acoes_da_pessoa`). Menor, sem data
+        de nascimento ou de outra família da unidade: só o endereço da ficha (vazio sem titular)."""
         pessoa = dependente.paciente_id
         primeiro = primeiro_nome_seguro(pessoa.name or "") or _("a pessoa")
         titular = dependente._gz_vinculo_titular_da_familia()
-        url = ("/recepcao/contratos/familia/%d/gestor?motivo=separacao&pessoa=%d"
-               % (titular.id, pessoa.id)) if titular else ""
-        return {"erro": TEXTO_SO_O_TITULAR % primeiro, "erro_codigo": ERRO_SO_O_TITULAR,
-                "chave": "dependente", "gestor_url": url}
+        familia_url = "/recepcao/contratos/familia/%d" % titular.id if titular else ""
+        sair_url = ""
+        if titular:
+            acoes = self.env["gz.recepcao.familia"]._gz_acoes_da_pessoa(
+                unidade or self.env.company, titular, dependente, None)
+            sair_url = next((a["url"] for a in acoes if a["codigo"] == "sair_proprio"), "")
+        erro = TEXTO_SO_O_TITULAR
+        if sair_url:
+            erro = "%s %s" % (erro, TEXTO_SAIR_PELO_PROPRIO % primeiro)
+        return {"erro": erro, "erro_codigo": ERRO_SO_O_TITULAR, "chave": "dependente",
+                "familia_url": familia_url, "sair_url": sair_url}
 
     @api.model
     def _gz_dados_titular(self, unidade, tipo, titular):
@@ -735,8 +757,9 @@ class GzRecepcaoSaida(models.AbstractModel):
             lambda v: v.paciente_id != titular.paciente_id)
         dependentes = []
         for dep in familia:
+            # RA-1 (Q60): a recusa PRONTA do núcleo, a mesma frase de todo canal
             dependentes.append({"id": dep.id, "nome": dep.paciente_id.name or "",
-                                "bloqueio": Editar._gz_bloqueio_exclusao(dep)})
+                                "bloqueio": dep.sudo()._gz_recusa_saida()})
         nome = titular.paciente_id.name or ""
         dados = {"modo": "titular", "vinculo": titular, "nome": nome,
                  "primeiro": primeiro_nome_seguro(nome),
@@ -894,7 +917,12 @@ class GzRecepcaoSaida(models.AbstractModel):
         return tipo_termo, versao
 
     @api.model
-    def _gz_criar_do_titular(self, unidade, achado, motivo, dependentes_ids, desmarcar=None):
+    def _gz_criar_do_titular(self, unidade, achado, motivo, dependentes_ids, desmarcar=None,
+                             assina_dependente=False):
+        """O termo do titular achado. `assina_dependente` (Q49, só do servidor: "Sair do convênio
+        (assinado por ele)"): a exclusão de UMA pessoa, assinada por ELA — a marca
+        `gz_saida_assina_dependente` faz o `gz_contratos_clinica` (`_gz_termo_assinante`) pôr o
+        dependente como contratante."""
         titular = achado["vinculo"]
         tipo = achado["tipo"]
         # O titular é travado (e tocado): duas recepcionistas ao mesmo tempo → a segunda espera e
@@ -910,12 +938,15 @@ class GzRecepcaoSaida(models.AbstractModel):
                 raise UserError(_("Marque quem sai do contrato."))
             for i in escolhidos:
                 if permitidos[i]["bloqueio"]:
-                    raise UserError(_("%(n)s não sai por aqui: %(m)s.") % {
-                        "n": permitidos[i]["nome"], "m": permitidos[i]["bloqueio"]})
+                    raise UserError(permitidos[i]["bloqueio"])     # RA-1: a frase do núcleo
             saem = saem.browse(escolhidos)
         tipo_termo, versao = self._gz_versao(tipo, XMLID_TIPO[tipo])
-        termo = titular.sudo().with_company(unidade)._gz_termo_criar(tipo_termo, versao, titular,
-                                                                     saem)
+        criador = titular.sudo().with_company(unidade)
+        if assina_dependente:
+            if tipo != "exclusao" or len(saem) != 1:
+                raise UserError(_("A saída assinada pelo próprio dependente é de uma pessoa só."))
+            criador = criador.with_context(gz_saida_assina_dependente=MARCA)
+        termo = criador._gz_termo_criar(tipo_termo, versao, titular, saem)
         if not termo:
             raise UserError(_("O termo não pôde ser gerado. Tente de novo."))
         valores = {"envio_pendente": False, "gz_rc_saida": tipo, "gz_rc_saida_motivo": motivo,
@@ -1040,6 +1071,9 @@ class GzRecepcaoSaida(models.AbstractModel):
             "coop_avisada": self._gz_local(unidade, termo.gz_rc_saida_coop_em),
             # BUG-11 / G6: quem saiu com 18 anos ou mais pode abrir o contrato dele
             "contrato_novo": self._gz_contrato_novo_botoes(unidade, termo),
+            # Q49: quem assina no papel (o titular; ou o próprio dependente que pede a saída)
+            "assinante": termo._gz_rc_saida_assinante()[1],
+            "pelo_proprio": bool(termo._gz_rc_saida_assinante()[3]),
         }
 
     @api.model
@@ -1131,7 +1165,7 @@ class GzRecepcaoSaida(models.AbstractModel):
         from reportlab.lib.units import mm
         from reportlab.pdfgen import canvas
 
-        nome, cpf = termo._gz_rc_saida_titular()
+        rotulo, nome, cpf, do_dependente = termo._gz_rc_saida_assinante()
         cpf = cpf_formatado(cpf)
         saida = io.BytesIO()
         folha = canvas.Canvas(saida, pagesize=A4, pageCompression=0)
@@ -1152,7 +1186,7 @@ class GzRecepcaoSaida(models.AbstractModel):
             folha.drawString(x, y, texto)
             y -= 6 * mm
         y -= 6 * mm
-        folha.drawString(x, y, "Titular: %s" % nome)
+        folha.drawString(x, y, "%s: %s" % (rotulo, nome))
         y -= 7 * mm
         folha.drawString(x, y, "CPF: %s" % (cpf or "—"))
         y -= 7 * mm
@@ -1163,7 +1197,8 @@ class GzRecepcaoSaida(models.AbstractModel):
                                "____________________")
         y -= 24 * mm
         folha.line(x, y, largura - 22 * mm, y)
-        folha.drawString(x, y - 5 * mm, "Assinatura do titular")
+        folha.drawString(x, y - 5 * mm, "Assinatura de quem pede a própria saída" if do_dependente
+                         else "Assinatura do titular")
         y -= 24 * mm
         folha.drawString(x, y, "Data: ______ / ______ / __________")
         folha.drawString(x + 95 * mm, y, "Atendido por: ______________________")
@@ -1231,6 +1266,18 @@ class GzRecepcaoSaida(models.AbstractModel):
         return self._gz_ato(ator, termo, "saida_cooperativa", codigo, fazer)
 
     @api.model
+    def _gz_resolver_divergencia(self, ator, linha, codigo):
+        """REV-1 (correção 1 da obra 0512): o "Marcar resolvida" da divergência da remessa no
+        balcão — a gravação do núcleo (`_gz_marcar_resolvida`, a mesma do botão do backend), com
+        o ato de uma vez só e o registro da área. Quem chama já passou pela porta da unidade."""
+        def fazer():
+            if not linha.sudo()._gz_marcar_resolvida(ator.usuario.sudo()):
+                raise UserError(_("Esta divergência já foi marcada como resolvida."))
+        return self._gz_ato(ator, linha, "resolveu_divergencia", codigo, fazer,
+                            campo="%s %s" % (linha.sudo().competencia or "",
+                                             linha.sudo().nome or ""))
+
+    @api.model
     def _gz_descartar(self, ator, termo, codigo):
         """O termo gerado por engano (ou que perdeu o sentido): cancelado, nunca apagado."""
         def fazer():
@@ -1243,7 +1290,7 @@ class GzRecepcaoSaida(models.AbstractModel):
         return self._gz_ato(ator, termo, "saida_descartou", codigo, fazer)
 
     @api.model
-    def _gz_ato(self, ator, termo, ato, codigo, fazer):
+    def _gz_ato(self, ator, termo, ato, codigo, fazer, campo=None):
         Ato = self.env["gz.recepcao.ato"]
         if not Ato._gz_valido(codigo):
             return {"ok": False, "repetido": False, "erro": _("Recarregue a página e tente de "
@@ -1253,8 +1300,9 @@ class GzRecepcaoSaida(models.AbstractModel):
                 if not Ato._gz_marcar(codigo, ato):
                     return {"ok": True, "repetido": True, "erro": ""}
                 fazer()
-                self.env["gz.recepcao.log"]._gz_registrar(ato, empresa=ator.unidade,
-                                                          campo=termo.sudo().name or "")
+                self.env["gz.recepcao.log"]._gz_registrar(
+                    ato, empresa=ator.unidade,
+                    campo=campo if campo is not None else (termo.sudo().name or ""))
         except UserError as erro:
             from .acoes import texto_do_erro
             return {"ok": False, "repetido": False, "erro": texto_do_erro(erro)}

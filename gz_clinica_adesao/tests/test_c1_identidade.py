@@ -36,6 +36,8 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor, contato_de_tes
 
 from .test_adesao import CPF_TITULAR, ENVIO, cpf_de_teste
 from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR, _foto, _Pagina
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 MIGRACAO = (pathlib.Path(__file__).parents[1] / "migrations" / "19.0.5.10.0"
             / "post-20-c1-identidade.py")
@@ -127,12 +129,14 @@ class TestIdentidadeC1(_Pagina, HttpCase):
         return r
 
     def _paciente(self, nome, cpf, telefone=False):
-        return self.env["res.partner"].create({"name": nome, "is_paciente": True, "vat": cpf,
+        return self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                               "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
                                                "phone": telefone})
 
     def _para_aprovar(self, pedido):
         """O termo assinado é simulado, como nos testes do cadastro (test_cadastro_titular)."""
         pedido.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(pedido)   # Q59: aprova com o termo assinado
         return pedido
 
     def _corpos(self, registro):
@@ -245,6 +249,7 @@ class TestIdentidadeC1(_Pagina, HttpCase):
             "celular": "48991234567", "t_cep": "88830000", "t_endereco": "Rua das Flores",
             "t_numero": "120", "t_cidade": "Morro da Fumaça", "t_uf": "SC",
             "foto_conta": foto, "foto_documento": foto, "foto_selfie": foto})
+        simular_termo_assinado(pedido)   # Q59: aprova com o termo assinado
         with self.assertRaisesRegex(UserError, r'"Carlos Pereira Dias".*"Joana Prado Lima"'):
             pedido.action_aprovar()
         joana.invalidate_recordset()

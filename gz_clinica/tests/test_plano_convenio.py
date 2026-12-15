@@ -36,14 +36,14 @@ class TestPlanoConvenio(TransactionCase):
             "is_convenio": True, "valor_mensalidade": 38.0,
         })
         cls.paciente = cls.env["res.partner"].create({
-            "name": "Paciente Plano (teste)", "is_paciente": True,
+            "name": "Paciente Plano (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
         })
         cls.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": cls.paciente.id, "convenio_id": cls.convenio.id,
             "numero_identificacao": "UC-PLANO", "ativo": True,
         })
         cls.avulso = cls.env["res.partner"].create({
-            "name": "Sem convênio (teste)", "is_paciente": True,
+            "name": "Sem convênio (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
         })
 
         cls.produto = cls.env["product.product"].create({

@@ -49,11 +49,14 @@ class TestHojeDaUnidadeNaClinica(TransactionCase):
     def test_carteirinha_que_vale_hoje_nao_vence_as_22h(self):
         convenio = self.env["res.partner"].create({
             "name": "Convênio B3", "is_company": True, "is_convenio": True})
-        paciente = self.env["res.partner"].create({"name": "Paciente B3", "is_paciente": True})
+        paciente = self.env["res.partner"].create({"name": "Paciente B3", "is_paciente": True, "data_nascimento": "1985-01-01"})
         Carteirinha = self.env["gz.clinica.paciente.convenio"]
         carteirinha = Carteirinha.create({
             "paciente_id": paciente.id, "convenio_id": convenio.id,
-            "numero_identificacao": "B3-1", "data_validade": date(2026, 10, 30) + timedelta(days=30)})
+            # obra 0512: a validade de partida é RELATIVA a hoje (era 30/10 + 30 = 29/11, fixa: a
+            # carteirinha já nascia vencida depois dessa data e o teste ficava vermelho)
+            "numero_identificacao": "B3-1",
+            "data_validade": self.env.company._gz_hoje() + timedelta(days=30)})
         self.assertEqual(carteirinha.gz_situacao, "ok")
         # a validade "passa a ser" hoje (30/10) sem gravar o vínculo (como de um dia para o outro)
         self.env.flush_all()

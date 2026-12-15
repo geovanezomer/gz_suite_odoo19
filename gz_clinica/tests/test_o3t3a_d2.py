@@ -18,7 +18,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.addons.gz_clinica.models import alteracao_regra
 from odoo.addons.gz_clinica.models.alteracao_contrato import TEXTO_MUDOU_CONTRATO
 
-from .comum import GzClinicaTestCase
+from .comum import GzClinicaTestCase, marca_do_servidor
 from .test_portal_agendar import _cpf
 
 
@@ -193,8 +193,11 @@ class TestO3T3ADadoLivre(GzClinicaTestCase):
         self.env["gz.clinica.plano.comercial"].create({
             "name": "Plano Outra O3T3A", "convenio_id": outra.id,
             "vigencia_inicio": "2020-01-01"})
-        self.Vinculo.create({"paciente_id": self.filho.paciente_id.id,
-                             "convenio_id": outra.id, "numero_identificacao": "91919"})
+        # obra 0512 (Q47): a filha (11 anos) só é titular como LEGADO — gravada pelo caminho de
+        # sistema, antes da regra do titular adulto
+        self.Vinculo.sudo().with_context(gz_transferencia=marca_do_servidor()).create({
+            "paciente_id": self.filho.paciente_id.id, "convenio_id": outra.id,
+            "numero_identificacao": "91919"})
         self.assertTrue(self.filho.paciente_id._gz_contato_protegido(), "cenário")
         previa = self.titular._gz_previa_alteracao({"dependentes": {self.filho.id: {
             "phone": "48999887766"}}})

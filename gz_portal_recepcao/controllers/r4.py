@@ -68,6 +68,20 @@ class GzRecepcaoR4Ctl(GzRecepcaoCorrecaoCtl):
             ator, p=previa, v=valores, conclusao=TEXTO_CONCLUSAO,
             titulo="Pedido de cancelamento · Gestão de Contratos"))
 
+    # ── Correção 1 da obra 0512 (REV-1): "Marcar resolvida" da divergência da remessa ────
+    @http.route(AREA + "/remessa/<string:ref>/resolvida", type="http", auth="user",
+                website=False, sitemap=False, methods=["POST"])
+    @porta()
+    def gz_rc_divergencia_resolvida(self, ator, ref, ato=None, **kw):
+        env = self._gz_ambiente(ator)
+        linha = env["gz.recepcao.consulta"]._gz_divergencia_da_unidade(ator.unidade, _numero(ref))
+        if not linha:
+            return self._gz_neutro()
+        resultado = env["gz.recepcao.saida"]._gz_resolver_divergencia(ator, linha, ato)
+        if resultado["ok"]:
+            return self._gz_depois(resultado, AREA, "divergencia_resolvida")
+        return self._gz_mensagem(ator, resultado["erro"], AREA)
+
     # ── R4c: o "Sim" ao "Já enviou?" do lembrete manual de avisar a cooperativa ────
     @http.route(AREA + "/pedido/<string:ref>/cooperativa_avisada", type="http", auth="user",
                 website=False, sitemap=False, methods=["POST"])

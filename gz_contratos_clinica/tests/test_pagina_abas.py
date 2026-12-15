@@ -17,6 +17,7 @@ from odoo.tests import HttpCase, tagged
 
 from odoo.addons.gz_sign import log_tokens
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NAVEGADOR = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Safari/537.36")
@@ -37,7 +38,8 @@ class TestPaginaAbas(HttpCase):
         conv = env["res.partner"].create({
             "name": "Cooperativa Abas PAR1", "is_company": True, "is_convenio": True,
             "convenio_company_id": cls.empresa.id})
-        paciente = env["res.partner"].create({"name": "Rita Abas Termos", "is_paciente": True})
+        paciente = env["res.partner"].create({"name": "Rita Abas Termos", "is_paciente": True,
+                                              "data_nascimento": NASCIMENTO_ADULTO})
         vinculo = env["gz.clinica.paciente.convenio"].create({
             "paciente_id": paciente.id, "convenio_id": conv.id,
             "numero_identificacao": "UC-PAR1-ABAS"})

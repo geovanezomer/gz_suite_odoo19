@@ -198,8 +198,16 @@ class GzClinicaTestCase(RelogioDaUnidade, TransactionCase):
         cls._gz_profissional_criado = emp
         return emp
 
+    #: Obra 0512 (Q47): o paciente de teste nasce ADULTO — só adulto (com a data de nascimento) vira
+    #: titular, e o cenário comum dos testes põe o paciente como titular. Quem testa a idade passa
+    #: `data_nascimento` (inclusive `False`).
+    IDADE_PADRAO_DO_PACIENTE = 40
+
     @classmethod
     def _gz_paciente(cls, nome="Paciente de Teste", **extra):
+        if "data_nascimento" not in extra:
+            extra["data_nascimento"] = _dt.date(
+                _dt.date.today().year - cls.IDADE_PADRAO_DO_PACIENTE, 1, 1)
         return cls.env["res.partner"].create(dict({
             "name": nome, "is_paciente": True,
         }, **extra))

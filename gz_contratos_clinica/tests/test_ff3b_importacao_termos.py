@@ -9,6 +9,10 @@ também para quem é `base.group_system` (o mesmo que pode desligar os termos na
 outras marcas continuam só em `sudo`; recepção e gestor com `import_file` — pela importação ou
 forjado por RPC (o `call_kw` faz `records.with_context(context)`, sem `sudo`) — continuam gerando
 o termo. Rodar: --test-tags gz_up_ff3b
+
+Correção 2 da obra 0512 (Q63, D3 da obra ARQ): a importação de FAMÍLIA passou a ser recusada para
+todos (o administrador também) — os testes da carga agora afirmam a recusa; a guarda do
+`import_file` forjado numa gravação comum continua.
 """
 from odoo.tests import new_test_user, tagged
 
@@ -70,19 +74,18 @@ class TestFF3bImportacaoDosTermos(GzClinicaTestCase):
 
     def _carga(self, usuario, campos, linhas):
         """`load` com `import_file` — o que o `base_import` chama com o usuário que importa."""
-        resultado = self.Vinculo.with_user(usuario).with_context(import_file=True).load(
-            campos, linhas)
-        self.assertFalse(resultado["messages"], resultado["messages"])
-        return self.Vinculo.browse(resultado["ids"])
+        return self.Vinculo.with_user(usuario).with_context(import_file=True).load(campos, linhas)
 
-    def _familia_pela_carga(self, usuario):
+    def _familia_pelo_modelo(self, usuario):
+        """A família gravada pelo modelo (o `create` de sempre), como o usuário."""
         titular, dependente = self._pessoa("Titular"), self._pessoa("Dependente", True)
         uc = self._uc()
-        v_tit = self._carga(usuario, CAMPOS_TITULAR,
-                            [[str(titular.id), str(self.convenio.id), uc]])
-        dep = self._carga(usuario, CAMPOS_DEPENDENTE,
-                          [[str(dependente.id), str(self.convenio.id), uc, "dependente",
-                            str(titular.id)]])
+        Vinculo = self.Vinculo.with_user(usuario)
+        v_tit = Vinculo.create({"paciente_id": titular.id, "convenio_id": self.convenio.id,
+                                "numero_identificacao": uc})
+        dep = Vinculo.create({"paciente_id": dependente.id, "convenio_id": self.convenio.id,
+                              "numero_identificacao": uc, "tipo_titularidade": "dependente",
+                              "titular_id": titular.id})
         self.assertTrue(v_tit.ativo and dep.ativo)
         return v_tit, dep
 
@@ -97,35 +100,41 @@ class TestFF3bImportacaoDosTermos(GzClinicaTestCase):
         resultado = importacao.execute_import(
             CAMPOS_TITULAR, ["Paciente", "Convenio", "UC"],
             {"quoting": '"', "separator": ",", "has_headers": True, "encoding": "utf-8"})
-        self.assertFalse(resultado.get("messages"), resultado.get("messages"))
-        v_tit = self.Vinculo.browse(resultado["ids"])
-        self.assertEqual(v_tit.paciente_id, titular)
-        return v_tit
+        return titular, resultado
 
-    # ── vermelhos: a carga do administrador não manda termo ──────────────
-    def test_administrador_importando_nao_gera_termos(self):
-        v_tit, dep = self._familia_pela_carga(self.admin)
-        self.assertFalse(self._termos_do_titular(v_tit, "adesao"), "sem termo de adesão")
-        self.assertFalse(self._termos_do_dependente(dep, "adesao", "inclusao"),
-                         "sem termo de inclusão")
-        # A saída pela carga também não manda termo (exclusão, cancelamento).
-        self._carga(self.admin, [".id", "ativo"], [[str(dep.id), "False"]])
-        self.assertFalse(dep.ativo)
-        self.assertFalse(self._termos_do_dependente(dep, "exclusao"))
-        self._carga(self.admin, [".id", "ativo"], [[str(v_tit.id), "False"]])
-        self.assertFalse(v_tit.ativo)
-        self.assertFalse(self._termos_do_titular(v_tit, "cancelamento"))
+    # ── Correção 2 da obra 0512 (Q63, D3): a importação de família é recusada para TODOS ──
+    # (antes, FF3b: a do administrador passava sem termo; a dos outros gerava o termo)
+    def test_importacao_de_familia_recusada_para_todos(self):
+        for usuario in (self.admin, self.gestor, self.recepcao):
+            with self.subTest(usuario=usuario.login), self.env.cr.savepoint():
+                titular = self._pessoa("Titular Carga")
+                resultado = self._carga(usuario, CAMPOS_TITULAR,
+                                        [[str(titular.id), str(self.convenio.id), self._uc()]])
+                self.assertFalse(resultado["ids"])
+                self.assertIn("não se importam por planilha",
+                              resultado["messages"][0]["message"])
+                self.assertFalse(self.Vinculo.search([("paciente_id", "=", titular.id)]))
+                # a saída pela carga também não (o "ativo" é dado de família)
+                v_tit, dep = self._familia_pelo_modelo(usuario)
+                resultado = self._carga(usuario, [".id", "ativo"], [[str(dep.id), "False"]])
+                self.assertFalse(resultado["ids"])
+                self.assertTrue(dep.ativo)
+                self.assertFalse(self._termos_do_dependente(dep, "exclusao"))
 
-    def test_administrador_importando_pela_tela_nao_gera_termos(self):
-        v_tit = self._importar_pela_tela(self.admin)
-        self.assertTrue(v_tit.ativo)
-        self.assertFalse(self._termos_do_titular(v_tit, "adesao"))
+    def test_importacao_pela_tela_recusada(self):
+        for usuario in (self.admin, self.gestor):
+            with self.subTest(usuario=usuario.login), self.env.cr.savepoint():
+                titular, resultado = self._importar_pela_tela(usuario)
+                self.assertFalse(resultado.get("ids"))
+                self.assertIn("não se importam por planilha", " ".join(
+                    m["message"] for m in resultado.get("messages") or []))
+                self.assertFalse(self.Vinculo.search([("paciente_id", "=", titular.id)]))
 
-    # ── guardas: quem não é administrador continua gerando o termo ───────
+    # ── guardas: `import_file` forjado numa gravação comum continua gerando o termo ──────
     def test_recepcao_e_gestor_com_import_file_geram_o_termo(self):
         for usuario in (self.recepcao, self.gestor):
             with self.subTest(usuario=usuario.login), self.env.cr.savepoint():
-                v_tit, dep = self._familia_pela_carga(usuario)
+                v_tit, dep = self._familia_pelo_modelo(usuario)
                 self.assertEqual(len(self._termos_do_titular(v_tit, "adesao")), 1)
                 self.assertTrue(self._termos_do_dependente(dep, "adesao", "inclusao"),
                                 "a inclusão entra no termo da família")
@@ -134,10 +143,6 @@ class TestFF3bImportacaoDosTermos(GzClinicaTestCase):
                 self.assertEqual(len(self._termos_do_dependente(dep, "exclusao")), 1)
                 v_tit.with_user(usuario).with_context(import_file=True).write({"ativo": False})
                 self.assertEqual(len(self._termos_do_titular(v_tit, "cancelamento")), 1)
-
-    def test_gestor_importando_pela_tela_gera_o_termo(self):
-        v_tit = self._importar_pela_tela(self.gestor)
-        self.assertEqual(len(self._termos_do_titular(v_tit, "adesao")), 1)
 
     def test_administrador_fora_da_importacao_gera_o_termo(self):
         """Para o administrador, só `import_file` mudou: sem ele — ou com outra marca, que só

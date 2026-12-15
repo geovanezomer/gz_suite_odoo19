@@ -12,7 +12,8 @@
   para envio"), o falecimento com a certidão (em base64 ao núcleo), a separação que só oferece os
   dependentes, o apelido `isencao_multa`, o código de ato contra o duplo clique;
 * Q5: "Completar CPF" pelo núcleo, com a foto do documento em base64;
-* O9: a chave `erro_codigo` do CPF de dependente na saída (a tela testa a chave, não o texto);
+* O9: a chave `erro_codigo` do CPF de dependente na saída (a tela testa a chave, não o texto); na
+  obra 0512 (Q49) ela aponta a saída assinada pelo próprio dependente adulto;
 * os slots (PLANO §5.3) e o `?de=` do Contrato novo (BUG-11, pela herança do controlador).
 """
 import base64
@@ -296,13 +297,19 @@ class Test0811Familia(_R4, HttpCase):
         resposta = self._postar(self.ficha_url + "/termo/999999/enviar")
         self.assertEqual(resposta.status_code, 404)
 
-    # ── O9: a chave do CPF de dependente na saída ──────────────────────
+    # ── O9/Q49: a chave do CPF de dependente na saída ──────────────────
     def test_saida_cpf_de_dependente_traz_a_chave(self):
+        """Obra 0512 (Q49): o CPF do dependente adulto aponta a saída assinada por ELE ("Sair do
+        convênio (assinado por ele)"), não mais o registro do gestor como separação (O9)."""
         achado = self.env["gz.recepcao.saida"].sudo()._gz_buscar(
             self.unidade, "exclusao", DAVI_CPF)
         self.assertEqual(achado.get("erro_codigo"), "so_o_titular", achado)
-        self.assertIn("/familia/%d/gestor?motivo=separacao" % self.vinculo.id,
-                      achado["gestor_url"])
+        self.assertEqual(achado["sair_url"], "/recepcao/contratos/familia/%d/sair_proprio/%d"
+                         % (self.vinculo.id, self.davi.id))
+        self.assertEqual(achado["familia_url"], "/recepcao/contratos/familia/%d" % self.vinculo.id)
+        self.assertNotIn("gestor_url", achado)
+        self.assertNotIn("gestor", achado["erro"])
+        self.assertIn("Sair do convênio (assinado por ele)", achado["erro"])
 
     # ── os slots (PLANO §5.3) ──────────────────────────────────────────
     def _render(self, slot, **valores):
@@ -359,9 +366,11 @@ class Test0811Familia(_R4, HttpCase):
         self.assertIn("Editar contrato", html)
         self.assertNotIn("Ver a família", html)
 
-    def test_saida_com_cpf_de_dependente_oferece_o_gestor_da_familia(self):
+    def test_saida_com_cpf_de_dependente_oferece_a_saida_assinada_por_ele(self):
+        """Obra 0512 (Q49): era "oferece o gestor da família" (O9, separação)."""
         resposta = self._postar(AREA + "/saida", {"etapa": "buscar", "tipo": "exclusao",
                                                   "cpf": DAVI_CPF}, pagina=AREA + "/saida")
         self.assertIn("Este CPF é de um dependente", resposta.text)
-        self.assertIn("/familia/%d/gestor?motivo=separacao&amp;pessoa=%d"
-                      % (self.vinculo.id, self.davi.paciente_id.id), resposta.text)
+        self.assertIn("/familia/%d/sair_proprio/%d" % (self.vinculo.id, self.davi.id),
+                      resposta.text)
+        self.assertNotIn("motivo=separacao", resposta.text)

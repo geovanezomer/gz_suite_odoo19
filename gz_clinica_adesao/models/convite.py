@@ -28,6 +28,8 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 
+from odoo.addons.gz_base.models.gz_extensao import gz_despacho
+
 
 class GzClinicaAdesaoConvite(models.Model):
     _name = "gz.clinica.adesao.convite"
@@ -239,3 +241,18 @@ class ResPartnerBotaoConvite(models.Model):
             "type": "success" if enviado else "warning",
             "title": self.env._("Link enviado") if enviado else self.env._("Não enviado"),
             "message": mensagem}}
+
+
+class ResPartnerPortalAdesao(models.Model):
+    """Q58 (correção 1 da obra 0512): a solicitação de convênio feita no portal leva ao MESMO
+    fluxo do site (o endereço da adesão do convênio). A inclusão de dependentes pelo portal já
+    era o fluxo do site (`controllers/portal.py`)."""
+    _inherit = "res.partner"
+
+    @gz_despacho
+    def _gz_portal_link_adesao(self, convenio):
+        convenio = convenio.sudo()
+        if not convenio or convenio not in self.env["res.partner"]._gz_adesao_convenios():
+            return ""
+        base = self.env["ir.config_parameter"].sudo().get_param("web.base.url", "").rstrip("/")
+        return "%s/adesao/%s" % (base, convenio.gz_adesao_slug or convenio.id)

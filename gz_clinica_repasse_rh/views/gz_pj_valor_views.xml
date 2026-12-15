@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A especialidade da clínica nos valores por unidade do RH (04/12/2026).
+     Sem a ponte, a linha "Atendimento da especialidade" usa a descrição. -->
+<odoo>
+
+    <record id="view_gz_pj_valor_list_especialidade" model="ir.ui.view">
+        <field name="name">gz.pj.valor.list.especialidade</field>
+        <field name="model">gz.pj.valor</field>
+        <field name="inherit_id" ref="gz_rh_clts_pjs.view_gz_pj_valor_list"/>
+        <field name="arch" type="xml">
+            <field name="tipo" position="after">
+                <field name="especialidade_id"
+                       options="{'no_create': True}"
+                       required="tipo == 'especialidade'"
+                       readonly="tipo != 'especialidade'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_gz_pj_valor_form_especialidade" model="ir.ui.view">
+        <field name="name">gz.pj.valor.form.especialidade</field>
+        <field name="model">gz.pj.valor</field>
+        <field name="inherit_id" ref="gz_rh_clts_pjs.view_gz_pj_valor_form"/>
+        <field name="arch" type="xml">
+            <field name="tipo" position="after">
+                <field name="especialidade_id"
+                       options="{'no_create': True}"
+                       required="tipo == 'especialidade'"
+                       invisible="tipo != 'especialidade'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_hr_employee_form_valores_especialidade" model="ir.ui.view">
+        <field name="name">hr.employee.form.valores.especialidade</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="gz_rh_clts_pjs.view_hr_employee_br_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='gz_valor_ids']/list/field[@name='tipo']"
+                   position="after">
+                <field name="especialidade_id"
+                       options="{'no_create': True}"
+                       required="tipo == 'especialidade'"
+                       readonly="tipo != 'especialidade'"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

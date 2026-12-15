@@ -36,6 +36,8 @@ from ..models.adesao import so_digitos
 from .test_conferencia import PNG, _cpf
 from .test_isolamento import _CenarioIsolamento
 from .test_varredura_conferencia import NEGADOS_MCP, NEGADOS_WL, PERMITIDOS, legiveis
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 ENVIAR_TERMO = ("odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo."
                 "_gz_termo_enviar_agora")
@@ -363,14 +365,16 @@ class TestC1Aprovar(GzClinicaTestCase, _CenarioTres):
         cadastro): a linha dele vai para "Conferir na recepção", sem vínculo."""
         hoje = fields.Date.context_today(self.env["res.partner"])
         outro = self.env["res.partner"].create({
-            "name": "Otávio Outra Família", "is_paciente": True, "vat": _cpf("712348802"),
+            "name": "Otávio Outra Família", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712348802"),
             "phone": "+55 48 99908-0802"})
         Vinculo = self.env["gz.clinica.paciente.convenio"]
         Vinculo.create({"paciente_id": outro.id, "convenio_id": self.coop_a.id,
                         "numero_identificacao": "UC-FC2-OUTRA",
                         "data_adesao": hoje - relativedelta(months=3)})
         davi = self.env["res.partner"].create({
-            "name": "Davi Outra Família", "is_paciente": True, "vat": _cpf("712348801")})
+            "name": "Davi Outra Família", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712348801")})
         Vinculo.create({"paciente_id": davi.id, "convenio_id": self.coop_a.id,
                         "tipo_titularidade": "dependente", "titular_id": outro.id,
                         "numero_identificacao": "UC-FC2-OUTRA"})
@@ -487,6 +491,7 @@ class TestC1Aprovar(GzClinicaTestCase, _CenarioTres):
         # A aprovação inclui (o termo, simulado como assinado).
         segundo.sudo().write({"estado": "pendente", "contrato_id": False,
                               "termo_ids": [(5, 0, 0)]})
+        simular_termo_assinado(segundo)   # Q59: aprova com o termo assinado
         segundo.with_user(self.sec_a).action_aprovar()
         self.assertEqual(segundo.estado, "concluida")
         self.assertTrue(vinculo.ativo)
@@ -500,6 +505,7 @@ class TestC1Aprovar(GzClinicaTestCase, _CenarioTres):
         cpf_titular = _cpf("712345678")
         errado = self.env["res.partner"].create({
             "name": "Nome Trocado Errado", "is_paciente": False, "vat": cpf_titular,
+            "data_nascimento": NASCIMENTO_ADULTO,
             "phone": "+55 48 99977-0099"})
         vinc_errado = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": errado.id, "convenio_id": self.vinc_a.convenio_id.id,
@@ -513,6 +519,7 @@ class TestC1Aprovar(GzClinicaTestCase, _CenarioTres):
         self.assertFalse(rita.active)
         certo = self.env["res.partner"].create({
             "name": "Titular Certo Mesmo Cpf", "is_paciente": False, "vat": cpf_titular,
+            "data_nascimento": NASCIMENTO_ADULTO,
             "phone": "+55 48 99977-0099"})
         vinc_certo = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": certo.id, "convenio_id": self.vinc_a.convenio_id.id,
@@ -548,6 +555,7 @@ class TestC1Aprovar(GzClinicaTestCase, _CenarioTres):
         linha = segundo.dependente_ids
         self.assertEqual(linha.situacao, "conferencia", "a regra antiga travava")
         segundo.sudo().write({"estado": "pendente", "contrato_id": False, "termo_ids": [(5, 0, 0)]})
+        simular_termo_assinado(segundo)   # Q59: aprova com o termo assinado
         segundo.with_user(self.sec_a).action_aprovar()
         self.assertEqual(segundo.estado, "concluida")
         self.assertEqual(linha.situacao, "incluido")

@@ -313,19 +313,6 @@ class GzRecepcaoFamiliaCtl(GzRecepcaoContratosVCtl):
         nao_pediu = request.httprequest.path.endswith("/nao_pediu")
         return self._gz_copia_post(ator, termo, pedido=pedido, nao_pediu=nao_pediu)
 
-    # ── O9: a separação na saída leva ao "Registrar para o gestor" da família ──
-    def _gz_saida_pagina(self, ator, erro="", v=None, achado=None, separacao=False):
-        """A tela da saída (do L4) com o CPF de um dependente: o `slot_gestor_link` precisa do
-        endereço da família dele (`gestor_url`, com o motivo e a pessoa). A busca é a mesma que o
-        L4 acabou de fazer (só leitura); o CPF nunca vai para a URL."""
-        resposta = super()._gz_saida_pagina(ator, erro=erro, v=v, achado=achado,
-                                            separacao=separacao)
-        if separacao and v and resposta.is_qweb:
-            achou = self._gz_saida_env(ator)._gz_buscar(ator.unidade, v.get("tipo") or "",
-                                                        v.get("cpf") or "")
-            resposta.qcontext["gestor_url"] = achou.get("gestor_url") or ""
-        return resposta
-
     # ── BUG-11: o Contrato novo preenchido para quem saiu (G6) ─────────
     @http.route()
     @porta()

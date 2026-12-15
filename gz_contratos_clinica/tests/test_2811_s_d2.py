@@ -5,13 +5,12 @@
   dizer "Taxas: adesão R$ 0,00; inclusão de dependente R$ 0,00": a linha diz "sem taxa", e a frase
   que só existe para cobrar a taxa de inclusão some. Os três jeitos de escrever a taxa são os dos
   modelos publicados na produção (conferidos pelo MCP em 28/11) e os do modelo semeado.
-* F4.3 (ENG-8): o ramo D4(a) deste módulo (o termo de exclusão assinado pelo próprio dependente)
-  tem data de decisão; depois dela o teste de guarda fica vermelho.
+* (A guarda de calendário da D4(a) saiu na obra 0512: o dono decidiu — Q49, a saída assinada pelo
+  próprio dependente adulto vale sempre, sem chave; `test_o2c_termos`.)
 
 Vermelho no código antigo (a0d3e60): o termo sai com "R$ 0,00", o texto auxiliar e a constante da
 data não existem.
 """
-import datetime
 
 from odoo.tests import TransactionCase, tagged
 
@@ -111,17 +110,3 @@ class TestS2811TaxaZeroNoTermo(GzClinicaTestCase):
         anexo = str(termo._gz_anexo_condicoes_plano())
         self.assertIn("Taxa de adesão</td><td>R$ 50,00", anexo)
         self.assertIn("Taxa por inclusão</td><td>R$ 15,00", anexo)
-
-
-@tagged("post_install", "-at_install", "gz_s_d2", "gz_contratos_clinica")
-class TestS2811ChaveDormenteD4a(TransactionCase):
-    """F4.3 (ENG-8): data de decisão do ramo D4(a). Guarda de calendário, não de comportamento."""
-
-    def test_d4a_tem_data_de_decisao(self):
-        from odoo.addons.gz_contratos_clinica.models import termos
-        self.assertEqual(termos.D4A_DECIDIR_ATE, datetime.date(2026, 12, 28))
-        self.assertLessEqual(
-            datetime.date.today(), termos.D4A_DECIDIR_ATE,
-            "D4(a) (termo de exclusão assinado pelo próprio dependente, `_gz_termo_assinante`, "
-            "chave `gz_saida_dependente_pelo_proprio`) passou de %s: decida: ligar ou remover o "
-            "ramo" % termos.D4A_DECIDIR_ATE.strftime("%d/%m/%Y"))

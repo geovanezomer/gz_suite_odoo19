@@ -39,6 +39,7 @@ from odoo.tools import mute_logger
 from odoo.addons.gz_contratos_clinica.tests.test_termos import _ligar_termos
 from ..models.mensagens import RODAPE_PROCESSO
 from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 FUSO = "America/Sao_Paulo"
 #: o celular do titular do cenário (`_Base._cenario`), só dígitos
@@ -241,7 +242,8 @@ class TestJornada(TransactionCase, _Jornada):
         caminho de sempre do gz_sign, mesmo com um pedido aberto da família."""
         self._enviado()
         self.envios.clear()
-        carla = self.env["res.partner"].create({"name": "Carla Souza Lima", "is_paciente": True})
+        carla = self.env["res.partner"].create({"name": "Carla Souza Lima", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
         vinculo = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": carla.id, "convenio_id": self.coop.id,
             "tipo_titularidade": "dependente", "titular_id": self.titular.id,

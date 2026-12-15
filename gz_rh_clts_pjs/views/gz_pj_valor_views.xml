@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         VALORES POR UNIDADE (gz.pj.valor) — 04/12/2026
+         ============================================================ -->
+
+    <record id="view_gz_pj_valor_list" model="ir.ui.view">
+        <field name="name">gz.pj.valor.list</field>
+        <field name="model">gz.pj.valor</field>
+        <field name="arch" type="xml">
+            <list string="Valores por unidade" editable="bottom"
+                  decoration-muted="not vigente_hoje">
+                <header>
+                    <button name="action_gz_reajustar" type="object"
+                            string="Reajustar" class="btn-primary"/>
+                </header>
+                <field name="employee_id" options="{'no_create': True}"/>
+                <field name="company_id" string="Unidade"
+                       options="{'no_create': True}"/>
+                <field name="tipo"/>
+                <field name="descricao" optional="show"/>
+                <field name="forma"/>
+                <field name="valor"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="vigencia_inicio"/>
+                <field name="vigencia_fim" placeholder="Sem prazo"/>
+                <field name="vigente_hoje" column_invisible="1"/>
+                <field name="observacao" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_pj_valor_form" model="ir.ui.view">
+        <field name="name">gz.pj.valor.form</field>
+        <field name="model">gz.pj.valor</field>
+        <field name="arch" type="xml">
+            <form string="Valor combinado">
+                <sheet>
+                    <group>
+                        <group string="Com quem e onde">
+                            <field name="employee_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" string="Unidade"
+                                   options="{'no_create': True}"/>
+                            <field name="tipo"/>
+                            <field name="descricao"
+                                   required="tipo == 'outro'"/>
+                        </group>
+                        <group string="Quanto e desde quando">
+                            <field name="forma"/>
+                            <field name="valor"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="vigencia_inicio"/>
+                            <field name="vigencia_fim"
+                                   placeholder="Sem prazo"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="observacao"
+                           placeholder="De onde veio o acordo: e-mail, aditivo, data da conversa"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_pj_valor_search" model="ir.ui.view">
+        <field name="name">gz.pj.valor.search</field>
+        <field name="model">gz.pj.valor</field>
+        <field name="arch" type="xml">
+            <search string="Valores por unidade">
+                <field name="employee_id"/>
+                <field name="company_id" string="Unidade"/>
+                <field name="descricao"/>
+                <separator/>
+                <filter name="f_vigentes" string="Vigentes"
+                        domain="[('vigente_hoje', '=', True)]"/>
+                <filter name="f_direcao" string="Direção técnica"
+                        domain="[('tipo', '=', 'direcao_tecnica')]"/>
+                <separator/>
+                <filter name="f_arquivadas" string="Arquivadas"
+                        domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="g_unidade" string="Unidade"
+                        context="{'group_by': 'company_id'}"/>
+                <filter name="g_profissional" string="Profissional"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="g_funcao" string="Função"
+                        context="{'group_by': 'tipo'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_pj_valor" model="ir.actions.act_window">
+        <field name="path">rh-valores-pj</field>
+        <field name="name">Valores por unidade (PJ)</field>
+        <field name="res_model">gz.pj.valor</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gz_pj_valor_search"/>
+        <field name="context">{'search_default_f_vigentes': 1,
+                                'search_default_g_unidade': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum valor combinado por unidade.
+            </p>
+            <p>
+                Sem linha, o repasse usa o valor padrão do cadastro do
+                profissional. Com linha, vale a da unidade. Lista vazia com
+                linhas cadastradas? Confira as unidades marcadas no seletor
+                de empresas.
+            </p>
+        </field>
+    </record>
+
+    <!-- REAJUSTE -->
+    <record id="view_gz_pj_valor_reajuste_form" model="ir.ui.view">
+        <field name="name">gz.pj.valor.reajuste.form</field>
+        <field name="model">gz.pj.valor.reajuste</field>
+        <field name="arch" type="xml">
+            <form string="Reajustar valores combinados">
+                <p class="text-muted">
+                    Cada linha marcada termina na véspera da data e ganha uma
+                    linha nova com o valor reajustado. O valor antigo fica no
+                    histórico: os repasses já apurados continuam iguais.
+                </p>
+                <group>
+                    <group>
+                        <field name="employee_id"
+                               invisible="not employee_id"/>
+                        <field name="data"/>
+                        <field name="modo" widget="radio"/>
+                        <field name="percentual"
+                               invisible="modo != 'percentual'"/>
+                        <field name="valor_novo"
+                               invisible="modo != 'valor'"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <field name="valor_ids" nolabel="1"
+                       options="{'no_create': True}">
+                    <list>
+                        <field name="employee_id"/>
+                        <field name="company_id" string="Unidade"/>
+                        <field name="tipo"/>
+                        <field name="forma"/>
+                        <field name="valor"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="vigencia_inicio"/>
+                        <field name="vigencia_fim"/>
+                    </list>
+                </field>
+                <group string="Prévia">
+                    <field name="previa" nolabel="1" colspan="2"/>
+                </group>
+                <footer>
+                    <button name="action_aplicar" type="object"
+                            string="Reajustar" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- GERAR REPASSES DA COMPETÊNCIA -->
+    <record id="view_gz_repasse_gerar_form" model="ir.ui.view">
+        <field name="name">gz.repasse.gerar.form</field>
+        <field name="model">gz.repasse.gerar</field>
+        <field name="arch" type="xml">
+            <form string="Gerar repasses da competência">
+                <p class="text-muted">
+                    Um repasse por profissional e unidade, em rascunho. Onde há
+                    valor combinado para a unidade, vale ele; onde não há, o
+                    padrão do cadastro. Unidades fora do seletor de empresas
+                    ficam de fora: marque-as e abra de novo.
+                </p>
+                <group>
+                    <group>
+                        <field name="competencia"/>
+                        <field name="resumo" readonly="1"/>
+                    </group>
+                </group>
+                <field name="linha_ids" nolabel="1" readonly="1">
+                    <list decoration-muted="situacao != 'criar'"
+                          decoration-warning="situacao in ('sem_modelo', 'fora_seletor', 'cadastro_fora')">
+                        <field name="profissional"/>
+                        <field name="company_id" string="Unidade"/>
+                        <field name="situacao" widget="badge"
+                               decoration-success="situacao == 'criar'"
+                               decoration-warning="situacao in ('sem_modelo', 'fora_seletor', 'cadastro_fora')"/>
+                        <field name="modelo"/>
+                        <field name="origem_valores"/>
+                        <field name="valor_turno"/>
+                        <field name="valor_consulta" optional="hide"/>
+                        <field name="valor_mensal" optional="show"/>
+                        <field name="valor_acrescimos"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_gerar" type="object"
+                            string="Criar os repasses" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_repasse_gerar" model="ir.actions.act_window">
+        <field name="name">Gerar repasses da competência</field>
+        <field name="path">rh-repasse-gerar</field>
+        <field name="res_model">gz.repasse.gerar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

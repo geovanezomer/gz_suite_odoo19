@@ -101,19 +101,14 @@ class TestFI1RemessaDoTitular(_Familia):
         remessa.with_user(self.gestor).action_gz_conciliar()
         return linha
 
-    def _assert_familia_cancelada(self, v_tit, deps):
-        eventos = self._eventos(v_tit)
-        self.assertFalse(v_tit.ativo, "o titular que a cooperativa cancelou sai")
-        self.assertEqual(eventos.count("cancelamento"), 1, eventos)
-        self.assertEqual(eventos.count("multa"), 1, "a multa do plano é calculada (%s)" % eventos)
-        cancelamento = self.Evento.search([("vinculo_id", "=", v_tit.id),
-                                           ("tipo", "=", "cancelamento")])
-        self.assertIn("Cancelado pela cooperativa", cancelamento.motivo or "")
+    def _assert_familia_intacta(self, v_tit, deps):
+        """Q51 (obra 0512): a conferência da remessa só aponta — ninguém sai por ela."""
+        self.assertTrue(v_tit.ativo)
+        self.assertNotIn("cancelamento", self._eventos(v_tit))
         for dep in deps:
-            self.assertFalse(dep.ativo, "a cascata do titular leva %s" % dep.paciente_id.name)
-            self.assertEqual(self._eventos(dep).count("exclusao"), 1)
+            self.assertTrue(dep.ativo, dep.paciente_id.name)
 
-    def test_linha_com_o_cpf_do_titular_e_do_titular_e_derruba_a_familia(self):
+    def test_linha_com_o_cpf_do_titular_e_do_titular(self):
         """O caso do auditor (Rubens → saía a Rosana): a linha CANCELADO com o CPF do titular."""
         uc, v_tit, deps = self._familia_da_uc()
         linha = self._linha(uc, _digitos(v_tit.paciente_id.vat))
@@ -121,25 +116,7 @@ class TestFI1RemessaDoTitular(_Familia):
         self.assertEqual(linha.paciente_id, v_tit.paciente_id,
                          "a tela da remessa mostra o titular na linha")
         self.assertEqual(linha.divergencia, "cancelado_ativo")
-        linha.with_user(self.gestor).action_gz_desativar_carteirinha()
-        self._assert_familia_cancelada(v_tit, deps)
-        self.assertTrue(linha.resolvida)
-
-    def test_a_administradora_sem_criacao_de_contatos_desativa_pela_remessa(self):
-        """O perfil como o administrador o dá: Administrador da Clínica sem "Criação de contatos" —
-        o aviso "Convênio desativado" na ficha não pode exigir escrita no contato (OBS-1)."""
-        gestora = new_test_user(self.env, login="fi1_gestora_remessa",
-                                groups="base.group_user,gz_clinica.group_gestor")
-        self.assertFalse(gestora.has_group("base.group_partner_manager"))
-        uc, v_tit, deps = self._familia_da_uc()
-        linha = self._linha(uc, _digitos(v_tit.paciente_id.vat))
-        linha.with_user(gestora).action_gz_desativar_carteirinha()
-        self._assert_familia_cancelada(v_tit, deps)
-        aviso = self.env["mail.message"].search([
-            ("model", "=", "res.partner"), ("res_id", "=", v_tit.paciente_id.id),
-            ("body", "ilike", "Convênio desativado")])
-        self.assertEqual(aviso.author_id, gestora.partner_id)
-        self.assertTrue(aviso.gz_clinico)
+        self._assert_familia_intacta(v_tit, deps)
 
     def test_cpf_formatado_ou_com_zeros_casa_pelos_digitos(self):
         uc, v_tit, deps = self._familia_da_uc()
@@ -152,24 +129,18 @@ class TestFI1RemessaDoTitular(_Familia):
         linha = self._linha(uc, "")
         self.assertEqual(linha.carteirinha_id, v_tit)
         self.assertEqual(linha.paciente_id, v_tit.paciente_id)
-        linha.with_user(self.gestor).action_gz_desativar_carteirinha()
-        self._assert_familia_cancelada(v_tit, deps)
+        self._assert_familia_intacta(v_tit, deps)
 
     # "CPF de ninguém da UC → titular" saiu na FI2 (I1-B1, 2010b): a linha fica "sem cadastro na
     # clínica" para a recepção conferir (`test_fi2_rastro_remessa_documento.py`).
 
-    def test_linha_com_o_cpf_de_um_dependente_tira_so_ele(self):
+    def test_linha_com_o_cpf_de_um_dependente_e_dele(self):
         uc, v_tit, deps = self._familia_da_uc()
-        rosana, renato = deps
+        rosana = deps[0]
         linha = self._linha(uc, _digitos(rosana.paciente_id.vat))
         self.assertEqual(linha.carteirinha_id, rosana)
         self.assertEqual(linha.paciente_id, rosana.paciente_id)
-        linha.with_user(self.gestor).action_gz_desativar_carteirinha()
-        self.assertFalse(rosana.ativo)
-        self.assertEqual(self._eventos(rosana).count("exclusao"), 1)
-        self.assertTrue(v_tit.ativo, "a linha do dependente não cancela o titular")
-        self.assertTrue(renato.ativo, "nem o outro dependente")
-        self.assertNotIn("cancelamento", self._eventos(v_tit))
+        self._assert_familia_intacta(v_tit, deps)
 
     def test_titular_que_ja_saiu_nao_e_trocado_por_dependente_ativo(self):
         """Linha CANCELADO sem CPF de uma família que já saiu: é do titular (inativo) — a linha não

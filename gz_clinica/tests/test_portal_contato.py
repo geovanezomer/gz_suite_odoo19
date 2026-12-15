@@ -63,13 +63,13 @@ class _Cenario:
                     "state_id": env.ref("base.state_br_sc").id}
         Partner = env["res.partner"]
         cls.titular = Partner.create(dict(endereco, **{
-            "name": "Tereza Titular (N1b)", "is_paciente": True, "vat": _cpf(736100001),
+            "name": "Tereza Titular (N1b)", "is_paciente": True, "data_nascimento": "1985-01-01", "vat": _cpf(736100001),
             "phone": CELULAR, "email": EMAIL}))
         cls.dependente = Partner.create({
-            "name": "Davi Dependente (N1b)", "is_paciente": True, "vat": _cpf(736100002),
+            "name": "Davi Dependente (N1b)", "is_paciente": True, "data_nascimento": "1985-01-01", "vat": _cpf(736100002),
             "phone": "+55 48 99911-4455", "email": "davi.n1b@example.com"})
         cls.sem_email = Partner.create(dict(endereco, **{
-            "name": "Sara Sem E-mail (N1b)", "is_paciente": True, "vat": _cpf(736100003),
+            "name": "Sara Sem E-mail (N1b)", "is_paciente": True, "data_nascimento": "1985-01-01", "vat": _cpf(736100003),
             "phone": "+55 48 99911-6677"}))
         Vinculo = env["gz.clinica.paciente.convenio"]
         cls.vinculo = Vinculo.create({"paciente_id": cls.titular.id,

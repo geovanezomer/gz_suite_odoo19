@@ -23,6 +23,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf, so_digitos
 
 from .comum import AREA, CenarioRecepcao
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_2611a", "gz_portal_recepcao")
@@ -133,7 +134,8 @@ class Test2611aResolver(CenarioRecepcao, HttpCase):
         único do núcleo e exige a PROVA do pedido — o código confirmado SÓ no celular novo, pelo
         WhatsApp. Sem ela, nada muda e a tela manda ao "Atualizar contato"; com ela, como antes."""
         titular = self.env["res.partner"].create({
-            "name": "Telma Troca Souza", "is_paciente": True, "vat": _cpf("713348804"),
+            "name": "Telma Troca Souza", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("713348804"),
             "phone": "+55 48 99911-2233"})
         coop = self.d1["coop"]
         vinculo = self.env["gz.clinica.paciente.convenio"].create({

@@ -251,8 +251,7 @@ class TestFI2RemessaCpfDesconhecido(_Familia):
         self.assertFalse(linha.paciente_id)
         self.assertEqual(linha.divergencia, "sem_cadastro",
                          "a recepção confere quem é (a divergência de sempre)")
-        # Mesmo que alguém aperte o botão (escondido fora de "cancelado mas ativo"), ninguém sai.
-        linha.with_user(self.gestor).action_gz_desativar_carteirinha()
+        # Q51 (obra 0512): a conferência só aponta — ninguém sai
         self._assert_familia_intacta(v_tit, deps)
 
     def test_cpf_desconhecido_formatado_tambem(self):
@@ -278,7 +277,6 @@ class TestFI2RemessaCpfDesconhecido(_Familia):
         linha = self._linha(uc_x, rosana_y.paciente_id.vat)
         self.assertFalse(linha.carteirinha_id)
         self.assertEqual(linha.divergencia, "sem_cadastro")
-        linha.with_user(self.gestor).action_gz_desativar_carteirinha()
         self._assert_familia_intacta(v_tit_x, deps_x)
         self._assert_familia_intacta(v_tit_y, deps_y)
 
@@ -288,9 +286,8 @@ class TestFI2RemessaCpfDesconhecido(_Familia):
         linha = self._linha(uc, "")
         self.assertEqual(linha.carteirinha_id, v_tit)
         self.assertEqual(linha.divergencia, "cancelado_ativo")
-        linha.with_user(self.gestor).action_gz_desativar_carteirinha()
-        self.assertFalse(v_tit.ativo)
-        self.assertFalse(any(deps.mapped("ativo")), "a cascata leva os dependentes")
+        # Q51 (obra 0512): apontada, sem desativar ninguém
+        self._assert_familia_intacta(v_tit, deps)
 
     def test_cpf_de_alguem_da_uc_continua_casando(self):
         """Guarda: o CPF do titular é do titular; o do dependente tira só ele."""

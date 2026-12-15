@@ -61,6 +61,12 @@ _logger = logging.getLogger(__name__)
 
 #: os momentos de mensagem de um encerramento pela equipe (§2.9)
 MOMENTOS_ENCERRAR = ("recusado", "cancelado")
+#: RA-6 (correção 2 da obra 0512): o pedido já aprovado não se encerra; tirar alguém da família é
+#: o "Tirar do contrato" da ficha, com o termo assinado pelo titular (ARQ-Q57) — nunca desligar o
+#: vínculo à mão (o "Ativo" é só leitura e a gravação por fora fica registrada, Q63)
+TEXTO_PEDIDO_JA_APROVADO = (
+    "O pedido %s já foi aprovado: os dependentes estão na família. Para tirar alguém, use "
+    "\"Tirar do contrato\" na ficha da pessoa (o titular assina o termo de exclusão).")
 #: linhas que ainda pedem uma decisão da equipe antes de aprovar (A2): "Conferir na recepção" e a
 #: que ainda não foi ligada à família ("Recebido")
 LINHAS_A_RESOLVER = ("novo", "conferencia")
@@ -192,6 +198,28 @@ class GzClinicaAdesaoConferencia(models.Model):
         return self.env._("Pré-cadastro") if self.tipo == "cadastro" \
             else self.env._("Pedido de inclusão")
 
+    def _gz_exigir_termo_assinado(self):
+        """Q59 (correção 1 da obra 0512; era só do balcão, 2611a ENG-06): quem entra na família
+        entra com um termo ASSINADO — em TODO canal que aprova (o "Aprovar" do backend e o do
+        balcão chamam `action_aprovar`). Sem termo assinado nenhum: recusa, com o que fazer. E
+        cada dependente que entra está num termo assinado (quem foi ligado depois da assinatura
+        assina o dele)."""
+        self.ensure_one()
+        assinados = self._gz_termos().filtered(lambda c: c.estado == "assinado")
+        if not assinados:
+            raise UserError(self.env._(
+                "Este pedido não tem termo assinado. Use \"Reenviar o link\" (o termo novo vai "
+                "ao titular) ou, sem celular, o termo em papel; aprove depois da assinatura."))
+        cobertos = assinados.mapped("dependente_vinculo_ids")
+        descobertos = self.sudo().dependente_ids.filtered(
+            lambda l: l.situacao == "aguardando" and l.vinculo_id
+            and l.vinculo_id not in cobertos)
+        if descobertos:
+            raise UserError(self.env._(
+                "%(n)s ainda não está em um termo assinado (entrou depois da assinatura). Use "
+                "\"Reenviar o link\" para o titular assinar o termo dele e aprove depois.",
+                n=", ".join(descobertos.mapped("nome"))))
+
     def action_aprovar(self):
         """O OK FINAL, humano: ativa os dependentes aguardando. As regras do plano (limite,
         quarentena, trocas) são conferidas aqui, ao ativar — se recusarem, a mensagem aparece
@@ -222,6 +250,7 @@ class GzClinicaAdesaoConferencia(models.Model):
             if rec._gz_termos().filtered(lambda c: c.estado != "assinado"):
                 raise UserError(self.env._(
                     "O termo ainda não foi assinado. Aguarde a assinatura, ou encerre o pedido."))
+            rec._gz_exigir_termo_assinado()
             # BUG-06/C12: na INCLUSÃO o dono do contrato é o titular — com falecimento informado
             # ou confirmado (também o registrado depois do envio), a família não ganha dependente
             # (quem liga é o dependente: a trava do vínculo não o pega). Pré-cadastro: o titular e os
@@ -440,9 +469,9 @@ class GzClinicaAdesaoConferencia(models.Model):
             if rec.estado == "cancelada":
                 continue
             if rec.estado == "concluida":
-                raise UserError(self.env._(
-                    "O pedido %s já foi aprovado: os dependentes estão na família. Para tirar "
-                    "alguém, desligue o vínculo no convênio do titular.", rec.name))
+                # RA-6 (correção 2 da obra 0512): o caminho é o "Tirar do contrato" com termo
+                # (ARQ-Q57), não desligar o vínculo
+                raise UserError(self.env._(TEXTO_PEDIDO_JA_APROVADO, rec.name))
             rec.vinculo_ids.filtered("aguardando_aprovacao").write({"aguardando_aprovacao": False})
             if rec.tipo == "cadastro":
                 rec.titular_vinculo_id.filtered("aguardando_aprovacao").write(

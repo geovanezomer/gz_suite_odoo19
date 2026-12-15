@@ -207,34 +207,8 @@ class TestMarcasDeFluxoSoDoServidor(_Familia):
         for vinculo in (self.v_tit, esposa, filho):
             self.assertEqual(self._eventos(vinculo), antes[vinculo.id] + depois[vinculo.id])
 
-    def test_remessa_desativa_pelo_botao(self):
-        """A remessa da cooperativa (gestor): o dependente cancelado sai com a saída no histórico
-        (a marca da remessa grava em `sudo` depois de conferir o acesso); o titular, pelo
-        cancelamento do contrato, com a multa uma vez."""
-        dep = self._dep("Dependente Remessa Souza")
-        remessa = self.env["gz.clinica.convenio.remessa"].create(
-            {"cooperativa_id": self.convenio.id, "competencia": "2026-10"})
-        Linha = self.env["gz.clinica.convenio.remessa.linha"]
-        linha_dep = Linha.create({"remessa_id": remessa.id, "nome": dep.paciente_id.name,
-                                  "situacao": "cancelado", "carteirinha_id": dep.id})
-        # O botão é de quem altera a linha (o gestor): a recepção, que só lê a remessa, é recusada
-        # pela RPC antes do `sudo` — e nada muda.
-        with self.assertRaises(AccessError), self.env.cr.savepoint():
-            linha_dep.with_user(self.recepcao).action_gz_desativar_carteirinha()
-        self.assertTrue(dep.ativo)
-        linha_dep.with_user(self.gestor).action_gz_desativar_carteirinha()
-        self.assertFalse(dep.ativo)
-        self.assertTrue(linha_dep.resolvida)
-        saida = self.Evento.search([("vinculo_id", "=", dep.id), ("tipo", "=", "exclusao")])
-        self.assertEqual(len(saida), 1)
-        self.assertIn("Cancelado pela cooperativa", saida.motivo)
-        linha_tit = Linha.create({"remessa_id": remessa.id, "nome": self.titular.name,
-                                  "situacao": "cancelado", "carteirinha_id": self.v_tit.id})
-        linha_tit.with_user(self.gestor).action_gz_desativar_carteirinha()
-        eventos = self._eventos(self.v_tit)
-        self.assertFalse(self.v_tit.ativo)
-        self.assertEqual(eventos.count("cancelamento"), 1, eventos)
-        self.assertEqual(eventos.count("multa"), 1, eventos)
+    # Obra 0512 (Q51): "a remessa desativa pelo botão" saiu — a conferência da remessa não
+    # desativa ninguém (`test_o1c_remessa.py`, seção 2).
 
     def test_caminho_de_sistema_em_sudo_continua(self):
         """Quem marca de dentro grava em `sudo`: a marca vale (o legado sem histórico, a readesão

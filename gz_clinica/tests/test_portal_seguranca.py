@@ -53,7 +53,7 @@ class TestEscopoPortal(GzClinicaTestCase):
     def _paciente(cls, nome, pai=None):
         """Família pelo VÍNCULO do convênio (22/09/2026), não `parent_id`."""
         paciente = cls.env["res.partner"].create({
-            "name": nome, "is_paciente": True,
+            "name": nome, "is_paciente": True, "data_nascimento": "1985-01-01",
         })
         if pai:
             convenio = cls.env["res.partner"].create({
@@ -143,7 +143,7 @@ class TestLinkIndicacao(GzClinicaTestCase):
         super().setUpClass()
         cls.env.company.gz_referral_ativo = True
         cls.titular = cls.env["res.partner"].create({
-            "name": "Dono do link", "is_paciente": True})
+            "name": "Dono do link", "is_paciente": True, "data_nascimento": "1985-01-01"})
 
     def test_abrir_o_link_nao_credita(self):
         self.titular.action_gz_gerar_codigo()

@@ -38,11 +38,11 @@ class TestFaturamentoConsulta(TransactionCase):
         # fixture não tinha CPF, e o `parent_id` "funcionava" só aqui:
         # sem CPF não há o que o Odoo copie do pai para o filho.
         cls.titular = cls.env["res.partner"].create({
-            "name": "João Titular (teste)", "is_paciente": True,
+            "name": "João Titular (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": "529.982.247-25",
         })
         cls.dependente = cls.env["res.partner"].create({
-            "name": "Maria Dependente (teste)", "is_paciente": True,
+            "name": "Maria Dependente (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
         })
         Vinculo = cls.env["gz.clinica.paciente.convenio"]
         Vinculo.create({
@@ -149,7 +149,7 @@ class TestFaturamentoConsulta(TransactionCase):
         atendimento sairia de graça sem ninguém decidir isso.
         """
         avulso = self.env["res.partner"].create(
-            {"name": "Sem convênio (teste)", "is_paciente": True})
+            {"name": "Sem convênio (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         preco = self.Copart.gz_preco_para(avulso, self.eletro)
         self.assertEqual(preco["valor_associado"], 100.0)
         self.assertEqual(preco["tipo"], "particular")

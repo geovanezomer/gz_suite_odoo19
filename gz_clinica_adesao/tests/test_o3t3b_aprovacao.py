@@ -8,10 +8,12 @@ Rodar: --test-tags gz_o3t3b
 from odoo import fields
 from odoo.tests import tagged
 
-from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
+from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
 
 from ..models.adesao import so_digitos
 from .test_conferencia import PNG, _Cenario, _cpf
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 PARAM = "gz_clinica.identidade_exige_termo"
 
@@ -37,7 +39,10 @@ class TestO3T3BAprovacaoNaoBarrada(GzClinicaTestCase, _Cenario):
         existente = self.env["res.partner"].create({
             "name": "Rita O3T3B Dias", "is_paciente": True, "vat": cpf,
             "phone": "+55 48 98811-0011"})
-        vinculo = self.env["gz.clinica.paciente.convenio"].sudo().create({
+        # o pré-cadastro nasce aguardando pela válvula de sistema (como o autoatendimento); a
+        # regra de adulto (Q47) vale na aprovação, que preenche o nascimento do pedido
+        vinculo = self.env["gz.clinica.paciente.convenio"].sudo().with_context(
+            gz_transferencia=marca_do_servidor()).create({
             "paciente_id": existente.id, "convenio_id": self.coop_a.id,
             "tipo_titularidade": "titular", "numero_identificacao": "UC-O3T3B-01",
             "ativo": False, "aguardando_aprovacao": True})
@@ -49,6 +54,7 @@ class TestO3T3BAprovacaoNaoBarrada(GzClinicaTestCase, _Cenario):
             "t_nascimento": "1985-04-03", "t_cidade": "Criciúma",
             "foto_conta": PNG, "foto_documento": PNG, "foto_selfie": PNG,
             "estado": "pendente", "enviada_em": fields.Datetime.now()})
+        simular_termo_assinado(cadastro)   # Q59: aprova com o termo assinado
         cadastro.with_user(self.sec_a).action_aprovar()
         self.assertEqual(cadastro.estado, "concluida")
         self.assertTrue(vinculo.ativo)
@@ -56,7 +62,8 @@ class TestO3T3BAprovacaoNaoBarrada(GzClinicaTestCase, _Cenario):
         self.assertEqual(existente.city, "Criciúma")
         # inclusão: os dependentes entram
         titular = self.env["res.partner"].create({
-            "name": "Marina O3T3B Lima", "is_paciente": True, "vat": _cpf("719700012"),
+            "name": "Marina O3T3B Lima", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("719700012"),
             "phone": "+55 48 98811-0012"})
         v_tit = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": titular.id, "convenio_id": self.coop_a.id,

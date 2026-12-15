@@ -15,7 +15,8 @@ que vinha de `adesao.py` (GzContratoAdesao) e o `_gz_eh_adesao` que vinha de `ed
   rodapé do processo dela, com a finalidade "processo" enquanto o pedido está aberto;
 * **recusado ou vencido** (`write`, `_gz_sign_vencido`): o pedido volta à conferência com o alerta
   (`_gz_termo_problema`); assinado tudo, "em aprovação" pela fila;
-* **atividade do termo** (`_gz_responsavel_atividade`): o 1º responsável da unidade do pedido;
+* **atividade do termo** (`_gz_responsaveis_atividade`): os responsáveis da unidade do pedido, uma
+  tarefa para cada (obra 0512, correção 1, REV-Q58);
 * **página de termos** (`_gz_termos_pagina_info`, `_gz_termos_pagina_busca`): nº AUT e situação.
 """
 import logging
@@ -27,6 +28,7 @@ from .edicao import ESTADOS_ABERTOS
 from .higiene import juntar, primeiro_nome_seguro
 from odoo.addons.gz_clinica.models.contato_troca import MARCA_TROCA
 from odoo.addons.gz_clinica.models.gz_marcas import gz_marca
+from odoo.addons.gz_base.models.gz_extensao import gz_despacho
 
 _logger = logging.getLogger(__name__)
 
@@ -204,19 +206,22 @@ class GzContratoAutoatendimento(models.Model):
         finalidade = "processo" if adesao.estado in ESTADOS_DO_TERMO else "geral"
         return texto + empresa._gz_adesao_rodape(), finalidade
 
-    def _gz_responsavel_atividade(self):
+    @gz_despacho
+    def _gz_responsaveis_atividade(self):
         """Termo de um pedido do autoatendimento: a tarefa (assinatura vencida, efeito que falhou)
-        vai ao 1º responsável da unidade do pedido — no site, quem criou o termo é o Usuário
-        Público. Sem responsável interno ativo: o padrão do `gz_contratos` (`super`). Obra 2811
-        (F2.2): o filtro de quem pode receber é o mesmo da regra única
+        vai aos responsáveis da unidade do pedido — no site, quem criou o termo é o Usuário
+        Público —, UMA para CADA um (obra 0512, correção 1, Q58; antes, só o 1º). Sem
+        responsável interno ativo: `super` — a ponte `gz_contratos_clinica` (a regra única da
+        unidade do vínculo; sem vínculo, o padrão do `gz_contratos`). Obra 2811 (F2.2): o filtro
+        de quem pode receber é o mesmo da regra única
         (`res.company._gz_adesao_responsaveis_validos`)."""
         self.ensure_one()
         adesao = self._gz_adesoes_do_termo(abertas=False).sorted("id")[-1:]
         if adesao:
-            usuario = adesao._gz_empresa()._gz_adesao_responsaveis_validos()[:1]
-            if usuario:
-                return usuario.with_env(self.env)
-        return super()._gz_responsavel_atividade()
+            usuarios = adesao._gz_empresa()._gz_adesao_responsaveis_validos()
+            if usuarios:
+                return usuarios.with_env(self.env)
+        return super()._gz_responsaveis_atividade()
 
     # ── Página dos termos assinados (gz_contratos_clinica, AD1P) ───────
     def _gz_termos_pagina_info(self):

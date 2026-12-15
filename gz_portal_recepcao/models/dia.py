@@ -341,6 +341,29 @@ class GzRecepcaoConsultaDia(models.AbstractModel):
                           "url": None, "pedido_id": lem["id"],
                           "form": {"action": AREA + "/pedido/%d/cooperativa_avisada" % lem["id"],
                                    "botao": "Sim"}})
+        # Correção 1 da obra 0512 (REV-1, ajuste 2): a cooperativa cancelou e a pessoa ainda está
+        # ativa — as divergências ABERTAS da unidade (a lista do núcleo, `_gz_divergencias_abertas`)
+        # com o link da família e o "Marcar resolvida" (a gravação do núcleo, `_gz_marcar_resolvida`)
+        divergencias = self.env["gz.clinica.convenio.remessa.linha"]._gz_divergencias_abertas(
+            unidade)
+        Familia = self.env["gz.recepcao.familia"]
+        for linha in divergencias[:POR_TIPO]:
+            nome = linha.carteirinha_id.paciente_id.name or linha.nome or ""
+            itens.append({"ordem": 760, "tom": "perigo", "selo": "Cooperativa",
+                          "titulo": "A cooperativa cancelou %s, que ainda está ativo(a) aqui" % nome,
+                          "detalhe": "Remessa %s de %s · fale com o titular e resolva pelo termo"
+                                     % (linha.competencia or "", linha.cooperativa_id.name or ""),
+                          "url": Familia._gz_url(linha.carteirinha_id) or None,
+                          "pedido_id": False,
+                          "form": {"action": AREA + "/remessa/%d/resolvida" % linha.id,
+                                   "botao": "Marcar resolvida", "volta": "lista"}})
+        if len(divergencias) > POR_TIPO:
+            resto = len(divergencias) - POR_TIPO
+            itens.append({"ordem": 769, "tom": "perigo", "selo": "Cooperativa",
+                          "titulo": "E mais %d %s da cooperativa" % (
+                              resto, _plural(resto, "divergência", "divergências")),
+                          "detalhe": "Resolva as de cima: as próximas aparecem aqui.",
+                          "url": None, "form": None, "pedido_id": False})
         saidas = self.env["gz.recepcao.saida"]._gz_resumo(unidade)
         for sd in saidas["cooperativa"]:
             itens.append({"ordem": 750, "tom": "alerta", "selo": "Cooperativa",
@@ -372,6 +395,13 @@ class GzRecepcaoConsultaDia(models.AbstractModel):
         vagas = max(limite - len(fixos), 0)
         mostrados = [i for i in itens if i in fixos or i in outros[:vagas]]
         return mostrados, len(itens) - len(mostrados)
+
+    @api.model
+    def _gz_divergencia_da_unidade(self, unidade, linha_id):
+        """A divergência aberta `linha_id` SE ela é desta unidade (a porta: de outra unidade, já
+        resolvida ou forjada, vazio)."""
+        abertas = self.env["gz.clinica.convenio.remessa.linha"]._gz_divergencias_abertas(unidade)
+        return abertas.filtered(lambda linha: linha.id == linha_id)
 
     # ── as linhas das filas no visual novo ──────────────────────────────
     @api.model
@@ -432,7 +462,14 @@ class GzRecepcaoConsultaDia(models.AbstractModel):
         linha["iniciais"] = iniciais(linha["nome"])
         if pedido.estado == "concluida":
             assinado = pedido._gz_rc_do_editar() and pedido._gz_rc_so_aditivo()
-            linha.update(situacao="Assinado" if assinado else "Aprovado", tom="ok")
+            desfeita = linha.get("saida_desfeita") or {}
+            if desfeita:
+                # obra 0512 (B2): o "Desfazer a saída" do gestor depois da exclusão assinada
+                parte = desfeita["desfeitas"] < desfeita["pessoas"]
+                linha.update(situacao="Saída desfeita em parte" if parte else "Saída desfeita",
+                             tom="neutro")
+            else:
+                linha.update(situacao="Assinado" if assinado else "Aprovado", tom="ok")
         elif pedido.gz_rc_suspeita_em:
             linha.update(situacao="Bloqueado", tom="perigo")
         else:

@@ -27,7 +27,7 @@ from .area import AREA, TIPOS_DE_FOTO, GzRecepcaoArea, _numero, porta
 
 #: o maior arquivo aceito na captura (a própria captura confere o limite dela depois)
 ARQUIVO_MAXIMO = 12 * 1024 * 1024
-#: as respostas do checklist da conferência (c1, c2, …; CLI-8: o aviso da idade é item a mais)
+#: as respostas do checklist da conferência (c1, c2, …)
 ITEM_DO_CHECKLIST = re.compile(r"c[1-9][0-9]?")
 CAMERA = "camera=(self), microphone=(), geolocation=()"
 
@@ -92,8 +92,7 @@ class GzRecepcaoAcoes(GzRecepcaoArea):
         pedido = self._gz_ped(ator, ref)
         if not pedido:
             return self._gz_saiu(ator, ref)
-        # CLI-8 (pacote 0811p): o checklist pode ter itens a mais (o aviso da idade de cada
-        # dependente, `_gz_itens_checklist`) — c1, c2, … quantos a ficha tiver
+        # c1, c2, … quantos a ficha tiver (`_gz_itens_checklist`)
         respostas = {chave: valor for chave, valor in kw.items()
                      if (chave in ("uc4", "mesma_pessoa") or ITEM_DO_CHECKLIST.fullmatch(chave))
                      and isinstance(valor, str)}

@@ -3,7 +3,8 @@
 cada ramo com o seu teste (vermelho num mutante óbvio do ramo).
 
 (a) falecimento → "Saída da família" (CD-8/Q-REL-3: a causa nunca sai);
-(b) "Idade máxima do plano", "Passou para outra família", "Informado pela cooperativa" (Q-REL-2);
+(b) "Passou para outra família", "Informado pela cooperativa" (Q-REL-2); a "Idade máxima do plano"
+    saiu (obra 0512, Q48): o `saida_idade` antigo é tolerado e não dá mais o motivo;
 (c) o termo do SISTEMA ANTIGO na linha e no pacote (o papel anexado, `_papel`; parecer teste 11);
 (d) Q-REL-8: o "Sim" do relatório de saída marca o lembrete "avise a cooperativa" do termo da FR14, e o
     "Desfazer" devolve (parecer teste 13);
@@ -31,6 +32,7 @@ from .comum import AREA, ATO, CSRF, GRUPO, jpeg, valor, codigo_da_folha
 from .comum_r3 import CPF_DIGITOS
 from .comum_r4 import _R4
 from .test_0811_relatorios import CenarioRelatorios, _cpf_formatado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 SAIDA = AREA + "/saida"
@@ -90,15 +92,20 @@ class TestRelatoriosSaidaRegras0811(CenarioRelatorios, HttpCase):
 
     # (b) ─────────────────────────────────────────────────────────────────
     def test_idade_outra_familia_e_cooperativa(self):
-        # idade máxima: a exclusão + o "saida_idade" do MESMO vínculo, na mesma transação
+        # obra 0512 (Q48): a idade máxima saiu do sistema. Um "saida_idade" ANTIGO ao lado da
+        # exclusão (não há nenhum na produção) não derruba o relatório nem dá o motivo
         idade, _v, (neto,) = self._familia_rel("Ivo Idade Bez", "823456789", "3088000088",
                                                ["Neto Idade Bez"])
         self._evento_rel(neto, idade, "exclusao")
-        self._evento_rel(neto, idade, "saida_idade")
+        antigo = "saida_idade" in dict(
+            self.env["gz.clinica.vinculo.evento"]._fields["tipo"].selection)
+        if antigo:
+            self._evento_rel(neto, idade, "saida_idade")
         # troca de família: a exclusão da família antiga + a inclusão do mesmo vínculo na nova
         antiga, _v, (filha,) = self._familia_rel("Ana Antiga Rocha", "923456789", "3077000077",
                                                  ["Bia Troca Rocha"])
-        nova = self.env["res.partner"].create({"name": "Nova Família Rocha", "is_paciente": True})
+        nova = self.env["res.partner"].create({"name": "Nova Família Rocha", "is_paciente": True,
+                                               "data_nascimento": NASCIMENTO_ADULTO})
         self._evento_rel(filha, antiga, "exclusao")
         self._evento_rel(filha, nova, "inclusao")
         # a remessa da cooperativa: o motivo dela (texto livre) não sai; sai o rótulo fixo
@@ -106,7 +113,8 @@ class TestRelatoriosSaidaRegras0811(CenarioRelatorios, HttpCase):
         self._evento_rel(vinc_coop, coop, "cancelamento",
                          motivo="Cancelado pela cooperativa (remessa 11/2026): débito recusado")
         exclusoes = self._linhas("exclusao")
-        self.assertEqual(_linha(exclusoes, "Ivo Idade Bez")["c6"], "Idade máxima do plano")
+        self.assertEqual(_linha(exclusoes, "Ivo Idade Bez")["c6"], "Registrado pelo gestor")
+        self.assertNotIn("Idade máxima", self._pagina("exclusao"))
         self.assertEqual(_linha(exclusoes, "Ana Antiga Rocha")["c6"], "Passou para outra família")
         self.assertEqual(_linha(self._linhas("cancelamento"), "Caio Remessa Netto")["c6"],
                          "Informado pela cooperativa")

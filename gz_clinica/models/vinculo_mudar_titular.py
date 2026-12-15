@@ -31,9 +31,9 @@ exclusão/inclusão pelos gatilhos de sempre do vínculo). Se a família nova re
 * (b) a saída não gasta troca da família antiga (`gz_sem_troca`);
 * (c) o prazo de uso do desconto não recomeça se o contrato novo nasce até 30 dias após a saída
   (`gz_prazo_desde`, herdado do vínculo de dependente);
-* (a) DEPENDE DE PARECER JURÍDICO — atrás de `res.company.gz_saida_dependente_pelo_proprio`,
-  desligada por padrão: ligada, quem assina a saída é o próprio dependente adulto (com a UC no nome
-  dele), o titular antigo é avisado sem veto e o gestor conclui; desligada, o fluxo de hoje.
+* (a) a chave dormente D4a (`res.company.gz_saida_dependente_pelo_proprio`) SAIU na obra 0512 (Q49
+  do dono, 05/12/2026): o dependente adulto assina a própria saída pelo `gz_sair_pelo_proprio`
+  (`vinculo_titular_adulto.py`), no balcão, sem gestor e sem exigir UC no nome dele.
 """
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup, escape
@@ -49,8 +49,6 @@ from .gz_marcas import MARCA, gz_marca
 
 #: D4(c): o contrato novo que nasce até N dias depois da saída herda o prazo de uso do desconto
 DIAS_PRAZO_HERDADO = 30
-#: D4(a): idade mínima de quem assina a própria saída (com a configuração ligada)
-IDADE_ADULTO = 18
 #: o resumo da atividade do administrador sobre o legado (também a chave para não duplicar)
 RESUMO_ATIVIDADE_TITULAR_LEGADO = "Dependente de mais de um titular: resolver"
 TEXTO_TITULAR_LEGADO_SO_SISTEMA = "A marca de dependente de mais de um titular é só do sistema."
@@ -61,31 +59,6 @@ CAMPOS_TITULAR_UNICO = {"ativo", "titular_id", "tipo_titularidade", "paciente_id
 def _reais(valor):
     texto = "{:,.2f}".format(valor or 0.0)
     return "R$ " + texto.replace(",", "X").replace(".", ",").replace("X", ".")
-
-
-class ResCompanySaidaDependente(models.Model):
-    _inherit = "res.company"
-
-    # Obra 2811 (F4.3, ENG-8): chave dormente (desligada nas cinco) — decidir até 28/12/2026, ligar
-    # ou remover o ramo (`chaves_dormentes.CHAVES_DORMENTES`; o teste de guarda falha depois).
-    gz_saida_dependente_pelo_proprio = fields.Boolean(
-        string="Dependente adulto assina a própria saída (depende de parecer jurídico)",
-        default=False,
-        help="D4(a) do ciclo do contrato — DEPENDE DE PARECER JURÍDICO (J5), por isso nasce "
-             "desligada nas cinco unidades.\n\nLigada: o dependente adulto (18 anos ou mais) que "
-             "vai ter o próprio contrato, com a UC no nome dele, assina ele mesmo o termo de "
-             "saída da família; o titular antigo é avisado, sem poder de veto; quem conclui é o "
-             "gestor.\n\nDesligada (hoje): a saída segue o fluxo de sempre — quem assina a "
-             "exclusão é o titular da família.")
-
-
-class ResConfigSettingsSaidaDependente(models.TransientModel):
-    _inherit = "res.config.settings"
-
-    gz_saida_dependente_pelo_proprio = fields.Boolean(
-        related="company_id.gz_saida_dependente_pelo_proprio", readonly=False,
-        help="Depende de parecer jurídico. Ligada: o dependente adulto com a UC no nome dele "
-             "assina a própria saída, o titular é avisado sem veto e o gestor conclui.")
 
 
 class PacienteConvenioTitularUnico(models.Model):
@@ -220,7 +193,8 @@ class PacienteConvenioTitularUnico(models.Model):
                      "use \"Contrato novo\".", pessoa.name)
         if novo.paciente_id == antigo.titular_id:
             return _("%(p)s já é dependente de %(t)s.", p=pessoa.name, t=novo.paciente_id.name)
-        return ""
+        # Q60 (correção 1 da obra 0512): sair da família antiga tem a mesma trava de toda saída
+        return antigo._gz_recusa_saida()
 
     @api.private
     def gz_mudar_titular_previa(self, novo):
@@ -243,7 +217,9 @@ class PacienteConvenioTitularUnico(models.Model):
                       else _("sem taxa de inclusão"))
         if previa["trocas"]:
             partes.append(_("conta como substituição na família de %s", para))
-        if self._gz_termo_automatico("inclusao"):
+        # Q53 (correção 1 da obra 0512): o termo da família nova nasce SEMPRE que há modelo (mesmo
+        # com o envio automático de inclusão desligado) — `_gz_termo_garantir`, no ato
+        if self._gz_termo_tem_modelo("inclusao"):
             partes.append(_("%s assina o termo de inclusão", para))
         return {"texto": " · ".join(partes), "erro": ""}
 
@@ -251,6 +227,17 @@ class PacienteConvenioTitularUnico(models.Model):
         """O termo deste evento ("inclusao", "exclusao"...) sai sozinho? Ponto de contribuição: o
         módulo dos termos responde (`gz_contratos_clinica`); sem ele, não há termo."""
         return False
+
+    def _gz_termo_tem_modelo(self, evento):
+        """Há modelo de termo para este evento (o termo PODE nascer, mesmo com o envio automático
+        desligado)? Ponto de despacho: o módulo dos termos responde; sem ele, não."""
+        return False
+
+    def _gz_termo_garantir(self, evento):
+        """Q53: o termo deste evento para este vínculo nasce agora, mesmo com o envio automático
+        desligado (o que já existe vale). Ponto de despacho: o módulo dos termos o cria; sem ele,
+        nenhum. Devolve o termo (ou vazio)."""
+        return None
 
     @api.private
     def gz_mudar_titular(self, novo, motivo=None):
@@ -284,6 +271,9 @@ class PacienteConvenioTitularUnico(models.Model):
             vals["uc_id"] = novo.uc_id.id
         entra = self.sudo().create(vals)
         entra._check_familia_integra()
+        # Q53 (correção 1 da obra 0512): a mudança vale na hora e o termo de inclusão da família
+        # nova (o NOVO titular assina) nasce sempre — não depende do envio automático
+        entra._gz_termo_garantir("inclusao")
         # decisão do coordenador (24/11, pela máxima do dono "ninguém fica prejudicado por trocar
         # de família"): o prazo de uso do desconto já cumprido segue com a pessoa — a mesma
         # herança do D4(c), sem recomeçar na família nova
@@ -309,66 +299,37 @@ class PacienteConvenioTitularUnico(models.Model):
 
     @api.private
     def gz_sair_para_ser_titular(self, motivo=None):
-        """D4: o dependente sai da família para ter o PRÓPRIO contrato.
+        """D4: o dependente sai da família para ter o PRÓPRIO contrato (recepção ou administrador).
+        Desde a correção 1 da obra 0512 (Q56), quem assina o termo de saída é ELE (o mesmo caminho
+        do "Sair do convênio (assinado por ele)", Q49): só ADULTO (`_gz_exigir_titular_adulto`) e
+        o titular é avisado (`_gz_avisar_titular_da_saida`).
 
         (b) a saída não gasta troca da família antiga; (c) o contrato novo que nascer até 30 dias
-        depois herda o prazo de uso do desconto (`_gz_herdar_prazo`, no contrato novo).
-        (a) com `gz_saida_dependente_pelo_proprio` (empresa do convênio; depende de parecer
-        jurídico): quem conclui é o GESTOR, a pessoa tem de ser adulta e ter a UC no nome dela (um
-        contrato próprio, ativo ou aguardando aprovação), o termo de saída é assinado por ELA e o
-        titular é avisado, sem veto. Desligada: o fluxo de hoje (recepção; o termo de exclusão é
-        do titular, pelos gatilhos de sempre)."""
+        depois herda o prazo de uso do desconto (`_gz_herdar_prazo`, no contrato novo). O ramo (a)
+        (a chave D4a) saiu na obra 0512: a saída assinada pela própria pessoa é
+        `gz_sair_pelo_proprio` (Q49)."""
         self.ensure_one()
-        pelo_proprio = self._gz_empresa_do_vinculo().gz_saida_dependente_pelo_proprio
         self.env["gz.clinica.papeis.mixin"]._gz_exigir_papel(
-            ("admin",) if pelo_proprio else ("recepcao", "admin"), "gz_sair_para_ser_titular")
+            ("recepcao", "admin"), "gz_sair_para_ser_titular")
         self.check_access("write")
         vinc = self.sudo()
         pessoa, titular = vinc.paciente_id, vinc.titular_id
         if not (vinc.ativo and vinc.tipo_titularidade == "dependente" and titular):
             raise UserError(_("A saída para ter o próprio contrato parte do vínculo ativo de um "
                               "dependente."))
-        if pelo_proprio:
-            hoje = hoje_da_unidade(self.env)
-            if not pessoa.data_nascimento or relativedelta(
-                    hoje, pessoa.data_nascimento).years < IDADE_ADULTO:
-                raise UserError(_(
-                    "%s precisa ser adulto (18 anos ou mais, com a data de nascimento no cadastro) "
-                    "para assinar a própria saída.", pessoa.name))
-            proprio = self.sudo().search([
-                ("paciente_id", "=", pessoa.id), ("tipo_titularidade", "=", "titular"),
-                ("numero_identificacao", "!=", False), "|", ("ativo", "=", True),
-                ("aguardando_aprovacao", "=", True)], limit=1)
-            if not proprio:
-                raise UserError(_(
-                    "%s ainda não tem contrato com a UC no nome dele. Faça antes o \"Contrato "
-                    "novo\" (pode ficar aguardando a aprovação) e depois conclua a saída.",
-                    pessoa.name))
+        self._gz_exigir_titular_adulto(pessoa, vinc._gz_empresa_da_regra(),
+                                       acao=_("ter o próprio contrato"))
+        vinc._gz_exigir_saida_livre()       # Q60: a mesma trava de toda saída
         texto = _("Saiu da família de %(t)s para ter o próprio contrato (não conta como "
                   "substituição), por %(q)s.", t=titular.name, q=self.env.user.name)
         if motivo:
             texto = "%s %s" % (texto, " ".join(str(motivo).split())[:300])
-        contexto = {"gz_motivo": texto, "gz_sem_troca": MARCA}
-        if pelo_proprio:
-            # o termo de saída é o da própria pessoa (abaixo), não o do titular
-            contexto["gz_termos_desligados"] = MARCA
-        vinc.with_context(**contexto).write({"ativo": False})
-        if pelo_proprio:
-            vinc._gz_termo_saida_pelo_dependente()
-            aviso = _("%(p)s saiu da sua família no convênio %(c)s para ter o próprio contrato. "
-                      "A saída foi assinada por %(p)s e concluída pela clínica; não é preciso "
-                      "fazer nada.", p=pessoa.name, c=vinc.convenio_id.name)
-            titular.with_context(gz_registro_clinico=True).sudo().message_post(
-                body=aviso, partner_ids=titular.ids, subtype_xmlid="mail.mt_comment")
+        vinc.with_context(gz_motivo=texto, gz_sem_troca=MARCA).write({"ativo": False})
+        vinc._gz_avisar_titular_da_saida(para_ser_titular=True)
         for parceiro in pessoa | titular:
             parceiro.with_context(gz_registro_clinico=True).sudo().message_post(
                 body=texto, subtype_xmlid="mail.mt_note")
         return vinc
-
-    def _gz_termo_saida_pelo_dependente(self):
-        """D4(a): o termo de saída assinado pelo PRÓPRIO dependente. Ponto de contribuição: o
-        módulo dos termos cria (`gz_contratos_clinica`); sem ele, nada."""
-        return False
 
     def _gz_herdar_prazo(self):
         """D4(c): o titular que nasce até 30 dias depois de sair como dependente (de qualquer

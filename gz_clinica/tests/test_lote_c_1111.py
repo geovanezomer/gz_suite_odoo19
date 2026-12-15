@@ -39,7 +39,7 @@ class TestLoteC1111(TransactionCase):
     # ── DB-6 ───────────────────────────────────────────────────────────
     def _carteirinha(self, validade):
         # uma pessoa por carteirinha: uma pessoa pertence a uma família só em cada convênio
-        paciente = self.env["res.partner"].create({"name": "Paciente Lote C", "is_paciente": True})
+        paciente = self.env["res.partner"].create({"name": "Paciente Lote C", "is_paciente": True, "data_nascimento": "1985-01-01"})
         return self.Carteirinha.create({
             "paciente_id": paciente.id, "convenio_id": self.convenio.id,
             "numero_identificacao": "LC-1", "data_validade": validade})

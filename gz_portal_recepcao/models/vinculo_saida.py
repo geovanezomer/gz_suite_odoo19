@@ -13,6 +13,8 @@ import pytz
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from odoo.addons.gz_base.models.gz_extensao import gz_despacho
+
 
 class GzClinicaVinculoSaidaFicha(models.Model):
     _inherit = "gz.clinica.paciente.convenio"
@@ -104,3 +106,29 @@ class GzClinicaVinculoSaidaFicha(models.Model):
                 "view_mode": "form", "target": "new", "name": _("Saída"),
                 "views": [(self.env.ref("gz_portal_recepcao.view_gz_rc_vinculo_saida").id,
                            "form")]}
+
+
+class GzClinicaVinculoSaidaPorTermo(models.Model):
+    """Q57 (correção 1 da obra 0512): o "Tirar do contrato" do backend usa o MESMO termo de exclusão
+    do balcão (FR14): `gz.recepcao.saida._gz_criar_do_titular` — o titular assina (papel ou
+    celular) e a saída vale na assinatura (`editar_r4._gz_efeito_exclusao`). Nenhum terceiro
+    caminho."""
+    _inherit = "gz.clinica.paciente.convenio"
+
+    @gz_despacho
+    def _gz_pedir_saida_por_termo(self, motivo=None):
+        self.ensure_one()
+        dependente = self.sudo()
+        titular = dependente._gz_vinculo_titular_da_familia()
+        unidade = dependente._gz_empresa_do_vinculo()
+        Saida = self.env["gz.recepcao.saida"]
+        achado = dict(Saida._gz_dados_titular(unidade, "exclusao", titular), tipo="exclusao")
+        rotulo = dict(Saida._gz_motivos("exclusao"))["pedido_titular"]
+        texto = " ".join(("%s — %s" % (rotulo, motivo) if motivo else rotulo).split())
+        termo = Saida._gz_criar_do_titular(unidade, achado, texto, [dependente.id])
+        termo.sudo().action_gerar_documento()
+        Saida._gz_nota(termo, _("Termo %(t)s gerado no cadastro (Tirar do contrato) por %(u)s: "
+                                "%(p)s sai quando o titular assinar.") % {
+            "t": termo.name, "u": self.env.user.sudo().name or "",
+            "p": dependente.paciente_id.name or ""})
+        return termo

@@ -25,6 +25,7 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from ..models.adesao import so_digitos
 from .test_conferencia import PNG, _Cenario
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NAVEGADOR = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
                            "(KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36"}
@@ -62,7 +63,8 @@ class TestAvisoAssinatura(TransactionCase):
         convenio = self.env["res.partner"].create({
             "name": "Convênio Aviso", "is_company": True, "is_convenio": True,
             "convenio_company_id": empresa.id})
-        titular = self.env["res.partner"].create({"name": "Ana Lima", "is_paciente": True})
+        titular = self.env["res.partner"].create({"name": "Ana Lima", "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         return self.env["gz.clinica.adesao"].sudo().create({
             "titular_id": titular.id, "convenio_id": convenio.id, "cpf": "52998224725",
             "tipo": "inclusao", "estado": "pendente", "celular": "48999881234",

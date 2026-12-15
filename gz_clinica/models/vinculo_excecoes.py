@@ -59,7 +59,8 @@ class GzClinicaVinculoExcecao(models.Model):
     # ── conferências comuns ─────────────────────────────────────────────
     def _gz_excecao_conferir(self, motivo, so_admin=True):
         """Quem pode (o administrador; `so_admin=False`: também o gestor), o vínculo visível a ele
-        (multiempresa), motivo, um dependente desligado. Devolve o motivo limpo."""
+        (multiempresa) e o motivo. Devolve o motivo limpo. A regra do VÍNCULO (pode voltar?) é de
+        `_gz_excecao_impedimento` / `_gz_desfazer_conferir` (RA-3: uma fonte só)."""
         self.ensure_one()
         if so_admin and not self.env.user.has_group("base.group_system"):
             raise AccessError(_("Reincluir sem quarentena é só do administrador do sistema."))
@@ -69,25 +70,31 @@ class GzClinicaVinculoExcecao(models.Model):
         motivo = " ".join((motivo or "").split())
         if not motivo:
             raise UserError(_("Escreva o motivo."))
+        return motivo
+
+    def _gz_excecao_impedimento(self):
+        """Por que este vínculo NÃO pode voltar pelas exceções ("" = pode): só dependente,
+        desligado, com o titular ativo no convênio e sem outro vínculo ativo (ou aguardando) da
+        pessoa no convênio. A regra comum do "Desfazer a saída" e do "Reincluir sem quarentena"."""
+        self.ensure_one()
         vinculo = self.sudo()
         if vinculo.tipo_titularidade != "dependente":
-            raise UserError(_("Esta exceção vale só para dependente. A volta do titular é "
-                              "readesão."))
+            return _("Esta exceção vale só para dependente. A volta do titular é readesão.")
         if vinculo.ativo:
-            raise UserError(_("%s já está ativo na família.") % vinculo.paciente_id.name)
-        if not vinculo.titular_id or not self.sudo().search_count([
+            return _("%s já está ativo na família.") % vinculo.paciente_id.name
+        if not vinculo.titular_id or not vinculo.search_count([
                 ("paciente_id", "=", vinculo.titular_id.id),
                 ("convenio_id", "=", vinculo.convenio_id.id),
                 ("tipo_titularidade", "=", "titular"), ("ativo", "=", True)], limit=1):
-            raise UserError(_("O titular %s não está ativo neste convênio: a família não tem "
-                              "contrato para a pessoa voltar.") % vinculo.titular_id.name)
-        if self.sudo().search_count([
+            return _("O titular %s não está ativo neste convênio: a família não tem contrato "
+                     "para a pessoa voltar.") % vinculo.titular_id.name
+        if vinculo.search_count([
                 ("id", "!=", vinculo.id), ("paciente_id", "=", vinculo.paciente_id.id),
                 ("convenio_id", "=", vinculo.convenio_id.id), "|", ("ativo", "=", True),
                 ("aguardando_aprovacao", "=", True)], limit=1):
-            raise UserError(_("%s já tem outro vínculo ativo neste convênio (outra família ou "
-                              "outro contrato).") % vinculo.paciente_id.name)
-        return motivo
+            return _("%s já tem outro vínculo ativo neste convênio (outra família ou outro "
+                     "contrato).") % vinculo.paciente_id.name
+        return ""
 
     def _gz_ultima_saida(self):
         """A exclusão (não anulada) que é o ÚLTIMO fato deste vínculo, ou vazio."""
@@ -98,6 +105,41 @@ class GzClinicaVinculoExcecao(models.Model):
             return ultimo
         return ultimo.browse()
 
+    def _gz_desfazer_conferir(self):
+        """RA-3 (correção 2 da obra 0512): a regra ÚNICA de "a saída pode ser desfeita" (Q50).
+        Devolve (a saída a desfazer, "") ou (vazio, o porquê). Sem levantar e sem conferir quem
+        pede: a prévia do "Incluir de novo" (`_gz_saida_desfazivel`) e o "Desfazer a saída" do
+        gestor (`gz_desfazer_saida`, que confere o papel antes) leem esta mesma regra. As
+        condições: as da exceção (`_gz_excecao_impedimento`), a saída é o ÚLTIMO fato do vínculo,
+        a família não recomeçou o contrato (readesão) depois dela, e a família não está no limite
+        de dependentes do plano."""
+        self.ensure_one()
+        vinculo = self.sudo()
+        vazio = self.env["gz.clinica.vinculo.evento"]
+        impedimento = vinculo._gz_excecao_impedimento()
+        if impedimento:
+            return vazio, impedimento
+        saida = vinculo._gz_ultima_saida()
+        if not saida:
+            return vazio, _("A saída de %s não é o último registro do contrato dele: depois dela "
+                            "houve outra entrada ou outro fato. Use \"Reincluir\" se for o "
+                            "caso.") % vinculo.paciente_id.name
+        inicio = self._gz_inicio_contrato_familia(vinculo.titular_id.id, vinculo.convenio_id.id)
+        if isinstance(inicio, models.BaseModel) and inicio.id > saida.id:
+            return vazio, _("A família começou um contrato novo (readesão) depois da saída de "
+                            "%s. Use \"Reincluir\".") % vinculo.paciente_id.name
+        plano = vinculo.plano_id
+        if plano.dependentes_max and len(self._gz_vinculos_familia(
+                vinculo.titular_id, convenio=vinculo.convenio_id)) >= plano.dependentes_max:
+            return vazio, _("A família já tem %(max)s dependente(s), o limite do plano "
+                            "%(plano)s.") % {"max": plano.dependentes_max, "plano": plano.name}
+        return saida, ""
+
+    def _gz_saida_desfazivel(self):
+        """Q50 (obra 0512): a saída que o gestor PODE desfazer ("Desfazer a saída"), ou vazio. A
+        regra é `_gz_desfazer_conferir` (RA-3: a mesma do `gz_desfazer_saida`)."""
+        return self._gz_desfazer_conferir()[0]
+
     # ── 1. Desfazer a saída feita por engano ────────────────────────────
     @api.private
     def gz_desfazer_saida(self, motivo):
@@ -105,23 +147,13 @@ class GzClinicaVinculoExcecao(models.Model):
         administrador)."""
         motivo = self._gz_excecao_conferir(motivo, so_admin=False)
         vinculo = self.sudo()
-        saida = vinculo._gz_ultima_saida()
-        if not saida:
-            raise UserError(_("A saída de %s não é o último registro do contrato dele: depois "
-                              "dela houve outra entrada ou outro fato. Use \"Reincluir\" se for o "
-                              "caso.") % vinculo.paciente_id.name)
-        inicio = self._gz_inicio_contrato_familia(vinculo.titular_id.id, vinculo.convenio_id.id)
-        if isinstance(inicio, models.BaseModel) and inicio.id > saida.id:
-            raise UserError(_("A família começou um contrato novo (readesão) depois da saída de "
-                              "%s. Use \"Reincluir\".") % vinculo.paciente_id.name)
-        plano = vinculo.plano_id
-        # A10 (11/11/2026): a mesma trava da inclusão, ANTES de contar (dois gestores ao mesmo
-        # tempo passavam os dois pelo limite)
-        vinculo._gz_travar_familia(vinculo.titular_id)
-        if plano.dependentes_max and len(self._gz_vinculos_familia(
-                vinculo.titular_id, convenio=vinculo.convenio_id)) >= plano.dependentes_max:
-            raise UserError(_("A família já tem %(max)s dependente(s), o limite do plano "
-                              "%(plano)s.") % {"max": plano.dependentes_max, "plano": plano.name})
+        # A10 (11/11/2026): a trava da família ANTES de ler a regra (dois gestores ao mesmo tempo
+        # passavam os dois pelo limite de dependentes)
+        if vinculo.titular_id and vinculo.tipo_titularidade == "dependente":
+            vinculo._gz_travar_familia(vinculo.titular_id)
+        saida, recusa = vinculo._gz_desfazer_conferir()      # RA-3: a regra única
+        if recusa:
+            raise UserError(recusa)
         # o caminho de gravação do SISTEMA: sem reinclusão (sem nova adesão, taxa, troca nem
         # quarentena) — a pessoa nunca saiu
         vinculo.with_context(gz_transferencia=MARCA).write({"ativo": True})
@@ -144,6 +176,9 @@ class GzClinicaVinculoExcecao(models.Model):
         """A reinclusão de sempre, com a quarentena dispensada pelo administrador. Só com
         quarentena no plano (obra 2811, F3.2/PRD-B1)."""
         motivo = self._gz_excecao_conferir(motivo)
+        impedimento = self._gz_excecao_impedimento()
+        if impedimento:
+            raise UserError(impedimento)
         if not self._gz_tem_quarentena():
             raise UserError(_(
                 "O plano de %s não tem quarentena: não há o que dispensar. Se a saída foi engano, "

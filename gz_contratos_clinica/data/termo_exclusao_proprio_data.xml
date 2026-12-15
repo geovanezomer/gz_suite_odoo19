@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Correção 1 da obra 0512 (Q54, dono 05/12/2026): a saída a pedido do PRÓPRIO dependente adulto
+     (Q49, "Sair do convênio (assinado por ele)", e o "Virar titular") tem texto de UMA linha em nome
+     dele. O termo de exclusão assinado pelo titular (`versao_termo_exclusao`) não muda.
+
+     Mesmo TIPO (exclusão: o efeito, o anexo e a busca do balcão são os de sempre); o texto não tem
+     condição (o motor `{{ }}` não escolhe trecho), por isso a variante é um modelo do mesmo tipo,
+     escolhido pelo SIGNATÁRIO (`_gz_termo_versao_do_assinante`), nunca pelas Configurações.
+     noupdate: o texto publicado é documento; mudar = versão nova. -->
+<odoo>
+    <data noupdate="1">
+        <record id="modelo_termo_exclusao_pelo_proprio" model="gz.contrato.modelo">
+            <field name="name">Termo de exclusão — a pedido do próprio dependente</field>
+            <field name="tipo_id" ref="tipo_termo_exclusao"/>
+        </record>
+        <record id="versao_termo_exclusao_pelo_proprio" model="gz.contrato.modelo.versao">
+            <field name="modelo_id" ref="modelo_termo_exclusao_pelo_proprio"/>
+            <field name="numero">1</field>
+            <field name="estado">publicada</field>
+            <field name="publicada_em" eval="time.strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="corpo" type="html">
+<h2>Termo de exclusão de dependente — a pedido próprio</h2>
+<p>Termo nº {{ contrato.numero }}. Eu, {{ contratante.nome }}, CPF {{ contratante.cpf }}, peço a minha saída do convênio, do grupo familiar de {{ titular.nome }} (UC {{ uc.numero }}), no plano {{ plano.nome }} de {{ empresa.razao_social }}.</p>
+<p>{{ empresa.cidade }}, {{ data_documento }}.</p>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -83,9 +83,6 @@
                                 <field name="trocas_periodo_meses"/>
                                 <field name="quarentena_reinclusao_dias"/>
                                 <field name="dependentes_max"/>
-                                <field name="idade_max_dependente"/>
-                                <field name="acao_idade"
-                                       invisible="not idade_max_dependente"/>
                             </group>
                         </group>
                         <group string="Limites de uso">

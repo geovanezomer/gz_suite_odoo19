@@ -103,7 +103,7 @@ class ResPartner(models.Model):
     # junto com o alerta que dependia deles.
 
     # ── Dados Clínicos ──
-    data_nascimento = fields.Date("Data de Nascimento", tracking=True, help="Base da idade, da preferência por idade e da idade máxima de dependente. Não é editável pelo portal.")
+    data_nascimento = fields.Date("Data de Nascimento", tracking=True, help="Base da idade, da preferência por idade e da regra do titular adulto (18 anos). Não é editável pelo portal.")
     idade = fields.Char("Idade", compute="_compute_idade", help="Calculada pela data de nascimento.")
     idade_num = fields.Integer(
         "Idade (anos)", compute="_compute_idade",

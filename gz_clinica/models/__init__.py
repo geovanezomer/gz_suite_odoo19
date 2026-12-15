@@ -29,6 +29,9 @@ from . import paciente
 # Filiação (nome da mãe e do pai, 19/10/2026): `_inherit` de res.partner;
 # o autoatendimento importa daqui a regra de texto dos dois nomes.
 from . import paciente_filiacao
+# Q63 (obra 0512, correção 2): a trava da família, fase 1 (importação recusada, saída por fora
+# registrada); o `write` do vínculo (paciente_convenio) a chama.
+from . import familia_trava
 from . import paciente_convenio
 # DEPOIS de `paciente_convenio`: faz `_inherit` dele para acrescentar
 # `uc_id`.
@@ -310,3 +313,7 @@ from . import vinculo_troca_convenio
 # de 12 meses, o registro da ficha (evento "correcao") e o parâmetro que exige o termo. Depois da
 # alteração do contrato (usa os textos e a regra dela).
 from . import identidade_associado
+# Obra 0512 (frente NÚCLEO, 05/12/2026): titular só adulto (Q47) em todo caminho que faz alguém
+# PASSAR a titular, e a saída do dependente adulto a pedido próprio (Q49). No FIM: a trava do
+# `create`/`write` roda antes das regras dos outros arquivos (recusa cedo, nada gravado).
+from . import vinculo_titular_adulto

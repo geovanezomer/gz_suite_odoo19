@@ -17,6 +17,7 @@ from odoo.tests import HttpCase, tagged
 
 from ..models.contrato_dependentes import CONTRATOS_POR_HORA
 from .comum_r4 import UC_NOVA, _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 ALUGUEL = "Esta UC já tem um titular ativo. Se a pessoa anterior se mudou"
 
@@ -26,7 +27,8 @@ class TestR4fUCAprovarETeto(_R4, HttpCase):
 
     def _titular_ativo_no_convenio(self, uc, nome="Morador Anterior R4f"):
         """O morador anterior, titular ativo da UC no MESMO convênio (D11: é o que recusa)."""
-        morador = self.env["res.partner"].create({"name": nome, "is_paciente": True})
+        morador = self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         return self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": morador.id, "convenio_id": self.coop.id, "numero_identificacao": uc})
 
@@ -35,7 +37,8 @@ class TestR4fUCAprovarETeto(_R4, HttpCase):
         coop_b = self.env["res.partner"].create({"name": "Cooperativa D (r4f)", "is_company": True,
                                                  "is_convenio": True, "is_cooperativa": True,
                                                  "convenio_company_id": unidade_b.id})
-        morador = self.env["res.partner"].create({"name": nome, "is_paciente": True})
+        morador = self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         return self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": morador.id, "convenio_id": coop_b.id, "numero_identificacao": uc})
 

@@ -92,22 +92,4 @@
               parent="gz_clinica.menu_config_sec_convenios" sequence="26"
               action="action_gz_titular_unico_legado"
               groups="gz_clinica.group_gestor,base.group_system"/>
-
-    <!-- D4(a): depende de parecer jurídico — desligada nas cinco unidades. No modo
-         desenvolvedor (`base.group_no_one`): só se liga depois do parecer, por quem administra
-         (e não soma ao orçamento de campos à mostra das Definições, `test_orcamento_definicoes`). -->
-    <record id="res_config_settings_view_form_gz_saida_dependente" model="ir.ui.view">
-        <field name="name">res.config.settings.gz.saida.dependente</field>
-        <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='gz_filiacao_obrigatoria']/.." position="after">
-                <setting string="Dependente adulto assina a própria saída" company_dependent="1"
-                         groups="base.group_no_one"
-                         help="DEPENDE DE PARECER JURÍDICO (fica desligada até o advogado responder). Ligada: o dependente adulto que vai ter o próprio contrato, com a UC no nome dele, assina ele mesmo a saída da família; o titular é avisado, sem veto; o gestor conclui. Desligada: a saída segue o fluxo de hoje (o titular assina a exclusão).">
-                    <field name="gz_saida_dependente_pelo_proprio"/>
-                </setting>
-            </xpath>
-        </field>
-    </record>
 </odoo>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Autoatendimento",
-    "version": "19.0.5.47.0",
+    "version": "19.0.5.50.1",
     "category": "Healthcare",
     "summary": "Cadastro e inclusão de dependentes pela página do site: convênio e CPF, celular "
                "e e-mail, código pelo e-mail e pelo WhatsApp, dados e foto, e o termo de inclusão para assinar "

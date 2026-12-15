@@ -14,6 +14,7 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_conferencia import _Cenario, _cpf
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_o2a", "gz_o2a_pedido")
@@ -34,6 +35,7 @@ class TestO2aPedidoEncerradoNoCancelamento(GzClinicaTestCase, _Cenario):
         n = self._o2a
         titular = self.env["res.partner"].create({
             "name": "Marina O2A %02d Lima" % n, "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO,
             "vat": _cpf("7277%05d" % n), "phone": "+55 48 9%04d-%04d" % (8600 + n, n)})
         vinculo = self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": titular.id, "convenio_id": self.coop_a.id,

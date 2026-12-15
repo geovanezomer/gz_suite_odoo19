@@ -22,6 +22,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from .test_pagina_multiunidade import NAVEGADOR, _Cenario
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 CORTE = "gz_termos.arquivo_email_corte"
 
@@ -46,7 +47,8 @@ class TestFR9TermoEmPapel(HttpCase, _Cenario):
         icp.set_param(CORTE, fields.Datetime.to_string(fields.Datetime.now() - timedelta(days=30)))
         icp.set_param("gz_termos.arquivo_email", "arquivo@convsul.test")
         Parceiro = cls.env["res.partner"]
-        cls.titular = Parceiro.create({"name": "Pedro Papel Unidade A", "is_paciente": True})
+        cls.titular = Parceiro.create({"name": "Pedro Papel Unidade A", "is_paciente": True,
+                                       "data_nascimento": NASCIMENTO_ADULTO})
         cls.vinculo = cls.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": cls.titular.id, "convenio_id": cls.t_a.vinculo_id.convenio_id.id,
             "numero_identificacao": "UC-FR9-A"})

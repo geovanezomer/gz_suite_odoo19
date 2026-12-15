@@ -734,6 +734,39 @@ class GzRecepcaoConsulta(models.AbstractModel):
         nome = "" if not autor or autor == raiz else primeiro_nome_seguro(autor.name)
         return nome, (mensagem.date if mensagem else pedido.concluida_em or pedido.write_date)
 
+    @api.model
+    def _gz_saida_desfeita(self, pedido):
+        """A exclusão assinada (o "Editar contrato") que o gestor DESFEZ depois ("Desfazer a
+        saída", o evento `exclusao_anulada` do núcleo, com `evento_anulado_id` = a saída).
+
+        A ligação pedido → saída: o evento de saída não aponta o termo nem o pedido (nenhum campo
+        liga os dois), então ela vem do TERMO ASSINADO — as pessoas do termo
+        (`dependente_vinculo_ids`) e, de cada uma, a PRIMEIRA saída (`exclusao`) do vínculo
+        gravada depois que o termo nasceu: o vínculo estava ativo quando o termo nasceu (só sai
+        quem está ativo) e a saída que o termo grava na assinatura é a primeira dele dali em
+        diante. Devolve {} (nada desfeito) ou {"desfeitas", "pessoas", "quando", "texto"}."""
+        registro = pedido.sudo()
+        termos = registro._gz_rc_exclusoes().filtered(lambda c: c.estado == "assinado")
+        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
+        pessoas, desfeitas, ultima = 0, 0, False
+        for termo in termos:
+            for vinculo in termo.dependente_vinculo_ids:
+                pessoas += 1
+                saida = Evento.search([
+                    ("vinculo_id", "=", vinculo.id), ("tipo", "=", "exclusao"),
+                    ("data", ">=", termo.create_date)], order="data, id", limit=1)
+                anulacao = saida.anulacao_ids.sorted(lambda e: (e.data, e.id))[-1:] \
+                    if saida else Evento
+                if anulacao:
+                    desfeitas += 1
+                    ultima = max(ultima, anulacao.data) if ultima else anulacao.data
+        if not desfeitas:
+            return {}
+        texto = "saída desfeita em %s" % registro._gz_hora_local(ultima, "%d/%m")
+        if desfeitas < pessoas:
+            texto = "%s (%d de %d pessoas)" % (texto, desfeitas, pessoas)
+        return {"desfeitas": desfeitas, "pessoas": pessoas, "quando": ultima, "texto": texto}
+
     def _gz_linha_resolvidos(self, pedido, agora, novo_desde):
         nome, quando = self._gz_quem_resolveu(pedido)
         hora = pedido._gz_hora_local(quando, "%d/%m às %H:%M")
@@ -746,6 +779,7 @@ class GzRecepcaoConsulta(models.AbstractModel):
         if pedido.estado == "cancelada" and pedido.gz_rc_suspeita_em:
             texto = "Bloqueado (\"não fui eu\")%s — gestor avisado — %s" % (
                 (" por %s" % nome) if nome else "", hora)
+        desfeita = {}
         if pedido.estado == "concluida" and pedido._gz_rc_do_editar() \
                 and pedido._gz_rc_so_aditivo():
             assinados = pedido._gz_rc_termos_editar().filtered(lambda c: c.estado == "assinado")
@@ -754,7 +788,10 @@ class GzRecepcaoConsulta(models.AbstractModel):
             elif pedido.gz_rc_aditivo:
                 texto = "Aditivo assinado pelo titular — %s" % hora
             else:
-                texto = "Exclusão assinada pelo titular — %s" % hora
+                # obra 0512 (B2): a saída que o gestor desfez depois não fica como feita
+                desfeita = self._gz_saida_desfeita(pedido)
+                texto = "Exclusão assinada pelo titular — %s" % (
+                    desfeita["texto"] if desfeita else hora)
         pdf = pedido.estado == "concluida" and bool(self._gz_termo_assinado(pedido))
         # OP (25/11): o "Editar contrato" leva à ficha da família ("O que a pessoa quer fazer?")
         editar = self.env["gz.recepcao.editar"]._gz_url_porta(pedido.titular_vinculo_id,
@@ -771,7 +808,7 @@ class GzRecepcaoConsulta(models.AbstractModel):
                 "uc": (registro.t_uc if cadastro else registro.titular_vinculo_id.numero_identificacao)
                 or "",
                 "celular": celular_formatado(registro.celular or titular.phone),
-                "whatsapp": bool(numero_wa)}
+                "whatsapp": bool(numero_wa), "saida_desfeita": desfeita}
 
     @api.model
     def _gz_codigo_bloqueio(self, pedido):
@@ -905,32 +942,11 @@ class GzRecepcaoConsulta(models.AbstractModel):
     # ── a ficha do pedido (conferência só leitura) ──────────────────────
     @api.model
     def _gz_itens_checklist(self, pedido):
-        """Os itens do checklist deste pedido: os fixos (`CHECKLIST` ou `CHECKLIST_INCLUSAO`) e, no
-        fim, um por dependente que passou da idade máxima do plano (CLI-8, Q6 do dono, 12/11
-        07:51): o AVISO que a recepção confirma com "Confere" — nunca trava. A regra e o texto são
-        do núcleo (`_gz_aviso_idade_dependente`); sem data de nascimento, nada."""
-        itens = list(CHECKLIST if pedido.tipo == "cadastro" else CHECKLIST_INCLUSAO)
-        for aviso in self._gz_avisos_idade(pedido):
-            itens.append((aviso, "", "deps"))
-        return itens
+        """Os itens do checklist deste pedido: os fixos (`CHECKLIST` ou `CHECKLIST_INCLUSAO`).
 
-    @api.model
-    def _gz_avisos_idade(self, pedido):
-        pedido = pedido.sudo()
-        hoje = pedido._gz_empresa()._gz_hoje()
-        plano = pedido.titular_vinculo_id.plano_id or self.env[
-            "gz.clinica.plano.comercial"].sudo().gz_vigente(pedido.convenio_id, hoje)
-        if not plano.idade_max_dependente:
-            return []
-        Vinculo = self.env["gz.clinica.paciente.convenio"]
-        avisos = []
-        for linha in pedido.dependente_ids.filtered(lambda l: l.situacao != "removido"):
-            aviso = Vinculo._gz_aviso_idade_dependente(
-                plano, linha.data_nascimento, linha.parentesco, nome_seguro(linha.nome or ""),
-                dia=hoje)
-            if aviso:
-                avisos.append(aviso)
-        return avisos
+        Obra 0512 (Q48): o aviso da idade de cada dependente (CLI-8, item a mais no fim) saiu com a
+        idade máxima do plano — dependente é qualquer um que o titular inclua, de qualquer idade."""
+        return list(CHECKLIST if pedido.tipo == "cadastro" else CHECKLIST_INCLUSAO)
 
     @api.model
     def _gz_ficha(self, pedido):

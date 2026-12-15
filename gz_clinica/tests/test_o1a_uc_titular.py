@@ -291,17 +291,16 @@ class TestO1aSolicitacaoPortal(_UcTitular):
         cancelado.invalidate_recordset()
         self.assertFalse(cancelado.ativo, "nada de readesão calada")
 
-    def test_vinculo_novo_com_uc_ocupada_recusa(self):
+    def test_solicitacao_nao_cria_vinculo_nem_com_uc_livre(self):
+        """Q58 (correção 1 da obra 0512; antes: "vínculo novo com UC ocupada recusa"): aprovar a
+        solicitação do portal não cria vínculo nenhum — a entrada é o fluxo do site (onde a UC é
+        conferida), com UC ocupada ou livre."""
         self._titular(UC)
         novo = self._pessoa("Inquilino Portal")
-        pedido = self._solicitacao(novo, UC_ZERO)
-        with self.assertRaisesRegex(UserError, NEUTRA):
-            pedido.with_user(self.recepcao).action_aprovar()
-        self.assertFalse(self.Vinculo.search([("paciente_id", "=", novo.id)]))
-        # em outra cooperativa, passa (D11)
+        self._solicitacao(novo, UC_ZERO).with_user(self.recepcao).action_aprovar()
         self._solicitacao(novo, UC_ZERO, convenio=self.coop_b).with_user(
             self.recepcao).action_aprovar()
-        self.assertTrue(self.Vinculo.search([("paciente_id", "=", novo.id)]).ativo)
+        self.assertFalse(self.Vinculo.search([("paciente_id", "=", novo.id)]))
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

@@ -158,6 +158,32 @@ class GzContratoFamilia(models.Model):
 class PacienteConvenioFamiliaTermos(models.Model):
     _inherit = "gz.clinica.paciente.convenio"
 
+    def _gz_avisar_titular_da_saida(self, para_ser_titular=False):
+        """Q55 (correção 1 da obra 0512): além do aviso do núcleo (a ficha, com notificação), o
+        WhatsApp ao titular pela fila única de mensagens (momento `saida_pelo_proprio`, sem dado
+        sensível). Isolado (`_gz_contribuir`): a mensagem que não entra na fila nunca desfaz a
+        saída já feita."""
+        resultado = super()._gz_avisar_titular_da_saida(para_ser_titular=para_ser_titular)
+        self.env["gz.extensivel"]._gz_contribuir(
+            [], lambda: [self._gz_whatsapp_saida_ao_titular()],
+            descricao="WhatsApp ao titular: o dependente assinou a própria saída (Q55)")
+        return resultado
+
+    def _gz_whatsapp_saida_ao_titular(self):
+        """O envio (ou vazio): ao celular do CADASTRO do titular, se ele recebe mensagens; um por
+        saída (a chave é o vínculo que saiu)."""
+        self.ensure_one()
+        vinculo = self.sudo()
+        titular = vinculo.titular_id
+        Envio = self.env["gz.clinica.adesao.envio"].sudo()
+        if not titular or not celular_do_cadastro(titular.phone or "") \
+                or not titular._gz_recebe_mensagens() or titular._gz_adesao_numero_errado():
+            return Envio
+        return self.env["gz.clinica.adesao"]._gz_avisar(
+            "saida_pelo_proprio", chave="saida_pelo_proprio:%s" % vinculo.id, pessoa=titular,
+            empresa=vinculo._gz_empresa_da_regra(),
+            contexto={"dependente": vinculo.paciente_id.name or ""})
+
     def _gz_vinculo_titular_da_familia(self):
         """O vínculo do TITULAR desta família: o próprio (titular) ou o do titular do dependente, no
         mesmo convênio (o ativo, se houver; senão o mais novo)."""

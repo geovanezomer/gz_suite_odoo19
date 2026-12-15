@@ -31,6 +31,8 @@ from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR
 from .test_jornada import NAVEGADOR as CHROME, _Jornada
 from ..models.cadastro import CANAL_EQUIPE
 from ..models.edicao import GzClinicaAdesaoEdicao
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NOVO = "48988776655"
 ANTIGO = "48999887766"          # o celular do cadastro de `_cenario` (+55 48 99988-7766)
@@ -276,6 +278,7 @@ class TestContatoAdesao(_Contato, GzClinicaTestCase):
         equipe = new_test_user(self.env, login="n2b_equipe", groups="base.group_user")
         equipe.partner_id.phone = "+55 48 99555-1234"
         self.env["res.partner"].create({"name": "Ana Clara Souza", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "phone": "+55 48 99666-4321"})
         pedido = self.env["gz.clinica.adesao"].sudo().create({
             "cpf": _digitos(CPF_NOVO), "convenio_id": self.coop.id,
@@ -404,6 +407,7 @@ class TestContatoAdesao(_Contato, GzClinicaTestCase):
                                  "telefone": False, "email": False, "foto": False}])
         pedido.sudo().write({"estado": "pendente", "contrato_id": False, "celular": NOVO,
                              "celular_confirmado_wa": True, "email_codigo": False})
+        simular_termo_assinado(pedido)   # Q59: aprova com o termo assinado
         convites = []
         Usuario = type(self.env["res.users"])
         Assistente = type(self.env["portal.wizard.user"])
@@ -567,7 +571,8 @@ class TestContatoAdesao(_Contato, GzClinicaTestCase):
         dela (do cadastro que já existia) continua aceito nas correções. Base: recusado em toda
         correção depois do envio."""
         beatriz = self.env["res.partner"].create({"name": "Beatriz Cadastro N2b",
-                                                  "is_paciente": True})
+                                                  "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         self._usuario_portal(beatriz, "beatriz.portal@exemplo.com")
         _pendente, pedido = self._pendente("Beatriz Pendente N2b")
         vinculo = self.env["gz.clinica.paciente.convenio"].search(
@@ -748,6 +753,7 @@ class TestContatoAdesaoSite(_Assinatura, HttpCase):
         equipe = new_test_user(self.env, login="n2b_site_equipe", groups="base.group_user")
         equipe.partner_id.phone = "+55 48 99555-1234"
         self.env["res.partner"].create({"name": "Ana Clara Souza", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "phone": "+55 48 99666-4321"})
         r = self._rpc("/adesao/api/identificar", cpf=CPF_NOVO, convenio_id=self.coop.id)
         self.assertTrue(r["ok"], r)

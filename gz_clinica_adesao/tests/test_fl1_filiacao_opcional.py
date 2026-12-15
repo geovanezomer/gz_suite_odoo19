@@ -29,6 +29,7 @@ from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 from .test_adesao import CPF_TITULAR
 from .test_f1_filiacao import MAE, PAI, _com_filiacao, _ficha_do_dependente, _sem_filiacao
 from .test_jornada import NAVEGADOR, _Jornada
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 RECUSA_BALCAO = r"Para incluir %s como dependente, preencha \"Nome da mãe\" e \"Nome do pai\""
 AJUDA_ADESAO = ("Ligado: o autoatendimento e o balcão só incluem dependente com o nome da mãe e o "
@@ -182,16 +183,19 @@ class TestFl1BalcaoPadrao(GzClinicaTestCase):
     def test_balcao_liga_dependente_novo_sem_os_nomes(self):
         Partner = self.env["res.partner"].with_user(self.recepcao)
         bia = Partner.create({"name": "Bia Sem Pais Ficha", "is_paciente": True,
+                              "data_nascimento": NASCIMENTO_ADULTO,
                               "convenio_ids": [Command.create(self._linha())]})
         vinculo = self.Vinculo.search([("paciente_id", "=", bia.id)])
         self.assertTrue(vinculo.ativo)
         self.assertIn("inclusao", self.env["gz.clinica.vinculo.evento"].search(
             [("vinculo_id", "=", vinculo.id)]).mapped("tipo"), "entrou na família de verdade")
         self.assertFalse(bia.gz_nome_mae or bia.gz_nome_pai)
-        caio = Partner.create({"name": "Caio Sem Pais Vinculo", "is_paciente": True})
+        caio = Partner.create({"name": "Caio Sem Pais Vinculo", "is_paciente": True,
+                               "data_nascimento": NASCIMENTO_ADULTO})
         self.assertTrue(self.Vinculo.with_user(self.recepcao).create(
             self._linha(paciente_id=caio.id)).ativo)
-        dora = Partner.create({"name": "Dora Sem Pais Religada", "is_paciente": True})
+        dora = Partner.create({"name": "Dora Sem Pais Religada", "is_paciente": True,
+                               "data_nascimento": NASCIMENTO_ADULTO})
         desligada = self.Vinculo.with_user(self.recepcao).create(
             self._linha(paciente_id=dora.id, ativo=False))
         desligada.with_user(self.recepcao).write({"ativo": True})
@@ -234,13 +238,15 @@ class TestFl1Balcao(GzClinicaTestCase):
         Partner = self.env["res.partner"].with_user(self.recepcao)
         if empresa:
             Partner = Partner.with_company(empresa)
-        return Partner.create(dict({"name": nome, "is_paciente": True}, **extra))
+        return Partner.create(dict({"name": nome, "is_paciente": True,
+                                    "data_nascimento": NASCIMENTO_ADULTO}, **extra))
 
     def test_desligada_na_unidade_do_convenio_vale_mesmo_com_a_ativa_ligada(self):
         # pela ficha (a linha nova e ativa da aba Convênio) — com a recepção NA unidade que exige:
         # quem decide é a unidade do convênio, não a ativa de quem grava
         Partner = self.env["res.partner"].with_user(self.recepcao).with_company(self.liga)
         bia = Partner.create({"name": "Bia Sem Pais Ficha", "is_paciente": True,
+                              "data_nascimento": NASCIMENTO_ADULTO,
                               "convenio_ids": [Command.create(self._linha("desliga"))]})
         vinculo = self.Vinculo.search([("paciente_id", "=", bia.id)])
         self.assertTrue(vinculo.ativo)
@@ -260,6 +266,7 @@ class TestFl1Balcao(GzClinicaTestCase):
         Partner = self.env["res.partner"].with_user(self.recepcao)
         with self.assertRaisesRegex(ValidationError, RECUSA_BALCAO % "Eva Sem Pais"):
             Partner.create({"name": "Eva Sem Pais", "is_paciente": True,
+                            "data_nascimento": NASCIMENTO_ADULTO,
                             "convenio_ids": [Command.create(self._linha("liga"))]})
         fabio = self._paciente("Fábio Sem Pais")
         with self.assertRaisesRegex(ValidationError, RECUSA_BALCAO % "Fábio Sem Pais"):
@@ -269,6 +276,7 @@ class TestFl1Balcao(GzClinicaTestCase):
         with self.assertRaises(ValidationError):
             desligada.with_user(self.recepcao).write({"ativo": True})
         gabi = Partner.create({"name": "Gabi Com Pais", "is_paciente": True,
+                               "data_nascimento": NASCIMENTO_ADULTO,
                                "gz_nome_mae": MAE, "gz_nome_pai": PAI,
                                "convenio_ids": [Command.create(self._linha("liga"))]})
         self.assertTrue(self.Vinculo.search([("paciente_id", "=", gabi.id)]).ativo)
@@ -307,6 +315,7 @@ class TestFl1Balcao(GzClinicaTestCase):
                         self.assertRaisesRegex(ValidationError, mensagem):
                     self.env["res.partner"].with_user(self.recepcao).create({
                         "name": "Nina Texto %s" % chave, "is_paciente": True,
+                        "data_nascimento": NASCIMENTO_ADULTO,
                         "gz_nome_mae": valor, "gz_nome_pai": PAI,
                         "convenio_ids": [Command.create(self._linha(chave))]})
         olga = self._paciente("Olga Invisível", gz_nome_mae="Maria\u202e Silva")

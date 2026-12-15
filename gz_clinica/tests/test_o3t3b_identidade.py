@@ -256,7 +256,8 @@ class TestO3T3BIdentidade(GzClinicaTestCase):
                                              "data_nascimento": "1990-01-01"})
         self.assertEqual(novo.name, "Carlos Dias Neto O3T3B")
         self.assertFalse(self._correcoes(pedido))
-        sem_nascimento = self._gz_paciente("Lia Souza O3T3B", vat=_cpf("617283947"))
+        sem_nascimento = self._gz_paciente("Lia Souza O3T3B", vat=_cpf("617283947"),
+                                            data_nascimento=False)
         v_lia = self.Vinculo.create({
             "paciente_id": sem_nascimento.id, "convenio_id": self.convenio.id,
             "tipo_titularidade": "dependente", "titular_id": self.titular.id,

@@ -121,12 +121,7 @@ class GzRecepcaoSaidaPortal(models.AbstractModel):
             raise UserError(_(
                 "Já há um termo da sua família esperando a sua assinatura. Assine esse termo (ou "
                 "fale com a recepção da %s) antes de pedir outra saída.") % nome_unidade)
-        bloqueio = Editar._gz_bloqueio_exclusao(dependente)
-        if bloqueio:
-            raise UserError(_(
-                "A saída de %(n)s não pode ser pedida pelo portal: %(m)s. Fale com a recepção da "
-                "%(u)s.") % {"n": dependente.paciente_id.name or "", "m": bloqueio,
-                             "u": nome_unidade})
+        dependente.sudo()._gz_exigir_saida_livre()      # Q60: a recusa única do núcleo
         achado = {"vinculo": titular, "tipo": "exclusao",
                   "dependentes": [{"id": dependente.id, "nome": dependente.paciente_id.name or "",
                                    "bloqueio": ""}]}

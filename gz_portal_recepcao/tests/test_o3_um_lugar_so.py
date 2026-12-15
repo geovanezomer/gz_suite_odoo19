@@ -55,7 +55,9 @@ class TestO3UmLugarSo(TransactionCase):
         fonte = inspect.getsource(editar.GzRecepcaoEditar)
         self.assertIn("_gz_previa_alteracao(", fonte)
         self.assertIn("_gz_aplicar_alteracao(", fonte)
-        self.assertIn("._gz_bloqueio_exclusao()", fonte, "o bloqueio delega ao núcleo")
+        # RA-1 (correção 2 da obra 0512): a recusa pronta do núcleo, sem repasse próprio
+        self.assertIn("._gz_recusa_saida()", fonte, "o bloqueio delega ao núcleo")
+        self.assertFalse(hasattr(Editar, "_gz_bloqueio_exclusao"), "o repasse antigo saiu")
         # a prévia da tela É a do núcleo
         self.assertIn("return self._gz_previa_via_nucleo(",
                       inspect.getsource(editar.GzRecepcaoEditar._gz_previa))

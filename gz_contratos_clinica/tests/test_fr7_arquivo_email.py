@@ -17,6 +17,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from .test_pagina_multiunidade import _Cenario
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 GLOBAL = "gz_termos.arquivo_email"
 CORTE = "gz_termos.arquivo_email_corte"
@@ -44,7 +45,8 @@ class TestFr7ArquivoEmail(TransactionCase, _Cenario):
         cls.deps = cls.env["gz.clinica.paciente.convenio"]
         for nome in ("Davi Dependente FR7", "Duda Dependente FR7"):
             cls.deps |= cls.env["gz.clinica.paciente.convenio"].create({
-                "paciente_id": Parceiro.create({"name": nome, "is_paciente": True}).id,
+                "paciente_id": Parceiro.create({"name": nome, "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO}).id,
                 "convenio_id": v_a.convenio_id.id, "tipo_titularidade": "dependente",
                 "titular_id": v_a.paciente_id.id, "numero_identificacao": "UC-PAR2-A"})
         cls.t_a_nasceu_b.with_context(gz_contrato_interno=True).sudo().write(

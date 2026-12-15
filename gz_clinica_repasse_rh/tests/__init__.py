@@ -8,3 +8,4 @@ from . import test_repasse_correcoes_rh
 from . import test_rpc_privado
 # FH3 (20/10/2026, pacote 2010a): `gz_producao_clinica` é a sentinela do servidor (H2-B3).
 from . import test_fh3_producao_sentinela
+from . import test_pj_valor_especialidade

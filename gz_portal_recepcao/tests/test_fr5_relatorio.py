@@ -13,6 +13,7 @@ from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
 
 from .comum import AREA, CenarioRecepcao
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 SEM_CONVENIO = "Esta unidade não tem convênio cadastrado. Fale com o gestor."
@@ -35,12 +36,14 @@ class TestFR5Relatorio(CenarioRecepcao, HttpCase):
         cls.coop1 = cls.dados[cls.u1.id]["coop"]
         # Contrato novo SÓ do titular (hoje): fora
         cls.sergio = env["res.partner"].create({
-            "name": "Sergio Sozinho Mattei", "is_paciente": True, "vat": _cpf("523456781")})
+            "name": "Sergio Sozinho Mattei", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("523456781")})
         Vinculo.create({"paciente_id": cls.sergio.id, "convenio_id": cls.coop1.id,
                         "numero_identificacao": "7711001-1", "data_adesao": fields.Date.today()})
         # Contrato novo com um dependente (hoje): dentro
         cls.lucia = env["res.partner"].create({
-            "name": "Lucia Família Costa", "is_paciente": True, "vat": _cpf("623456781")})
+            "name": "Lucia Família Costa", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("623456781")})
         vinc_lucia = Vinculo.create({
             "paciente_id": cls.lucia.id, "convenio_id": cls.coop1.id,
             "numero_identificacao": "7711002-2", "data_adesao": fields.Date.today()})
@@ -50,13 +53,15 @@ class TestFR5Relatorio(CenarioRecepcao, HttpCase):
         # Inclusão de dependente (hoje) num contrato antigo, feita direto no Odoo: dentro
         # (o titular de contrato antigo, sem evento de adesão no período: vínculo trazido)
         cls.marina = env["res.partner"].create({
-            "name": "Marina Antiga Lima", "is_paciente": True, "vat": _cpf("923456781")})
+            "name": "Marina Antiga Lima", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("923456781")})
         Vinculo.with_context(gz_transferencia=MARCA).create({
             "paciente_id": cls.marina.id, "convenio_id": cls.coop1.id,
             "numero_identificacao": "7711003-3",
             "data_adesao": fields.Date.today() - timedelta(days=400)})
         cls.dep_marina = env["res.partner"].create({"name": "Nina Inclusão Lima",
-                                                    "is_paciente": True})
+                                                    "is_paciente": True,
+                                                    "data_nascimento": NASCIMENTO_ADULTO})
         vinc_dep = Vinculo.with_context(gz_transferencia=MARCA).create({
             "paciente_id": cls.dep_marina.id, "convenio_id": cls.coop1.id,
             "tipo_titularidade": "dependente", "titular_id": cls.marina.id, "ativo": False,

@@ -22,6 +22,7 @@ from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 from .comum_r4 import UC_NOVA, _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_fr4", "gz_portal_recepcao")
@@ -30,7 +31,8 @@ class TestR4bRegrasDoDono(_R4, HttpCase):
     def test_uc_de_familia_do_mesmo_convenio_precisa_do_gestor(self):
         vinculo = self._contrato_aprovado().titular_vinculo_id
         vizinho = self.env["res.partner"].create({"name": "Vizinho Mesmo Convênio",
-                                                  "is_paciente": True})
+                                                  "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": vizinho.id, "convenio_id": self.coop.id,
             "numero_identificacao": "0987.654.321"})
@@ -48,7 +50,8 @@ class TestR4bRegrasDoDono(_R4, HttpCase):
         coop_b = self.env["res.partner"].create({"name": "Cooperativa B (r4b)", "is_company": True,
                                                  "is_convenio": True, "is_cooperativa": True,
                                                  "convenio_company_id": unidade_b.id})
-        vizinho = self.env["res.partner"].create({"name": "Vizinho Unidade B", "is_paciente": True})
+        vizinho = self.env["res.partner"].create({"name": "Vizinho Unidade B", "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": vizinho.id, "convenio_id": coop_b.id,
             "numero_identificacao": "987.654.321"})
@@ -100,7 +103,8 @@ class TestR4bRegrasDoDono(_R4, HttpCase):
 
     def _titular_ativo_no_convenio(self, uc):
         """Casa alugada: o morador anterior continua titular da UC no MESMO convênio (D11)."""
-        morador = self.env["res.partner"].create({"name": "Morador Anterior", "is_paciente": True})
+        morador = self.env["res.partner"].create({"name": "Morador Anterior", "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": morador.id, "convenio_id": self.coop.id, "numero_identificacao": uc})
 

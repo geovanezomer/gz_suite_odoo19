@@ -110,7 +110,7 @@ class TestFiliacaoPaciente(GzClinicaTestCase):
         """Só a INCLUSÃO de dependente pede: titular novo e linha CRIADA desligada passam (religá-la
         pede os nomes: FF2, `test_ff2_vinculo_filiacao.py`)."""
         titular = self.env["res.partner"].with_user(self.recepcao).create({
-            "name": "Titular Novo Sem Filiação", "is_paciente": True,
+            "name": "Titular Novo Sem Filiação", "is_paciente": True, "data_nascimento": "1985-01-01",
             "convenio_ids": [Command.create({"convenio_id": self.convenio.id,
                                              "numero_identificacao": "CART-FF1-B"})]})
         self.assertEqual(self._vinculos_de(titular).tipo_titularidade, "titular")

@@ -20,6 +20,7 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_conferencia import _Cenario, _cpf, so_digitos
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_adesao_up", "gz_up_2611a")
@@ -95,7 +96,8 @@ class Test2611aAdesao(GzClinicaTestCase, _Cenario):
                               termo="assinado")
         pessoa = self._paciente("Caio Outra Família", "712348802")
         outro_titular = self.env["res.partner"].create({
-            "name": "Tito Outro Titular", "is_paciente": True, "vat": _cpf("712348803")})
+            "name": "Tito Outro Titular", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712348803")})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": outro_titular.id, "convenio_id": self.coop_a.id,
             "numero_identificacao": "UC-OUTRA-2611"})

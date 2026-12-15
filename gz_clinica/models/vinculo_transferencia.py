@@ -122,7 +122,10 @@ class PacienteConvenioTransferencia(models.Model):
         motivos = dict(MOTIVOS_TRANSFERENCIA)
         if motivo_tipo not in motivos:
             raise UserError(_("Escolha o motivo da transferência: óbito, separação ou outro."))
-        texto = " ".join((motivo or "").split()) if isinstance(motivo, str) else ""
+        # Q47 (obra 0512): o novo titular é ADULTO — conferido aqui, antes de qualquer gravação (a
+        # transferência grava pelo caminho de sistema, que a trava do `write` não alcança)
+        self._gz_conferir_novo_titular_adulto(novo, motivo_tipo)
+        texto =" ".join((motivo or "").split()) if isinstance(motivo, str) else ""
         if motivo_tipo == "outro":
             if not gestor:
                 raise AccessError(_("O motivo \"outro\" é só do gestor. A recepção prepara a "
@@ -146,6 +149,26 @@ class PacienteConvenioTransferencia(models.Model):
             self._gz_recusar_se_falecido(vinculo.paciente_id)
         rotulo = motivos[motivo_tipo].split(" (")[0]
         return "%s%s" % (rotulo, (": %s" % texto) if texto else "")
+
+    def _gz_conferir_novo_titular_adulto(self, novo, motivo_tipo):
+        """Q47: recusa o novo titular que não é adulto (`_gz_exigir_titular_adulto`). No óbito em
+        que NENHUM dependente ativo da família é adulto, a recusa aponta o caminho que existe:
+        "Cancelar por falecimento (sem multa)"."""
+        self.ensure_one()
+        vinculo = self.sudo()
+        empresa = vinculo._gz_empresa_da_regra()
+        try:
+            self._gz_exigir_titular_adulto(novo.sudo().paciente_id, empresa)
+        except UserError as recusa:
+            if motivo_tipo != "obito":
+                raise
+            familia = self._gz_vinculos_familia(vinculo.paciente_id, vinculo.convenio_id).sudo()
+            if any(self._gz_e_adulto(pessoa, empresa) for pessoa in familia.paciente_id):
+                raise
+            raise UserError("%s\n\n%s" % (recusa.args[0], _(
+                "Nenhum dependente desta família é adulto: a família não passa a ninguém. Com o "
+                "falecimento confirmado pelo gestor, use \"Cancelar por falecimento (sem multa)\" "
+                "na aba Convênio do titular."))) from None
 
     # ------------------------------------------------------------------
     # S6: o que vai acontecer (calculado no servidor)

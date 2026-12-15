@@ -41,6 +41,7 @@ from .test_adesao import CPF_TITULAR
 from .test_conferencia import _Cenario, _cpf
 from .test_f1_filiacao import ligar_filiacao_obrigatoria
 from .test_jornada import NAVEGADOR, _Jornada, _pessoa
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 MAE, PAI = "Rosália Aparecida Vieira", "Joaquim Baltazar Vieira"
 SEMPRE = "(por exemplo, \"Não declarado\")."
@@ -61,6 +62,7 @@ class TestF2FiliacaoNaConferencia(GzClinicaTestCase, _Cenario):
 
     def _paciente(self, nome, base):
         return self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                               "data_nascimento": NASCIMENTO_ADULTO,
                                                "vat": _cpf(base)})
 
     def _em_conferencia(self, pedido, pessoa, **extra):

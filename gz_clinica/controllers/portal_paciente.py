@@ -490,48 +490,20 @@ class GzClinicaPortal(CustomerPortal):
 
     @http.route(["/my/dependentes/novo"], type="http", auth="user",
                 website=True, methods=["POST"], csrf=True)
-    def portal_dependente_novo(self, nome, **kw):
-        """Cadastra dependente e registra a indicação.
-
-        **É o coração do programa**: aumentar dependentes é o objetivo, e
-        o caminho mais curto entre a intenção e o cadastro é este
-        formulário.
-
-        A indicação é criada como `registrada`, não confirmada — a
-        recepção valida antes de creditar. Creditar no cadastro seria
-        pagar por promessa, e é exatamente o que alguém explora ao
-        descobrir que ganha ponto por digitar nomes.
-        """
+    def portal_dependente_novo(self, **kw):
+        """Q58 (correção 1 da obra 0512): incluir dependente pelo portal NÃO ativa ninguém na
+        hora. Com o autoatendimento instalado, a rota leva ao MESMO fluxo do site, já
+        identificado (`gz_clinica_adesao/controllers/portal.py`: os dados de cada pessoa, o termo
+        para assinar e a aprovação da recepção). Sem ele, a inclusão é na recepção."""
         parceiro = self._gz_parceiro()
-        nome = (nome or "").strip()
-        if len(nome) < 3:
-            return request.redirect("/my/dependentes?erro=nome")
-
-        Vinculo = request.env["gz.clinica.paciente.convenio"].sudo()
-        do_titular = Vinculo.search([
+        do_titular = request.env["gz.clinica.paciente.convenio"].sudo().search([
             ("paciente_id", "=", parceiro.id),
             ("tipo_titularidade", "=", "titular"),
             ("ativo", "=", True),
         ], limit=1)
         if not do_titular:
             return request.redirect("/my/dependentes?erro=sem_convenio")
-        # Savepoint: a regra do plano (trocas, quarentena, máximo de
-        # dependentes) pode recusar — e aí o cadastro do dependente não
-        # pode ficar pela metade. A inclusão mora num método comum
-        # (27/09/2026): o autoatendimento usa o mesmo.
-        try:
-            with request.env.cr.savepoint():
-                vinculo = Vinculo._gz_incluir_dependentes(do_titular, [{
-                    "nome": nome, "telefone": kw.get("telefone"),
-                    "email": kw.get("email")}], origem="portal")
-        except UserError as exc:
-            return request.redirect(
-                "/my/dependentes?%s" % urlencode({"erro": str(exc)[:300]}))
-        dependente = vinculo.paciente_id
-        _logger.info(
-            "GZ portal: %s cadastrou o dependente %s.",
-            parceiro.display_name, dependente.display_name)
-        return request.redirect("/my/dependentes?ok=1")
+        return request.redirect("/my/dependentes?erro=recepcao")
 
     @http.route(["/my/dependentes/<int:dependente_id>/desvincular"],
                 type="http", auth="user", website=True,

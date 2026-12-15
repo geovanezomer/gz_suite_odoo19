@@ -15,6 +15,8 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.gz_clinica.tests.comum import RelogioDaUnidade
+
 
 @tagged("post_install", "-at_install", "gz_a3_1211")
 class TestCli3Implantacao(TransactionCase):
@@ -105,7 +107,7 @@ class TestCli3Implantacao(TransactionCase):
 
 
 @tagged("post_install", "-at_install", "gz_a3_1211")
-class TestCli7Categoria(TransactionCase):
+class TestCli7Categoria(RelogioDaUnidade, TransactionCase):
     """CLI-7: o recebimento em dinheiro só entra como "Coparticipação" quando É coparticipação (o
     atendimento com a regra do convênio). Contra o código antigo: todo recebimento (o particular, a
     taxa) entrava como "Coparticipação"."""
@@ -126,7 +128,9 @@ class TestCli7Categoria(TransactionCase):
             "name": "Cooperativa (CLI-7)", "is_company": True, "is_convenio": True,
             "valor_mensalidade": 38.0})
         cls.titular = cls.env["res.partner"].create({
-            "name": "Associado CLI-7", "is_paciente": True, "vat": "529.982.247-25"})
+            "name": "Associado CLI-7", "is_paciente": True, "vat": "529.982.247-25",
+            # obra 0512 (Q47): só adulto vira titular
+            "data_nascimento": fields.Date.today() - timedelta(days=40 * 366)})
         cls.particular = cls.env["res.partner"].create({
             "name": "Particular CLI-7", "is_paciente": True, "vat": "111.444.777-35"})
         cls.env["gz.clinica.paciente.convenio"].create({

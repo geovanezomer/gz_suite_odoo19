@@ -104,16 +104,16 @@ class PortalPacienteFixture:
             "valor_dependente": 18.0})
         Partner = env["res.partner"]
         cls.titular = Partner.create({
-            "name": "Tereza Titular (A1 %s)" % sufixo, "is_paciente": True,
+            "name": "Tereza Titular (A1 %s)" % sufixo, "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(base + 1)})
         cls.dependente = Partner.create({
-            "name": "Davi Dependente (A1 %s)" % sufixo, "is_paciente": True,
+            "name": "Davi Dependente (A1 %s)" % sufixo, "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(base + 2)})
         cls.estranho = Partner.create({
-            "name": "Ernesto Estranho (A1 %s)" % sufixo, "is_paciente": True,
+            "name": "Ernesto Estranho (A1 %s)" % sufixo, "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(base + 3)})
         cls.filho_alheio = Partner.create({
-            "name": "Fábio Filho Alheio (A1 %s)" % sufixo, "is_paciente": True,
+            "name": "Fábio Filho Alheio (A1 %s)" % sufixo, "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(base + 4)})
         Vinculo = env["gz.clinica.paciente.convenio"]
         for titular, dep, uc in ((cls.titular, cls.dependente, "UC-A1-T"),

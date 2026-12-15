@@ -56,7 +56,7 @@ class TestCheckinBeneficio(TransactionCase):
 
     def _paciente(self, nome="Paciente Checkin (teste)"):
         return self.env["res.partner"].create(
-            {"name": nome, "is_paciente": True})
+            {"name": nome, "is_paciente": True, "data_nascimento": "1985-01-01"})
 
     def _vincular(self, paciente, validade=None, ativo=True, uc=None):
         return self.env["gz.clinica.paciente.convenio"].create({

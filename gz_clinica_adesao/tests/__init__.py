@@ -144,3 +144,8 @@ from . import test_o3t3b_aprovacao
 from . import test_2811_s_c
 # Obra 2811, frente D2: preço real na prévia, Definições enxutas, uma lista só de pedidos do site.
 from . import test_2811_s_d2
+# Obra 0512, frente ADESÃO: "Saída por engano" (1 dia útil) e "Concluir transferência" no GES/.
+from . import test_0512_adesao
+from . import test_0512_correcao1
+# Correção 2 da obra 0512: o pedido aprovado aponta o "Tirar do contrato" (RA-6).
+from . import test_0512_correcao2

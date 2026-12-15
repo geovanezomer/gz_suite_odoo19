@@ -28,6 +28,7 @@ from ..controllers import area as area_ctl
 from .comum import AREA, arvore, valor
 from .comum_r3 import CPF_DIGITOS
 from .comum_r4 import _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 CELULAR_NOVO = "(48) 99917-4950"
 
@@ -464,6 +465,7 @@ class Test0811ContatoPedido(_Contato, HttpCase):
     # ── Q3: o celular compartilhado no balcão ──────────────────────────
     def test_celular_de_outro_cadastro_segue_com_aviso(self):
         self.env["res.partner"].create({"name": "Marta Mesma Casa", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "phone": "+55 48 99123-4567"})
         pedido = self._esperando()
         self.assertIn("Este celular também é usado por Marta", pedido.sudo().alertas or "")
@@ -531,7 +533,8 @@ class Test0811ContatoEquipe(_Contato, HttpCase):
     def test_recepcionista_associada_e_da_equipe(self):
         """`_gz_contato_da_equipe` (N1a) estendido com o grupo da área: a recepcionista que também
         é associada (portal E paciente) não empresta o celular a um pedido."""
-        self.recep.partner_id.sudo().write({"is_paciente": True, "phone": "+55 48 99666-0101"})
+        self.recep.partner_id.sudo().write({"is_paciente": True,
+                                            "data_nascimento": NASCIMENTO_ADULTO, "phone": "+55 48 99666-0101"})
         self.assertTrue(self.recep._gz_contato_da_equipe())
         with self.assertRaisesRegex(Exception, "alguém da equipe"):
             self.env["res.partner"]._gz_celular_conferir("48996660101")

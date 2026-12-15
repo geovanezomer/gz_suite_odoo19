@@ -2,11 +2,10 @@
 """Obra 0811, item 16b (BUG-07; CD-10; PRD-11; padrão 12 do PRD): **Fez 18 sem CPF**.
 
 O CPF por idade só é exigido NA ENTRADA (`adesao.py`, `IDADE_CPF_OBRIGATORIO`): o dependente que faz
-18 anos depois fica sem CPF no contrato e no relatório à cooperativa, e nada avisa. A rotina de idade
-máxima do `gz_clinica` (`vinculo_contrato.py:534-570`) é outra coisa: só roda com
-`idade_max_dependente > 0` (padrão 0) e não olha o CPF.
+18 anos depois fica sem CPF no contrato e no relatório à cooperativa, e nada avisa. (A idade máxima
+do dependente no plano saiu do sistema na obra 0512, Q48: dependente não sai por idade.)
 
-Aqui a lista, conferida a cada leitura (todo dia) e SEM depender da idade máxima do plano: dependente
+Aqui a lista, conferida a cada leitura (todo dia): dependente
 ATIVO de um convênio DA UNIDADE (ou do convênio sem unidade, que vale em todas), vivo, com 18 anos
 ou mais NO DIA DA UNIDADE (`res.company._gz_hoje`,
 nunca `date.today()`: às 23:30 de Brasília já é amanhã em UTC) e sem CPF de 11 dígitos. Sem

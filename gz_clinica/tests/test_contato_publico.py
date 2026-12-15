@@ -38,7 +38,7 @@ class TestContatoPublico(HttpCase):
             cls.env, login="recep_pagina_n1a", groups="base.group_user,gz_clinica.group_recepcao",
             company_id=cls.unidade.id, company_ids=[cls.unidade.id])
         cls.titular = cls.env["res.partner"].create({
-            "name": "Rogério Página Lemos", "is_paciente": True,
+            "name": "Rogério Página Lemos", "is_paciente": True, "data_nascimento": "1985-01-01",
             "phone": "+55 48 99733-7781", "email": "rogerio.pagina@gmail.com",
             "vat": "390.533.447-05"})
         cls.env["gz.clinica.paciente.convenio"].create({

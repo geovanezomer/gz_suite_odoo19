@@ -36,6 +36,7 @@ from .test_cadastro_titular import DADOS_TITULAR
 from .test_conferencia import _cpf
 from .test_fk3_captura_balcao import _CenarioCaptura, _b64, _jpeg
 from .test_jornada import _Jornada, _pessoa
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 FUSO = "America/Sao_Paulo"
 NOITE_LOCAL = "2026-10-22 01:30:00"      # 22h30 de 21/10 em São Paulo
@@ -171,7 +172,8 @@ class TestP1H2H3(TransactionCase, _Base):
 
     def test_h2_paciente_sem_convenio_vira_cadastro_com_o_existente(self):
         paciente = self.env["res.partner"].create({
-            "name": "Rosa Paciente Antiga", "is_paciente": True, "vat": _cpf("812340022"),
+            "name": "Rosa Paciente Antiga", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("812340022"),
             "phone": "+55 48 99777-1122"})
         r = self._novo(paciente.vat)
         adesao = r["adesao"]

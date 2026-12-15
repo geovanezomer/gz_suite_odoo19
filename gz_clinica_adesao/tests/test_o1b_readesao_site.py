@@ -21,6 +21,7 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 from ..models.adesao import so_digitos
 from .test_c1_conferencia import ENVIAR_TERMO, _CenarioTres
+from .termo_assinado import simular_termo_assinado
 
 CONTEUDO = b"%PDF-1.4 termo do contrato anterior - o1b site"
 
@@ -96,6 +97,7 @@ class TestO1bReadesaoPeloSite(GzClinicaTestCase, _CenarioTres):
         self.assertTrue(vinculo.aguardando_aprovacao)
         segundo.sudo().write({"estado": "pendente", "contrato_id": False,
                               "termo_ids": [(5, 0, 0)]})
+        simular_termo_assinado(segundo)   # Q59: aprova com o termo assinado
         segundo.with_user(self.sec_a).action_aprovar()
         self.assertEqual(segundo.estado, "concluida")
         self.assertTrue(vinculo.ativo)

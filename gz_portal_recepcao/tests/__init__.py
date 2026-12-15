@@ -142,3 +142,13 @@ from . import test_op_portas
 from . import test_2811_s_b
 # Obra 2811 (segunda leva, frente D3): Definições do balcão, chaves dormentes, glossário e lista vazia
 from . import test_2811_s_d3
+# Obra 0512 (balcão, parte 1): Concluídos com a saída desfeita (B2) e os nomes no relatório de
+# cancelamento, sem a idade máxima (B3); a B1 ("Mudar de titular" com a recepção) em test_o4a_porta
+from . import test_0512_balcao
+# Obra 0512 (integração + balcão, parte 2): "Sair do convênio (assinado por ele)" (Q49), a regra de
+# adulto do núcleo nas telas (Q47) e o prazo de cada motivo na janela do gestor (Q50)
+from . import test_0512_integ
+from . import test_0512_correcao1
+# Correção 2 da obra 0512 (reauditoria 0512a, Q63–Q65): a recusa única nas telas (RA-1), o CPF de quem
+# assina a própria saída (Q65) e a chave própria do "Desfazer a saída" na prévia (RA-10).
+from . import test_0512_correcao2

@@ -465,10 +465,11 @@ class TestMensagens(TransactionCase, _Base):
         # 18 desde a 19.0.5.19.0: + "corrigido_recepcao" e "devolvido" (FP1, H7).
         # 20 desde a obra 0811 (N2b): + "protocolo_gestor" e "segunda_via" — à PESSOA (o contato
         # do cadastro), sem pedido: o texto é o `_gz_mensagem_texto_pessoa`.
-        self.assertEqual(len(processo), 20)
+        # 21 desde a correção 1 da obra 0512 (Q55): + "saida_pelo_proprio" (à PESSOA: o titular).
+        self.assertEqual(len(processo), 21)
         pessoa = self.env["res.partner"].create({"name": "Paula Pereira Prado"})
         da_pessoa = dict(contexto, protocolo="GES/2026/00001", assunto="cobranca",
-                         resposta_ate="2026-11-11", data="2026-11-09")
+                         resposta_ate="2026-11-11", data="2026-11-09", dependente="Lia Prado")
         for momento in processo:
             with self.subTest(momento=momento):
                 if MOMENTOS[momento].get("pessoa"):

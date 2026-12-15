@@ -7,12 +7,13 @@ espera assinatura, e nada falha por causa do termo: sem contato para
 envio, a operação acontece e o termo fica marcado para reenviar.
 """
 import base64
-import datetime
 import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from odoo.addons.gz_base.models.gz_extensao import gz_despacho
+from odoo.addons.gz_clinica.models.contato import cpf_valido, primeiro_nome
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA, gz_marca, gz_na_carga_do_modulo
 
 _logger = logging.getLogger(__name__)
@@ -26,13 +27,10 @@ TIPO_DO_EVENTO = {e: "gz_contratos_clinica.tipo_termo_%s" % e for e in EVENTOS}
 #: troca de plano, o autoatendimento), a cascata do titular (o termo de cancelamento já cobre os
 #: dependentes) e a aprovação do autoatendimento (o termo já foi assinado).
 MARCAS_SEM_TERMO = ("gz_remessa", "gz_transferencia", "gz_termo_cascata", "gz_termos_desligados")
-#: Obra 2811 (F4.3, ENG-8): chave dormente com data. O ramo D4(a) deste módulo (o termo de
-#: exclusão assinado pelo PRÓPRIO dependente: `_gz_termo_assinante` e
-#: `_gz_termo_saida_pelo_dependente`) só roda com `res.company.gz_saida_dependente_pelo_proprio`
-#: (gz_clinica), desligada nas cinco e à espera do parecer do advogado (J5). Até esta data o dono
-#: decide: ligar a chave ou remover o ramo (esconder a chave, tirar o código, migração do campo).
-#: Depois dela o teste de guarda (`test_2811_s_d2`) fica vermelho até a decisão.
-D4A_DECIDIR_ATE = datetime.date(2026, 12, 28)
+#: Q65 (correção 2 da obra 0512): o termo da saída assinada pelo próprio dependente leva o CPF de
+#: quem assina — sem CPF válido no cadastro, o termo não nasce (a janela do balcão pede o CPF antes)
+TEXTO_CPF_DO_ASSINANTE = ("%s assina a própria saída, e o termo leva o CPF de quem assina: "
+                          "complete o CPF dele(a) antes de gerar o termo.")
 
 
 def _parametro(env, chave, padrao=""):
@@ -502,6 +500,7 @@ class PacienteConvenioTermos(models.Model):
                 return Contrato
         titular = titular_v.paciente_id
         assinante = self._gz_termo_assinante(tipo, titular_v, deps)
+        versao = self._gz_termo_versao_do_assinante(versao, assinante, titular)
         # A EMPRESA DO TERMO É A UNIDADE DO CONVÊNIO (A3, 15/10/2026). O texto
         # imprime a razão social e o CNPJ dela, e o pedido de assinatura e os
         # avisos herdam esta empresa. Era `titular.company_id or env.company`:
@@ -526,30 +525,67 @@ class PacienteConvenioTermos(models.Model):
         })
 
     def _gz_termo_assinante(self, tipo, titular_v, deps):
-        """Quem assina o termo: o TITULAR da família, sempre — salvo a saída do dependente adulto
-        que vai ter o próprio contrato com a configuração D4(a) ligada (O2C; depende de parecer
-        jurídico): o termo de EXCLUSÃO dele é assinado por ELE (`gz_saida_assina_dependente`, a
-        marca do servidor posta por `_gz_termo_saida_pelo_dependente`)."""
+        """Quem assina o termo: o TITULAR da família, sempre — salvo a saída do dependente ADULTO
+        a pedido próprio (obra 0512, Q49/Q49a; substitui a D4(a) da O2C, que dependia de chave e
+        de parecer): o termo de EXCLUSÃO de UMA pessoa, gerado com a marca do servidor
+        `gz_saida_assina_dependente` (o balcão, "Sair do convênio (assinado por ele)"), é
+        assinado por ELA. A regra da saída (adulto, aviso ao titular, sem gastar troca) é do
+        núcleo (`gz_sair_pelo_proprio`), no efeito do termo."""
         exclusao = self.env.ref(TIPO_DO_EVENTO["exclusao"], raise_if_not_found=False)
         if tipo == exclusao and len(deps.paciente_id) == 1 \
                 and gz_marca(self.env, "gz_saida_assina_dependente"):
+            pessoa = deps.paciente_id.sudo()
+            # Q65: quem assina sem CPF não assina — a única prova da saída sairia com "CPF" vazio
+            if not cpf_valido(pessoa.vat):
+                raise UserError(_(TEXTO_CPF_DO_ASSINANTE) % (
+                    primeiro_nome(pessoa.name) or _("O dependente")))
             return deps.paciente_id
         return titular_v.paciente_id
 
-    def _gz_termo_saida_pelo_dependente(self):
-        """D4(a) (O2C): o termo de exclusão assinado pelo próprio dependente — gerado mesmo com o
-        envio automático da exclusão desligado (é a prova da saída sem o titular)."""
-        return self.sudo().with_context(gz_saida_assina_dependente=MARCA)._gz_termo_novo(
-            "exclusao", forcar=True)
+    def _gz_termo_versao_do_assinante(self, versao, assinante, titular):
+        """Q54 (correção 1 da obra 0512): quando quem assina NÃO é o titular (a saída a pedido do
+        próprio dependente, decidida em `_gz_termo_assinante`), o texto é o de uma linha em nome
+        dele (`modelo_termo_exclusao_pelo_proprio`). O termo assinado pelo titular fica com a
+        versão de sempre. Sem o modelo (apagado à mão), a versão de sempre."""
+        if assinante == titular:
+            return versao
+        modelo = self.env.ref("gz_contratos_clinica.modelo_termo_exclusao_pelo_proprio",
+                              raise_if_not_found=False)
+        proprio = modelo.sudo().versao_atual_id if modelo else False
+        return proprio if proprio and proprio.modelo_id.tipo_id == versao.modelo_id.tipo_id \
+            else versao
 
     def _gz_termo_automatico(self, evento):
         """O2C / S8: o termo do `evento` sai sozinho (envio automático ligado e modelo escolhido
         nas Configurações)? A frase "o que vai acontecer" só promete o termo que vai nascer."""
         if _parametro(self.env, evento + "_auto", str(PADRAO_AUTOMATICO[evento])) != "True":
             return False
+        return self._gz_termo_tem_modelo(evento)
+
+    @gz_despacho
+    def _gz_termo_tem_modelo(self, evento):
+        """O modelo do termo do `evento` está escolhido nas Configurações, com versão publicada
+        (o termo PODE nascer, mesmo com o envio automático desligado — Q53)."""
         modelo = self.env["gz.contrato.modelo"].sudo().browse(int(
             _parametro(self.env, evento + "_modelo_id", "0") or 0)).exists()
         return bool(modelo.versao_atual_id)
+
+    @gz_despacho
+    def _gz_termo_garantir(self, evento):
+        """Q53 (correção 1 da obra 0512, "Mudar de titular"): o termo do `evento` deste vínculo
+        nasce agora, mesmo com o envio automático desligado (`_gz_termo_novo(..., forcar=True)`,
+        o mesmo caminho do "Reenviar termo"). O que já nasceu pelos gatilhos de sempre (o
+        automático, ou o de adesão da família ainda na fila, que leva a pessoa) vale e não é
+        repetido. Devolve o termo (ou vazio)."""
+        self.ensure_one()
+        Contrato = self.env["gz.contrato"].sudo()
+        dominio = [("dependente_vinculo_ids", "in", self.ids),
+                   ("efeito", "in", (evento, "adesao"))]
+        existente = Contrato.search(dominio, order="id desc", limit=1)
+        if existente:
+            return existente
+        self._gz_termo_novo(evento, forcar=True)
+        return Contrato.search(dominio, order="id desc", limit=1)
 
     def _gz_termo_cancelar_pendentes(self):
         """Termos que perderam o sentido: adesão/inclusão de quem saiu."""

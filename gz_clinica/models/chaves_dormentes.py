@@ -26,11 +26,9 @@ CHAVES_DORMENTES = {
         "gz_clinica/models/identidade_associado.py",
         "a ficha recusa nome, CPF e nascimento já preenchidos fora do \"Editar contrato\"",
         DECIDIR_ATE),
-    # D4a: campo da unidade, lido em `vinculo_mudar_titular.py`. Depende do parecer jurídico (J5).
-    "res.company.gz_saida_dependente_pelo_proprio": (
-        "gz_clinica/models/vinculo_mudar_titular.py",
-        "o dependente adulto com a UC no nome dele assina a própria saída (D4a)",
-        DECIDIR_ATE),
+    # D4a ("res.company.gz_saida_dependente_pelo_proprio") SAIU na obra 0512 (decisão do dono,
+    # Q49 de 05/12/2026): o dependente adulto assina a própria saída, sempre
+    # (`vinculo_titular_adulto.gz_sair_pelo_proprio`) — o ramo, o campo e a tela foram removidos.
 }
 
 

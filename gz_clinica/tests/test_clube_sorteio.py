@@ -108,7 +108,7 @@ class TestSorteio(TransactionCase):
             "is_convenio": True,
         })
         cls.pacientes = cls.env["res.partner"].create([
-            {"name": "Sorteio P%s (teste)" % i, "is_paciente": True}
+            {"name": "Sorteio P%s (teste)" % i, "is_paciente": True, "data_nascimento": "1985-01-01"}
             for i in range(5)
         ])
         for p in cls.pacientes:

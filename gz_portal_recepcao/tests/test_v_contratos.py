@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Obra 0811 · L4 — as telas de contrato (servidor): Contrato novo em 3 passos (D-V1, D-V9), o
 "Contrato de dependentes" (a busca do titular → Editar), o parentesco que vem "Outro vínculo" e nunca bloqueia (dono, 12:53), a
-Exclusão ou cancelamento (CD-V3; O9: CPF de dependente → registro para o gestor, separação), o Editar
+Exclusão ou cancelamento (CD-V3; O9/Q49: CPF de dependente adulto → a saída assinada por ele), o Editar
 com o e-mail só leitura (item 8/Q6), o Corrigir com o `slot_corrigir_contato` (O7) e o CEP pelo
 servidor (item 4: a página não fala com o ViaCEP; sai a CSP própria do contrato).
 
@@ -175,14 +175,16 @@ class TestVContratos(_R4, HttpCase):
                                                   "cpf": DAVI_CPF})
         pagina = arvore(resposta.text)
         self.assertIn("Este CPF é de um dependente", resposta.text)
-        self.assertTrue(pagina.xpath('//*[@data-gz-motivo-gestor="separacao"]'))
+        # obra 0512 (Q49): o dependente adulto assina a própria saída (não vai ao gestor)
+        self.assertTrue(pagina.xpath('//*[@data-gz-dependente-pediu]//a[@data-gz-acao="sair_proprio"]'))
+        self.assertFalse(pagina.xpath('//*[@data-gz-motivo-gestor="separacao"]'))
         # e o CPF do titular NÃO mostra o bloco
         with mute_logger(*SILENCIO):
             resposta = self.url_open(SAIDA, data={"csrf_token": CSRF.search(html).group(1),
                                                   "etapa": "buscar", "tipo": "exclusao",
                                                   "cpf": CPF_DIGITOS})
         pagina = arvore(resposta.text)
-        self.assertFalse(pagina.xpath('//*[@data-gz-motivo-gestor="separacao"]'))
+        self.assertFalse(pagina.xpath('//*[@data-gz-dependente-pediu]'))
         # BF-01: o 1º submit do passo 2 não é o "Voltar"
         form = pagina.xpath('//form[.//input[@name="etapa"] or .//button[@name="etapa"][@value="salvar"]]')[-1]
         primeiro = form.xpath('.//button[not(@type) or @type="submit"]')[0]

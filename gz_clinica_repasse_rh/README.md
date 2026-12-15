@@ -1,6 +1,6 @@
 # gz_clinica_repasse_rh — Repasse da clínica no RH (ponte)
 
-Versão 19.0.1.0.0 (upgrade clínico, 10/2026; tarefa B1, decisão D2).
+Versão 19.0.1.2.0 (criado no upgrade clínico, 10/2026, na 19.0.1.0; tarefa B1, decisão D2).
 
 Liga o repasse da clínica (`gz_clinica_repasse`) ao repasse mensal do RH
 (`gz_rh_clts_pjs`, `gz.repasse`). A divisão de responsabilidades é:
@@ -10,6 +10,11 @@ Liga o repasse da clínica (`gz_clinica_repasse`) ao repasse mensal do RH
   fiscal** (produto, PJ, retenções, nota).
 
 ## O que faz
+
+**Especialidade nos valores por unidade do RH (19.0.1.2.0).** A linha "Atendimento da
+especialidade" de `gz.pj.valor` (o valor combinado com o PJ por unidade, do `gz_rh_clts_pjs`)
+usa a especialidade do cadastro da clínica (`especialidade_id`), sugerida do profissional e
+obrigatória ali. Sem esta ponte, a linha usa a descrição.
 
 **Botão "Trazer produção"**
 

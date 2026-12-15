@@ -25,9 +25,10 @@ R4 (FR4) acrescenta ao mesmo formulário:
   com o gestor". Assinado: o LEMBRETE manual "avise a cooperativa" aparece na área até a
   recepcionista marcar "Já avisei" (R4c; `editar_r4.py`, `lembrete_cooperativa.py`);
 * **a exclusão de dependente**: só quando o `gz_clinica` não cobra multa nem há permanência
-  pendente PARA AQUELE dependente (o núcleo responde: `_gz_bloqueio_exclusao`); o termo de exclusão
-  que já existe (`gz_contratos_clinica`) vai ao titular, e a saída acontece quando ele assina
-  (`editar_r4.py`). Com multa ou permanência, a área não exclui: "procure o gestor".
+  pendente PARA AQUELE dependente (o núcleo responde com a recusa pronta, `_gz_recusa_saida`: a
+  mesma frase em todo canal, RA-1/Q60); o termo de exclusão que já existe (`gz_contratos_clinica`)
+  vai ao titular, e a saída acontece quando ele assina (`editar_r4.py`). Com multa ou permanência,
+  a área não exclui e mostra a frase do núcleo ("… Procure o gestor da unidade.").
 
 O pedido do aditivo (ou só da exclusão) não cria lead no CRM (não é venda); a inclusão cria, como o
 fluxo normal (D-R2).
@@ -72,8 +73,6 @@ TEXTO_UC_OUTRA_FAMILIA = ("Esta UC já tem um titular ativo. Se a pessoa anterio
                           "UC para um novo titular. Fale com o gestor.")
 #: R4f (R4e-I1): a conferência da UC nas prévias conta no teto do Contrato de Dependentes
 TEXTO_TETO_UC = ("Muitas tentativas nesta hora. Espere um pouco ou fale com o gestor.")
-TEXTO_EXCLUSAO_GESTOR = ("%(n)s não sai pela Gestão de Contratos: %(m)s. Procure o gestor da "
-                         "unidade.")
 ROTULO_UC = "UC (conta de luz)"
 ROTULO_SAI = "Tirar dependente"
 #: FR15: o envio com exclusão e a assinatura eletrônica desses termos desligada
@@ -265,7 +264,9 @@ class GzRecepcaoEditar(models.AbstractModel):
                                 "cpf": _cpf_formatado(digitos) or "",
                                 "nome_mae": pessoa.gz_nome_mae or "",
                                 "nome_pai": pessoa.gz_nome_pai or "",
-                                "sai": "", "bloqueio": self._gz_bloqueio_exclusao(dep)})
+                                # RA-1 (Q60): a recusa PRONTA do núcleo (`_gz_recusa_saida`), a
+                                # mesma frase de todo canal; a tela a mostra sem moldura
+                                "sai": "", "bloqueio": dep.sudo()._gz_recusa_saida()})
         plano = vinculo.plano_id.sudo()
         return {"titular": dados, "dependentes": dependentes,
                 "uc": self._gz_uc_atual(vinculo),
@@ -284,13 +285,6 @@ class GzRecepcaoEditar(models.AbstractModel):
     @api.model
     def _gz_uc_atual(self, vinculo):
         return vinculo.sudo().uc_id.numero or vinculo.sudo().numero_identificacao or ""
-
-    @api.model
-    def _gz_bloqueio_exclusao(self, dependente):
-        """Por que ESTE dependente não sai pela área ("" = pode sair). Onda 3, T2: a regra é do
-        núcleo (`gz.clinica.paciente.convenio._gz_bloqueio_exclusao`: a multa do vínculo dele ou a
-        permanência mínima dele ainda correndo, no dia da unidade); aqui só se pergunta."""
-        return dependente.sudo()._gz_bloqueio_exclusao()
 
     @api.model
     def _gz_versao(self, vinculo):
@@ -393,11 +387,8 @@ class GzRecepcaoEditar(models.AbstractModel):
                 if sai not in dict(MOTIVOS_SAIDA):
                     raise UserError(_("Escolha por que %s sai do contrato.")
                                     % (primeiro_nome_seguro(pessoa.name) or _("o dependente")))
-                bloqueio = self._gz_bloqueio_exclusao(dep)
-                if bloqueio:
-                    raise UserError(TEXTO_EXCLUSAO_GESTOR % {
-                        "n": primeiro_nome_seguro(pessoa.name) or _("Este dependente"),
-                        "m": bloqueio})
+                # Q60: a recusa única do núcleo (o mesmo texto em todo canal)
+                dep.sudo()._gz_exigir_saida_livre()
                 excluir[dep.id] = sai
                 resumo_saida.append({"quem": quem, "rotulo": ROTULO_SAI, "antes": "No contrato",
                                      "depois": "Sai (%s)" % dict(MOTIVOS_SAIDA)[sai].lower()})
@@ -703,6 +694,12 @@ class GzRecepcaoEditar(models.AbstractModel):
                             limite.get("trocas") or 0, custo, previa))
         if separado["livres"]:
             resposta["sem_termo"] = separado["livres"]
+        # Q50 (correção 1 da obra 0512, REV-2): quem volta e saiu por engano — a frase do NÚCLEO
+        # (`_gz_frases_desfazer_saida`, na chave própria `desfazer_saida` da prévia — RA-10: um
+        # aviso novo do núcleo não ganha o link "Saída por engano") e o caminho do registro para
+        # o gestor com o motivo "Saída por engano" (a chave só aparece quando há)
+        if previa.get("desfazer_saida"):
+            resposta["desfazer_saida"] = list(previa["desfazer_saida"])
         return resposta
 
     @api.model

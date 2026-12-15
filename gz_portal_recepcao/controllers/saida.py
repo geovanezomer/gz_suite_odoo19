@@ -28,13 +28,15 @@ class GzRecepcaoSaidaCtl(GzRecepcaoFR13Ctl):
     def _gz_saida_env(self, ator):
         return self._gz_ambiente(ator)["gz.recepcao.saida"]
 
-    def _gz_saida_pagina(self, ator, erro="", v=None, achado=None, separacao=False):
+    def _gz_saida_pagina(self, ator, erro="", v=None, achado=None, dependente=None):
+        """`dependente`: a busca achou o CPF de um dependente (O9/Q49) — {"familia_url",
+        "sair_url"}; a tela oferece a ficha da família e, adulto, a saída assinada por ele."""
         Saida = self._gz_saida_env(ator)
         v = dict({"tipo": "", "cpf": "", "motivo": "", "nome": "", "uc": "", "convenio": "",
                   "adesao": "", "pessoas": [], "dep": [], "desmarcar": []}, **(v or {}))
         tipo = v.get("tipo") or ""
         return request.render("gz_portal_recepcao.saida", self._gz_valores(
-            ator, erro=erro, v=v, achado=achado, tipos=TIPOS_SAIDA, separacao=separacao,
+            ator, erro=erro, v=v, achado=achado, tipos=TIPOS_SAIDA, dependente=dependente or {},
             tipo_texto=dict(TIPOS_SAIDA).get(tipo, ""),
             motivos=Saida._gz_motivos(tipo), eletronica=Saida._gz_eletronica(),
             listas=Saida._gz_listas(ator.unidade), hoje=ator.unidade._gz_hoje().isoformat(),
@@ -99,9 +101,11 @@ class GzRecepcaoSaidaCtl(GzRecepcaoFR13Ctl):
         self._gz_log()._gz_registrar("buscou", empresa=ator.unidade)
         achado = Saida._gz_buscar(ator.unidade, v["tipo"], v["cpf"])
         if achado["erro"]:
-            # O9 (obra 0811): o CPF de um dependente → o registro para o gestor (separação)
-            return self._gz_saida_pagina(ator, erro=achado["erro"], v=v,
-                                         separacao=achado.get("chave") == "dependente")
+            # O9/Q49 (obra 0512): o CPF de um dependente → a ficha da família e, adulto, "Sair do
+            # convênio (assinado por ele)" (não vai mais ao gestor como separação)
+            return self._gz_saida_pagina(
+                ator, erro=achado["erro"], v=v,
+                dependente=achado if achado.get("chave") == "dependente" else None)
         return self._gz_saida_pagina(ator, erro=erro, v=v, achado=achado)
 
     # ── o termo ────────────────────────────────────────────────────────

@@ -37,18 +37,36 @@ Uma competência por linha
 Os relatórios originais misturavam SETE competências num arquivo de
 julho (havia cobrança de 11/2025 sendo paga). Conciliar por data de
 pagamento daria número errado; a chave é (cooperativa, competência).
+
+A conferência só aponta (Q51, dono, 05/12/2026)
+-----------------------------------------------
+Até a obra 0512 a linha "cancelado, mas ativo" tinha o botão "Desativar
+convênio", que cancelava o contrato (com multa e cascata) ou tirava o
+dependente. Saiu: o que a cooperativa devolve não desativa ninguém. A
+divergência continua listada, e a recepção resolve com o titular (a saída
+ou o cancelamento pelo termo, no balcão). Os relatórios que a CLÍNICA manda
+à cooperativa (inclusão, exclusão, cancelamento) são outra coisa e ficam
+no `gz_portal_recepcao`.
 """
 import base64
 import io
 import logging
 import re
 
+from markupsafe import Markup, escape
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from .gz_marcas import MARCA
-from .gz_rastro import registrar_na_ficha
 from .uc import uc_chave
+
+#: correção 1 da obra 0512 (REV-1/Q51): o resumo da tarefa da recepção — com a cooperativa, a
+#: competência e a pessoa, é a CHAVE da tarefa (uma por divergência, mesmo com a conciliação
+#: rodada de novo ou a planilha reimportada).
+RESUMO_DIVERGENCIA = "Remessa %(coop)s %(comp)s: %(nome)s cancelado(a) pela cooperativa"
+#: RA-5 (correção 2 da obra 0512): quem marcou "Resolvida" quando a gravação vem do servidor em
+#: nome de outro usuário (o balcão); só um `res.users` vale (o cliente não manda registro)
+CHAVE_AUTOR_RESOLVIDA = "gz_resolvida_autor"
 
 _logger = logging.getLogger(__name__)
 
@@ -191,6 +209,10 @@ class ConvenioRemessa(models.Model):
                 "Ela deve conter as colunas: %s\n\n"
                 "Use o modelo enviado às cooperativas.") % ", ".join(COLUNAS))
 
+        # Q64 (correção 2 da obra 0512, RA-4): o "Resolvida" sobrevive à reimportação — guardado
+        # pela chave (cooperativa, competência, pessoa) antes de apagar as linhas, reaplicado na
+        # conciliação das novas (a tarefa da recepção não volta)
+        resolvidas = self.linha_ids._gz_chaves_resolvidas()
         self.linha_ids.unlink()
         criadas, ignoradas = [], 0
         for linha in aba.iter_rows(min_row=primeira + 1, values_only=True):
@@ -209,7 +231,8 @@ class ConvenioRemessa(models.Model):
         self.message_post(body=_(
             "📥 Importadas %(ok)s linha(s); %(ign)s ignorada(s) por estarem "
             "vazias ou incompletas.", ok=len(criadas), ign=ignoradas))
-        return self.action_gz_conciliar()
+        self._gz_conciliar_linhas(resolvidas)
+        return True
 
 
     # ------------------------------------------------------------------
@@ -422,9 +445,16 @@ class ConvenioRemessa(models.Model):
     def action_gz_conciliar(self):
         """Cruza cada linha com o cadastro e classifica a divergência."""
         self.ensure_one()
+        self._gz_conciliar_linhas(self.linha_ids._gz_chaves_resolvidas())
+        return True
+
+    def _gz_conciliar_linhas(self, resolvidas):
+        """A conciliação (o botão e a importação): cada linha, os ausentes e o resumo.
+        `resolvidas`: as chaves (`_gz_chave_resolucao`) já tratadas pela recepção (Q64)."""
+        self.ensure_one()
         for linha in self.linha_ids:
-            linha._gz_conciliar()
-        self._gz_marcar_ausentes()
+            linha._gz_conciliar(resolvidas)
+        self._gz_marcar_ausentes(resolvidas)
         self.estado = "conciliado"
         self.message_post(body=_(
             "🔍 Conciliação concluída: %(div)s divergência(s) em "
@@ -432,7 +462,7 @@ class ConvenioRemessa(models.Model):
             div=self.total_divergencias, tot=self.total_linhas))
         return True
 
-    def _gz_marcar_ausentes(self):
+    def _gz_marcar_ausentes(self, resolvidas=frozenset()):
         """Pacientes com esta cooperativa que NÃO vieram na remessa.
 
         A divergência mais cara, e a única que não tem linha no arquivo:
@@ -456,7 +486,7 @@ class ConvenioRemessa(models.Model):
 
         Linha = self.env["gz.clinica.convenio.remessa.linha"]
         for cadastro in ausentes:
-            Linha.create({
+            linha = Linha.create({
                 "remessa_id": self.id,
                 "cpf": re.sub(r"\D", "", cadastro.paciente_id.vat or ""),
                 "uc": cadastro.numero_identificacao,
@@ -467,6 +497,8 @@ class ConvenioRemessa(models.Model):
                 "paciente_id": cadastro.paciente_id.id,
                 "divergencia": "ausente_remessa",
             })
+            if linha._gz_chave_resolucao() in resolvidas:
+                linha.resolvida = True          # Q64: já tratada antes da reimportação
 
     def action_gz_ver_divergencias(self):
         self.ensure_one()
@@ -520,11 +552,30 @@ class ConvenioRemessaLinha(models.Model):
          ("cancelado_anterior", "Cancelado de contrato anterior"),
          ("dependentes", "Nº de dependentes divergente"),
          ("duplicada", "Linha duplicada")],
-        string="Divergência", index=True, help="O que não bate: sem cadastro (inclusive o CPF que não é de ninguém da UC — confira quem é antes de desligar alguém), fora da remessa, cancelado ainda ativo (linha da competência do contrato atual), cancelado de contrato anterior (linha de antes do contrato atual: só informativo, não desativa nada), dependentes diferentes ou duplicado.")
+        string="Divergência", index=True, help="O que não bate: sem cadastro (inclusive o CPF que não é de ninguém da UC — confira quem é), fora da remessa, cancelado ainda ativo (linha da competência do contrato atual), cancelado de contrato anterior (linha de antes do contrato atual), dependentes diferentes ou duplicado. A conferência só aponta: ninguém é desativado por ela. A recepção resolve com o titular (a saída ou o cancelamento pelo termo, no balcão) e marca \"Resolvida\".")
     resolvida = fields.Boolean(
         string="Resolvida", copy=False,
         help="Marque depois de tratar. A lista de trabalho mostra só o "
              "que ainda está aberto.")
+    # Correção 1 da obra 0512 (REV-1/Q51): as unidades da família (a regra de quem a recepção vê).
+    unidade_ids = fields.Many2many(
+        "res.company", "gz_remessa_linha_unidade_rel", "linha_id", "company_id",
+        string="Unidades", compute="_compute_unidade_ids", store=True,
+        help="As unidades da família desta linha: a recepção vê só as linhas das suas unidades.")
+
+    @api.depends("carteirinha_id", "cooperativa_id")
+    def _compute_unidade_ids(self):
+        """A unidade é a da FAMÍLIA (`res.partner._gz_unidades_da_familia`, a mesma regra da
+        tarefa do falecimento): a filial do convênio, as consultas, o cadastro. Sem cadastro, a
+        filial da cooperativa (ou nenhuma: aí só o gestor vê)."""
+        for linha in self:
+            cadastro = linha.carteirinha_id.sudo()
+            if cadastro:
+                pessoa = cadastro.paciente_id if cadastro.tipo_titularidade == "titular" \
+                    else (cadastro.titular_id or cadastro.paciente_id)
+                linha.unidade_ids = pessoa._gz_unidades_da_familia(cadastro)
+            else:
+                linha.unidade_ids = linha.cooperativa_id.sudo().convenio_company_id
 
     # ------------------------------------------------------------------
 
@@ -564,8 +615,12 @@ class ConvenioRemessaLinha(models.Model):
                 self.uc, self.id)
             return self.env["gz.clinica.uc"].browse()
 
-    def _gz_conciliar(self):
+    def _gz_conciliar(self, resolvidas=frozenset()):
         """Encontra o cadastro e classifica.
+
+        `resolvidas` (Q64, correção 2 da obra 0512): as chaves (`_gz_chave_resolucao`) que a
+        recepção já tinha tratado antes da reimportação — a linha nova com a mesma chave nasce
+        "Resolvida" e a tarefa da recepção não volta.
 
         Casa por UC primeiro, CPF depois. A UC é o vínculo real — um
         titular pode ter duas UCs, e o CPF sozinho não diria qual delas
@@ -604,7 +659,8 @@ class ConvenioRemessaLinha(models.Model):
             # A mais cara: a clínica atende como conveniado quem a
             # cooperativa já desligou. C3/BUG-02 (2011): só se a linha é da competência do
             # contrato ATUAL em diante. A "cancelado" de antes dele (remessa atrasada, UC velha
-            # repetida) é do contrato anterior: informativa, sem botão de desativar.
+            # repetida) é do contrato anterior. Q51 (obra 0512): as duas só APONTAM — a recepção
+            # resolve com o titular; a conferência não desativa ninguém.
             if self._gz_anterior_ao_contrato(cadastro)[0]:
                 vals["divergencia"] = "cancelado_anterior"
             else:
@@ -617,7 +673,128 @@ class ConvenioRemessaLinha(models.Model):
             if self.dependentes and vals["dependentes_cadastrados"] > self.dependentes:
                 vals["divergencia"] = "dependentes"
 
+        if vals["divergencia"] and not self.resolvida \
+                and self._gz_chave_resolucao(vals["paciente_id"]) in resolvidas:
+            vals["resolvida"] = True
         self.write(vals)
+        if self.divergencia == "cancelado_ativo" and not self.resolvida:
+            self._gz_divergencia_avisar_recepcao()
+
+    # ── Q64 (correção 2 da obra 0512, RA-4): o "Resolvida" sobrevive à reimportação ─────────
+    def _gz_chave_resolucao(self, paciente_id=None):
+        """A chave de uma divergência tratada: (cooperativa, competência, pessoa). A pessoa é o
+        cadastro achado (`paciente_id`); sem cadastro, o CPF do arquivo. `paciente_id`: o da
+        conciliação em curso (antes de gravar)."""
+        self.ensure_one()
+        pessoa = paciente_id if paciente_id is not None else self.paciente_id.id
+        return (self.cooperativa_id.id, self.competencia or "",
+                ("paciente", pessoa) if pessoa else ("cpf", re.sub(r"\D", "", self.cpf or "")))
+
+    def _gz_chaves_resolvidas(self):
+        """As chaves das linhas "Resolvida" destas (antes de a reimportação apagá-las)."""
+        return frozenset(linha._gz_chave_resolucao() for linha in self if linha.resolvida)
+
+    # ── Correção 1 da obra 0512 (REV-1/Q51): a divergência chega à recepção ────────────────
+    def _gz_divergencia_familia(self):
+        """A ficha da família (o titular) e o resumo da tarefa desta linha."""
+        self.ensure_one()
+        cadastro = self.carteirinha_id.sudo()
+        titular = cadastro.paciente_id if cadastro.tipo_titularidade == "titular" \
+            else (cadastro.titular_id or cadastro.paciente_id)
+        resumo = _(RESUMO_DIVERGENCIA) % {
+            "coop": self.cooperativa_id.name or "", "comp": self.competencia or "",
+            "nome": cadastro.paciente_id.name or self.nome or ""}
+        return titular, resumo
+
+    def _gz_divergencia_tarefas(self):
+        """As tarefas ABERTAS desta divergência (na ficha da família, pelo resumo)."""
+        self.ensure_one()
+        titular, resumo = self._gz_divergencia_familia()
+        return self.env["mail.activity"].sudo().search([
+            ("res_model", "=", "res.partner"), ("res_id", "=", titular.id),
+            ("summary", "=", resumo)])
+
+    def _gz_divergencia_avisar_recepcao(self):
+        """Uma tarefa para cada pessoa da recepção de cada unidade da família
+        (`res.company._gz_recepcao_responsaveis`), na ficha do titular (o link da família).
+        Idempotente: quem já tem a tarefa aberta desta divergência não ganha outra. Ninguém é
+        desativado: a recepção resolve com o titular e marca "Resolvida"."""
+        self.ensure_one()
+        titular, resumo = self._gz_divergencia_familia()
+        if not titular:
+            return self.env["mail.activity"]
+        responsaveis = self.env["res.users"]
+        for unidade in self.unidade_ids:
+            responsaveis |= unidade._gz_recepcao_responsaveis()
+        ja_tem = self._gz_divergencia_tarefas().mapped("user_id")
+        nota = Markup("<p>%s</p>") % _(
+            "A cooperativa %(coop)s mandou %(nome)s como CANCELADO(A) na remessa de %(comp)s, "
+            "mas no cadastro a pessoa continua ativa. Ninguém foi desativado. Fale com o "
+            "titular: se a saída ou o cancelamento foi pedido, faça pelo termo no balcão; se "
+            "foi engano da cooperativa, peça a correção a ela. Depois, em Recepção › "
+            "Divergências da remessa, marque \"Resolvida\".") % {
+            "coop": self.cooperativa_id.name or "", "comp": self.competencia or "",
+            "nome": escape(self.carteirinha_id.sudo().paciente_id.name or self.nome or "")}
+        feitas = self.env["mail.activity"]
+        for usuario in responsaveis - ja_tem:
+            feitas |= titular.sudo().activity_schedule(
+                "mail.mail_activity_data_todo", summary=resumo, note=nota, user_id=usuario.id)
+        return feitas
+
+    def action_gz_marcar_resolvida(self):
+        """A recepção (ou o gestor) marca a divergência como resolvida — só este campo; a ACL da
+        recepção continua só de leitura (nenhuma escrita genérica). A regra por unidade vale: a
+        recepção não marca a linha de outra unidade. A gravação é `_gz_marcar_resolvida` (a
+        mesma do balcão)."""
+        self.env["gz.clinica.papeis.mixin"]._gz_exigir_papel(
+            ("recepcao", "admin"), "action_gz_marcar_resolvida")
+        self.check_access("read")
+        self._gz_marcar_resolvida(self.env.user)
+        return True
+
+    @api.private
+    def _gz_marcar_resolvida(self, autor):
+        """O "Resolvida" do botão do backend e do balcão: marca as linhas abertas pela gravação
+        ÚNICA (o `write`, que conclui as tarefas — RA-5), em nome de `autor`. Quem chama já
+        conferiu quem pode (o botão: papel + regra da unidade; o balcão: a porta da unidade).
+        Devolve as linhas marcadas."""
+        marcadas = self.sudo().filtered(lambda l: not l.resolvida)
+        if marcadas:
+            marcadas.with_context(**{CHAVE_AUTOR_RESOLVIDA: autor}).write({"resolvida": True})
+        return marcadas
+
+    def write(self, vals):
+        """RA-5 (correção 2 da obra 0512): "Resolvida" ligado por QUALQUER caminho (o botão, o
+        balcão, o interruptor do gestor na lista, a reimportação) conclui as tarefas da recepção
+        desta divergência — uma gravação só."""
+        abrem = self.filtered(lambda l: not l.resolvida) if vals.get("resolvida") \
+            else self.browse()
+        resultado = super().write(vals)
+        if abrem:
+            autor = self.env.context.get(CHAVE_AUTOR_RESOLVIDA)
+            if not (isinstance(autor, models.BaseModel) and autor._name == "res.users"):
+                autor = self.env.user
+            abrem._gz_concluir_tarefas_resolvida(autor)
+        return resultado
+
+    def _gz_concluir_tarefas_resolvida(self, autor):
+        """Conclui as tarefas abertas da divergência destas linhas (já marcadas "Resolvida")."""
+        for linha in self.sudo():
+            tarefas = linha._gz_divergencia_tarefas() if linha.carteirinha_id else None
+            if tarefas:
+                tarefas.sudo().action_feedback(
+                    feedback=_("Divergência marcada como resolvida por %s.") % (autor.name or ""))
+
+    @api.model
+    def _gz_divergencias_abertas(self, unidade):
+        """As divergências "cancelado pela cooperativa e ainda ativo" ABERTAS das famílias desta
+        `unidade` (`unidade_ids`, a mesma regra da lista da recepção). A fonte da lista do backend
+        (regra por unidade) e da pendência do balcão."""
+        if not unidade:
+            return self.browse()
+        return self.sudo().search([("divergencia", "=", "cancelado_ativo"),
+                                   ("resolvida", "=", False),
+                                   ("unidade_ids", "in", unidade.ids)], order="id")
 
     def _gz_dominio_da_uc(self):
         """Os vínculos DESTA cooperativa com a UC da linha (BUG-08, onda 1): pela CHAVE da UC
@@ -745,63 +922,3 @@ class ConvenioRemessaLinha(models.Model):
             "res_id": self.paciente_id.id,
             "view_mode": "form",
         }
-
-    def action_gz_confirmar_desativacao(self):
-        """O botão da lista: abre "O que vai acontecer" antes de desativar (S7, 2011).
-
-        Só mostra; não grava nada. O "Sim, prosseguir" do assistente chama
-        `action_gz_desativar_carteirinha`, o caminho de sempre (mesma regra, mesmo papel)."""
-        self.ensure_one()
-        self.check_access("write")
-        if not self.carteirinha_id:
-            raise UserError(_("Esta linha não tem cadastro na clínica: não há o que desativar."))
-        assistente = self.env["gz.clinica.remessa.desativar.wizard"].create(
-            {"linha_id": self.id})
-        return {
-            "type": "ir.actions.act_window", "name": _("Desativar convênio: o que vai acontecer"),
-            "res_model": assistente._name, "res_id": assistente.id,
-            "view_mode": "form", "target": "new",
-        }
-
-    def action_gz_desativar_carteirinha(self):
-        """Desliga o cadastro de quem a cooperativa cancelou."""
-        # Botão da linha (só quem a altera: o gestor), conferido ANTES do `sudo` de baixo (FF3).
-        self.check_access("write")
-        for rec in self:
-            if rec.carteirinha_id:
-                # C3/BUG-02 (2011): linha de ANTES do contrato atual é do contrato anterior — não
-                # cancela o contrato novo (com multa e cascata).
-                anterior, inicio = rec._gz_anterior_ao_contrato(rec.carteirinha_id)
-                if anterior:
-                    raise UserError(_(
-                        "Esta linha é da competência %(comp)s, anterior ao contrato atual, que "
-                        "começou em %(inicio)s. A cooperativa cancelou o contrato anterior; o "
-                        "atual não é desativado por ela. Nada foi alterado.",
-                        comp=rec.competencia, inicio=inicio.strftime("%d/%m/%Y")))
-                motivo = _("Cancelado pela cooperativa %(coop)s na "
-                           "competência %(comp)s.") % {
-                    "coop": rec.cooperativa_id.name,
-                    "comp": rec.competencia}
-                # Titular: pelo CANCELAMENTO do contrato, que calcula a
-                # multa de saída antecipada (cobrada à parte — nunca na
-                # conta de energia) e leva os dependentes junto.
-                if rec.carteirinha_id.tipo_titularidade == "titular" \
-                        and rec.carteirinha_id.ativo:
-                    rec.carteirinha_id.gz_cancelar_contrato(motivo)
-                else:
-                    # A marca da remessa (sem termo automático, `gz_contratos_clinica`) só vale
-                    # em `sudo` (F2-M1, FF3): a gravação passa a ser do servidor, depois de
-                    # conferir que quem aperta altera este vínculo (o que a gravação como o
-                    # usuário conferia). FF3c: a marca é a sentinela do servidor (`gz_remessa`,
-                    # era `gz_origem="remessa"`) — as que o cliente mande com o botão não valem.
-                    rec.carteirinha_id.check_access("write")
-                    rec.carteirinha_id.sudo().with_context(
-                        gz_motivo=motivo, gz_remessa=MARCA).ativo = False
-                # O aviso na ficha sem exigir "Criação de contatos" de quem confere a remessa
-                # (OBS-1, 2010b): o acesso conferido é o da linha (o `check_access` acima).
-                registrar_na_ficha(rec, rec.carteirinha_id.paciente_id, _(
-                    "Convênio desativado: a cooperativa %(coop)s informou "
-                    "CANCELADO na competência %(comp)s.",
-                    coop=rec.cooperativa_id.name, comp=rec.competencia))
-            rec.resolvida = True
-        return True

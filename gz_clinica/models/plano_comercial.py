@@ -41,7 +41,7 @@ CAMPOS_CONTRATUAIS = {
     "cobrar_taxas_em", "permanencia_meses", "multa_modelo",
     "multa_percentual", "multa_valor_fixo", "dependentes_max",
     "trocas_max", "trocas_periodo_meses", "quarentena_reinclusao_dias",
-    "idade_max_dependente", "acao_idade", "prazo_ids",
+    "prazo_ids",
     "teto_incluidos_mes", "teto_procedimento_ids",
     "consultas_futuras_max", "faltas_max", "faltas_periodo_dias",
 }
@@ -126,13 +126,10 @@ class GzClinicaPlanoComercial(models.Model):
         help="Quem saiu da família só volta depois deste prazo. Zero (o padrão) = sem quarentena: "
              "a pessoa volta na hora, contando como substituição (e com a taxa de inclusão, se o "
              "plano tiver uma).")
-    idade_max_dependente = fields.Integer(
-        string="Idade máxima do dependente",
-        help="Zero = sem limite. Verificada diariamente.")
-    acao_idade = fields.Selection([
-        ("aviso", "Avisar a recepção"),
-        ("saida", "Encerrar o vínculo"),
-    ], string="Ao atingir a idade", default="aviso", required=True, help="Aviso: registra e avisa a recepção, o vínculo continua. Encerrar: o dependente sai do convênio automaticamente.")
+    # Obra 0512 (regra do dependente, dono 05/12/2026): "idade máxima do dependente" e "ao atingir
+    # a idade" saíram — dependente é qualquer um que o titular inclua, de qualquer idade, e nunca
+    # sai sozinho. O Odoo APAGA as colunas no fim da atualização (RA-7/REV-3: `_process_end` →
+    # `_drop_column`); a migração 19.0.85.9.0 loga antes o que havia (os 6 planos tinham 0).
 
     # ── Limites de uso (22/09/2026) ────────────────────────────────
     teto_incluidos_mes = fields.Integer(
@@ -199,15 +196,14 @@ class GzClinicaPlanoComercial(models.Model):
                                        if partes else False)
 
     @api.constrains("permanencia_meses", "trocas_max", "dependentes_max",
-                    "quarentena_reinclusao_dias", "idade_max_dependente",
-                    "multa_percentual", "trocas_periodo_meses",
+                    "quarentena_reinclusao_dias", "multa_percentual", "trocas_periodo_meses",
                     "teto_incluidos_mes", "consultas_futuras_max",
                     "faltas_max", "faltas_periodo_dias")
     def _check_nao_negativos(self):
         for plano in self:
             if min(plano.permanencia_meses, plano.trocas_max,
                    plano.dependentes_max, plano.quarentena_reinclusao_dias,
-                   plano.idade_max_dependente, plano.multa_percentual,
+                   plano.multa_percentual,
                    plano.trocas_periodo_meses, plano.teto_incluidos_mes,
                    plano.consultas_futuras_max, plano.faltas_max,
                    plano.faltas_periodo_dias) < 0:
@@ -348,6 +344,8 @@ class GzClinicaVinculoEvento(models.Model):
         ("reajuste", "Reajuste"),
         ("cancelamento", "Cancelamento"),
         ("multa", "Multa por saída antecipada"),
+        # a idade máxima saiu na obra 0512; os dois tipos ficam para o histórico (e o relatório de
+        # saídas do balcão ainda os lê)
         ("aviso_idade", "Aviso de idade máxima"),
         ("saida_idade", "Saída por idade máxima"),
         ("aceite", "Aceite do contrato"),
@@ -363,11 +361,11 @@ class GzClinicaVinculoEvento(models.Model):
     eh_troca = fields.Boolean(
         string="Troca", help="Inclusão que substituiu uma exclusão.")
     # CLI-2 (pacote 0811p, 12/11/2026; o mesmo nome do 20): a exclusão que a família não escolheu
-    # (a saída pela idade máxima do plano) não conta como troca.
+    # (mudar de titular, sair para ter o próprio contrato, sair a pedido próprio) não conta como troca.
     gz_sem_troca = fields.Boolean(
         string="Não conta como troca", readonly=True,
-        help="Saída que a família não escolheu (a idade máxima do plano): não gasta a troca de "
-             "dependente.")
+        help="Saída que a família não escolheu (o dependente mudou de titular, saiu para ter o "
+             "próprio contrato ou a pedido próprio): não gasta a troca de dependente.")
     data = fields.Datetime(default=fields.Datetime.now, required=True,
                            index=True, help="Quando o evento foi registrado. Base das contagens de troca e quarentena.")
     usuario_id = fields.Many2one(

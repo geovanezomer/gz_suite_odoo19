@@ -112,6 +112,10 @@ _CONTATO_GESTOR = ("botão do assistente (ACL: gestor e administrador); _gz_exig
 
 #: Públicos que chegam a `sudo` e FICAM públicos: botões das telas, com a conferência antes.
 EXCECOES = {
+    ("gz.clinica.convenio.remessa.linha", "action_gz_marcar_resolvida"):
+        "botão \"Resolvida\" da divergência da remessa (correção 1 da obra 0512, REV-1): confere "
+        "o papel recepção/administrador e o check_access('read') (a regra por unidade) ANTES de "
+        "gravar só o campo `resolvida` em sudo (a ACL da recepção é de leitura)",
     ("gz.clinica.consulta", "action_fazer_checkin"): _PAPEL_E_CONSULTA,
     ("gz.clinica.multa.aberta.wizard", "action_confirmar"):
         "botão do assistente (O2D, D5): `gz_resolver_multa_em_aberto` confere o papel gestor/admin "
@@ -131,10 +135,6 @@ EXCECOES = {
     ("gz.clinica.solicitacao.cadastro", "action_aprovar"):
         "botão; _gz_exigir_papel recepção/admin e leitura da solicitação sem sudo antes; a "
         "filiação do dependente que entra, no ambiente de quem aprova, antes do sudo (FF3, F2-B3)",
-    ("gz.clinica.convenio.remessa.linha", "action_gz_desativar_carteirinha"):
-        "botão; check_access('write') na linha (ACL: gestor) e no vínculo ANTES de desligá-lo em "
-        "sudo com a marca da remessa (FF3, F2-M1: a marca só vale em sudo); o titular sai por "
-        "gz_cancelar_contrato (papel e check_access antes do sudo)",
     # O2B (obra 2011, onda 2): a transferência de titularidade
     ("gz.clinica.contrato.transferir.wizard", "action_enviar_gestor"):
         "botão; _gz_preparar confere o papel recepção/admin e (fora do sudo) check_access('read') "

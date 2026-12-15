@@ -63,6 +63,7 @@ DIZER_NO_FALECIMENTO = ("Sentimos muito. Já registramos. O gestor da unidade fa
                         "%s sobre o convênio.")
 #: F4
 AJUDA_CPF = "É só preencher um dado que faltava: não gera termo novo e não manda mensagem."
+TEXTO_FALTA_FOTO_CPF = "Falta a foto do documento com o CPF."
 
 
 def pessoas_rotulo(quantas):
@@ -486,15 +487,21 @@ class GzRecepcaoFamilia(models.AbstractModel):
                                                                self.env["res.partner"])
         opcoes = [{"id": p.id, "nome": nome_seguro(p.name or ""), "titular": p == titular_pessoa}
                   for p in pessoas.sorted(lambda p: (p != titular_pessoa, p.name or ""))]
+        # Q50 (obra 0512): cada motivo com o PRAZO dele (1 dia útil na "Saída por engano"; 2 nos
+        # outros) — a regra e a data são do registro (`_gz_motivos(empresa=…)`)
+        motivos = Registro._gz_motivos(empresa=unidade)
+        escolhido = motivo if motivo in [m["codigo"] for m in motivos] else ""
         return {
-            "motivos": Registro._gz_motivos(),
-            "escolhido": motivo if motivo in [m["codigo"] for m in Registro._gz_motivos()] else "",
+            "motivos": motivos,
+            "escolhido": escolhido,
             "pessoas": opcoes,
             "dependentes": [o for o in opcoes if not o["titular"]],
             # V4 (conselho V3, PRD-1): sem responsável na unidade, o registro vai ao
             # administrador (`gz_clinica_adesao`) — a janela só avisa, não desliga mais
             "vai_ao_administrador": Registro._gz_vai_ao_administrador(unidade),
-            "data_resposta": data_escrita(Registro._gz_responder_ate(unidade)),
+            # a data do motivo já escolhido (vazio: cada motivo mostra a sua)
+            "data_resposta": next((m["data_resposta"] for m in motivos
+                                   if m["codigo"] == escolhido), ""),
             "unidade": unidade._gz_adesao_nome_unidade(),
             "hoje": unidade._gz_hoje().isoformat(),
         }
@@ -632,20 +639,29 @@ class GzRecepcaoFamilia(models.AbstractModel):
         unidade = ator.unidade
 
         def fazer():
-            pessoa = vinculo.paciente_id.sudo()
             if not foto:
-                raise UserError(self.env._("Falta a foto do documento com o CPF."))
+                raise UserError(self.env._(TEXTO_FALTA_FOTO_CPF))
             if conferiu != "1":
                 raise UserError(self.env._("Marque que conferiu o documento."))
-            try:
-                arquivo, _tipo = arquivos_pedido.conferir_arquivo(foto, True, DOCS_MAX_BYTES)
-            except arquivos_pedido.ArquivoRecusado as recusa:
-                raise UserError(self.env["gz.clinica.adesao"]._gz_frase_arquivo_recusado(
-                    recusa.motivo, "a foto do documento", True)) from None
-            pessoa._gz_completar_cpf(cpf if isinstance(cpf, str) else "",
-                                     base64.b64encode(arquivo), self.env.user, unidade)
+            self._gz_gravar_cpf(vinculo, cpf, foto, unidade)
             return {}
         return self._gz_ato(ator, titular, None, "completou_cpf", codigo, fazer)
+
+    @api.model
+    def _gz_gravar_cpf(self, vinculo, cpf, foto, unidade):
+        """O CPF que faltava na pessoa de `vinculo`, com a foto do documento (bytes do formulário):
+        o arquivo conferido e a gravação do núcleo (`res.partner._gz_completar_cpf`: CPF válido,
+        único, sem aditivo). Uma fonte para o "Completar CPF" e para a janela da saída assinada
+        pelo próprio dependente (Q65, correção 2 da obra 0512)."""
+        if not foto:
+            raise UserError(self.env._(TEXTO_FALTA_FOTO_CPF))
+        try:
+            arquivo, _tipo = arquivos_pedido.conferir_arquivo(foto, True, DOCS_MAX_BYTES)
+        except arquivos_pedido.ArquivoRecusado as recusa:
+            raise UserError(self.env["gz.clinica.adesao"]._gz_frase_arquivo_recusado(
+                recusa.motivo, "a foto do documento", True)) from None
+        vinculo.paciente_id.sudo()._gz_completar_cpf(
+            cpf if isinstance(cpf, str) else "", base64.b64encode(arquivo), self.env.user, unidade)
 
     # ── o "Lembrete" do Meu dia: Fez 18 sem CPF (CD-10; F2) ────────────
     @api.model

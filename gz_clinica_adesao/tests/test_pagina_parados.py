@@ -21,6 +21,7 @@ from odoo.addons.gz_contratos_clinica.controllers import termos_publico
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor, contato_de_teste
 
 from .test_adesao import ENVIO, _Base
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; SM-A146M) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Mobile Safari/537.36")
@@ -345,7 +346,8 @@ class TestPaginaParados(HttpCase, _AuxParados, _Base):
         # fila (o celular do cadastro do titular, como o convite) — só fica desabilitado quando
         # não há número nem no pedido nem no cadastro.
         sem_fone = self.env["res.partner"].create({
-            "name": "Silvio Sem Fone PA", "is_paciente": True, "vat": "861.613.810-28"})
+            "name": "Silvio Sem Fone PA", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": "861.613.810-28"})
         pedido = self._pedido(estado="aguardando_assinatura", celular=False,
                               titular_id=sem_fone.id, cpf="86161381028",
                               identificada_em=fields.Datetime.now() - timedelta(days=6))
@@ -468,7 +470,8 @@ class TestC1Parados(HttpCase, _AuxParados, _Base):
 
     @classmethod
     def _titular(cls, nome, cpf, fone):
-        parceiro = cls.env["res.partner"].create({"name": nome, "is_paciente": True, "vat": cpf,
+        parceiro = cls.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
                                                   "phone": fone})
         vinculo = cls.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": parceiro.id, "convenio_id": cls.vinculo.convenio_id.id,

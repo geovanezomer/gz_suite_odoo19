@@ -39,6 +39,10 @@ EXCECOES = {
         "botão do gestor (O2D, D5): papel gestor/admin e check_access('read') no pedido ANTES do "
         "sudo; abre o assistente do gz_clinica, que confere de novo",
     ("gz.clinica.adesao", "action_cancelar"): _CHECA + "; o encerramento é `_gz_encerrar`",
+    ("gz.clinica.registro.gestor", "action_gz_concluir_transferencia"):
+        "botão do gestor (obra 0512): `_gz_exigir_gestor_transferencia` do núcleo e "
+        "check_access('read') no registro ANTES do sudo; só LÊ e devolve a ação do assistente do "
+        "gz_clinica, que confere de novo na conclusão",
     ("gz.clinica.adesao", "action_gz_aviso_resolvido"): _CHECA,
     ("gz.clinica.adesao", "action_gz_reenviar_nao_entregues"): _CHECA,
     ("gz.clinica.adesao", "action_novo_termo"): _CHECA,

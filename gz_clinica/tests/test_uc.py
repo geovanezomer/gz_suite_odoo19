@@ -35,9 +35,9 @@ class TestUC(TransactionCase):
             "valor_mensalidade": 36.0,
         })
         cls.titular = cls.env["res.partner"].create(
-            {"name": "Titular UC2 (teste)", "is_paciente": True})
+            {"name": "Titular UC2 (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cls.dependente = cls.env["res.partner"].create(
-            {"name": "Dep UC2 (teste)", "is_paciente": True})
+            {"name": "Dep UC2 (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
 
     def _uc(self, numero="3.249.091-84", valor=36.0):
         return self.UC.create({
@@ -232,7 +232,7 @@ class TestAlertaTitular(TransactionCase):
 
     def _paciente(self, nome):
         return self.env["res.partner"].create(
-            {"name": nome, "is_paciente": True})
+            {"name": nome, "is_paciente": True, "data_nascimento": "1985-01-01"})
 
     def _vinculo(self, nome, consumidor, tipo="titular"):
         uc = self._uc(consumidor)

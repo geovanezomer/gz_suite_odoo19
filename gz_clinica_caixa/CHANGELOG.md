@@ -8,6 +8,12 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.1.2.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.1.6.1 — 2026-12-05 (obra 0512, frente INTEGRAÇÃO)
+
+PATCH (só teste; nenhum efeito no sistema). Sem migração.
+
+- `tests/test_lote_a3_1211.py` (CLI-7): o associado titular do cenário ganha data de nascimento adulta, relativa a hoje — com o `gz_clinica` 19.0.85.9.0 (Q47) só adulto vira titular, e o `setUpClass` caía.
+
 ## 19.0.1.6.0 — 2026-11-12 (pacote 0811r: B1 Definições + B3 engenharia)
 
 **B1** — MINOR. Só VISTA: o campo escondido continua existindo e valendo (nó com `groups="base.group_no_one"` no lugar de sempre, nada movido — as âncoras das pontes ficam onde estão); nenhuma permissão muda, nada renomeado, sem migração. Fora do modo desenvolvedor, "Mostrar o avançado" reabre a mesma página com `?debug=1` (decisão Q10 de 12/11).

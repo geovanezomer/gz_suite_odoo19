@@ -33,6 +33,8 @@ from odoo.tools import mute_logger
 
 from ..models.mensagens import RODAPE_CAPTACAO, RODAPE_PROCESSO
 from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 CPF_NOVO = "390.533.447-05"
 DADOS_TITULAR = {
@@ -155,6 +157,7 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
         self.assertIn(adesao.estado, ("aguardando_assinatura", "pendente"))
         # Aprovação (o termo assinado é simulado): titular e dependente ativos.
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         adesao.action_aprovar()
         self.assertTrue(titular.is_paciente)
         self.assertFalse(titular.gz_cadastro_pendente)
@@ -203,6 +206,7 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
 
     def test_cpf_de_dependente_e_pedido_em_andamento(self):
         filho = self.env["res.partner"].create({"name": "Téo Souza Lima", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO,
                                                 "vat": "111.444.777-35"})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": filho.id, "convenio_id": self.coop.id, "tipo_titularidade": "dependente",
@@ -223,7 +227,8 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
 
     # ── Auditoria de 02/10/2026: cada teste falha contra o código antigo ──
     def test_troca_de_celular_nao_revela_os_dados_do_titular(self):
-        self.env["res.partner"].create({"name": "Téo Souza Lima", "is_paciente": True})
+        self.env["res.partner"].create({"name": "Téo Souza Lima", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO})
         r = self._rpc("/adesao/api/identificar", cpf=CPF_TITULAR, convenio_id=self.coop.id)
         self._rpc("/adesao/api/celular", email="titular.fw2@example.com", celular="(48) 98888-2222")
         info = self._rpc("/adesao/api/codigo", codigo=self._codigo())
@@ -245,7 +250,8 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
 
     def test_paciente_existente_so_e_alterado_na_aprovacao(self):
         paciente = self.env["res.partner"].create({
-            "name": "Carlos Pereira Dias", "is_paciente": True, "vat": CPF_NOVO})
+            "name": "Carlos Pereira Dias", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": CPF_NOVO})
         self._ate_o_formulario()
         dados = dict(DADOS_TITULAR, foto_conta=_foto(), foto_documento=_foto(), foto_selfie=_foto())
         self._rpc("/adesao/api/titular", dados=dados)
@@ -257,6 +263,7 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
         self.assertEqual(adesao.cadastro_existente_id, paciente)
         self.assertFalse(paciente.phone, "nada gravado no cadastro real antes da conferência")
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         adesao.action_aprovar()
         self.assertEqual(adesao.titular_id, paciente, "reaproveitou o paciente, sem duplicar")
         self.assertTrue(paciente.phone, "na aprovação, os campos vazios são completados")
@@ -332,7 +339,8 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
         """O paciente antigo tem celular desatualizado; o termo vai ao celular
         CONFIRMADO por código, e o cadastro dele não muda antes da conferência."""
         paciente = self.env["res.partner"].create({
-            "name": "Carlos Pereira Dias", "is_paciente": True, "vat": CPF_NOVO,
+            "name": "Carlos Pereira Dias", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": CPF_NOVO,
             "phone": "+55 48 97777-0000"})
         self._ate_o_formulario(encontrado=True)   # "não tenho mais": confirma (48) 99123-4567
         dados = dict(DADOS_TITULAR, foto_conta=_foto(), foto_documento=_foto(), foto_selfie=_foto())
@@ -354,7 +362,8 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
 
     def test_aprovacao_atualiza_o_celular_do_cadastro(self):
         paciente = self.env["res.partner"].create({
-            "name": "Carlos Pereira Dias", "is_paciente": True, "vat": CPF_NOVO,
+            "name": "Carlos Pereira Dias", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": CPF_NOVO,
             "phone": "+55 48 97777-0000"})
         self._ate_o_formulario(encontrado=True)   # "não tenho mais esse número"
         dados = dict(DADOS_TITULAR, foto_conta=_foto(), foto_documento=_foto(), foto_selfie=_foto())
@@ -362,6 +371,7 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
         self._rpc("/adesao/api/enviar", dependentes=[], aceite=True)
         adesao = self._adesao()
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         adesao.action_aprovar()
         self.assertIn("991234567", paciente.phone.replace("-", "").replace(" ", ""),
                       "na aprovação, o celular confirmado vira o do cadastro")
@@ -401,6 +411,7 @@ class TestCadastroTitularPagina(_Pagina, HttpCase):
         adesao = self._adesao()
         self.assertTrue(adesao.documentos_pendentes)
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         with self.assertRaisesRegex(UserError, "faltam documentos"):
             adesao.action_aprovar()
 
@@ -644,6 +655,7 @@ class TestCadastroAD2C(_Pagina, HttpCase):
             ("res_model", "=", "res.partner"), ("res_id", "=", titular.id),
             ("res_field", "=", "image_1920")]))
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         adesao.action_aprovar()
         self.assertTrue(titular.is_paciente)
         self.assertFalse(titular.image_1920, "nem na aprovação")

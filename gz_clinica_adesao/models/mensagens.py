@@ -443,8 +443,9 @@ MOMENTOS = {
         "finalidade": FINALIDADE_PROCESSO, "sincrono": False, "janela": False, "ativo": True,
         "pessoa": True,
         "quando": "A recepção registra um pedido do associado para o gestor (cobrança, conta de luz "
-                  "no nome de outra pessoa, multa ou outro assunto). Nunca em falecimento nem em "
-                  "separação.",
+                  "no nome de outra pessoa, multa, saída por engano ou outro assunto). Nunca em "
+                  "falecimento nem em separação. A data da resposta é a do registro: 2 dias úteis "
+                  "(1 na saída por engano).",
         "variaveis": ("data", "protocolo", "assunto", "data_resposta"),
         "obrigatorias": ("protocolo",),
         "texto": "{nome}, registramos o seu pedido na recepção da {unidade} hoje ({data}).\n"
@@ -452,6 +453,22 @@ MOMENTOS = {
                  "O gestor da unidade fala com você até {data_resposta}. Até lá, nada muda no seu "
                  "convênio e você não precisa fazer nada.\n"
                  "Se ninguém falar com você até essa data, procure a recepção com este número.",
+    },
+    # Correção 1 da obra 0512 (Q55, dono 05/12): o titular avisado por WhatsApp quando o PRÓPRIO
+    # dependente adulto assina a saída (Q49 "Sair do convênio" e Q56 "Virar titular"). Sem dado
+    # sensível: só o primeiro nome de quem saiu (`{dependente}`), sem motivo nem CPF.
+    "saida_pelo_proprio": {
+        "rotulo": "Aviso ao titular: o dependente assinou a própria saída",
+        "finalidade": FINALIDADE_PROCESSO, "sincrono": False, "janela": False, "ativo": True,
+        "pessoa": True,
+        "quando": "O dependente adulto assina a própria saída da família na recepção (\"Sair do "
+                  "convênio\" ou \"Virar titular\"): o titular fica sabendo, sem precisar "
+                  "concordar.",
+        "variaveis": ("data", "dependente"),
+        "obrigatorias": ("dependente",),
+        "texto": "{nome}, {dependente} saiu do seu grupo familiar no {convenio} hoje ({data}), "
+                 "a pedido próprio, com a assinatura dele(a) na recepção da {unidade}.\n"
+                 "Você não precisa fazer nada. Dúvidas: {whatsapp_recepcao}.",
     },
     "segunda_via": {
         "rotulo": "Cópia de um termo (2ª via)",
@@ -525,7 +542,9 @@ MOMENTOS_PESSOA = tuple(chave for chave, dados in MOMENTOS.items() if dados.get(
 VARIAVEIS_PESSOA = ("nome", "convenio", "unidade", "whatsapp_recepcao")
 #: o {assunto} do protocolo (PRD §5-A3). Falecimento e separação NUNCA mandam protocolo (O3, SEG-9)
 ASSUNTOS_PROTOCOLO = {"cobranca": "cobrança", "conta_luz": "conta de luz no nome de outra pessoa",
-                      "multa": "multa", "outro": "outro assunto"}
+                      "multa": "multa", "outro": "outro assunto",
+                      # obra 0512 (Q50): resposta em 1 dia útil (o `responder_ate` do registro)
+                      "saida_engano": "saída do convênio feita por engano"}
 DIAS_DA_SEMANA = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira",
                   "sábado", "domingo")
 _ROTULOS = dict(MOMENTOS_TODOS)
@@ -2087,6 +2106,8 @@ class GzClinicaAdesaoMensagens(models.Model):
             "data_resposta": "%s, %s" % (DIAS_DA_SEMANA[resposta.weekday()],
                                          resposta.strftime("%d/%m")) if resposta else "",
             "termo": contrato._gz_adesao_nome_da_copia() if contrato else "",
+            # Q55 (correção 1 da obra 0512): só o primeiro nome de quem saiu
+            "dependente": primeiro_nome_seguro(str(contexto.get("dependente") or "")) or "",
             "data_assinatura": local(contrato.data_assinatura, "%d/%m/%Y") if contrato else "",
             # revisão do N2b (Importante 5): o link PRÓPRIO da cópia, nascido no envio
             # (`copia_termo.py`) — 30 dias a partir de agora, eletrônico ou papel

@@ -32,7 +32,7 @@ class Test2011OrigemRecepcao(_Papel, HttpCase):
 
     def test_os_nomes_das_duas_origens(self):
         self.assertEqual(self.env.ref(LINK).name, "Recepção - Link Assinatura")
-        self.assertEqual(self.env.ref(PRESENCIAL).name, "Recepção - Assinatura Presencial")
+        self.assertEqual(self.env.ref(PRESENCIAL).name, "Recepção - Assinatura Física Presencial - Termo de Papel")
 
     def test_pelo_celular_fica_link(self):
         self.assertEqual(self._enviar().status_code, 303)

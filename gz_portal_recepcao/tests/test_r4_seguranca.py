@@ -20,7 +20,7 @@ PRIVADOS = (("gz.recepcao.desistencia", "_gz_registrar"), ("gz.recepcao.desisten
             ("gz.recepcao.desistencia", "_gz_achar"), ("gz.recepcao.desistencia", "_gz_criar"),
             ("gz.recepcao.relatorio.semanal", "_gz_enviar"),
             ("gz.recepcao.relatorio.semanal", "_cron_enviar"),
-            ("gz.recepcao.editar", "_gz_ler_uc"), ("gz.recepcao.editar", "_gz_bloqueio_exclusao"),
+            ("gz.recepcao.editar", "_gz_ler_uc"),
             ("gz.clinica.adesao", "_gz_rc_termo_exclusao"),
             ("gz.clinica.paciente.convenio", "gz_uc_em_outra_familia"),
             ("gz.clinica.paciente.convenio", "_gz_aditivo_trocar_uc"),

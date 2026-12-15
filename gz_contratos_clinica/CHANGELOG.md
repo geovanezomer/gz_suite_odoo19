@@ -8,6 +8,38 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.34.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a, Q65)
+
+MINOR. Sem migração.
+
+- Q65: o termo de exclusão assinado pelo PRÓPRIO dependente (`_gz_termo_assinante`, marca `gz_saida_assina_dependente`) não nasce sem o CPF válido dele no cadastro (`TEXTO_CPF_DO_ASSINANTE`) — o termo leva o CPF de quem assina. Vale em todo canal que gere esse termo.
+- RA-8: "Q58" da correção 1 virou REV-Q58 (comentário e teste).
+- Testes: `test_ff3b_importacao_termos` e `test_ff3c_marcas_termos` afirmam a recusa da importação de família para todos (Q63/D3 do `gz_clinica`); a guarda do `import_file` forjado numa gravação comum continua.
+
+## 19.0.2.33.0 — 2026-12-05 (obra 0512, correção 1 da revisão independente)
+
+MINOR. Sem migração (dados novos em `data/termo_exclusao_proprio_data.xml`, criados no `-u`).
+
+- REV-Q58 (recomendação da revisão, não a ARQ-Q58 do dono): a tarefa do termo ligado a um vínculo vai a CADA responsável da unidade (`_gz_responsaveis_atividade`, a regra única `_gz_contato_responsaveis`), não mais só ao primeiro.
+- Q54: a saída a pedido do PRÓPRIO dependente tem texto de uma linha em nome dele (modelo `modelo_termo_exclusao_pelo_proprio`, do mesmo tipo da exclusão), escolhido pelo signatário (`_gz_termo_versao_do_assinante`); o termo assinado pelo titular não muda.
+- Q53: `_gz_termo_garantir` (o termo do evento nasce mesmo com o envio automático desligado; o que já existe vale) e `_gz_termo_tem_modelo`; `_gz_termo_automatico` passa a usar este.
+- Testes: `tests/test_0512_responsavel.py` (Q58).
+- `test_o2c_termos`: "não promete o termo desligado" virou "promete e cria mesmo desligado" (Q53), com a guarda "sem modelo, nada".
+
+## 19.0.2.32.0 — 2026-12-05 (obra 0512, família e contrato; integração)
+
+MINOR. Sem migração.
+
+- Q48 (P0): os dados do termo (`_gz_dados_extras`) liam `plano.idade_max_dependente`, que saiu do `gz_clinica` 19.0.85.9.0 — nenhum termo era gerado (AttributeError). A chave `plano.idade_maxima` sai (nenhum modelo publicado na produção a usa: conferido no banco, 05/12).
+- Q49: `_gz_termo_assinante` — o termo de exclusão de UMA pessoa gerado com a marca do servidor `gz_saida_assina_dependente` é assinado por ela (o balcão, "Sair do convênio (assinado por ele)"); sem chave da empresa. Saem a constante de calendário `D4A_DECIDIR_ATE` e `_gz_termo_saida_pelo_dependente` (sem chamador desde que a D4a saiu do núcleo).
+- Testes: `tests/test_0512_integ.py` (etiqueta `gz_0512_integ`); `test_o2c_termos` (D4a → Q49), `test_ff3c_marcas_termos`/`test_ff3_marcas_termos` (a remessa não desativa mais: Q51) e `test_2811_s_d2` (a guarda de calendário da D4a saiu). `tests/adulto.py`: a data de nascimento adulta, relativa a hoje, dos dados de teste da suíte.
+
+## 19.0.2.31.0 — 2026-12-05 (obra 0512, família e contrato; pacote 0512a)
+
+MINOR. Sem migração.
+
+- Q46: as tarefas do termo ligado a um vínculo do convênio ("Assinatura vencida", "Contrato assinado: efeito pendente") vão a quem a regra única da unidade do vínculo indica (`_gz_contato_responsaveis`: responsáveis, senão gestores, senão administrador), e não mais a quem criou o termo. Um usuário só (o primeiro da regra); a caixa "Para o gestor" mostra a tarefa a todos os gestores. Sem vínculo ou sem unidade no convênio: como antes. As tarefas abertas não mudam de dono.
+
 ## 19.0.2.30.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

@@ -90,13 +90,13 @@ class TestPortalSoOProprio(_Base):
             "is_convenio": True, "is_cooperativa": True,
             "valor_mensalidade": 36.0, "valor_dependente": 18.0})
         cls.titular_a = Partner.create({
-            "name": "Ana Titular (INT1)", "is_paciente": True,
+            "name": "Ana Titular (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(741000001)})
         cls.filho_a = Partner.create({
-            "name": "Artur Filho (INT1)", "is_paciente": True,
+            "name": "Artur Filho (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(741000002)})
         cls.paciente_b = Partner.create({
-            "name": "Bruno Outro (INT1)", "is_paciente": True,
+            "name": "Bruno Outro (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(741000003)})
         cls.uc_a = cls.env["gz.clinica.uc"].create(
             {"numero": "7.410.001-01", "cooperativa_id": cls.coop.id})
@@ -247,7 +247,7 @@ class TestSemaforoBeneficio(_Base):
         """22h30 de 30/04 em Brasília = 01h30 de 01/05 em UTC. Pela data
         UTC, a carteirinha que vence em 30/04 já estava vencida."""
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente 22h30 (INT1)", "is_paciente": True})
+            {"name": "Paciente 22h30 (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         self._vinculo(paciente, self.conv_x, date(2026, 4, 30))
         consulta = self._consulta(paciente, datetime(2026, 5, 1, 1, 30))
         self.assertEqual(consulta._gz_data_local(), date(2026, 4, 30))
@@ -259,7 +259,7 @@ class TestSemaforoBeneficio(_Base):
         """Dois vínculos: o semáforo julga a carteirinha da consulta (a que
         dá o preço), não o vínculo de validade mais longa."""
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente 2 carteirinhas (INT1)", "is_paciente": True})
+            {"name": "Paciente 2 carteirinhas (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         quando = fields.Datetime.now().replace(microsecond=0) \
             + timedelta(days=2)
         dia_local = pytz.UTC.localize(quando).astimezone(
@@ -295,12 +295,12 @@ class TestListaEsperaConvenio(_Base):
             "name": "Coop Espera (INT1)", "is_company": True,
             "is_convenio": True})
         paciente = self.env["res.partner"].create(
-            {"name": "Associado na espera (INT1)", "is_paciente": True})
+            {"name": "Associado na espera (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": paciente.id, "convenio_id": coop.id,
             "numero_identificacao": "ESP-INT1"})
         outro = self.env["res.partner"].create(
-            {"name": "Desistente (INT1)", "is_paciente": True})
+            {"name": "Desistente (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         vaga = self._consulta(outro, fields.Datetime.now() + timedelta(days=2))
         vaga.gz_cancelar("paciente_desmarcou")
         espera = self.env["gz.clinica.lista.espera"].create(
@@ -334,7 +334,7 @@ class TestLimiteDependentesPelaPrimitiva(_Base):
             "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 180})
         Vinculo = self.env["gz.clinica.paciente.convenio"]
         pai = self.env["res.partner"].create({
-            "name": "Pai Limite (INT1)", "is_paciente": True,
+            "name": "Pai Limite (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(742000001)})
         Vinculo.create({"paciente_id": pai.id, "convenio_id": coop.id,
                         "numero_identificacao": "UC-LIM"})
@@ -350,7 +350,7 @@ class TestLimiteDependentesPelaPrimitiva(_Base):
         self.env.invalidate_all()
         for i in (2, 3):
             filho = self.env["res.partner"].create({
-                "name": "Filho %s Limite (INT1)" % i, "is_paciente": True,
+                "name": "Filho %s Limite (INT1)" % i, "is_paciente": True, "data_nascimento": "1985-01-01",
                 "vat": _cpf(742000000 + i)})
             Vinculo.create({
                 "paciente_id": filho.id, "convenio_id": coop.id,
@@ -371,7 +371,7 @@ class TestAgendamentosDoPacienteHoje(_Base):
         23h30 locais é de HOJE para a filial. Com o "hoje" do usuário em
         UTC (10/03), o domínio começava em 10/03 e a perdia."""
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente da noite (INT1)", "is_paciente": True})
+            {"name": "Paciente da noite (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         noite = self._consulta(paciente, datetime(2026, 3, 10, 2, 30))
         dominio = paciente.with_context(tz="UTC")._gz_dominio_agendamentos()
         self.assertEqual(self.Consulta.search(dominio), noite)
@@ -395,7 +395,7 @@ class TestFonteUnicaFusoECanal(_Base):
             "profissional_id": self.prof.id, "dia_semana": "0",
             "hora_inicio": 8.0, "hora_fim": 10.0})
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente retorno (INT1)", "is_paciente": True})
+            {"name": "Paciente retorno (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         consulta = self._consulta(
             paciente, datetime(2026, 3, 2, 13), estado="finalizada",
             gz_retorno_previsto=date(2031, 4, 7))
@@ -423,7 +423,7 @@ class TestFonteUnicaFusoECanal(_Base):
         """A14: o canal deduzido no cancelamento vem de `_default_gz_canal`
         (uma porta nova acrescentada lá vale nos dois)."""
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente canal (INT1)", "is_paciente": True})
+            {"name": "Paciente canal (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         consulta = self._consulta(
             paciente, fields.Datetime.now() + timedelta(days=3))
         Classe = type(self.Consulta)
@@ -486,7 +486,7 @@ class TestAcoesDeHojeEmUtc(_Base):
         13/03 em UTC) é de hoje. O domínio antigo terminava às 23h59 UTC
         de 12/03 e a escondia."""
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente 22h30 (INT1)", "is_paciente": True})
+            {"name": "Paciente 22h30 (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         noite = self._consulta(paciente, datetime(2031, 3, 13, 1, 30))
         acao = self.env.ref("gz_clinica.action_meus_atendimentos_medico")
         dominio = safe_eval(acao.domain, contexto_do_cliente(
@@ -528,7 +528,7 @@ class TestDuracaoGradeIgualConsulta(_Base):
         fim = fields.Datetime.to_datetime(vagas[0]["fim"])
         self.assertEqual(fim - inicio, timedelta(minutes=60))
         paciente = self.env["res.partner"].create(
-            {"name": "Paciente grade (INT1)", "is_paciente": True})
+            {"name": "Paciente grade (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         consulta = self.Consulta.sudo().create({
             "paciente_id": paciente.id, "profissional_id": prof.id,
             "data_hora": inicio, "company_id": self.empresa.id})

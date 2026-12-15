@@ -51,7 +51,7 @@ class TestConvenioNaConsulta(TransactionCase):
             "name": "Outro Convênio", "is_company": True,
             "is_convenio": True})
         cls.paciente = cls.env["res.partner"].create({
-            "name": "Paciente Convênio", "is_paciente": True})
+            "name": "Paciente Convênio", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cls.medico = cls.env["hr.employee"].create(
             {"name": "Dr. Convênio", "is_profissional_saude": True})
 
@@ -103,7 +103,7 @@ class TestConvenioNaConsulta(TransactionCase):
         for instante in (TARDE_UTC, NOITE_UTC):
             with self.subTest(instante=instante), freeze_time(instante):
                 paciente = self.env["res.partner"].create(
-                    {"name": "Paciente %s" % instante, "is_paciente": True})
+                    {"name": "Paciente %s" % instante, "is_paciente": True, "data_nascimento": "1985-01-01"})
                 self._verificar_vencida_ontem(paciente)
 
     def test_sem_validade_nao_e_vencida(self):
@@ -155,7 +155,7 @@ class TestConvenioNaConsulta(TransactionCase):
 
     def test_carteirinha_de_outro_paciente(self):
         outro = self.env["res.partner"].create(
-            {"name": "Outro", "is_paciente": True})
+            {"name": "Outro", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cart = self._carteirinha(
             paciente_id=outro.id,
             data_validade=self.hoje + timedelta(days=365))

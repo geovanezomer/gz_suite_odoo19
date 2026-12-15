@@ -729,6 +729,19 @@ class ResCompanyContato(models.Model):
             ("all_group_ids", "in", grupo.id)])
         return self._gz_responsaveis_aptos(usuarios) or self.env.ref("base.user_admin")
 
+    def _gz_recepcao_responsaveis(self):
+        """Quem recebe as tarefas da RECEPÇÃO da unidade (correção 1 da obra 0512, REV-1/Q51):
+        os usuários internos ativos do papel "Recepção" (`gz_clinica.group_recepcao`, o mesmo de
+        `PAPEIS["recepcao"]`) com esta unidade. Sem nenhum, a regra do gestor
+        (`_gz_contato_responsaveis`): a tarefa nunca fica sem dono. Mesmo filtro da regra única
+        (`_gz_responsaveis_aptos`)."""
+        self.ensure_one()
+        grupo = self.env.ref("gz_clinica.group_recepcao")
+        usuarios = self.env["res.users"].sudo().with_context(active_test=True).search([
+            ("share", "=", False), ("company_ids", "in", self.id),
+            ("all_group_ids", "in", grupo.id)])
+        return self._gz_responsaveis_aptos(usuarios) or self._gz_contato_responsaveis()
+
     @api.model
     def _gz_responsaveis_aptos(self, usuarios):
         """Os de `usuarios` que podem receber tarefa: ativos e internos (`_is_internal`). O filtro

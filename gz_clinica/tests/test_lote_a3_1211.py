@@ -151,10 +151,12 @@ class TestCli5DesistenciaEmTodoCaminho(GzClinicaTestCase):
 
 
 @tagged("post_install", "-at_install", "gz_a3_1211")
-class TestCli2SaidaPorIdade(GzClinicaTestCase):
-    """CLI-2: a saída por idade é UMA saída no painel e não gasta a troca da família. Contra o
-    código antigo: o painel somava `exclusao` + `saida_idade` (2 saídas para 1 pessoa) e a próxima
-    inclusão da família virava "troca" (com o limite esgotado, era recusada)."""
+class TestCli2SemTroca(GzClinicaTestCase):
+    """CLI-2: a saída que a família não escolheu não gasta troca — a marca é do servidor.
+
+    Obra 0512 (regra do dependente, dono 05/12/2026): a saída pela idade máxima SAIU (a rotina e os
+    campos do plano); os testes dela saíram junto. Ficam a saída por escolha (troca) e a marca do
+    cliente (não vale)."""
 
     @classmethod
     def setUpClass(cls):
@@ -167,8 +169,7 @@ class TestCli2SaidaPorIdade(GzClinicaTestCase):
             "valor_mensalidade": 36.0, "valor_dependente": 18.0})
         cls.plano = cls.env["gz.clinica.plano.comercial"].create({
             "name": "Família (CLI-2)", "convenio_id": cls.convenio.id,
-            "vigencia_inicio": "2020-01-01", "trocas_max": 0, "trocas_periodo_meses": 12,
-            "idade_max_dependente": 18, "acao_idade": "saida"})
+            "vigencia_inicio": "2020-01-01", "trocas_max": 0, "trocas_periodo_meses": 12})
 
     def setUp(self):
         super().setUp()
@@ -176,40 +177,15 @@ class TestCli2SaidaPorIdade(GzClinicaTestCase):
         self.v_tit = self.Vinculo.create({
             "paciente_id": self.titular.id, "convenio_id": self.convenio.id,
             "numero_identificacao": "UC-CLI2"})
-        self.filho = self._gz_paciente("Filho CLI-2")
+        self.filho = self._gz_paciente("Filho CLI-2", data_nascimento=self.hoje - relativedelta(
+            years=19))
         self.v_filho = self._dep(self.filho)
-        # fez 19 anos: a rotina diária o tira
-        self.filho.data_nascimento = self.hoje - relativedelta(years=19)
 
     def _dep(self, pessoa):
         return self.Vinculo.create({
             "paciente_id": pessoa.id, "convenio_id": self.convenio.id,
             "tipo_titularidade": "dependente", "titular_id": self.titular.id,
             "numero_identificacao": "UC-CLI2"})
-
-    def _saldo(self):
-        return self.env["gz.clinica.indicadores"].gz_calcular(
-            ["associados_saldo"], self.hoje - relativedelta(days=1),
-            self.hoje + relativedelta(days=1), self.env.company.ids)["associados_saldo"]["valor"]
-
-    def test_saida_por_idade_conta_uma_saida_no_painel(self):
-        antes = self._saldo()
-        self.Vinculo._cron_gz_idade_dependentes()
-        self.assertFalse(self.v_filho.ativo)
-        self.assertEqual(self._saldo(), antes - 1, "Uma pessoa saiu: uma saída")
-        # o relatório de Exclusão da Gestão de Contratos lê `exclusao`: continua lá
-        exclusao = self.Evento.search([("vinculo_id", "=", self.v_filho.id),
-                                       ("tipo", "=", "exclusao")])
-        self.assertEqual(len(exclusao), 1)
-        self.assertTrue(exclusao.gz_sem_troca)
-
-    def test_saida_por_idade_nao_gasta_a_troca(self):
-        self.Vinculo._cron_gz_idade_dependentes()
-        nova = self._dep(self._gz_paciente("Nova CLI-2"))
-        inclusao = nova.evento_ids.filtered(lambda e: e.tipo == "inclusao")
-        self.assertFalse(inclusao.eh_troca, "A família não escolheu trocar ninguém")
-        previa = self.v_tit.gz_previa_entrada(entram=1)
-        self.assertFalse(previa["erro"])
 
     def test_saida_por_escolha_continua_sendo_troca(self):
         self.v_filho.write({"ativo": False})
@@ -280,87 +256,6 @@ class TestCli4RetornoPorProcedimento(GzClinicaTestCase):
     def test_prazo_fora_do_razoavel_e_recusado(self):
         with self.assertRaisesRegex(Exception, "entre 0 e 120"):
             self.sem.gz_retorno_meses = 240
-
-
-@tagged("post_install", "-at_install", "gz_a3_1211")
-class TestCli8IdadeNaEntrada(GzClinicaTestCase):
-    """CLI-8 (Q6): a idade máxima do dependente é conferida na ENTRADA — AVISO que a recepção
-    confirma, nunca trava; sem data de nascimento, nada se exige; vale para filho/enteado, e
-    "Outro" pede a confirmação. Contra o código antigo: não havia aviso (o método não existia) e
-    a rotina diária tirava qualquer parentesco."""
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.hoje = fields.Date.context_today(cls.env["res.partner"])
-        cls.Vinculo = cls.env["gz.clinica.paciente.convenio"]
-        cls.convenio = cls.env["res.partner"].create({
-            "name": "Cooperativa (CLI-8)", "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 36.0, "valor_dependente": 18.0})
-        cls.plano = cls.env["gz.clinica.plano.comercial"].create({
-            "name": "Família (CLI-8)", "convenio_id": cls.convenio.id,
-            "vigencia_inicio": "2020-01-01", "idade_max_dependente": 21, "acao_idade": "saida"})
-        cls.nasc_25 = cls.hoje - relativedelta(years=25)
-
-    def _aviso(self, parentesco, nascimento=None, plano=None):
-        return self.Vinculo._gz_aviso_idade_dependente(
-            plano or self.plano, nascimento if nascimento is not None else self.nasc_25,
-            parentesco, "Ana")
-
-    def test_filho_e_enteado_acima_da_idade_avisam(self):
-        for parentesco in ("filho", "enteado"):
-            aviso = self._aviso(parentesco)
-            self.assertIn("25 anos", aviso)
-            self.assertIn("21 anos", aviso)
-            self.assertIn("dia seguinte", aviso)        # acao_idade = saida
-
-    def test_outro_pede_confirmacao_do_parentesco(self):
-        aviso = self._aviso("outro")
-        self.assertIn("filho", aviso)
-        self.assertIn("enteado", aviso)
-
-    def test_conjuge_nao_avisa(self):
-        self.assertEqual(self._aviso("conjuge"), "")
-
-    def test_sem_nascimento_ou_sem_limite_nada(self):
-        self.assertEqual(self._aviso("filho", nascimento=False), "")
-        sem_limite = self.plano.copy({"name": "Sem limite (CLI-8)", "idade_max_dependente": 0})
-        self.assertEqual(self._aviso("filho", plano=sem_limite), "")
-        self.assertEqual(self._aviso("filho", nascimento=self.hoje - relativedelta(years=20)), "")
-
-    def test_a_entrada_nao_trava(self):
-        """Aviso, não trava: a inclusão acima da idade continua possível no backend."""
-        titular = self._gz_paciente("Titular CLI-8")
-        self.Vinculo.create({"paciente_id": titular.id, "convenio_id": self.convenio.id,
-                             "numero_identificacao": "UC-CLI8"})
-        ana = self._gz_paciente("Ana CLI-8", data_nascimento=self.nasc_25)
-        dep = self.Vinculo.create({
-            "paciente_id": ana.id, "convenio_id": self.convenio.id,
-            "tipo_titularidade": "dependente", "titular_id": titular.id,
-            "numero_identificacao": "UC-CLI8"})
-        self.assertTrue(dep.ativo)
-
-    def test_rotina_so_tira_quem_a_regra_alcanca(self):
-        """Parentesco conhecido fora de filho/enteado/"Outro" (cônjuge): a rotina não tira; sem
-        parentesco conhecido (o cadastro direto no Odoo): como antes, tira; "Outro": só avisa."""
-        self.assertTrue(self.Vinculo._gz_idade_vale_para(False))
-        self.assertTrue(self.Vinculo._gz_idade_vale_para("filho"))
-        self.assertTrue(self.Vinculo._gz_idade_vale_para("outro"))
-        self.assertFalse(self.Vinculo._gz_idade_vale_para("conjuge"))
-
-    def test_outro_na_rotina_so_avisa(self):
-        titular = self._gz_paciente("Titular CLI-8 b")
-        self.Vinculo.create({"paciente_id": titular.id, "convenio_id": self.convenio.id,
-                             "numero_identificacao": "UC-CLI8b"})
-        bia = self._gz_paciente("Bia CLI-8")
-        dep = self.Vinculo.create({
-            "paciente_id": bia.id, "convenio_id": self.convenio.id,
-            "tipo_titularidade": "dependente", "titular_id": titular.id,
-            "numero_identificacao": "UC-CLI8b"})
-        bia.data_nascimento = self.nasc_25
-        dep._gz_aplicar_idade(self.plano, so_aviso=True)
-        self.assertTrue(dep.ativo, "\"Outro\": a recepção confirma; a rotina não tira")
-        self.assertTrue(dep.evento_ids.filtered(lambda e: e.tipo == "aviso_idade"))
 
 
 @tagged("post_install", "-at_install", "gz_a3_1211")

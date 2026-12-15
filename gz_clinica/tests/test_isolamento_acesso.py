@@ -88,8 +88,8 @@ class TestIsolamentoAcesso(HttpCase):
         cls.portal = new_test_user(env, login="ac5_portal", groups="base.group_portal")
         convenio = env["res.partner"].create({
             "name": "Cooperativa AC5", "is_company": True, "is_convenio": True})
-        titular = env["res.partner"].create({"name": "Titular AC5", "is_paciente": True})
-        cls.portal.partner_id.write({"is_paciente": True})
+        titular = env["res.partner"].create({"name": "Titular AC5", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        cls.portal.partner_id.write({"is_paciente": True, "data_nascimento": "1985-01-01"})
         Vinculo = env["gz.clinica.paciente.convenio"].with_context(gz_termos_desligados=marca_do_servidor())
         cls.vinculo = Vinculo.create({
             "paciente_id": titular.id, "convenio_id": convenio.id,

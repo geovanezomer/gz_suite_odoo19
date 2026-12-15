@@ -25,6 +25,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.tools.pdf import PdfFileWriter
 
 from .test_cadastro_titular import DADOS_TITULAR, NAVEGADOR, _foto, _Pagina
+from .termo_assinado import simular_termo_assinado
 
 FRASE_HEIC = "O formato da foto do iPhone não abriu aqui; tire a foto pela câmera desta página."
 
@@ -167,6 +168,7 @@ class TestFj2Documentos(_Pagina, HttpCase):
         self.assertEqual(adesao._gz_fotos_faltando(), ["foto_documento_verso"])
         self.assertIn("a foto do verso do RG", adesao._gz_faltam_documentos())
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         with self.assertRaisesRegex(UserError, "verso do RG"):
             adesao.action_aprovar()
         # Com o verso, completo.
@@ -185,6 +187,7 @@ class TestFj2Documentos(_Pagina, HttpCase):
         self.assertFalse(adesao.documentos_pendentes)
         self.assertEqual(adesao._gz_fotos_faltando(), [])
         adesao.write({"estado": "pendente", "contrato_id": False})
+        simular_termo_assinado(adesao)   # Q59: aprova com o termo assinado
         adesao.action_aprovar()
         self.assertTrue(adesao.titular_id.is_paciente, "aprovado: o verso não foi exigido")
 

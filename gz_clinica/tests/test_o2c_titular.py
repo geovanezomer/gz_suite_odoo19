@@ -363,10 +363,6 @@ class TestO2cLegado(_Pais):
 @tagged("post_install", "-at_install", "gz_o2c")
 class TestO2cViraTitular(_Pais):
 
-    def test_d4a_configuracao_nasce_desligada_nas_cinco(self):
-        self.assertFalse(any(self.env["res.company"].search([]).mapped(
-            "gz_saida_dependente_pelo_proprio")))
-
     def test_d4b_saida_para_ter_o_proprio_contrato_nao_gasta_troca(self):
         self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
         self.assertFalse(self.v_filha.ativo)
@@ -404,31 +400,8 @@ class TestO2cViraTitular(_Pais):
         pedido.write({"ativo": True})    # a aprovação (caminho do servidor, `sudo`)
         self.assertEqual(pedido.gz_prazo_desde, self.hoje - relativedelta(months=6))
 
-    def test_d4a_desligada_recepcao_conclui_como_hoje(self):
-        self.assertFalse(self.env.company.gz_saida_dependente_pelo_proprio)
+    def test_d4_recepcao_conclui(self):
+        """A D4(a) saiu na obra 0512 (Q49): a saída para ter o próprio contrato é da recepção; a
+        saída assinada pela própria pessoa é `gz_sair_pelo_proprio` (`test_obra0512_nucleo.py`)."""
         self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
         self.assertFalse(self.v_filha.ativo)
-
-    def test_d4a_ligada_gestor_conclui_adulto_com_uc_e_titular_avisado(self):
-        self.env["res.company"].search([]).write({"gz_saida_dependente_pelo_proprio": True})
-        with self.assertRaises(AccessError):
-            self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
-        with self.assertRaisesRegex(UserError, "UC no nome"):
-            self.v_filha.with_user(self.gestor).gz_sair_para_ser_titular()
-        self.Vinculo.sudo().create({
-            "paciente_id": self.filha.id, "convenio_id": self.conv_a.id,
-            "numero_identificacao": "O2C-FILHA4", "ativo": False, "aguardando_aprovacao": True})
-        self.v_filha.with_user(self.gestor).gz_sair_para_ser_titular()
-        self.assertFalse(self.v_filha.ativo)
-        avisos = self.mae.sudo().message_ids.filtered(lambda m: self.mae in m.partner_ids)
-        self.assertTrue(any("saiu da sua família" in str(m.body) for m in avisos),
-                        "o titular é avisado (sem veto)")
-
-    def test_d4a_ligada_menor_nao_assina_a_propria_saida(self):
-        self.env["res.company"].search([]).write({"gz_saida_dependente_pelo_proprio": True})
-        menino = self._gz_paciente("Menino O2C", vat=_cpf("411222344"),
-                                   data_nascimento=self.hoje - relativedelta(years=10))
-        v_menino = self._dependente(menino, self.v_mae)
-        with self.assertRaisesRegex(UserError, "adulto"):
-            v_menino.with_user(self.gestor).gz_sair_para_ser_titular()
-        self.assertTrue(v_menino.ativo)

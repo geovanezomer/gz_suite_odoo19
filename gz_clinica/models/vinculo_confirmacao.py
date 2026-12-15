@@ -156,9 +156,12 @@ class PacienteConvenioConfirmacao(models.Model):
                 "contrato da família por \"Cancelar contrato\".")}
         nome, titular = v.paciente_id.name, v.titular_id
         hoje = hoje_da_unidade(self.env, v.convenio_id.convenio_company_id or None)
-        linhas = [_("%(d)s sai do contrato de %(t)s hoje (%(dia)s), com o registro no histórico "
-                    "(evento de exclusão).") % {"d": nome, "t": titular.name,
-                                                 "dia": hoje.strftime("%d/%m/%Y")}]
+        # Q57 (correção 1 da obra 0512): a saída é a do balcão — o termo de exclusão nasce agora e
+        # a pessoa só sai quando o titular assinar (regra do dependente, 05/12)
+        linhas = [_("Gera agora o termo de exclusão de %(d)s para %(t)s assinar. %(d)s só sai do "
+                    "contrato quando o termo estiver assinado (com o registro no histórico); até "
+                    "lá, nada muda. Pedido em %(dia)s.") % {
+            "d": nome, "t": titular.name, "dia": hoje.strftime("%d/%m/%Y")}]
         plano = v.plano_id
         if plano:
             agora = fields.Datetime.now()
@@ -203,15 +206,11 @@ class PacienteConvenioConfirmacao(models.Model):
             else:
                 linhas.append(_("Para voltar depois: %s, conta como substituição.")
                               % v._gz_frase_inclusao(plano))
-        # o que o balcão recusa (`_gz_bloqueio_exclusao`): a multa ou a permanência do próprio
-        # vínculo (o ex-titular que ficou como dependente numa transferência)
-        multa, _meses = v.gz_calcular_multa(hoje)
-        if multa or (v.gz_permanencia_ate and v.gz_permanencia_ate > hoje):
-            linhas.append(_(
-                "Atenção: o vínculo de %(d)s tem permanência própria até %(ate)s (ex-titular): no "
-                "balcão a saída dele é recusada; confira com o gestor.") % {
-                "d": nome, "ate": v.gz_permanencia_ate and v.gz_permanencia_ate.strftime(
-                    "%d/%m/%Y") or "?"})
+        # Q60 (correção 1 da obra 0512): a multa ou a permanência do próprio vínculo (o
+        # ex-titular que ficou como dependente) BARRA a saída aqui também, com o texto único
+        recusa = v._gz_recusa_saida()
+        if recusa:
+            return {"linhas": [], "erro": recusa}
         linhas.append(_("Se for engano, o gestor desfaz a saída em \"Exceções\" (Desfazer saída); "
                         "a saída e o desfazer ficam no histórico."))
         return {"linhas": linhas, "erro": ""}
@@ -236,6 +235,9 @@ class PacienteConvenioConfirmacao(models.Model):
             return {"linhas": [], "erro": v._gz_frase_falecido(v.paciente_id)}
         if v._gz_tem_falecimento(titular):
             return {"linhas": [], "erro": v._gz_frase_titular_falecido(titular)}
+        # Q50 (obra 0512): quando a saída pode ser DESFEITA pelo gestor (ela é o último fato do
+        # contrato da pessoa), esse é o caminho apontado EM PRIMEIRO LUGAR — com o porquê
+        dica = v._gz_frase_desfazer_saida()
         plano = do_titular.plano_id
         agora = fields.Datetime.now()
         do_contrato = v._gz_depois_do_inicio(
@@ -243,17 +245,20 @@ class PacienteConvenioConfirmacao(models.Model):
         quarentena = v._gz_quarentena_da_volta(plano, titular, do_contrato, agora)
         if quarentena:
             saiu_local, volta = quarentena
-            return {"linhas": [], "erro": _(
+            erro = _(
                 "%(d)s saiu desta família em %(saida)s e está na quarentena do plano: só pode "
                 "voltar a partir de %(volta)s. Só o administrador abre exceção (com motivo); se a "
                 "saída foi engano, o gestor a desfaz em \"Exceções\".") % {
                 "d": nome, "saida": saiu_local.strftime("%d/%m/%Y"),
-                "volta": volta.strftime("%d/%m/%Y")}}
+                "volta": volta.strftime("%d/%m/%Y")}
+            return {"linhas": [], "erro": "%s\n\n%s" % (dica, erro) if dica else erro}
         previa = do_titular.gz_previa_entrada(saem=0, entram=1)
         if previa["erro"]:
-            return {"linhas": [], "erro": previa["erro"]}
-        linhas = [_("%(d)s volta ao contrato de %(t)s hoje: o prazo de uso do desconto "
-                    "recomeça do zero.") % {"d": nome, "t": titular.name}]
+            return {"linhas": [], "erro": "%s\n\n%s" % (dica, previa["erro"]) if dica
+                    else previa["erro"]}
+        linhas = [dica] if dica else []
+        linhas.append(_("%(d)s volta ao contrato de %(t)s hoje: o prazo de uso do desconto "
+                        "recomeça do zero.") % {"d": nome, "t": titular.name})
         if plano:
             frase = v._gz_frase_inclusao(plano)
             linhas.append("%s%s." % (frase[:1].upper(), frase[1:]))
@@ -275,6 +280,40 @@ class PacienteConvenioConfirmacao(models.Model):
             linhas.append(_("Mensalidade da família: %(a)s → %(b)s.") % {
                 "a": reais(antes), "b": reais(antes + (v.convenio_id.valor_dependente or 0.0))})
         return {"linhas": linhas, "erro": ""}
+
+    def _gz_frase_desfazer_saida(self):
+        """Q50: a frase que aponta o "Desfazer a saída" do gestor quando ele é possível
+        (`_gz_saida_desfazivel`), ou ""."""
+        self.ensure_one()
+        saida = self._gz_saida_desfazivel()
+        if not saida:
+            return ""
+        dia = hoje_da_unidade(self.env, self.convenio_id.convenio_company_id or None, saida.data)
+        return _("Se a saída de %(d)s em %(dia)s foi engano, o caminho é \"Desfazer a saída\" "
+                 "(o gestor, em \"Exceções\"): %(d)s volta como se não tivesse saído — sem taxa, "
+                 "sem gastar troca e sem recomeçar o prazo de uso do desconto. \"Incluir de "
+                 "novo\" é uma entrada nova.") % {"d": self.paciente_id.name,
+                                                  "dia": dia.strftime("%d/%m/%Y")}
+
+    def _gz_frases_desfazer_saida(self, pessoas):
+        """Q50 no "Incluir dependente" (correção 1 da obra 0512, REV-2): do vínculo do TITULAR,
+        para cada uma das `pessoas` (res.partner) que voltam e já SAÍRAM desta família, a frase de
+        `_gz_frase_desfazer_saida` (a mesma do "Incluir de novo" do backend) quando o "Desfazer a
+        saída" é possível. Lista de frases (vazia quando nenhuma)."""
+        self.ensure_one()
+        if not pessoas:
+            return []
+        saidos = self.sudo().search([
+            ("paciente_id", "in", pessoas.ids), ("convenio_id", "=", self.convenio_id.id),
+            ("tipo_titularidade", "=", "dependente"), ("titular_id", "=", self.paciente_id.id),
+            ("ativo", "=", False)], order="id desc")
+        frases = []
+        for pessoa in pessoas:
+            vinculo = saidos.filtered(lambda v, p=pessoa: v.paciente_id == p)[:1]
+            frase = vinculo._gz_frase_desfazer_saida() if vinculo else ""
+            if frase:
+                frases.append(frase)
+        return frases
 
     def _gz_previa_obito(self):
         """D9: cancelar sem multa o contrato do titular cujo falecimento o gestor confirmou."""
@@ -309,8 +348,10 @@ class PacienteConvenioConfirmacao(models.Model):
     # ── "Sim, prosseguir": o caminho de sempre ──────────────────────────────────────────────
     @api.private
     def gz_tirar_dependente(self, motivo=None):
-        """S1: o dependente sai pelo caminho de sempre — o `write` do vínculo registra o evento de
-        exclusão (com o motivo) e as regras de troca e quarentena passam a contar."""
+        """S1 → Q57 (correção 1 da obra 0512): "Tirar do contrato" no backend PEDE a saída pelo
+        mesmo caminho do balcão — gera o termo de exclusão (`_gz_pedir_saida_por_termo`) e o
+        dependente só sai quando o titular assinar (o efeito do termo grava o evento de exclusão).
+        A prévia (recusas, Q60 inclusive) é conferida antes. Devolve o termo."""
         self.env["gz.clinica.papeis.mixin"]._gz_exigir_papel(
             ("recepcao", "admin"), "Tirar do contrato")
         self.ensure_one()
@@ -318,9 +359,15 @@ class PacienteConvenioConfirmacao(models.Model):
         erro = self.gz_previa_confirmacao("saida")["erro"]
         if erro:
             raise UserError(erro)
-        self.with_context(gz_motivo=motivo or _("Tirado do contrato no cadastro")).write(
-            {"ativo": False})
-        return True
+        return self._gz_pedir_saida_por_termo(motivo)
+
+    def _gz_pedir_saida_por_termo(self, motivo=None):
+        """Q57: gera o termo de exclusão deste dependente (o titular assina; a saída vale na
+        assinatura). Ponto de despacho: o módulo da Gestão de Contratos (`gz_portal_recepcao`)
+        implementa com o termo do balcão. Sem ele, ninguém sai sem termo: recusa."""
+        raise UserError(_("A saída do dependente é feita com o termo de exclusão assinado pelo "
+                          "titular, e o módulo dos termos não está instalado. Fale com o "
+                          "administrador."))
 
     @api.private
     def gz_incluir_de_novo(self):
@@ -391,18 +438,32 @@ class ResPartnerFalecimentoFamilia(models.Model):
                                  ("tipo_titularidade", "=", "titular")]):
             deps = Vinculo._gz_vinculos_familia(pessoa, v.convenio_id)
             unidades = pessoa._gz_unidades_da_familia(v)
-            if deps:
+            # RA-9/REV-10 (correção 2 da obra 0512): só ADULTO assume (Q47, a regra do núcleo);
+            # sem adulto na família, a frase fala só em cancelar sem multa
+            empresa = v._gz_empresa_da_regra()
+            adultos = deps.filtered(lambda d: Vinculo._gz_e_adulto(d.paciente_id, empresa))
+            if adultos:
                 linhas.append(_(
                     "%(n)s é titular do contrato %(c)s: a família de %(q)s dependente(s) (%(nomes)s) "
-                    "precisa de transferir a titularidade ou cancelar sem multa. A tarefa "
+                    "precisa transferir a titularidade a um adulto ou cancelar sem multa. A tarefa "
                     "\"%(r)s\" vai para os gestores de: %(u)s.") % {
+                    "n": nome, "c": v.convenio_id.name, "q": len(deps),
+                    "nomes": ", ".join(deps.mapped("paciente_id.name")),
+                    "r": _(RESUMO_TRANSFERIR_OU_CANCELAR),
+                    "u": ", ".join(unidades.mapped("name"))})
+            elif deps:
+                linhas.append(_(
+                    "%(n)s é titular do contrato %(c)s: a família de %(q)s dependente(s) (%(nomes)s) "
+                    "não tem adulto para assumir, e o contrato precisa ser cancelado sem multa "
+                    "(\"Cancelar por falecimento\"). A tarefa \"%(r)s\" vai para os gestores de: "
+                    "%(u)s.") % {
                     "n": nome, "c": v.convenio_id.name, "q": len(deps),
                     "nomes": ", ".join(deps.mapped("paciente_id.name")),
                     "r": _(RESUMO_TRANSFERIR_OU_CANCELAR),
                     "u": ", ".join(unidades.mapped("name"))})
             else:
                 linhas.append(_(
-                    "%(n)s é titular do contrato %(c)s, sem dependentes: o contrato precisa de ser "
+                    "%(n)s é titular do contrato %(c)s, sem dependentes: o contrato precisa ser "
                     "cancelado sem multa. A tarefa \"%(r)s\" vai para os gestores de: %(u)s.") % {
                     "n": nome, "c": v.convenio_id.name, "r": _(RESUMO_TRANSFERIR_OU_CANCELAR),
                     "u": ", ".join(unidades.mapped("name"))})

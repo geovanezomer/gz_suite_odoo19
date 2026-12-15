@@ -13,11 +13,14 @@ termos REAIS e a PESSOA assinando no celular dela.
 
 Vermelhos: todos (na `r3` o campo da UC não existe no Editar, a exclusão não existe e a troca de UC
 não tem efeito)."""
+from markupsafe import escape as html_escape
+
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
 from .comum import AREA
 from .comum_r4 import UC_ATUAL, UC_NOVA, _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_fr4", "gz_portal_recepcao")
@@ -90,7 +93,8 @@ class TestR4TrocaUC(_R4, HttpCase):
 
     def test_uc_de_outra_familia_fale_com_o_gestor(self):
         vinculo = self._contrato_aprovado().titular_vinculo_id
-        outro = self.env["res.partner"].create({"name": "Outro Titular R4", "is_paciente": True})
+        outro = self.env["res.partner"].create({"name": "Outro Titular R4", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": outro.id, "convenio_id": vinculo.convenio_id.id,
             "numero_identificacao": "987.654-321"})
@@ -106,7 +110,8 @@ class TestR4TrocaUC(_R4, HttpCase):
         pedido = self._pedido_do_vinculo(vinculo)
         aditivo = pedido._gz_termo_para_assinar()
         # no meio do caminho, a UC nova é cadastrada para outra família (no Odoo)
-        outro = self.env["res.partner"].create({"name": "Vizinho R4", "is_paciente": True})
+        outro = self.env["res.partner"].create({"name": "Vizinho R4", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
         self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": outro.id, "convenio_id": vinculo.convenio_id.id,
             "numero_identificacao": UC_NOVA})
@@ -187,7 +192,9 @@ class TestR4Exclusao(_R4, HttpCase):
         posicao = [d["vid"] for d in form["dependentes"]].index(lia.id)
         self.assertTrue(form["dependentes"][posicao]["bloqueio"], "multa ou permanência dele")
         html, revisao, confirmacao = self._editar(vinculo, ex={posicao: {"sai": "outro"}})
-        self.assertIn("Para tirar do contrato: procure o gestor", html)
+        # RA-1 (correção 2 da obra 0512): a frase única do núcleo, sem moldura própria
+        self.assertIn(html_escape(lia._gz_recusa_saida()), html)
+        self.assertNotIn("Para tirar do contrato: procure o gestor", html)
         self.assertIn("Procure o gestor da unidade", revisao.text)
         self.assertIsNone(confirmacao)
         self.assertTrue(lia.ativo)

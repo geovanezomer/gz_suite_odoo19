@@ -23,6 +23,7 @@ from odoo import fields
 from odoo.tests import new_test_user
 
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _Cenario, _cpf
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 GRUPO = "gz_portal_recepcao.group_recepcao_contratos"
 AREA = "/recepcao/contratos"
@@ -230,6 +231,7 @@ class CenarioRecepcao(_Cenario):
         def mais_titular(letra):
             outro = cls.env["res.partner"].create({
                 "name": "Titular %s %s Souza" % (letra, sigla), "is_paciente": True,
+                "data_nascimento": NASCIMENTO_ADULTO,
                 "vat": _cpf("7%d%d%06d" % (n, "ABCDEFGHIJ".index(letra), cls._proximo())),
                 "phone": "+55 48 99%d%02d-1%03d" % (n, cls._seq % 99, cls._seq)})
             outro_vinculo = cls.env["gz.clinica.paciente.convenio"].create({

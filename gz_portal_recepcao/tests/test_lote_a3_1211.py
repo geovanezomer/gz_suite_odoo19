@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pacote 0811p, grupo A3 (12/11/2026).
 
-* CLI-8 (Q6): o dependente acima da idade máxima vira item a confirmar no checklist da conferência.
+* CLI-8 (Q6): SAIU na obra 0512 (Q48: a idade máxima do plano saiu); o checklist é o fixo.
 * Q8: a troca de titular no relatório de INCLUSÃO, rotulada "Troca de titular".
 * CLI-5 (Q7): a janela dos 7 dias do BACKEND (`gz_clinica`, `_gz_janela_desistencia`) conta da
   assinatura do termo de adesão guardado aqui (o `gz.contrato`), a mesma regra da Gestão de
@@ -17,7 +17,7 @@ from odoo import fields
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.gz_clinica.tests.comum import docs_da_transferencia, marca_do_servidor
+from odoo.addons.gz_clinica.tests.comum import docs_da_transferencia
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
@@ -89,17 +89,11 @@ class TestQ8TrocaDeTitularNaInclusao(CenarioRelatorios, HttpCase):
 
 @tagged("post_install", "-at_install", "gz_a3_1211")
 class TestCli8IdadeNaConferencia(_R4, HttpCase):
-    """CLI-8 (Q6): o dependente acima da idade máxima do plano (filho/enteado; "Outro" pede a
-    confirmação do parentesco) vira um item a mais no checklist da conferência — a recepção
-    confirma ("Confere") e aprova; nada trava. Contra o código antigo: o checklist não dizia nada
-    e o dependente entrava para sair no dia seguinte pela rotina da idade."""
-
-    def _plano_com_idade(self, idade):
-        plano = self.env["gz.clinica.plano.comercial"].sudo().search(
-            [("convenio_id", "=", self.coop.id)], limit=1)
-        plano.with_context(gz_plano_sem_versao=marca_do_servidor()).write(
-            {"idade_max_dependente": idade, "acao_idade": "saida"})
-        return plano
+    """Obra 0512 (Q48): a idade máxima do dependente saiu do sistema, e com ela o aviso CLI-8 no
+    checklist da conferência (era um item a mais por dependente acima da idade). Dependente é
+    qualquer um que o titular inclua, de qualquer idade: o checklist é sempre o fixo e o Aprovar
+    não pede item a mais. Vermelho no 0811z10 só pelo plano com idade (o campo existia); aqui a
+    prova é o checklist fixo com um dependente adulto e a rotina que não existe mais."""
 
     def _aprovar(self, pedido, itens):
         _html, csrf, ato, versao = self._form(AREA + "/pedido/%d" % pedido.id)
@@ -112,44 +106,25 @@ class TestCli8IdadeNaConferencia(_R4, HttpCase):
         pedido.invalidate_recordset()
         return resposta
 
-    def test_dependente_acima_da_idade_pede_confirmacao_e_aprova(self):
-        self._plano_com_idade(21)
+    def test_checklist_fixo_e_aprova_sem_item_da_idade(self):
+        self.assertNotIn("idade_max_dependente",
+                         self.env["gz.clinica.plano.comercial"]._fields)
+        self.assertFalse(hasattr(self.env["gz.recepcao.consulta"], "_gz_avisos_idade"))
         pedido = self._cadastro_assinado()
-        ficha = self.env["gz.recepcao.consulta"]._gz_ficha(pedido)
-        textos = [item["texto"] for item in ficha["checklist"]]
-        self.assertEqual(len(textos), 7, textos)
-        self.assertIn("Davi", textos[-1])
-        self.assertIn("21 anos", textos[-1])
-        self.assertNotIn("Lia", " ".join(textos))
-        # sem confirmar o aviso, o Aprovar pede a marca (como os outros itens)
-        recusado = self._aprovar(pedido, (1, 2, 3, 5, 6))
-        self.assertNotIn("aviso=aprovado", recusado.headers.get("Location", ""))
-        self.assertNotEqual(pedido.estado, "aprovado")
-        aprovado = self._aprovar(pedido, (1, 2, 3, 5, 6, 7))
+        textos = [item["texto"] for item in
+                  self.env["gz.recepcao.consulta"]._gz_ficha(pedido)["checklist"]]
+        self.assertEqual(len(textos), 6, textos)
+        self.assertNotIn("anos", " ".join(textos))
+        aprovado = self._aprovar(pedido, (1, 2, 3, 5, 6))
         self.assertIn("aviso=aprovado", aprovado.headers.get("Location", ""), aprovado.text[-800:])
 
-    def test_sem_idade_no_plano_o_checklist_nao_muda(self):
-        self._plano_com_idade(0)
+    def test_parentesco_do_pedido_e_ninguem_sai_pela_idade(self):
+        """O parentesco continua vindo da linha do pedido (o núcleo mostra); a rotina da idade não
+        existe mais — o dependente adulto continua na família."""
         pedido = self._cadastro_assinado()
-        self.assertEqual(len(self.env["gz.recepcao.consulta"]._gz_ficha(pedido)["checklist"]), 6)
-
-    def test_rotina_da_idade_respeita_o_parentesco_do_pedido(self):
-        """O parentesco vem da linha do pedido: cônjuge não sai pela idade; filho sai."""
-        self._plano_com_idade(21)
-        pedido = self._cadastro_assinado()
-        self._aprovar(pedido, (1, 2, 3, 5, 6, 7))
-        linha = pedido.dependente_ids.filtered(lambda l: l.nome.startswith("Davi"))
-        davi = linha.vinculo_id
+        self._aprovar(pedido, (1, 2, 3, 5, 6))
+        davi = pedido.dependente_ids.filtered(lambda l: l.nome.startswith("Davi")).vinculo_id
         self.assertEqual(davi._gz_parentesco(), "filho")
-        linha.sudo().write({"parentesco": "conjuge"})
-        self.env["gz.clinica.paciente.convenio"]._cron_gz_idade_dependentes()
-        self.assertTrue(davi.ativo, "Cônjuge: a idade máxima não alcança")
-        # "Outro": a rotina só avisa (a recepção confirma o parentesco)
-        linha.sudo().write({"parentesco": "outro"})
-        self.env["gz.clinica.paciente.convenio"]._cron_gz_idade_dependentes()
+        self.assertFalse(hasattr(self.env["gz.clinica.paciente.convenio"],
+                                 "_cron_gz_idade_dependentes"))
         self.assertTrue(davi.ativo)
-        self.assertTrue(davi.evento_ids.filtered(lambda e: e.tipo == "aviso_idade"))
-        # filho: sai
-        linha.sudo().write({"parentesco": "filho"})
-        self.env["gz.clinica.paciente.convenio"]._cron_gz_idade_dependentes()
-        self.assertFalse(davi.ativo)

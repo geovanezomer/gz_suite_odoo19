@@ -120,6 +120,7 @@
                                     <span class="gz-forte" t-out="m['titulo']"/>
                                     <span class="gz-meta" t-out="m['ajuda']"/>
                                     <span t-if="not m['mensagem']" class="gz-mini">Sem mensagem ao associado: entregue o protocolo.</span>
+                                    <span class="gz-mini" t-att-data-gz-prazo="m['codigo']">O gestor responde até <t t-out="m['data_resposta']"/>.</span>
                                 </label>
                             </fieldset>
                             <div class="gz-grade">
@@ -128,7 +129,7 @@
                                     <select id="gz-gestor-pessoa" name="pessoa" class="gz-campo">
                                         <option t-foreach="j['pessoas']" t-as="p" t-att-value="p['id']" t-att-selected="'selected' if v.get('pessoa') == p['id'] else None"><t t-out="p['nome']"/><t t-if="p['titular']"> (titular)</t></option>
                                     </select>
-                                    <p class="gz-dica">Separação sem o titular: escolha o dependente que quer sair (o titular não entra nesse assunto).</p>
+                                    <p class="gz-dica">Separação: escolha o dependente que fica com o contrato (o titular não entra nesse assunto). Só para sair, o dependente adulto assina a própria saída: "Sair do convênio (assinado por ele)" na ficha.</p>
                                 </div>
                                 <div class="gz-largo">
                                     <label for="gz-gestor-frase">O que a pessoa pediu (uma frase)</label>
@@ -143,7 +144,8 @@
                                     <input id="gz-gestor-certidao" name="certidao" type="file" accept="image/*,application/pdf" class="gz-campo"/>
                                 </div>
                             </div>
-                            <p class="gz-dica">O gestor responde à pessoa até <t t-out="j['data_resposta']"/>.</p>
+                            <p t-if="j['data_resposta']" class="gz-dica">O gestor responde à pessoa até <t t-out="j['data_resposta']"/>.</p>
+                            <p t-else="" class="gz-dica">O gestor responde à pessoa no prazo do assunto escolhido (a data está em cada um, acima).</p>
                             <div class="gz-dialogo-botoes">
                                 <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Cancelar</a>
                                 <button type="submit" class="gz-btn" data-gz-uma-vez="1">Registrar</button>

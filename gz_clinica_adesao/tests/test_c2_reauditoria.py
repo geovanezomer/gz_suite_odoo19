@@ -46,6 +46,7 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor, contato_de_tes
 from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
 from .test_c1_identidade import _cpf
 from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR, _foto, _Pagina
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 #: navegador de verdade: o robô de pré-visualização (python-requests) recebe a página neutra
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -127,7 +128,8 @@ class _Assinatura(_Pagina):
         return r
 
     def _paciente(self, nome, cpf, telefone=False):
-        return self.env["res.partner"].create({"name": nome, "is_paciente": True, "vat": cpf,
+        return self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                               "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
                                                "phone": telefone})
 
     def _corpos(self, registro):

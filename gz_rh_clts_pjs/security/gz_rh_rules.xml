@@ -131,5 +131,16 @@
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
 
+        <!-- Valores por unidade (04/12/2026). O PJ está cadastrado numa
+             unidade (a FOR) e a linha é de outra (a ICA): quem tem a
+             unidade da LINHA ou a do PROFISSIONAL vê. Só a da linha
+             esconderia do RH da FOR o acordo do próprio cadastro; só a do
+             profissional esconderia da ICA o valor que ela paga. -->
+        <record id="rule_gz_pj_valor_company" model="ir.rule">
+            <field name="name">Valor combinado PJ: unidade da linha ou do profissional</field>
+            <field name="model_id" ref="model_gz_pj_valor"/>
+            <field name="domain_force">['|', ('company_id', 'in', company_ids), ('employee_id.company_id', 'in', company_ids)]</field>
+        </record>
+
     </data>
 </odoo>

@@ -106,28 +106,8 @@ class TestMarcaForjadaNoBotaoEmSudo(_FamiliasFF3c):
                 self._cancelar_pela_tela(v_tit, self.recepcao, {"gz_transferencia": valor})
                 self._assert_familia_saiu(v_tit, dep)
 
-    # ── B. remessa "Desativar carteirinha" (gestor; grava em `sudo`) ───────
-    def test_b_remessa_com_marca_forjada_registra_a_saida(self):
-        remessa = self.env["gz.clinica.convenio.remessa"].create(
-            {"cooperativa_id": self.convenio.id, "competencia": "2026-10"})
-        Linha = self.env["gz.clinica.convenio.remessa.linha"]
-        for contexto in ({},) + FORJADAS:
-            with self.subTest(contexto=contexto):
-                v_tit, dep = self._familia("B")
-                Linha.create({"remessa_id": remessa.id, "nome": dep.paciente_id.name,
-                              "situacao": "cancelado", "carteirinha_id": dep.id}).with_user(
-                    self.gestor).with_context(**contexto).action_gz_desativar_carteirinha()
-                self.assertFalse(dep.ativo)
-                saida = self.Evento.search([("vinculo_id", "=", dep.id), ("tipo", "=", "exclusao")])
-                self.assertEqual(len(saida), 1, "a saída do dependente fica no histórico")
-                self.assertIn("Cancelado pela cooperativa", saida.motivo)
-                Linha.create({"remessa_id": remessa.id, "nome": v_tit.paciente_id.name,
-                              "situacao": "cancelado", "carteirinha_id": v_tit.id}).with_user(
-                    self.gestor).with_context(**contexto).action_gz_desativar_carteirinha()
-                eventos = self._eventos(v_tit)
-                self.assertFalse(v_tit.ativo)
-                self.assertEqual(eventos.count("cancelamento"), 1, eventos)
-                self.assertEqual(eventos.count("multa"), 1, eventos)
+    # ── B. remessa "Desativar carteirinha": saiu na obra 0512 (Q51 — a conferência da remessa
+    # não desativa ninguém; `test_o1c_remessa.py`, seção 2) ─────────────────────────────────
 
     # ── C. solicitação "convênio" do portal (recepção; grava em `sudo`) ────
     def test_c_solicitacao_do_portal_com_marca_forjada_nao_religa(self):

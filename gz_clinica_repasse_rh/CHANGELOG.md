@@ -4,6 +4,19 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.1.2.0 — 2026-12-04 (a especialidade nos valores por unidade do RH)
+
+MINOR. Sem migração (coluna nova, vazia; a tabela do RH nasce vazia).
+
+- `gz.pj.valor` (do `gz_rh_clts_pjs` 19.0.36.13.0) ganha `especialidade_id`
+  (`gz.clinica.especialidade`): sugerida do cadastro do profissional na clínica, editável,
+  obrigatória na linha "Atendimento da especialidade" e vazia nas outras. O RH não depende do
+  `gz_clinica`; sem esta ponte a linha usa a descrição. `valor_vigente(..., especialidade=)`
+  filtra por ela.
+- Telas: a coluna "Especialidade" na lista, no formulário e na aba "Valores por unidade" do
+  cadastro.
+- Testes: `tests/test_pj_valor_especialidade.py` (tag `gz_rh_valores`).
+
 ## 19.0.1.1.0 — 2026-10-20 (pacote 2010a: a marca da produção é a sentinela do servidor)
 
 MINOR. Sem migração (nada gravado muda). Achado H2-B3 da auditoria de segurança 2010a

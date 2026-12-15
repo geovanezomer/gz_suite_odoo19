@@ -8,6 +8,47 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.5.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.5.50.1 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a)
+
+PATCH. Sem migração.
+
+- RA-6: encerrar o pedido já aprovado recusa apontando "Tirar do contrato" na ficha (o titular assina o termo), e não mais "desligue o vínculo" (`TEXTO_PEDIDO_JA_APROVADO`).
+- RA-8: "Q58" da correção 1 (uma tarefa por responsável) virou REV-Q58 nos comentários.
+- Testes: `tests/test_0512_correcao2.py` (etiqueta `gz_0512_corr2`).
+
+## 19.0.5.50.0 — 2026-12-05 (obra 0512, correção 1: canais com a mesma regra)
+
+MINOR. Sem migração.
+
+- Q59 (D4): o "Aprovar" exige o termo assinado (e cada dependente num termo assinado) em TODO canal — a regra saiu do balcão e mora na aprovação (`_gz_exigir_termo_assinado`, chamada por `action_aprovar`).
+- Q58: `_gz_portal_link_adesao` — o endereço da adesão pelo site do convênio, para a solicitação de convênio feita no portal.
+- Testes: `tests/test_0512_correcao1.py` (etiqueta `gz_0512_corr1`).
+- Testes: o pedido levado à aprovação tem o termo ASSINADO (`tests/termo_assinado.py`, `simular_termo_assinado`, no lugar de "tirar o termo do pedido"; `_Cenario._pedido` com o termo assinado por padrão).
+
+## 19.0.5.49.0 — 2026-12-05 (obra 0512, correção 1 da revisão independente)
+
+MINOR. Sem migração.
+
+- Q55: o momento `saida_pelo_proprio` (fila única de mensagens, à PESSOA): o titular avisado por WhatsApp quando o dependente adulto assina a própria saída ("Sair do convênio" e "Virar titular"), só com o primeiro nome de quem saiu. Disparado pelo aviso do núcleo (`_gz_avisar_titular_da_saida`), isolado (`_gz_contribuir`).
+- REV-Q58 (recomendação da revisão, não a ARQ-Q58 do dono): a tarefa do termo de um pedido do autoatendimento vai a CADA responsável da unidade do pedido (`_gz_responsaveis_atividade`), não só ao primeiro.
+- `test_mensagens`: 21 momentos de processo (+ `saida_pelo_proprio`).
+
+## 19.0.5.48.1 — 2026-12-05 (obra 0512, família e contrato; integração)
+
+PATCH (texto de documentação e testes; nenhum efeito no sistema). Sem migração.
+
+- `lembretes_recepcao.py`: o comentário não cita mais a rotina da idade máxima (saiu do `gz_clinica`, Q48).
+- Testes: os dados que põem alguém como titular ganham data de nascimento adulta, relativa a hoje (Q47: só adulto vira titular); `test_0811_rfam` confere que o campo da idade máxima não existe mais.
+
+## 19.0.5.48.0 — 2026-12-05 (obra 0512, família e contrato; pacote 0512a)
+
+MINOR. Sem migração.
+
+- Q50: novo motivo "Saída por engano" no registro para o gestor (`GES/`), com ajuda e exemplo. A frase é obrigatória (diz quem saiu). O prazo de resposta é de 1 dia útil só neste motivo; os outros seguem 2. A tarefa, a mensagem do protocolo ao associado, o cartão e o resumo diário "sem resposta no prazo" leem o mesmo prazo gravado no registro.
+- `_gz_responder_ate(empresa, motivo=None)` e `_gz_motivos(empresa=None)`: o prazo por motivo (`dias_uteis` e, com a unidade, `data_resposta`). Sem os argumentos novos, tudo como antes.
+- Avaliação de 05/12 (a): no registro de falecimento do titular ou de separação, o botão "Concluir transferência" abre o assistente de transferência do núcleo com o vínculo do titular e o motivo preenchidos (falecimento → óbito; separação → separação, com o dependente do registro como novo titular). Só para gestor e administrador, e só com a família ativa e um dependente ativo para assumir.
+- O texto de ajuda do motivo "Separação sem o titular" deixa de dizer que só o titular assina a saída (Q49: o dependente adulto assina a própria saída na recepção).
+
 ## 19.0.5.47.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

@@ -35,17 +35,37 @@ _ACESSOS = [
     ("gz.rh.aso",            True, False, False, False),
     ("gz.rh.ferias",         True, False, False, False),
     ("gz.rh.vacina",         True, False, False, False),
+    # Valores por unidade (04/12/2026): a carga inicial e os reajustes
+    # podem vir pelo assistente, com prévia. Sem exclusão.
+    ("gz.pj.valor",          True, True,  True,  False),
 ]
 
 
 def post_init_hook(env):
+    gz_semear_acessos_mcp(env)
+    # Carga inicial de contas por finalidade.
+    if "gz.rh.conta.config" in env:
+        env["gz.rh.conta.config"]._gz_semear_contas()
+
+    gz_semear_reguas_rh(env)
+
+
+def gz_semear_acessos_mcp(env, nomes=None):
+    """Cria a regra do MCP de cada modelo do RH que ainda não tem uma.
+
+    `nomes` restringe a alguns modelos — a migração de uma versão nova
+    semeia só o modelo que a versão trouxe. O que já existe manda: a regra
+    editada pelo administrador nunca é sobrescrita.
+    """
     if "ai.tool.access" not in env:
         _logger.info("GZ RH: gz_mcp ausente, allow-list não semeado.")
-        return
+        return []
     Acesso = env["ai.tool.access"].sudo()
     Modelo = env["ir.model"].sudo()
     criados, mantidos = [], []
     for nome, ler, criar, editar, excluir in _ACESSOS:
+        if nomes is not None and nome not in nomes:
+            continue
         modelo = Modelo.search([("model", "=", nome)], limit=1)
         if not modelo:
             _logger.warning("GZ RH: modelo %s não encontrado no ir_model.", nome)
@@ -60,14 +80,9 @@ def post_init_hook(env):
             "allow_update": editar, "allow_delete": excluir,
         })
         criados.append(nome)
-    # Carga inicial de contas por finalidade.
-    if "gz.rh.conta.config" in env:
-        env["gz.rh.conta.config"]._gz_semear_contas()
-
-    gz_semear_reguas_rh(env)
-
     _logger.info("GZ RH: allow-list MCP — %s criado(s), %s mantido(s).",
                  len(criados), len(mantidos))
+    return criados
 
 
 # Réguas prontas do RH. O motor (gz_automation) cuida de criar uma

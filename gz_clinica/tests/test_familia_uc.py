@@ -37,10 +37,10 @@ class TestFamiliaUC(TransactionCase):
             "valor_mensalidade": 36.0, "valor_dependente": 36.0,
         })
         cls.titular = cls.env["res.partner"].create({
-            "name": "Titular UC (teste)", "is_paciente": True,
+            "name": "Titular UC (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
         })
         cls.dependente = cls.env["res.partner"].create({
-            "name": "Dependente UC (teste)", "is_paciente": True,
+            "name": "Dependente UC (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
         })
 
     def _titular(self):
@@ -109,7 +109,7 @@ class TestFamiliaUC(TransactionCase):
         """
         self._titular()
         self.env["res.partner"].create({
-            "name": "Filho sem vínculo (teste)", "is_paciente": True,
+            "name": "Filho sem vínculo (teste)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "parent_id": self.titular.id,
         })
         familia = self.Vinculo.gz_mensalidade_da_familia(self.titular)
@@ -181,7 +181,7 @@ class TestFamiliaUC(TransactionCase):
     def test_sem_convenio_devolve_vazio_sem_quebrar(self):
         """Paciente novo abre o portal antes de qualquer vínculo."""
         avulso = self.env["res.partner"].create(
-            {"name": "Avulso UC (teste)", "is_paciente": True})
+            {"name": "Avulso UC (teste)", "is_paciente": True, "data_nascimento": "1985-01-01"})
         familia = self.Vinculo.gz_mensalidade_da_familia(avulso)
         self.assertEqual(familia["total"], 0.0)
         self.assertEqual(familia["pessoas"], [])

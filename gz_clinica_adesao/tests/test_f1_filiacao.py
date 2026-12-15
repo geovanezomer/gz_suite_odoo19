@@ -34,6 +34,7 @@ from ..models.adesao import so_digitos
 from .test_adesao import CPF_TITULAR
 from .test_conferencia import _Cenario, _cpf
 from .test_jornada import NAVEGADOR, _Jornada, _pessoa
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 MAE, PAI = "Rosália Aparecida Vieira", "Joaquim Baltazar Vieira"
 ENVIAR_TERMO = ("odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo."
@@ -263,13 +264,15 @@ class TestF1Conferencia(GzClinicaTestCase, _Cenario):
         hoje = fields.Date.context_today(self.env["res.partner"])
         Vinculo = self.env["gz.clinica.paciente.convenio"]
         outro = self.env["res.partner"].create({
-            "name": "Otávio Outra Família", "is_paciente": True, "vat": _cpf("712348902"),
+            "name": "Otávio Outra Família", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712348902"),
             "phone": "+55 48 99908-0902"})
         Vinculo.create({"paciente_id": outro.id, "convenio_id": self.coop_a.id,
                         "numero_identificacao": "UC-FF1-OUTRA",
                         "data_adesao": hoje - relativedelta(months=3)})
         davi = self.env["res.partner"].create({
-            "name": "Davi Filiação Lima", "is_paciente": True, "vat": _cpf("712348901"),
+            "name": "Davi Filiação Lima", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("712348901"),
             "gz_nome_pai": "Pai Do Cadastro Lima"})
         Vinculo.create({"paciente_id": davi.id, "convenio_id": self.coop_a.id,
                         "tipo_titularidade": "dependente", "titular_id": outro.id,

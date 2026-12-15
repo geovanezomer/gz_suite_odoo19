@@ -2,6 +2,7 @@
 from odoo.exceptions import ValidationError
 from odoo import _, api, fields, models
 
+from .familia_trava import registrar_saida_por_fora
 from .gz_marcas import gz_marca
 
 
@@ -139,6 +140,13 @@ class PacienteConvenio(models.Model):
         if vals.get("ativo") is False:
             titulares_saindo = self.filtered(
                 lambda v: v.ativo and v.tipo_titularidade == "titular")
+        # Q63 (obra 0512, correção 2; D2 da obra ARQ, fase 1 "registrar"): a saída de DEPENDENTE
+        # sem a marca do servidor de um caminho de saída (termo, saída pelo próprio, mudar de
+        # titular, transferência, cancelamento) fica registrada — RPC, MCP, ação de servidor. Ainda
+        # não recusa (`familia_trava.py`). Aqui, na classe mais interna: vê o `vals` final.
+        if "ativo" in vals and not vals["ativo"]:
+            registrar_saida_por_fora(self.env, self.filtered(
+                lambda v: v.ativo and v.tipo_titularidade == "dependente"))
         resultado = super().write(vals)
         if titulares_saindo:
             titulares_saindo._gz_desativar_dependentes()

@@ -38,7 +38,11 @@ class GzClinicaVinculoConfirmarWizard(models.TransientModel):
         self.ensure_one()
         vinculo = self.vinculo_id
         if self.acao == "saida":
-            vinculo.gz_tirar_dependente(self.motivo)
+            # Q57: abre o termo de exclusão gerado (imprimir / enviar ao titular)
+            termo = vinculo.gz_tirar_dependente(self.motivo)
+            if termo:
+                return {"type": "ir.actions.act_window", "res_model": termo._name,
+                        "res_id": termo.id, "view_mode": "form", "target": "current"}
         elif self.acao == "volta":
             vinculo.gz_incluir_de_novo()
         elif self.acao == "obito":

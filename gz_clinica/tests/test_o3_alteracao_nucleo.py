@@ -212,7 +212,9 @@ class TestO3AlteracaoNucleo(GzClinicaTestCase):
         self.assertTrue(self.filho.gz_permanencia_ate, "cenário: o plano tem permanência")
         self.assertTrue(self.filho._gz_bloqueio_exclusao())
         previa = self.titular._gz_previa_alteracao({"excluir": {self.filho.id: "outro"}})
-        self.assertIn("não sai pela Gestão de Contratos", previa["erro"])
+        # Q60 (correção 1 da obra 0512): o texto único da saída barrada
+        self.assertEqual(previa["erro"], self.filho._gz_recusa_saida())
+        self.assertIn("não sai agora", previa["erro"])
         self.assertIn("Procure o gestor da unidade", previa["erro"])
 
     def test_dependente_de_outra_familia_e_recusado(self):

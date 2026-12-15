@@ -49,7 +49,7 @@ class TestDadosDoPaciente(GzClinicaTestCase):
             "gz_portal_permite_foto": True,
         })
         cls.paciente = cls.env["res.partner"].create({
-            "name": "Paciente Autonomia", "is_paciente": True,
+            "name": "Paciente Autonomia", "is_paciente": True, "data_nascimento": "1985-01-01",
             "phone": "48999990000",
             "company_id": cls.env.company.id})
 
@@ -117,10 +117,10 @@ class TestDependentes(GzClinicaTestCase):
         cls.env.company.write({"gz_referral_ativo": True,
                                "gz_referral_validade_meses": 12})
         cls.titular = cls.env["res.partner"].create({
-            "name": "Titular", "is_paciente": True, "vat": "529.982.247-25",
+            "name": "Titular", "is_paciente": True, "data_nascimento": "1985-01-01", "vat": "529.982.247-25",
             "company_id": cls.env.company.id})
         cls.dependente = cls.env["res.partner"].create({
-            "name": "Dependente", "is_paciente": True, "vat": _cpf(318220447),
+            "name": "Dependente", "is_paciente": True, "data_nascimento": "1985-01-01", "vat": _cpf(318220447),
             "company_id": cls.env.company.id})
         convenio = cls.env["res.partner"].create({
             "name": "Cooperativa (autonomia)", "is_company": True,
@@ -171,7 +171,7 @@ class TestDependentes(GzClinicaTestCase):
 
     def test_nao_pede_saida_de_dependente_alheio(self):
         estranho = self.env["res.partner"].create({
-            "name": "Alheio", "is_paciente": True})
+            "name": "Alheio", "is_paciente": True, "data_nascimento": "1985-01-01"})
         with self.assertRaises(UserError) as ctx:
             self.titular.gz_portal_pedir_exclusao(estranho)
         self.assertNotIn("Alheio", str(ctx.exception), "nenhum dado de quem não é da família")
@@ -197,7 +197,7 @@ class TestJanelasDeTempo(GzClinicaTestCase):
         })
         cls.Consulta = cls.env["gz.clinica.consulta"]
         cls.paciente = cls.env["res.partner"].create({
-            "name": "Paciente Janela", "is_paciente": True,
+            "name": "Paciente Janela", "is_paciente": True, "data_nascimento": "1985-01-01",
             "company_id": cls.env.company.id})
         # A remarcação pelo portal só aceita horário da GRADE (A1): o
         # profissional atende o dia todo, todos os dias.
@@ -337,7 +337,7 @@ class TestSolicitacaoConvenio(GzClinicaTestCase):
         super().setUpClass()
         cls.Sol = cls.env["gz.clinica.solicitacao.cadastro"]
         cls.paciente = cls.env["res.partner"].create({
-            "name": "Paciente Convênio", "is_paciente": True,
+            "name": "Paciente Convênio", "is_paciente": True, "data_nascimento": "1985-01-01",
             "company_id": cls.env.company.id})
         cls.convenio = cls.env["res.partner"].create({
             "name": "Cooperativa", "is_company": True,
@@ -361,21 +361,26 @@ class TestSolicitacaoConvenio(GzClinicaTestCase):
             self.paciente.convenio_ids,
             "O convênio só entra no cadastro depois de aprovado.")
 
-    def test_aprovar_cria_o_vinculo(self):
+    def test_aprovar_nao_cria_o_vinculo(self):
+        """Q58 (correção 1 da obra 0512; antes: "aprovar cria o vínculo"): o portal não ativa
+        ninguém — o paciente recebe o caminho da adesão (termo assinado e aprovação)."""
         solicitacao = self._solicitar()
         solicitacao.action_aprovar()
         self.paciente.invalidate_recordset()
-        self.assertTrue(self.paciente.convenio_ids)
-        self.assertEqual(
-            self.paciente.convenio_ids[0].numero_identificacao,
-            "UC-12345")
+        self.assertFalse(self.paciente.convenio_ids)
+        self.assertEqual(solicitacao.estado, "aprovada")
+        self.assertTrue(solicitacao.message_ids.filtered(
+            lambda m: self.paciente in m.partner_ids and "adesão" in (m.body or "")))
 
     def test_aprovar_nao_muda_vinculo_existente(self):
         """Trocar a UC não pode criar um segundo vínculo com o mesmo
         convênio — e, desde a onda 1 (P1, ODO-2), também não muda o que
         já existe: a troca da UC é do "Editar contrato" (a família
         inteira, com o termo aditivo). A aprovação avisa o caminho."""
-        self._solicitar("UC-1").action_aprovar()
+        # Q58: o vínculo existe por outro caminho (o portal não o cria)
+        self.env["gz.clinica.paciente.convenio"].create({
+            "paciente_id": self.paciente.id, "convenio_id": self.convenio.id,
+            "numero_identificacao": "UC-1"})
         segunda = self._solicitar("UC-2")
         with self.assertRaises(UserError) as ctx:
             segunda.action_aprovar()
@@ -421,13 +426,13 @@ class TestPortalPortaUnica(GzClinicaTestCase):
                                "gz_validar_agenda_profissional": False})
         Partner = cls.env["res.partner"]
         cls.titular = Partner.create({
-            "name": "Titular Porta Única (A1)", "is_paciente": True,
+            "name": "Titular Porta Única (A1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(735000001)})
         cls.dependente = Partner.create({
-            "name": "Dependente Porta Única (A1)", "is_paciente": True,
+            "name": "Dependente Porta Única (A1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(735000002)})
         cls.estranho = Partner.create({
-            "name": "Estranho Porta Única (A1)", "is_paciente": True,
+            "name": "Estranho Porta Única (A1)", "is_paciente": True, "data_nascimento": "1985-01-01",
             "vat": _cpf(735000003)})
         convenio = Partner.create({
             "name": "Coop Porta Única (A1)", "is_company": True,

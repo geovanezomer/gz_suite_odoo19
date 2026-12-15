@@ -154,6 +154,8 @@ AVISOS = {
                        "cooperativa e responde \"Já enviou?\" no lembrete.",
     "saida_descartado": "Termo descartado. Nada mudou no contrato.",
     "saida_cooperativa": "Anotado: a cooperativa foi avisada.",
+    # correção 1 da obra 0512 (REV-1)
+    "divergencia_resolvida": "Anotado: a divergência da cooperativa foi resolvida.",
     # REL (item 2, PRD §5-I): a resposta à pergunta "Já enviou?" (V4: a pergunta única)
     "envio_confirmado": "Registrado: o relatório foi marcado como enviado.",
     "envio_sem_arquivo": "Esta pergunta já foi respondida ou não é mais sua. Nada foi marcado.",

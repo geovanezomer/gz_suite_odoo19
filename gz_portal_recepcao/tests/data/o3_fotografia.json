@@ -117,7 +117,7 @@
   "uc": {}
  },
  "exclusao_com_bloqueio": {
-  "erro": "Lia não sai pela Gestão de Contratos: a permanência mínima dele vai até <data>. Procure o gestor da unidade.",
+  "erro": "Lia não sai agora: a permanência mínima dele vai até <data>. Procure o gestor da unidade.",
   "novos": [],
   "quarentena": 0,
   "resumo": [],
@@ -652,7 +652,7 @@
   "uc": {}
  },
  "quarentena_c13": {
-  "erro": "Rui Saiu Pereira saiu desta família em <data> e só pode voltar a partir de <data>.\n\nA regra do plano impede (a quarentena evita o revezamento de pessoas no mesmo benefício). Só o administrador pode abrir exceção (com motivo); se a saída foi engano, o gestor pode desfazê-la (\"Exceções\" no contrato).",
+  "erro": "Se a saída de Rui Saiu Pereira em <data> foi engano, o caminho é \"Desfazer a saída\" (o gestor, em \"Exceções\"): Rui Saiu Pereira volta como se não tivesse saído — sem taxa, sem gastar troca e sem recomeçar o prazo de uso do desconto. \"Incluir de novo\" é uma entrada nova.\n\nRui Saiu Pereira saiu desta família em <data> e só pode voltar a partir de <data>.\n\nA regra do plano impede (a quarentena evita o revezamento de pessoas no mesmo benefício). Só o administrador pode abrir exceção (com motivo); se a saída foi engano, o gestor pode desfazê-la (\"Exceções\" no contrato).",
   "novos": [],
   "quarentena": 0,
   "resumo": [],
@@ -661,6 +661,9 @@
   "uc": {}
  },
  "quarentena_zero_nao_espera": {
+  "desfazer_saida": [
+   "Se a saída de Rui Saiu Pereira em <data> foi engano, o caminho é \"Desfazer a saída\" (o gestor, em \"Exceções\"): Rui Saiu Pereira volta como se não tivesse saído — sem taxa, sem gastar troca e sem recomeçar o prazo de uso do desconto. \"Incluir de novo\" é uma entrada nova."
+  ],
   "erro": "",
   "mensalidade_antes": "R$ 72,00",
   "mensalidade_depois": "R$ 90,00",

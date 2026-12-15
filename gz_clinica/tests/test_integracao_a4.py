@@ -46,7 +46,7 @@ class TestPortalMeusDados(HttpCase):
         cls.set_registry_readonly_mode(False)
         env = cls.env
         cls.portal = new_test_user(env, login="inta4_portal_dados", groups="base.group_portal")
-        cls.portal.partner_id.write({"is_paciente": True, "name": "Associado Portal INTA4"})
+        cls.portal.partner_id.write({"is_paciente": True, "data_nascimento": "1985-01-01", "name": "Associado Portal INTA4"})
         convenio = env["res.partner"].create({
             "name": "Cooperativa INTA4", "is_company": True, "is_convenio": True})
         env["gz.clinica.paciente.convenio"].with_context(gz_termos_desligados=marca_do_servidor()).create({
@@ -84,7 +84,7 @@ class TestRpcContratoClinica(_Rpc):
                                      groups="base.group_user,gz_clinica.group_recepcao")
         convenio = env["res.partner"].create({
             "name": "Cooperativa RPC INTA4", "is_company": True, "is_convenio": True})
-        titular = env["res.partner"].create({"name": "Titular RPC INTA4", "is_paciente": True})
+        titular = env["res.partner"].create({"name": "Titular RPC INTA4", "is_paciente": True, "data_nascimento": "1985-01-01"})
         cls.vinculo = env["gz.clinica.paciente.convenio"].with_context(
             gz_termos_desligados=marca_do_servidor()).create({
                 "paciente_id": titular.id, "convenio_id": convenio.id,

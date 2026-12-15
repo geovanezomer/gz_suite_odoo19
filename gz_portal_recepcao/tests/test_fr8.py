@@ -19,6 +19,7 @@ from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
 from .comum import AREA, ATO, CSRF, FORM_CANCELAMENTO_LIGAR, CenarioRecepcao, arvore, campos
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 #: os carimbos do "parado" (os de `_gz_parado_movimentacao` + o devolvido da área)
 CARIMBOS_ESPERANDO = ("identificada_em", "primeiro_envio_em", "enviada_em", "alterada_em",
@@ -75,6 +76,7 @@ class _FR8(CenarioRecepcao):
     def _inclusao(self, coop, nome="Lucia Auditoria Costa", cpf="623456781", uc="7711002-2"):
         Vinculo = self.env["gz.clinica.paciente.convenio"]
         titular = self.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO,
                                                   "vat": _cpf(cpf)})
         vinculo = Vinculo.create({"paciente_id": titular.id, "convenio_id": coop.id,
                                   "numero_identificacao": uc,

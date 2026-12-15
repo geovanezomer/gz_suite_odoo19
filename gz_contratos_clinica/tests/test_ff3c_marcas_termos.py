@@ -6,7 +6,7 @@ Pendências A–C da FF3b (`notas_f3b.md`, sonda `ff3b/sonda/`): a FF3 fez as ma
 contexto de quem apertou. Com qualquer uma das marcas (`import_file`, `gz_termos_desligados`,
 `gz_transferencia`, `install_mode`, `gz_termo_cascata`, `gz_origem="remessa"`) no contexto:
 * A. "Cancelar contrato" (recepção) → sem termo de cancelamento;
-* B. a remessa "Desativar carteirinha" do titular (gestor) → idem;
+* B. a remessa "Desativar carteirinha" do titular (gestor) → idem (o botão saiu na obra 0512, Q51);
 * C. a aprovação da solicitação "convênio" do portal (recepção) → sem termo de inclusão.
 Agora as marcas da suíte valem só com a sentinela do servidor (`gz_clinica/models/gz_marcas.py`;
 a da remessa passou a ser `gz_remessa`); `install_mode` só para o usuário do sistema (a carga de
@@ -25,6 +25,7 @@ from odoo.addons.gz_clinica.tests.comum import docs_da_transferencia
 
 from .test_ff3_marcas_termos import MAE, PAI, _CenarioTermosFF3
 from .test_termos import _ligar_termos
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 #: as marcas que calavam o termo, forjadas pelo cliente junto com o botão
 FORJADAS_TERMOS = ({"import_file": True}, {"gz_termos_desligados": True},
@@ -91,27 +92,23 @@ class TestFF3cMarcasDosTermos(_TermosFF3c):
                 self._cancelar_pela_tela(v_tit, self.admin, contexto)
                 self._assert_cancelamento_com_termo(v_tit, dep)
 
-    # ── B. remessa "Desativar carteirinha" (gestor; grava em `sudo`) ──────
-    def test_b_remessa_com_marca_forjada(self):
+    # ── B. remessa: obra 0512 (Q51) — a conferência só aponta, não desativa ninguém ──
+    def test_b_remessa_nao_desativa_mais(self):
+        """O caminho B (o botão "Desativar carteirinha" da remessa, em `sudo`) deixou de existir
+        (Q51): a linha "cancelado" da cooperativa só aponta a divergência; titular e dependente
+        continuam ativos e nenhum termo nasce."""
         remessa = self.env["gz.clinica.convenio.remessa"].create(
             {"cooperativa_id": self.convenio.id, "competencia": "2026-10"})
         Linha = self.env["gz.clinica.convenio.remessa.linha"]
-        for contexto in ({},) + FORJADAS_TERMOS + OUTRAS:
-            with self.subTest(contexto=contexto):
-                v_tit, dep = self._familia()
-                Linha.create({"remessa_id": remessa.id, "nome": "Dependente",
-                              "situacao": "cancelado", "carteirinha_id": dep.id}).with_user(
-                    self.gestor).with_context(**contexto).action_gz_desativar_carteirinha()
-                self.assertFalse(dep.ativo)
-                self.assertFalse(self._termos_do_dependente(dep, "exclusao"),
-                                 "a remessa não gera termo de exclusão (a marca do servidor)")
-                self.assertIn("exclusao", self._eventos(dep))
-                Linha.create({"remessa_id": remessa.id, "nome": "Titular",
-                              "situacao": "cancelado", "carteirinha_id": v_tit.id}).with_user(
-                    self.gestor).with_context(**contexto).action_gz_desativar_carteirinha()
-                self.assertFalse(v_tit.ativo)
-                self.assertEqual(len(self._termos_do_titular(v_tit, "cancelamento")), 1,
-                                 "o titular sai pelo cancelamento do contrato, com o termo")
+        self.assertFalse(hasattr(Linha, "action_gz_desativar_carteirinha"))
+        self.assertFalse(hasattr(Linha, "action_gz_confirmar_desativacao"))
+        v_tit, dep = self._familia()
+        for vinculo in (dep, v_tit):
+            Linha.create({"remessa_id": remessa.id, "nome": "Pessoa", "situacao": "cancelado",
+                          "carteirinha_id": vinculo.id})
+        self.assertTrue(dep.ativo and v_tit.ativo)
+        self.assertFalse(self._termos_do_dependente(dep, "exclusao"))
+        self.assertFalse(self._termos_do_titular(v_tit, "cancelamento"))
 
     # ── C. solicitação "convênio" do portal (recepção; grava em `sudo`) ───
     def test_c_solicitacao_convenio_com_marca_forjada_nao_religa_sem_termo(self):
@@ -154,20 +151,22 @@ class TestFF3cMarcasDosTermos(_TermosFF3c):
                 self.assertFalse(self._termos_do_dependente(filho, "exclusao"))
                 self.assertFalse(self._termos_do_dependente(v_tit, "exclusao"))
 
-    def test_guarda_importacao_do_administrador_sem_termo(self):
-        """A importação do administrador (`load` com `import_file`, como o `base_import` chama, com
-        o usuário que importa) não manda termo — FF3b. A da recepção manda."""
+    def test_guarda_importacao_de_familia_recusada(self):
+        """Correção 2 da obra 0512 (Q63, D3): a importação de família (`load` com `import_file`,
+        como o `base_import` chama) é recusada para todos — o administrador também. Antes (FF3b),
+        a do administrador passava sem termo; agora nada nasce, nem vínculo nem termo."""
         campos = ["paciente_id/.id", "convenio_id/.id", "numero_identificacao"]
-        for usuario, sem_termo in ((self.admin, True), (self.recepcao, False)):
+        for usuario in (self.admin, self.recepcao):
             with self.subTest(usuario=usuario.login):
                 type(self).n += 1
                 pessoa = self._gz_paciente("Importado FF3c %02d" % self.n,
                                            email="i%02d@termos-ff3c.test" % self.n)
                 resultado = self.Vinculo.with_user(usuario).with_context(import_file=True).load(
                     campos, [[str(pessoa.id), str(self.convenio.id), "UC-IFF3C-%02d" % self.n]])
-                self.assertFalse(resultado["messages"], resultado["messages"])
-                v_tit = self.Vinculo.browse(resultado["ids"])
-                self.assertEqual(not self._termos_do_titular(v_tit, "adesao"), sem_termo)
+                self.assertFalse(resultado["ids"])
+                self.assertIn("não se importam por planilha",
+                              resultado["messages"][0]["message"])
+                self.assertFalse(self.Vinculo.search([("paciente_id", "=", pessoa.id)]))
 
     def test_guarda_carga_de_modulo_sem_termo(self):
         """A carga dos dados de um módulo (`install_mode`, posto pelo `convert.py`, com o usuário
@@ -211,13 +210,15 @@ class TestFF3cPelaRotaDoCliente(HttpCase):
         cls.recepcao = new_test_user(env, login="ff3c_recepcao_rota",
                                      groups="base.group_user,gz_clinica.group_recepcao")
         titular = env["res.partner"].create({"name": "Titular Rota FF3c", "is_paciente": True,
+                                             "data_nascimento": NASCIMENTO_ADULTO,
                                              "email": "titular@rota-ff3c.test"})
         Vinculo = env["gz.clinica.paciente.convenio"]
         cls.v_tit = Vinculo.create({"paciente_id": titular.id, "convenio_id": convenio.id,
                                     "numero_identificacao": "UC-RFF3C"})
         cls.dep = Vinculo.create({
             "paciente_id": env["res.partner"].create({
-                "name": "Dependente Rota FF3c", "is_paciente": True, "gz_nome_mae": MAE,
+                "name": "Dependente Rota FF3c", "is_paciente": True,
+                "data_nascimento": NASCIMENTO_ADULTO, "gz_nome_mae": MAE,
                 "gz_nome_pai": PAI}).id,
             "convenio_id": convenio.id, "tipo_titularidade": "dependente",
             "titular_id": titular.id, "numero_identificacao": "UC-RFF3C"})

@@ -39,6 +39,8 @@ from ..models import pagina_parados as modulo_parados
 from ..models.mensagens import MOMENTOS
 from .test_adesao import CPF_TITULAR, ENVIO
 from .test_cadastro_titular import CPF_NOVO, _foto, _Pagina
+from .termo_assinado import simular_termo_assinado
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 MIGRACAO = (pathlib.Path(__file__).parents[1] / "migrations" / "19.0.5.10.0"
             / "post-40-c1-mensagens.py")
@@ -93,7 +95,8 @@ class TestIntegracaoC1(_Pagina, HttpCase):
         """O pré-cadastro que usa o cadastro de Joana (provado pelo celular dela, ou de antes desta
         versão) com o nome "Carlos" digitado — o cenário de FC1 `test_a1_nome_que_nao_confere`."""
         joana = self.env["res.partner"].create({
-            "name": "Joana Prado Lima", "is_paciente": True, "vat": CPF_NOVO,
+            "name": "Joana Prado Lima", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": CPF_NOVO,
             "phone": "+55 48 97777-0000"})
         vinculo = self.Vinculo.with_context(gz_transferencia=marca_do_servidor()).create({
             "paciente_id": joana.id, "convenio_id": self.coop.id, "tipo_titularidade": "titular",
@@ -109,6 +112,7 @@ class TestIntegracaoC1(_Pagina, HttpCase):
             "celular": "48991234567", "t_cep": "88830000", "t_endereco": "Rua das Flores",
             "t_numero": "120", "t_cidade": "Morro da Fumaça", "t_uf": "SC",
             "foto_conta": foto, "foto_documento": foto, "foto_selfie": foto})
+        simular_termo_assinado(pedido)   # Q59: aprova com o termo assinado
         return pedido, joana, vinculo
 
     def _formulario(self, usuario):

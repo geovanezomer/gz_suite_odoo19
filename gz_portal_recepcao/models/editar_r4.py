@@ -82,10 +82,7 @@ class GzContratoEditarR4(models.Model):
             if dep not in familia:
                 raise UserError(_("%s não é mais dependente desta família.")
                                 % dep.paciente_id.name)
-            bloqueio = Editar._gz_bloqueio_exclusao(dep)
-            if bloqueio:
-                raise UserError(_("%(n)s não sai por este termo: %(m)s. Procure o gestor.")
-                                % {"n": dep.paciente_id.name, "m": bloqueio})
+            dep.sudo()._gz_exigir_saida_livre()     # Q60: a recusa única do núcleo
 
     def _gz_validar_efeito_exclusao(self):
         if self.gz_rc_exclusao_motivo:

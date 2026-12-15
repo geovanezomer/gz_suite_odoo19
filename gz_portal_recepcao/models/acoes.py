@@ -161,7 +161,7 @@ class GzRecepcaoAcao(models.AbstractModel):
     @api.model
     def _gz_conferir_checklist(self, pedido, respostas):
         cadastro = pedido.tipo == "cadastro"
-        # CLI-8: os fixos e, no fim, o aviso da idade de cada dependente (a mesma lista da ficha)
+        # os itens da ficha (a mesma lista da conferência)
         itens = self.env["gz.recepcao.consulta"]._gz_itens_checklist(pedido)
         # V4 (dono, 09/11 após 20:15; como antes da obra, c0735d9): a UC se confere REDIGITANDO
         # os 4 últimos números lidos na conta de luz; os outros itens, Confere/Não
@@ -259,7 +259,6 @@ class GzRecepcaoAcao(models.AbstractModel):
             if not isinstance(versao, str) or versao != self._gz_versao(pedido):
                 raise UserError(TEXTO_MUDOU)
             self._gz_conferir_checklist(pedido, respostas)
-            avisos_idade = Consulta._gz_avisos_idade(pedido)
             self._gz_conferir_uc_ao_aprovar(pedido)
             # FR15: o assinado sem foto agora está no "Para conferir" — a foto que a equipe PEDIU
             # de novo (e ainda não chegou) também barra a aprovação, com o que fazer
@@ -277,24 +276,9 @@ class GzRecepcaoAcao(models.AbstractModel):
                     "O associado pediu para não seguir (%(n)s, registrado por %(u)s). Não aprove: "
                     "o gestor encerra o pedido. Se ele mudou de ideia, registre em \"Manteve o "
                     "contrato\" antes.", n=desistencia.name, u=desistencia.usuario_nome or ""))
-            # 2611a (ENG-06): pela área, quem entra na família entra com um termo ASSINADO (o
-            # backend ainda aceita a clínica com o termo automático desligado; a recepção, não)
-            assinados = pedido._gz_termos().filtered(lambda c: c.estado == "assinado")
-            if not assinados:
-                raise UserError(self.env._(
-                    "Este pedido não tem termo assinado. Use \"Reenviar o link\" (o termo novo vai "
-                    "ao titular) ou, sem celular, o termo em papel; aprove depois da assinatura."))
-            # ... e cada dependente que entra está num termo assinado (o mesmo critério de
-            # `_gz_refazer_termos`): quem a recepção ligou depois da assinatura assina o dele
-            cobertos = assinados.mapped("dependente_vinculo_ids")
-            descobertos = pedido.sudo().dependente_ids.filtered(
-                lambda l: l.situacao == "aguardando" and l.vinculo_id
-                and l.vinculo_id not in cobertos)
-            if descobertos:
-                raise UserError(self.env._(
-                    "%(n)s ainda não está em um termo assinado (entrou depois da assinatura). Use "
-                    "\"Reenviar o link\" para o titular assinar o termo dele e aprove depois.",
-                    n=", ".join(descobertos.mapped("nome"))))
+            # Q59 (correção 1 da obra 0512): o termo assinado (e cada dependente num termo
+            # assinado) é regra da APROVAÇÃO — `action_aprovar` (`_gz_exigir_termo_assinado`),
+            # a mesma para o backend e o balcão
             # 2611a (OD-03): o nome mudou (casamento, por exemplo) e a recepção conferiu o
             # documento — é o "É a mesma pessoa — aprovar" do Odoo, com a confirmação no histórico
             if respostas.get("mesma_pessoa") == "1" and pedido.gz_titular_divergente:
@@ -308,12 +292,7 @@ class GzRecepcaoAcao(models.AbstractModel):
                 self._gz_nota(pedido, self.env._(
                     "Contrato preenchido e aprovado pela mesma pessoa (%s) na Gestão de Contratos.",
                     self.env.user.name))
-            itens = len(CHECKLIST if pedido.tipo == "cadastro" else CHECKLIST_INCLUSAO) \
-                + len(avisos_idade)
-            for aviso in avisos_idade:
-                # CLI-8: o aviso da idade confirmado fica no histórico do pedido
-                self._gz_nota(pedido, self.env._("Confirmado na conferência por %(u)s: %(a)s",
-                                                 u=self.env.user.name, a=aviso))
+            itens = len(CHECKLIST if pedido.tipo == "cadastro" else CHECKLIST_INCLUSAO)
             self._gz_nota(pedido, self.env._(
                 "Conferido na Gestão de Contratos por %(u)s: os %(n)s itens do checklist conferem%(uc)s.",
                 u=self.env.user.name, n=itens,

@@ -19,6 +19,7 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_adesao import ENVIO, _Base
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 TERMO = "odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo._gz_termo_enviar_agora"
 CPF_EXISTENTE = "111.444.777-35"
@@ -74,12 +75,14 @@ class Test2611bQuemPaga(GzClinicaTestCase, _Base):
         self.assertEqual(situacao, "pode", "a recepção ainda pode usar o cadastro, conferindo")
 
     def test_titular_de_contrato_ativo_recebe_o_caminho(self):
-        pessoa = self._existente()
+        # obra 0512 (Q47): titular de contrato ativo é adulto
+        pessoa = self._existente(nascimento=NASCIMENTO_ADULTO)
         convenio = self.vinculo.convenio_id
         Vinculo = self.env["gz.clinica.paciente.convenio"]
         Vinculo.create({"paciente_id": pessoa.id, "convenio_id": convenio.id,
                         "numero_identificacao": "UC-CLARA-77"})
-        filho = self.env["res.partner"].create({"name": "Teo Filho Rocha", "is_paciente": True})
+        filho = self.env["res.partner"].create({"name": "Teo Filho Rocha", "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
         Vinculo.create({"paciente_id": filho.id, "convenio_id": convenio.id,
                         "tipo_titularidade": "dependente", "titular_id": pessoa.id,
                         "numero_identificacao": "UC-CLARA-77"})

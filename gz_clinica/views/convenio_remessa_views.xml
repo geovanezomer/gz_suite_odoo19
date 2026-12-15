@@ -114,7 +114,9 @@
                 <field name="dependentes_cadastrados" optional="hide"/>
                 <field name="valor" sum="Total"/>
                 <field name="paciente_id"/>
-                <field name="resolvida" widget="boolean_toggle"/>
+                <field name="resolvida" widget="boolean_toggle"
+                       groups="gz_clinica.group_gestor,base.group_system"/>
+                <field name="unidade_ids" widget="many2many_tags" optional="show"/>
                 <!-- currency_id ANTES dos botões: o RelaxNG da <list>
                      não aceita <field> depois de <button>, e o erro
                      ("Element search has extra content") aponta para
@@ -123,11 +125,13 @@
                 <button name="action_gz_abrir_paciente" type="object"
                         icon="fa-user" string="Abrir paciente"
                         invisible="not paciente_id"/>
-                <!-- S7 (2011): o botão abre "O que vai acontecer" (quem sai, multa, competência);
-                     o "Sim, prosseguir" da janela executa a desativação. -->
-                <button name="action_gz_confirmar_desativacao" type="object"
-                        icon="fa-ban" string="Desativar convênio"
-                        invisible="divergencia != 'cancelado_ativo' or resolvida"/>
+                <!-- Correção 1 da obra 0512 (REV-1): a recepção marca só "Resolvida" (a ACL dela
+                     continua de leitura; a ação confere o papel e a unidade). -->
+                <button name="action_gz_marcar_resolvida" type="object"
+                        icon="fa-check" string="Resolvida"
+                        invisible="resolvida or not divergencia"/>
+                <!-- Q51 (obra 0512): a conferência só aponta. O "Desativar convênio" saiu: a
+                     recepção resolve com o titular, no balcão, e marca "Resolvida". -->
             </list>
         </field>
     </record>

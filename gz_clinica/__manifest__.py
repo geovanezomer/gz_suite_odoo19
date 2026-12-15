@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Gestão de Clínica Médica e Odontológica",
-    "version": "19.0.85.8.0",
+    "version": "19.0.85.13.0",
     "category": "Healthcare",
     "summary": "Recepção, triagem, consultório, odontologia — 100% PT-BR",
     "description": """
@@ -70,7 +70,6 @@ Módulo de gestão para clínicas médicas e odontológicas.
         "views/partner_filtros_views.xml",
         # 22/09/2026 — plano comercial (depois de paciente_views: herda dele)
         "views/plano_comercial_views.xml",
-        "data/plano_comercial_cron.xml",
         "data/carteirinha_cron.xml",
         "data/api_cron.xml",
         "views/paciente_acesso_views.xml",
@@ -112,7 +111,6 @@ Módulo de gestão para clínicas médicas e odontológicas.
         "data/referral_data.xml",
         "views/consentimento_autorizacao_views.xml",
         "wizard/perfil_acesso_wizard_views.xml",
-        "wizard/remessa_desativar_wizard_views.xml",
         "views/fechamento_views.xml",
         "views/solicitacao_views.xml",
         "views/referral_views.xml",
@@ -194,6 +192,8 @@ Módulo de gestão para clínicas médicas e odontológicas.
         "views/orcamento_relatorio_views.xml",
         # Obra 0811 (N1a): a troca de contato provada, o falecimento e o CPF completado.
         "security/contato_troca_rules.xml",
+        # Correção 1 da obra 0512 (REV-1/Q51): a recepção vê a divergência da sua unidade.
+        "security/remessa_rules.xml",
         "data/contato_troca_data.xml",
         "views/contato_troca_views.xml",
         "views/contato_publico_templates.xml",

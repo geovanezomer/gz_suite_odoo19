@@ -134,8 +134,10 @@ class TestO2fPopups(GzClinicaTestCase):
         janela = self._janela(dep.with_user(self.recepcao).action_gz_tirar_do_contrato())
         texto = janela.texto
         self.assertFalse(janela.erro)
-        self.assertIn("%s sai do contrato de %s hoje" % (dep.paciente_id.name,
-                                                         titular.paciente_id.name), texto)
+        # Q57 (correção 1 da obra 0512): a saída é pelo termo, assinado pelo titular
+        self.assertIn("Gera agora o termo de exclusão de %s para %s assinar" % (
+            dep.paciente_id.name, titular.paciente_id.name), texto)
+        self.assertIn("só sai do contrato quando o termo estiver assinado", texto)
         self.assertIn("Conta como substituição", texto)
         self.assertIn("0 de 2 usadas nos últimos 12 meses", texto)
         self.assertIn("Mensalidade da família: R$ 54,00 → R$ 36,00", texto)
@@ -151,7 +153,8 @@ class TestO2fPopups(GzClinicaTestCase):
         self.assertIn("Para voltar depois: inclusão com taxa de inclusão de R$ 25,00", saida.texto)
         self.assertIn("conta como substituição", saida.texto)
         self.assertNotIn("quarentena", saida.texto.lower())
-        saida.action_sim()
+        # Q57 (correção 1 da obra 0512): o "Sim" gera o termo; a saída é o efeito dele
+        dep.with_user(self.recepcao).with_context(gz_motivo="teste").write({"ativo": False})  # Q57: a saída (o efeito do termo)
         volta = self._janela(dep.with_user(self.recepcao).action_gz_incluir_de_novo())
         self.assertFalse(volta.erro)
         self.assertNotIn("quarentena", volta.texto.lower())
@@ -165,15 +168,17 @@ class TestO2fPopups(GzClinicaTestCase):
         self.assertTrue(dep.ativo)
         self.assertEqual(self.Evento.search_count([("vinculo_id", "=", dep.id)]), antes)
 
-    def test_s1_sim_exclui_pelo_caminho_de_sempre(self):
+    def test_s1_sim_gera_o_termo_e_ninguem_sai_antes_da_assinatura(self):
+        """Q57 (correção 1 da obra 0512; antes: "o Sim exclui pelo caminho de sempre"): o "Sim"
+        pede a saída pelo termo de exclusão — o dependente só sai quando o titular assinar."""
         _titular, dep = self._familia(self._convenio())
         janela = self._janela(dep.with_user(self.recepcao).action_gz_tirar_do_contrato())
         janela.motivo = "Mudou de cidade (o2f)"
-        janela.action_sim()
-        self.assertFalse(dep.ativo)
-        saida = self.Evento.search([("vinculo_id", "=", dep.id), ("tipo", "=", "exclusao")])
-        self.assertEqual(len(saida), 1, "a saída fica no histórico")
-        self.assertEqual(saida.motivo, "Mudou de cidade (o2f)")
+        acao = janela.action_sim()
+        self.assertTrue(dep.ativo, "nada muda antes da assinatura")
+        self.assertFalse(self.Evento.search([("vinculo_id", "=", dep.id),
+                                             ("tipo", "=", "exclusao")]))
+        self.assertEqual(acao.get("res_model"), "gz.contrato", "abre o termo gerado")
 
     def test_s1_titular_nao_sai_por_tirar(self):
         titular, _dep = self._familia(self._convenio())
@@ -186,7 +191,7 @@ class TestO2fPopups(GzClinicaTestCase):
     # ── S4: incluir de novo ─────────────────────────────────────────────────
     def test_s4_janela_e_sim_incluem_de_novo(self):
         titular, dep = self._familia(self._convenio(quarentena=0))
-        dep.with_user(self.recepcao).gz_tirar_dependente("teste")
+        dep.with_user(self.recepcao).with_context(gz_motivo="teste").write({"ativo": False})  # Q57: a saída (o efeito do termo)
         janela = self._janela(dep.with_user(self.recepcao).action_gz_incluir_de_novo())
         self.assertFalse(janela.erro)
         self.assertIn("%s volta ao contrato de %s" % (dep.paciente_id.name,
@@ -202,7 +207,7 @@ class TestO2fPopups(GzClinicaTestCase):
 
     def test_s4_quarentena_recusa_na_janela_e_no_modelo(self):
         _titular, dep = self._familia(self._convenio(quarentena=60))
-        dep.with_user(self.recepcao).gz_tirar_dependente("teste")
+        dep.with_user(self.recepcao).with_context(gz_motivo="teste").write({"ativo": False})  # Q57: a saída (o efeito do termo)
         janela = self._janela(dep.with_user(self.recepcao).action_gz_incluir_de_novo())
         self.assertIn("quarentena", janela.erro)
         self.assertFalse(janela.texto)

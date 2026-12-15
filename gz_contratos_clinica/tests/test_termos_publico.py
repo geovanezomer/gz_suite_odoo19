@@ -25,6 +25,7 @@ from odoo.tests import HttpCase, new_test_user, tagged
 
 from odoo.addons.gz_base.models.gz_token import gz_hash_token
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; SM-A146M) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Mobile Safari/537.36")
@@ -83,7 +84,8 @@ class TestTermosPublico(HttpCase):
             "is_convenio": True})
 
         def paciente(nome, cpf):
-            return Parceiro.create({"name": nome, "is_paciente": True, "vat": cpf})
+            return Parceiro.create({"name": nome, "is_paciente": True,
+                                    "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf})
 
         cls.maria = paciente("Maria Souza Termos", CPF_MARIA)
         cls.pedro = paciente("Pedro Souza Termos", CPF_PEDRO)

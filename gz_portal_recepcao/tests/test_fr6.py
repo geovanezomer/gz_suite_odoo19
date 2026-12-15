@@ -40,6 +40,7 @@ from .comum import AREA, CenarioRecepcao, senha
 from .test_r1_tours import UTIL
 from . import test_r2_contrato_dependentes as r2
 from .test_r2_contrato_dependentes import CELULAR_DA_PESSOA, NOVO  # noqa: I001
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 PACOTE = REL + "/pacote"
@@ -88,7 +89,8 @@ class TestFR6Area(CenarioRecepcao, HttpCase):
         cls.coop1.name = "COOPERA Teste"
         # 1. contrato novo com 2 dependentes e o termo ASSINADO (com o PDF final)
         cls.rita = env["res.partner"].create({
-            "name": "Rita Relatório Souza", "is_paciente": True, "vat": _cpf("123456789")})
+            "name": "Rita Relatório Souza", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("123456789")})
         cls.vinc_rita = Vinculo.create({
             "paciente_id": cls.rita.id, "convenio_id": cls.coop1.id,
             "numero_identificacao": "3344556-1", "data_adesao": fields.Date.today()})
@@ -102,7 +104,8 @@ class TestFR6Area(CenarioRecepcao, HttpCase):
             {"data_assinatura": fields.Datetime.now() - timedelta(minutes=2)})
         # 2. contrato com dependente e termo assinado, mas SEM o PDF assinado no sistema
         cls.tiago = env["res.partner"].create({
-            "name": "Tiago Sem Pdf Moraes", "is_paciente": True, "vat": _cpf("423456789")})
+            "name": "Tiago Sem Pdf Moraes", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("423456789")})
         cls.vinc_tiago = Vinculo.create({
             "paciente_id": cls.tiago.id, "convenio_id": cls.coop1.id,
             "numero_identificacao": "3344557-2", "data_adesao": fields.Date.today()})
@@ -117,7 +120,8 @@ class TestFR6Area(CenarioRecepcao, HttpCase):
             ("res_field", "=", "documento_assinado")]).unlink()
         cls.termo_tiago.request_id.invalidate_recordset()
         # 3. inclusão feita direto no Odoo, sem termo digital (assinado em papel)
-        cls.dep_papel = env["res.partner"].create({"name": "Nina Papel Lima", "is_paciente": True})
+        cls.dep_papel = env["res.partner"].create({"name": "Nina Papel Lima", "is_paciente": True,
+                                                   "data_nascimento": NASCIMENTO_ADULTO})
         marina = cls.dados[cls.u1.id]["titular"]
         vinc_dep = Vinculo.with_context(gz_transferencia=MARCA).create({
             "paciente_id": cls.dep_papel.id, "convenio_id": cls.coop1.id,

@@ -27,6 +27,7 @@ from odoo.tests import HttpCase, tagged
 from .comum import AREA, ATO, CSRF, jpeg, codigo_da_folha
 from .comum_r3 import CPF_DIGITOS
 from .comum_r4 import _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 SAIDA = AREA + "/saida"
 MEUS = "/my/dependentes"
@@ -140,7 +141,8 @@ class TestO2ePortalExclusao(_R4, HttpCase):
         """Autorização por objeto: o id da URL é de dependente de OUTRA família → a frase fixa,
         nada nasce, e o nome da pessoa não volta na resposta."""
         estranho = self.env["res.partner"].sudo().create({
-            "name": "Estela Estranha O2E", "is_paciente": True, "vat": _cpf("571204338")})
+            "name": "Estela Estranha O2E", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("571204338")})
         intruso = self._usuario_portal(estranho, "intruso_o2e")
         destino, query = self._pedir(intruso, self.lia.paciente_id.id)
         self.assertIn("erro", query, destino)

@@ -8,6 +8,12 @@ Primeira entrada deste arquivo. O histórico anterior a esta versão não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.1.13.0 — 2026-12-05 (obra 0512, correção 1 da revisão independente)
+
+MINOR. Sem migração.
+
+- Q58: `_gz_responsaveis_atividade` (novo) é a regra de quem recebe a tarefa do contrato ("Assinatura vencida", "Contrato assinado: efeito pendente"): UMA tarefa para CADA usuário devolvido. `_gz_responsavel_atividade` continua (um usuário só, para quem precisa) e passa a ser o primeiro dessa lista; as pontes estendem a lista.
+
 ## 19.0.1.12.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

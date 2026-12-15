@@ -39,6 +39,7 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from .test_adesao import ENVIO, _Base
 from .test_pagina_parados import NAVEGADOR, _AuxParados
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 CPF_A = "529.982.247-25"
 CPF_B = "111.444.777-35"
@@ -117,6 +118,7 @@ class _CenarioG1(_AuxParados):
     @classmethod
     def _vinculo(cls, nome, telefone, uc, base=None):
         paciente = cls.env["res.partner"].create({"name": nome, "is_paciente": True,
+                                                  "data_nascimento": NASCIMENTO_ADULTO,
                                                   "phone": telefone})
         return cls.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": paciente.id, "convenio_id": (base or cls.vinculo).convenio_id.id,

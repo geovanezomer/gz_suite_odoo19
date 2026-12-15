@@ -23,6 +23,7 @@ from odoo.tests.common import freeze_time
 from odoo.addons.gz_clinica.tests.comum import (
     GzClinicaTestCase, contato_de_teste, marca_do_servidor)
 from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 ENVIAR_TERMO = ("odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo."
                 "_gz_termo_enviar_agora")
@@ -219,10 +220,12 @@ class TestPedidoEditavel(GzClinicaTestCase, _Pedido):
         self.assertFalse(vinculo_bia.ativo)
         self.assertTrue(ana.vinculo_id.ativo)
         # O mesmo CPF pode voltar num pedido futuro.
-        self.env["res.partner"].create({"name": "Bia Outra", "is_paciente": True, "vat": "111.444.777-35"})
+        self.env["res.partner"].create({"name": "Bia Outra", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO, "vat": "111.444.777-35"})
 
     def test_corrigir_cpf_para_o_de_outro_paciente_vai_para_a_conferencia(self):
         self.env["res.partner"].create({"name": "Já Cadastrada", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
         adesao = self._enviado([_pessoa("Ana Souza Lima")])
         ana = self._linha(adesao, "Ana Souza Lima")
@@ -236,6 +239,7 @@ class TestPedidoEditavel(GzClinicaTestCase, _Pedido):
 
     def test_corrigir_linha_da_conferencia_libera_a_inclusao(self):
         self.env["res.partner"].create({"name": "Já Cadastrada", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
         adesao = self._enviado([_pessoa("Ana Souza Lima", "111.444.777-35")])
         ana = self._linha(adesao, "Ana Souza Lima")
@@ -280,6 +284,7 @@ class TestPedidoEditavel(GzClinicaTestCase, _Pedido):
 
     def test_uma_conferencia_por_familia_com_prazo_novo(self):
         self.env["res.partner"].create({"name": "Já Cadastrada", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
         adesao = self._enviado([_pessoa("Ana Souza Lima", "111.444.777-35")])
         self.assertEqual(adesao.estado, "pendente")
@@ -332,6 +337,7 @@ class TestLimiteEConferencia(GzClinicaTestCase, _Pedido):
         super().setUp()
         self._preparar(dependentes_max=2)
         self.env["res.partner"].create({"name": "Já Cadastrada", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "111.444.777-35"})
 
     def test_limite_do_plano_conta_quem_esta_na_conferencia(self):

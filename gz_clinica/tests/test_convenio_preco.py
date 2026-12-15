@@ -104,7 +104,7 @@ class TestConvenioPreco(TransactionCase):
 
     def _paciente(self, nome):
         return self.env["res.partner"].create(
-            {"name": "%s (T4)" % nome, "is_paciente": True})
+            {"name": "%s (T4)" % nome, "is_paciente": True, "data_nascimento": "1985-01-01"})
 
     def _vinculo(self, paciente, convenio, numero=None, **extra):
         vals = {"paciente_id": paciente.id, "convenio_id": convenio.id,

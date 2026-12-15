@@ -24,6 +24,7 @@ from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
 
 from .comum import AREA, GRUPO, CenarioRecepcao, valor
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 
@@ -46,7 +47,8 @@ class CenarioRelatorios(CenarioRecepcao):
         Vinculo = env["gz.clinica.paciente.convenio"]
         # inclusão: contrato novo hoje, titular + 1 dependente, termo assinado
         cls.rita = env["res.partner"].create({
-            "name": "Rita Relatório Souza", "is_paciente": True, "vat": _cpf("123456789")})
+            "name": "Rita Relatório Souza", "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf("123456789")})
         cls.vinc_rita = Vinculo.create({
             "paciente_id": cls.rita.id, "convenio_id": cls.coop1.id,
             "numero_identificacao": "3344556-1", "data_adesao": fields.Date.today()})
@@ -72,13 +74,15 @@ class CenarioRelatorios(CenarioRecepcao):
         env = cls.env
         coop = coop or cls.coop1
         Vinculo = env["gz.clinica.paciente.convenio"]
-        titular = env["res.partner"].create({"name": nome, "is_paciente": True, "vat": _cpf(cpf)})
+        titular = env["res.partner"].create({"name": nome, "is_paciente": True,
+                                             "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf(cpf)})
         vinculo = Vinculo.create({"paciente_id": titular.id, "convenio_id": coop.id,
                                   "numero_identificacao": uc,
                                   "data_adesao": fields.Date.today() - timedelta(days=90)})
         filhos = []
         for dep in dependentes:
-            pessoa = env["res.partner"].create({"name": dep, "is_paciente": True})
+            pessoa = env["res.partner"].create({"name": dep, "is_paciente": True,
+                                                "data_nascimento": NASCIMENTO_ADULTO})
             filhos.append(Vinculo.with_context(gz_transferencia=MARCA).create({
                 "paciente_id": pessoa.id, "convenio_id": coop.id,
                 "tipo_titularidade": "dependente", "titular_id": titular.id,
@@ -165,7 +169,8 @@ class TestRelatorios0811(CenarioRelatorios, HttpCase):
         exportacao = self._exportacoes()
         # depois do download, uma exclusão nova no mesmo período: NÃO estava no arquivo
         Vinculo = self.env["gz.clinica.paciente.convenio"]
-        nova = self.env["res.partner"].create({"name": "Nina Depois Lemos", "is_paciente": True})
+        nova = self.env["res.partner"].create({"name": "Nina Depois Lemos", "is_paciente": True,
+                                               "data_nascimento": NASCIMENTO_ADULTO})
         vinc = Vinculo.with_context(gz_transferencia=MARCA).create({
             "paciente_id": nova.id, "convenio_id": self.coop1.id,
             "tipo_titularidade": "dependente", "titular_id": self.rogerio.id,

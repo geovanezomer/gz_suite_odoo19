@@ -32,13 +32,13 @@ class TestO2ePortalPedido(GzClinicaTestCase):
         super().setUpClass()
         Parceiro = cls.env["res.partner"]
         empresa = cls.env.company.id
-        cls.titular = Parceiro.create({"name": "Tânia Titular O2E", "is_paciente": True,
+        cls.titular = Parceiro.create({"name": "Tânia Titular O2E", "is_paciente": True, "data_nascimento": "1985-01-01",
                                        "vat": _cpf(402118336), "company_id": empresa})
-        cls.dependente = Parceiro.create({"name": "Davi Dependente O2E", "is_paciente": True,
+        cls.dependente = Parceiro.create({"name": "Davi Dependente O2E", "is_paciente": True, "data_nascimento": "1985-01-01",
                                           "vat": _cpf(402118344), "company_id": empresa})
-        cls.outro = Parceiro.create({"name": "Otávio Outro O2E", "is_paciente": True,
+        cls.outro = Parceiro.create({"name": "Otávio Outro O2E", "is_paciente": True, "data_nascimento": "1985-01-01",
                                      "vat": _cpf(402118352), "company_id": empresa})
-        cls.dep_outro = Parceiro.create({"name": "Olga Dep Outro O2E", "is_paciente": True,
+        cls.dep_outro = Parceiro.create({"name": "Olga Dep Outro O2E", "is_paciente": True, "data_nascimento": "1985-01-01",
                                          "vat": _cpf(402118360), "company_id": empresa})
         cls.convenio = Parceiro.create({"name": "Cooperativa O2E", "is_company": True,
                                         "is_convenio": True})

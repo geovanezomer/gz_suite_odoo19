@@ -40,6 +40,7 @@ from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
 from odoo.addons.gz_portal_recepcao.models.editar import CAMPOS_TITULAR_FORM
 from .comum_r3 import CPF
 from .comum_r4 import UC_NOVA, _R4
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 _logger = logging.getLogger(__name__)
 
@@ -147,6 +148,9 @@ def _normalizar(previa):
     saida.pop("versao_familia", None)
     if isinstance(saida.get("erro"), str):
         saida["erro"] = DATA.sub("<data>", saida["erro"])
+    # correção 1 da obra 0512 (REV-2/Q50): a frase do "Desfazer a saída" traz a data da saída
+    if isinstance(saida.get("desfazer_saida"), list):
+        saida["desfazer_saida"] = [DATA.sub("<data>", frase) for frase in saida["desfazer_saida"]]
     return saida
 
 
@@ -178,11 +182,13 @@ class _Fotografia(_R4):
 
     def _outro_cadastro(self):
         self.env["res.partner"].sudo().create({"name": "Outra Pessoa Qualquer",
-                                               "is_paciente": True, "vat": CPF_OUTRO_CADASTRO})
+                                               "is_paciente": True,
+                                               "data_nascimento": NASCIMENTO_ADULTO, "vat": CPF_OUTRO_CADASTRO})
 
     def _titular_em(self, convenio, uc, base):
         pessoa = self.env["res.partner"].sudo().create({
-            "name": "Vizinho %s" % base, "is_paciente": True, "vat": _cpf(base),
+            "name": "Vizinho %s" % base, "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": _cpf(base),
             "phone": "48999%s" % base[-6:]})
         self.env["gz.clinica.paciente.convenio"].sudo().create({
             "paciente_id": pessoa.id, "convenio_id": convenio.id, "numero_identificacao": uc})
@@ -304,7 +310,10 @@ class _Fotografia(_R4):
 @tagged("post_install", "-at_install", "gz_o3c", "gz_o3t2", "gz_o3t3a", "gz_portal_recepcao")
 class TestO3Fotografia(_Fotografia, HttpCase):
     """Onda 3, T2: a tela passou a perguntar ao núcleo (`_gz_previa` → `_gz_previa_via_nucleo`); o
-    caminho antigo não existe mais. A prévia da tela == o JSON (gerado no T1 do código antigo)."""
+    caminho antigo não existe mais. A prévia da tela == o JSON (gerado no T1 do código antigo).
+    Mudança de propósito (correção 1 da obra 0512, REV-2/Q50): nos casos `quarentena_c13` e
+    `quarentena_zero_nao_espera` (o Rui volta à família de onde saiu) entra a frase do "Desfazer a
+    saída" — antes da recusa, e na chave `desfazer_saida` quando não há recusa."""
 
     def test_previa_igual_a_fotografia(self):
         obtido = {nome: _normalizar(self._rodar(nome, caso, ("_gz_previa",))["_gz_previa"])

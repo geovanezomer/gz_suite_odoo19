@@ -17,6 +17,7 @@ from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
+from odoo.addons.gz_base.hoje import hoje
 from odoo.addons.gz_rh_clts_pjs.models.hr_employee import \
     HrEmployee as HrEmployeeRh
 
@@ -1153,9 +1154,12 @@ class TestRhComoFonteDeEvento(GzRhTestCase):
         self.assertEqual(fonte["modelo"], "gz.repasse")
 
     def test_dominio_acha_repasse_sem_nota(self):
+        # Competência do mês corrente (04/12/2026): a régua só olha os
+        # últimos 90 dias, e a data fixa de agosto/2026 saiu da janela em
+        # dezembro — o teste quebrava com o calendário, não com o código.
         r = self.env["gz.repasse"].create({
             "employee_id": self.func_pj.id,
-            "competencia": date(2026, 8, 1),
+            "competencia": hoje(self.env).replace(day=1),
             "qtd_atendimentos": 4})
         r.action_apurar()
         fonte = self.env["gz.evento.fonte"]._gz_eventos()[

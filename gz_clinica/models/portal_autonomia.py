@@ -239,12 +239,10 @@ class GzClinicaSolicitacaoCadastro(models.Model):
                 if not igual:
                     raise UserError(self._gz_texto_vinculo_existente(existente))
             else:
-                PacConv.create({
-                    "paciente_id": self.paciente_id.id,
-                    "convenio_id": self.convenio_id.id,
-                    "numero_identificacao": self.numero_identificacao,
-                    "ativo": True,
-                })
+                # Q58 (correção 1 da obra 0512): aprovar a solicitação NÃO cria titular ativo. A
+                # entrada no convênio é o MESMO fluxo do site (dados, termo assinado e aprovação
+                # da recepção): a pessoa recebe o caminho no portal.
+                self._gz_solicitacao_caminho_da_adesao()
         self.estado = "aprovada"
         self.message_post(body=_(
             "✅ Aprovada por %s.") % self.env.user.name)
@@ -256,6 +254,24 @@ class GzClinicaSolicitacaoCadastro(models.Model):
                 "recepção, com o termo de exclusão assinado pelo titular, e depois a cooperativa "
                 "é avisada."))
         return True
+
+    def _gz_solicitacao_caminho_da_adesao(self):
+        """Q58: o recado ao paciente (no portal) com o caminho da adesão. Ponto de despacho: o
+        autoatendimento põe o link do site do convênio (`_gz_adesao_link_convenio`); sem ele, a
+        adesão é na recepção."""
+        self.ensure_one()
+        link = self.paciente_id.sudo()._gz_portal_link_adesao(self.convenio_id)
+        if link:
+            texto = _("Para entrar no convênio %(c)s, faça a adesão pelo site (você confirma os "
+                      "dados, assina o termo e a recepção aprova): %(l)s") % {
+                "c": self.convenio_id.name, "l": link}
+        else:
+            texto = _("Para entrar no convênio %s, procure a recepção da sua unidade: a adesão "
+                      "é feita com o termo assinado e a aprovação da recepção.") % (
+                self.convenio_id.name)
+        self.message_post(body=texto, partner_ids=self.paciente_id.ids,
+                          message_type="comment", subtype_xmlid="mail.mt_comment")
+        return texto
 
     def _gz_texto_vinculo_existente(self, vinculo):
         """O aviso à recepção quando a pessoa JÁ tem vínculo com o convênio pedido (P1 da onda 1):
@@ -293,6 +309,11 @@ class ResPartnerPortalAutonomia(models.Model):
     """O que o paciente altera sozinho, e como."""
 
     _inherit = "res.partner"
+
+    # ── Q58 (correção 1 da obra 0512): a solicitação de convênio leva ao fluxo do site ──
+    def _gz_portal_link_adesao(self, convenio):
+        """O endereço da adesão pelo site para `convenio`; "" sem o autoatendimento."""
+        return ""
 
     #: Campos que o portal NUNCA deixa alterar.
     #:

@@ -6,7 +6,7 @@
   com o gestor, Transferir titularidade e Trocar de cooperativa); titular cancelado (só Voltar a
   ser associado); a pessoa "sem titular" (Entrar como dependente de outro titular e, adulta, Virar
   titular, com o Contrato novo preenchido); cada dependente com as ações DELE (Tirar, Mudar de
-  titular e, adulto, Virar titular);
+  titular — Q44, obra 0512: da recepção, de novo — e, adulto, Virar titular);
 * o "Editar contrato" recortado pela intenção (a mesma tela; o servidor diz o que fica aberto);
 * "Virar titular": o termo de exclusão que o titular assina, marcado pelo servidor — assinado, a
   saída é a do núcleo (`gz_sair_para_ser_titular`, O2C: não gasta vaga de substituição);
@@ -191,11 +191,10 @@ class TestO4aCartoes(_Porta, HttpCase):
         self.assertEqual(self._codigos(ficha["cartoes"]),
                          ["atualizar", "incluir", "tirar", "trocar", "conta_luz"]
                          + (["cancelar"] if self.o4b else []))
-        # obra 2811 (F2.4/F3.4): óbito e separação pelo registro do gestor, já com o motivo; o
-        # "Mudar de titular" veio da linha do dependente para cá
+        # obra 2811 (F2.4): óbito e separação pelo registro do gestor, já com o motivo. Q44 (obra
+        # 0512): o "Mudar de titular" NÃO é do gestor — voltou para a linha de cada dependente
         self.assertEqual(self._codigos(ficha["cartoes_gestor"]),
-                         ["transferir_falecimento", "transferir_separacao", "mudar_titular",
-                          "cooperativa"])
+                         ["transferir_falecimento", "transferir_separacao", "cooperativa"])
         self.assertFalse(ficha["pessoa_livre"])
         html = self._abrir(self.ficha_url)
         porta = arvore(html).xpath('//*[@data-gz-porta="familia"]')
@@ -224,20 +223,24 @@ class TestO4aCartoes(_Porta, HttpCase):
             self.assertEqual(cancelar, [])
 
     def test_dependentes_tem_as_acoes_deles(self):
-        """Davi (adulto): Tirar · Virar titular. Lia (criança): sem Virar. O "Mudar de titular" saiu
-        da linha (obra 2811, F3.4): é um cartão do gestor, um só por família."""
+        """Davi (adulto): Tirar · Mudar de titular · Virar titular. Lia (criança): sem Virar. Q44
+        (obra 0512): o "Mudar de titular" voltou para a linha do dependente, com a recepção (desfaz
+        a F3.4 da obra 2811, que o tinha levado a um cartão do gestor). Vermelho no 0811z10: a
+        linha não tinha a ação e havia o cartão do gestor."""
         ficha = self._ficha()
         acoes = {p["id"]: [a["codigo"] for a in p["acoes"]] for p in ficha["pessoas"]}
         self.assertEqual(acoes[self.vinculo.id], [], "o titular não tem ação de dependente")
-        self.assertEqual(acoes[self.davi.id], ["tirar", "virar_titular"])
-        self.assertEqual(acoes[self.lia.id], ["tirar"])
+        # Q49 (obra 0512): o adulto também assina a própria saída
+        self.assertEqual(acoes[self.davi.id],
+                         ["tirar", "mudar_titular", "virar_titular", "sair_proprio"])
+        self.assertEqual(acoes[self.lia.id], ["tirar", "mudar_titular"])
         html = self._abrir(self.ficha_url)
         self.assertIn("/familia/%d/virar_titular/%d" % (self.vinculo.id, self.davi.id), html)
         self.assertNotIn("/familia/%d/virar_titular/%d" % (self.vinculo.id, self.lia.id), html)
-        self.assertNotIn("/familia/%d/mudar_titular/%d" % (self.vinculo.id, self.lia.id), html)
-        self.assertEqual(len(arvore(html).xpath('//*[@data-gz-acao="mudar_titular"]')), 0)
-        self.assertEqual(arvore(html).xpath('//a[@data-gz-cartao="mudar_titular"]/@href'),
-                         [AREA + "/familia/%d/mudar_titular" % self.vinculo.id])
+        self.assertIn("/familia/%d/mudar_titular/%d" % (self.vinculo.id, self.lia.id), html)
+        self.assertEqual(len(arvore(html).xpath('//*[@data-gz-acao="mudar_titular"]')), 2)
+        self.assertEqual(arvore(html).xpath('//*[@data-gz-cartao="mudar_titular"]'), [],
+                         "sem o cartão do gestor")
 
     def test_titular_cancelado_so_ve_voltar_a_ser_associado(self):
         self._cancelar_titular()
@@ -417,8 +420,11 @@ class TestO4aVirarTitular(_Porta, HttpCase):
         self.assertTrue(termo.gz_rc_para_ser_titular)
         self.assertEqual(termo.dependente_vinculo_ids, self.davi)
         self.assertEqual(termo.gz_rc_saida_motivo, "Vai ter o próprio contrato (virar titular)")
-        self.assertTrue(self.davi.ativo, "a saída vale quando o titular assina")
-        # o titular assina no papel; anexado, a saída é a do núcleo (O2C): sem gastar vaga
+        self.assertTrue(self.davi.ativo, "a saída vale quando o papel é assinado")
+        # Q56 (correção 1 da obra 0512): quem assina no papel é o PRÓPRIO dependente; anexado, a
+        # saída é a do núcleo (O2C): sem gastar vaga
+        self.assertEqual(termo.parte_ids.filtered(lambda p: p.papel == "contratante").partner_id,
+                         self.davi.paciente_id)
         pagina = self._abrir(AREA + "/saida/%d" % termo.id)
         dados = {"csrf_token": valor(pagina, "csrf_token"), "ato": valor(pagina, "ato"),
                  "codigo_folha": codigo_da_folha(termo)}     # O4B (C6)
@@ -455,43 +461,87 @@ class TestO4aVirarTitular(_Porta, HttpCase):
         self.assertEqual(neutro.status_code, 404)
         self.assertEqual(self.url_open(self._janela(self.vinculo)).status_code, 404)
 
-    def test_mudar_de_titular_vira_registro_do_gestor(self):
-        """Obra 2811 (F3.4, PRD-7): "Mudar de titular" é registro do gestor (motivo "outro", a frase
-        pronta), como a troca de cooperativa; a tela antiga da linha do dependente redireciona para
-        ele com a pessoa já escolhida. Nada muda no contrato: o gestor conclui no Odoo
-        (`gz_mudar_titular`, o assistente do núcleo). Vermelho no código antigo: a rota antiga abria
-        a prévia S8 (200) e a nova não existia (404)."""
-        antiga = AREA + "/familia/%d/mudar_titular/%d" % (self.vinculo.id, self.lia.id)
-        resposta = self.url_open(antiga, allow_redirects=False)
-        self.assertEqual(resposta.status_code, 303)
-        self.assertTrue(resposta.headers["Location"].endswith(
-            "/familia/%d/mudar_titular?pessoa=%d" % (self.vinculo.id, self.lia.id)),
-            resposta.headers["Location"])
-        html = self._abrir(resposta.headers["Location"])
-        form = formulario(html)
-        dados = self._preenchido(form)
-        self.assertEqual(dados.get("motivo"), "outro")
-        self.assertIn("família de outro titular", dados.get("frase") or "")
-        self.assertEqual(dados.get("pessoa"), str(self.lia.paciente_id.id), "a Lia já escolhida")
-        dados.update(ato=secrets.token_urlsafe(24))
-        Registro = self.env["gz.clinica.registro.gestor"].sudo()
-        antes = Registro.search_count([])
-        with mute_logger(*SILENCIO):
-            feito = self.url_open(form.get("action"), data=dados, allow_redirects=False)
-        self.assertEqual(feito.status_code, 303, _erros(feito.text))
-        self.assertEqual(Registro.search_count([]), antes + 1)
+    def _bruno(self):
+        """Um titular ativo de outra família, na mesma unidade."""
+        bruno = self.env["res.partner"].sudo().create({
+            "name": "Bruno Novo Titular", "is_paciente": True, "vat": BRUNO_CPF,
+            "phone": "48999660001", "data_nascimento": "1980-01-01"})
+        novo = self.env["gz.clinica.paciente.convenio"].sudo().create({
+            "paciente_id": bruno.id, "convenio_id": self.coop.id,
+            "numero_identificacao": "55554444"})
+        # a família do Bruno já existe: o termo de adesão dele sai da fila (senão quem entra vai
+        # no termo de adesão ainda pendente — "família nova recebe um termo só")
+        self.env["gz.contrato"].sudo()._cron_gz_termos_enviar()
+        return bruno, novo
+
+    def test_mudar_de_titular_pela_recepcao_com_a_previa_e_o_termo(self):
+        """Q44 (obra 0512): "Mudar de titular" é da RECEPÇÃO — o CPF do novo titular, a prévia do
+        núcleo (sem gravar), o "conferi o documento" e a conclusão pela regra do núcleo; o termo de
+        inclusão da família nova é do NOVO titular. Vermelho no 0811z10 (F3.4): a rota da linha
+        redirecionava (303) ao registro do gestor e nada mudava no contrato."""
+        bruno, novo = self._bruno()
+        caminho = AREA + "/familia/%d/mudar_titular/%d" % (self.vinculo.id, self.lia.id)
+        # a tela abre (não redireciona ao registro do gestor)
+        resposta = self.url_open(caminho, allow_redirects=False)
+        self.assertEqual(resposta.status_code, 200, resposta.headers.get("Location"))
+        self.assertIn("CPF do novo titular", _texto(resposta.text))
+        # a prévia S8, calculada no servidor, sem gravar
+        resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "previa"})
+        self.assertEqual(resposta.status_code, 200)
+        texto = _texto(resposta.text)
+        self.assertIn("sai da família de Carlos Pereira Dias (sem gastar substituição) e entra "
+                      "na de Bruno Novo Titular", texto)
+        self.assertIn("Sim, prosseguir", texto)
+        # Q53 (correção 1 da obra 0512): o termo da família nova nasce SEMPRE
+        self.assertIn("Bruno Novo Titular assina o termo de inclusão", texto)
+        self.lia.invalidate_recordset()
+        self.assertTrue(self.lia.ativo, "a prévia não grava")
+        # sem o "conferi o documento do novo titular": recusa
+        resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "confirmar"})
+        self.assertEqual(resposta.status_code, 200)
+        self.assertTrue(_erros(resposta.text))
         self.lia.invalidate_recordset()
         self.assertTrue(self.lia.ativo)
-        self.assertEqual(self.lia.paciente_id.gz_titular_familia_id, self.vinculo.paciente_id,
-                         "nada muda no contrato: o gestor conclui")
-        # o POST antigo (com CPF) também só redireciona: nada se grava no balcão
-        resposta = self._postar(antiga, {"cpf": BRUNO_CPF, "etapa": "confirmar",
-                                         "presente": "1"})
-        self.assertEqual(resposta.status_code, 303)
-        self.assertNotIn("feito=mudou_titular", resposta.headers["Location"])
-        # o id forjado ou de fora da família: o 404 neutro
+        # confirmado: a pessoa vai para a família do Bruno; a ficha nova abre com ela em destaque
+        resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "confirmar",
+                                          "presente": "1"})
+        self.assertEqual(resposta.status_code, 303, _erros(resposta.text))
+        self.assertIn("/familia/%d" % novo.id, resposta.headers["Location"])
+        lia = self.lia.paciente_id
+        self.assertEqual(lia.gz_titular_familia_id, bruno)
+        saida = self.lia.sudo().evento_ids.filtered(lambda e: e.tipo == "exclusao")
+        self.assertTrue(saida.gz_sem_troca)
+        entra = self.env["gz.clinica.paciente.convenio"].sudo().search([
+            ("paciente_id", "=", lia.id), ("titular_id", "=", bruno.id)])
+        self.assertEqual(len(entra), 1)
+        termo = self.env["gz.contrato"].sudo().search([
+            ("dependente_vinculo_ids", "in", entra.ids), ("efeito", "=", "inclusao")])
+        # o termo de inclusão da família nova: quem assina é o novo titular (Q53: sempre)
+        self.assertEqual(len(termo), 1, "o termo de inclusão da família nova")
+        self.assertEqual(termo.vinculo_id, novo)
+        self.assertEqual(termo.parte_ids.filtered(
+            lambda p: p.papel == "contratante").partner_id, bruno)
+        self.assertIn("feito=mudou_titular_termo", resposta.headers["Location"])
+        self.assertIn("O termo de inclusão vai para este titular assinar",
+                      _texto(self._abrir(resposta.headers["Location"])))
+        # nenhum registro para o gestor nasceu: a recepção concluiu
+        self.assertFalse(self.env["gz.clinica.registro.gestor"].sudo().search([
+            ("frase", "ilike", "família de outro titular")]))
+        # CPF de quem não é titular ativo da unidade: a recusa, sem revelar nada
+        resposta = self._postar(AREA + "/familia/%d/mudar_titular/%d" % (
+            self.vinculo.id, self.davi.id), {"cpf": _cpf("111444777"), "etapa": "previa"})
+        self.assertTrue(any("Não achamos um titular" in e for e in _erros(resposta.text)))
+
+    def test_mudar_de_titular_sem_o_redirecionamento_do_gestor(self):
+        """Q44: a rota do registro do gestor (`/familia/<t>/mudar_titular`, a F3.4) saiu, e o id
+        forjado ou de fora da família é o 404 neutro. Vermelho no 0811z10: a rota abria o
+        "Registrar para o gestor" (200) com o motivo "outro"."""
+        self.assertEqual(self.url_open(AREA + "/familia/%d/mudar_titular" % self.vinculo.id,
+                                       allow_redirects=False).status_code, 404)
         for caminho in (AREA + "/familia/%d/mudar_titular/999999999" % self.vinculo.id,
-                        AREA + "/familia/999999999/mudar_titular"):
+                        AREA + "/familia/%d/mudar_titular/%d" % (self.vinculo.id,
+                                                                 self.vinculo.id),
+                        AREA + "/familia/999999999/mudar_titular/%d" % self.lia.id):
             self.assertEqual(self.url_open(caminho, allow_redirects=False).status_code, 404,
                              caminho)
 

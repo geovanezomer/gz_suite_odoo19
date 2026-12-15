@@ -2,6 +2,62 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.41.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a — RA-1, Q65, RA-10)
+
+MINOR. Sem migração (template novo `saida_do_proprio_cpf`, criado no `-u`).
+
+- RA-1 (ARQ-Q60): a "Saída" (FR14) e o "Editar contrato" mostram a recusa PRONTA do núcleo (`_gz_recusa_saida`) sem moldura própria, e o salvar da saída levanta a mesma frase. Saiu o repasse `gz.recepcao.editar._gz_bloqueio_exclusao`.
+- Q65: "Sair do convênio (assinado por ele)" e "Virar titular" — sem CPF no cadastro do dependente, a janela pede o CPF e a foto do documento e grava pelo "Completar CPF" (`_gz_gravar_cpf`, a mesma regra da tela "Completar CPF", agora uma função só) antes de gerar o termo; CPF incompleto ou errado: recusa e aponta o Editar contrato.
+- RA-10: o aviso "Desfazer a saída" do Editar contrato vem da chave própria da prévia do núcleo (`desfazer_saida`), não de todos os `avisos`.
+- Testes: `test_0512_correcao2.py` (etiqueta `gz_0512_corr2`); `test_r4_editar`, `test_r4_seguranca` e `test_o3_um_lugar_so` ajustados ao texto único e à saída do repasse.
+
+## 19.0.6.40.0 — 2026-12-05 (obra 0512, correção 1: canais com a mesma regra)
+
+MINOR. Sem migração.
+
+- Q57: `_gz_pedir_saida_por_termo` (o "Tirar do contrato" do backend) usa o MESMO termo de exclusão do balcão (`_gz_criar_do_titular`); a saída vale na assinatura.
+- Q60: as recusas da saída barrada do balcão e do portal (Editar, termo, Sair do convênio, Virar titular, pedido pelo portal) usam a do núcleo (`_gz_recusa_saida`); saíram a constante repetida `TEXTO_EXCLUSAO_GESTOR` e o `_gz_bloqueio` da porta.
+- Q59: a exigência do termo assinado saiu do `_gz_aprovar` (agora é da aprovação, no autoatendimento).
+- Testes: `test_0512_correcao1.py` (Q57, Q60) e a fotografia O3 com o texto único.
+
+## 19.0.6.39.0 — 2026-12-05 (obra 0512, correção 1, ajuste 2)
+
+MINOR. Sem migração.
+
+- REV-1: o "O que fazer agora" do Meu dia mostra as divergências ABERTAS da remessa da unidade da recepcionista ("a cooperativa cancelou e ainda está ativo"), com o link da família e o "Marcar resolvida" (rota `POST /recepcao/contratos/remessa/<id>/resolvida`, pela porta da unidade; a de outra unidade é o 404 neutro). A gravação é a do núcleo (`_gz_marcar_resolvida`). Ato novo no registro da área: `resolveu_divergencia`.
+- Q54 (uma fonte só): a folha de assinatura da saída pedida pelo próprio dependente não repete mais o "peço a minha saída" — o texto é o do termo (`modelo_termo_exclusao_pelo_proprio`), impresso junto com a folha; a folha diz quem assina. `_gz_rc_saida_assinante` devolve, no 4º item, se quem assina é o dependente.
+- Testes: `test_0512_correcao1.py` (divergência no balcão, isolamento por unidade; a folha sem a declaração repetida) e `test_0512_integ.py` (a declaração lida do texto do termo).
+
+## 19.0.6.38.0 — 2026-12-05 (obra 0512, correção 1 da revisão independente)
+
+MINOR. Sem migração.
+
+- REV-2/Q50: a revisão do "Editar contrato" (Incluir dependente) mostra, para quem volta e saiu por engano, a frase do núcleo do "Desfazer a saída" e o link "Registrar para o gestor: Saída por engano".
+- Q56: "Virar titular" — a saída é assinada pelo PRÓPRIO dependente, pelo mesmo caminho do "Sair do convênio (assinado por ele)" (`_gz_termo_do_dependente`); a folha, a conferência de adulto e a página do termo valem para os dois.
+- Q53: "Mudar de titular" — o termo da família nova nasce sempre (o núcleo o garante); o teste da tela passou a exigi-lo.
+- Testes: `tests/test_0512_correcao1.py` (etiqueta `gz_0512_corr1`); `test_o4a_porta.py` (Virar titular e Mudar de titular).
+- `test_o3_fotografia`: os casos `quarentena_c13` e `quarentena_zero_nao_espera` passam a ter a frase do "Desfazer a saída" (mudança de propósito, REV-2).
+
+## 19.0.6.37.0 — 2026-12-05 (obra 0512 "família e contrato", integração + balcão parte 2)
+
+MINOR. Sem migração (campo novo `gz.contrato.gz_rc_pelo_proprio`, criado no `-u`; nenhum registro de dados sai).
+
+- Q49/Q49a: "Sair do convênio (assinado por ele)" na linha do dependente ADULTO da família (`/familia/<t>/sair_proprio/<dependente>`): "O que vai acontecer" (sai da família, o contrato do titular continua; quem assina é ele, no papel; sem multa e sem gastar vaga; o titular é avisado; a mensalidade nova), "Conferi o documento com foto" e o termo de exclusão da FR14 em que o CONTRATANTE é o próprio dependente (a marca do servidor `gz_saida_assina_dependente`, `gz_contratos_clinica`). A página do termo e a folha de assinatura falam de quem assina ("Dependente que pede a própria saída", com a declaração dele). Anexado o papel, a saída é a do núcleo (`gz_sair_pelo_proprio`: evento de exclusão sem gastar vaga, titular avisado, sem gestor, sem UC dele, sem multa); antes de o papel virar prova, a regra de adulto é conferida de novo. Menor ou sem data de nascimento: a recusa do núcleo, na tela.
+- O9 (08/11) sai: o CPF de um dependente na busca da saída não leva mais ao "Registrar para o gestor" como "separacao" — diz para digitar o CPF do titular e, se a pessoa é adulta, aponta "Sair do convênio (assinado por ele)" (`sair_url`); a dica do "Editar contrato" e a da janela do gestor foram reescritas. A chave D4a (`gz_saida_dependente_pelo_proprio`) sai do "Virar titular" (a frase e o botão "registre para o gestor") e do efeito do termo.
+- Q47: a regra de adulto do balcão é a do núcleo (`_gz_e_adulto`/`_gz_exigir_titular_adulto`): "Virar titular" e a pessoa livre usam a mesma conta, e a recusa mostra o texto do núcleo. Sem dependente adulto, o cartão "Transferir titularidade: óbito" e o aviso do titular falecido apontam "Cancelar por falecimento (sem multa)".
+- Q50: a janela "Registrar para o gestor" mostra o prazo de CADA motivo (1 dia útil na "Saída por engano"; 2 nos outros) e, com o motivo já escolhido, a data dele — antes era uma data só, sempre de 2 dias úteis.
+- Q48: sai o aviso da idade de cada dependente no checklist da conferência (CLI-8, `_gz_avisos_idade`): o checklist é sempre o fixo. `_gz_inativo_desde` continua contando um `saida_idade` antigo (é histórico, não a regra).
+- Testes: `tests/test_0512_integ.py` (etiqueta `gz_0512_integ`); `test_o4a_porta`, `test_0811_familia`, `test_v_contratos` e `test_lote_a3_1211` (CLI-8) passaram a provar a regra nova. Os dados de teste ganham data de nascimento adulta relativa a hoje (`gz_contratos_clinica/tests/adulto.py`).
+
+## 19.0.6.36.0 — 2026-12-05 (obra 0512 "família e contrato", balcão parte 1)
+
+MINOR. Sem migração (nenhum registro de dados sai: a rota do registro do gestor e o cartão eram código).
+
+- Q44: "Mudar de titular" volta para a recepção, como antes do 0811z10 (desfaz a F3.4): a ação na linha de cada dependente ativo abre a tela com o CPF do novo titular, a prévia do núcleo ("O que vai acontecer") e, com "Conferi o documento", conclui pela regra do núcleo. O termo de inclusão da família nova vai para o novo titular assinar (a mensagem de pronto diz isso quando o termo nasce). Saem o cartão "Mudar de titular" do bloco "Com o gestor" e a rota `/familia/<t>/mudar_titular` que abria o registro para o gestor. Óbito e separação pelo registro (F2.4) continuam.
+- Concluídos: a exclusão assinada que o gestor desfez depois ("Desfazer a saída") aparece como "Exclusão assinada pelo titular — saída desfeita em dd/mm" (com "(1 de 2 pessoas)" quando só parte voltou); a situação vira "Saída desfeita" / "Saída desfeita em parte". Vale também no "Contrato de dependentes".
+- Relatório de cancelamento à cooperativa: a coluna "Pessoas no contrato" traz a contagem e os nomes de quem caiu junto, o titular primeiro ("3 pessoas: Jair …, Lia …, Davi …"), na tela, no PDF e no pacote.
+- A "Idade máxima do plano" sai do relatório de exclusão (a idade máxima do dependente sai do sistema); um evento antigo de saída por idade não derruba o relatório.
+
 ## 19.0.6.35.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

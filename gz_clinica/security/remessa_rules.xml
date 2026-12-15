@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Correção 1 da obra 0512 (REV-1/Q51): a divergência da remessa chega à recepção da unidade.
+
+     A recepção lê (ACL 1,0,0,0) só as linhas das famílias das SUAS unidades (`unidade_ids`, a regra
+     `_gz_unidades_da_familia`). O gestor e o administrador continuam vendo todas (regra própria: as
+     regras por grupo se somam, e quem tem os dois papéis não perde a visão do gestor). Marcar
+     "Resolvida" é a ação `action_gz_marcar_resolvida`, que confere papel e esta regra. -->
+<odoo>
+    <record id="rule_remessa_linha_recepcao_unidade" model="ir.rule">
+        <field name="name">Linha da remessa: a recepção vê a da sua unidade</field>
+        <field name="model_id" ref="model_gz_clinica_convenio_remessa_linha"/>
+        <field name="domain_force">[('unidade_ids', 'in', company_ids)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_recepcao'))]"/>
+    </record>
+    <record id="rule_remessa_linha_gestor_todas" model="ir.rule">
+        <field name="name">Linha da remessa: o gestor vê todas</field>
+        <field name="model_id" ref="model_gz_clinica_convenio_remessa_linha"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_gestor')), Command.link(ref('base.group_system'))]"/>
+    </record>
+</odoo>

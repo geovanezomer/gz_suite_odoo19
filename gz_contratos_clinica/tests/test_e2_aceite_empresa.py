@@ -18,6 +18,7 @@ from odoo.tests.common import JsonRpcException
 
 from odoo.addons.gz_sign.tests.test_e1_selo_por_empresa import (
     CasoCincoEmpresas, gz_pdf_teste, gz_pyhanko_no_servidor)
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_contratos_clinica", "gz_up_fe1")
@@ -69,7 +70,8 @@ class TestE2AceiteEmpresa(HttpCase, CasoCincoEmpresas):
             "permanencia_meses": 12, "dependentes_max": 5, "trocas_max": 5,
             "trocas_periodo_meses": 12})
         titular = self.env["res.partner"].create({
-            "name": "Titular %s" % sufixo, "is_paciente": True, "vat": cpf,
+            "name": "Titular %s" % sufixo, "is_paciente": True,
+            "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
             "email": "titular.%s@example.com" % sufixo.lower(), "phone": "+55 48 99988-7766"})
         return self.env["gz.clinica.paciente.convenio"].create({
             "paciente_id": titular.id, "convenio_id": coop.id,

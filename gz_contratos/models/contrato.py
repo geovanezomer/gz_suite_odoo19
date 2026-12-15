@@ -810,10 +810,19 @@ class GzContrato(models.Model):
                 "\"Documento gerado\" e pode ser enviado de novo.") % pedido.name)
 
     def _gz_responsavel_atividade(self):
+        """UM usuário (para quem precisa de um registro só): o primeiro de
+        `_gz_responsaveis_atividade`, a regra única de quem recebe a tarefa
+        do contrato. Obra 0512, correção 1 (Q58): as pontes estendem a
+        lista, não este."""
+        self.ensure_one()
+        return self._gz_responsaveis_atividade()[:1]
+
+    def _gz_responsaveis_atividade(self):
         """Quem recebe a atividade do contrato (assinatura vencida, efeito
-        que falhou): o criador, se for usuário interno e ativo; senão o
-        responsável do pedido de assinatura, na mesma condição; senão o
-        administrador (`base.user_admin`).
+        que falhou) — UMA tarefa para CADA usuário devolvido (obra 0512,
+        correção 1, Q58). Padrão: o criador, se for usuário interno e
+        ativo; senão o responsável do pedido de assinatura, na mesma
+        condição; senão o administrador (`base.user_admin`).
 
         F5 (15/10/2026): no fluxo do site o termo nasce em `sudo()` na
         sessão do visitante — `create_uid` é o Usuário Público (arquivado,
@@ -839,13 +848,14 @@ class GzContrato(models.Model):
 
     def _gz_sign_vencido(self, pedido):
         for contrato in self._gz_pedido_do_contrato(pedido):
-            contrato.activity_schedule(
-                contrato._gz_tipo_atividade(),
-                user_id=contrato._gz_responsavel_atividade().id,
-                summary=_("Assinatura vencida"),
-                note=_("O pedido %s venceu sem todas as assinaturas. Prorrogue o "
-                       "prazo no pedido e reenvie, ou cancele o contrato.")
-                % pedido.name)
+            for usuario in contrato._gz_responsaveis_atividade():
+                contrato.activity_schedule(
+                    contrato._gz_tipo_atividade(),
+                    user_id=usuario.id,
+                    summary=_("Assinatura vencida"),
+                    note=_("O pedido %s venceu sem todas as assinaturas. Prorrogue o "
+                           "prazo no pedido e reenvie, ou cancele o contrato.")
+                    % pedido.name)
 
     def _gz_sign_recusado(self, pedido):
         meus = self._gz_pedido_do_contrato(pedido)
@@ -889,13 +899,14 @@ class GzContrato(models.Model):
                                   contrato.name)
                 contrato._gz_interno().write({
                     "efeito_estado": "falhou", "efeito_mensagem": str(erro)})
-                contrato.activity_schedule(
-                    contrato._gz_tipo_atividade(),
-                    user_id=contrato._gz_responsavel_atividade().id,
-                    summary=_("Contrato assinado: efeito pendente"),
-                    note=_("O contrato %(n)s foi assinado, mas o sistema não "
-                           "conseguiu aplicar o efeito: %(m)s") % {
-                        "n": contrato.name, "m": erro})
+                for usuario in contrato._gz_responsaveis_atividade():
+                    contrato.activity_schedule(
+                        contrato._gz_tipo_atividade(),
+                        user_id=usuario.id,
+                        summary=_("Contrato assinado: efeito pendente"),
+                        note=_("O contrato %(n)s foi assinado, mas o sistema não "
+                               "conseguiu aplicar o efeito: %(m)s") % {
+                            "n": contrato.name, "m": erro})
 
     def action_reexecutar_efeito(self):
         # O efeito das pontes roda em `sudo` (vínculos da família): acesso conferido antes.

@@ -27,6 +27,7 @@ from odoo.modules.module import get_module_path
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; SM-A146M) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Mobile Safari/537.36")
@@ -55,7 +56,8 @@ class _Cenario:
         conv_todas = convenio("Convênio em todas (PAR2)")
 
         def vinculo(nome, conv, uc):
-            paciente = Parceiro.create({"name": nome, "is_paciente": True})
+            paciente = Parceiro.create({"name": nome, "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO})
             return env["gz.clinica.paciente.convenio"].create({
                 "paciente_id": paciente.id, "convenio_id": conv.id, "numero_identificacao": uc})
 

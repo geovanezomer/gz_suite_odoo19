@@ -246,27 +246,8 @@ class TestPlanoComercial(GzClinicaTestCase):
             self.env["gz.clinica.plano.prazo"].create(
                 {"plano_id": self.plano.id, "dias": 1, "aplica_todos": True})
 
-    # ── Idade máxima (desligada na cooperativa, pronta para outros) ─
-    def test_idade_maxima_encerra_quando_configurado(self):
-        outro = self.env["res.partner"].create({
-            "name": "Outro convênio", "is_company": True,
-            "is_convenio": True})
-        self.env["gz.clinica.plano.comercial"].create({
-            "name": "Com idade", "convenio_id": outro.id,
-            "vigencia_inicio": "2020-01-01", "idade_max_dependente": 24,
-            "acao_idade": "saida"})
-        tit = self._gz_paciente("Titular outro")
-        self.Vinculo.create({"paciente_id": tit.id, "convenio_id": outro.id,
-                             "numero_identificacao": "C-1"})
-        filho = self._gz_paciente(
-            "Filho 25 anos",
-            data_nascimento=self.hoje - relativedelta(years=25))
-        vf = self.Vinculo.create({
-            "paciente_id": filho.id, "convenio_id": outro.id,
-            "tipo_titularidade": "dependente", "titular_id": tit.id,
-            "numero_identificacao": "C-1"})
-        self.Vinculo._cron_gz_idade_dependentes()
-        self.assertFalse(vf.ativo)
+    # Obra 0512: a idade máxima do dependente saiu do sistema — a guarda está em
+    # `test_obra0512_nucleo.py` (TestN2IdadeMaximaSaiu).
 
 
 @tagged("post_install", "-at_install", "gz_plano", "gz_limites")

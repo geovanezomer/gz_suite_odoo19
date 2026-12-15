@@ -5,10 +5,11 @@
   rota e o mesmo formulário de sempre; o servidor diz o que fica aberto (`_gz_recorte`) e a
   intenção volta num campo oculto entre a revisão e a confirmação;
 * `GET|POST /familia/<titular>/virar_titular/<dependente>` — "Virar titular" (O2C, D4);
-* `GET /familia/<titular>/mudar_titular[?pessoa=<dependente>]` — "Mudar de titular" vira registro
-  do gestor (obra 2811, F3.4: saiu da linha do dependente; o gestor conclui no Odoo pelo assistente
-  do núcleo). A tela antiga `/familia/<titular>/mudar_titular/<dependente>` (O2C, S8) redireciona
-  para ela, com a pessoa já escolhida;
+* `GET|POST /familia/<titular>/sair_proprio/<dependente>` — "Sair do convênio (assinado por ele)"
+  (Q49, obra 0512): a prévia e o termo de exclusão que o PRÓPRIO dependente adulto assina;
+* `GET|POST /familia/<titular>/mudar_titular/<dependente>` — "Mudar de titular" (O2C, S8; Q44 da
+  obra 0512: volta para a RECEPÇÃO, desfazendo a F3.4 da obra 2811): o CPF do novo titular vai por
+  POST, nunca na URL; a prévia do núcleo e, confirmado, `gz_mudar_titular`;
 * `GET /familia/<titular>/cooperativa` — "Trocar de cooperativa" vira registro "a conferir" do
   gestor (O5B: só o gestor troca, no Odoo);
 * `GET /contrato/novo?livre=<vínculo>` — o Contrato novo já preenchido para quem está "sem
@@ -21,11 +22,17 @@ from odoo import http
 from odoo.http import request
 
 from .area import AREA, _numero, porta
-from .familia import FAMILIA, FEITOS, GzRecepcaoFamiliaCtl
+from .contrato import _texto
+from .familia import ERRO_ARQUIVO, FAMILIA, FEITOS, GzRecepcaoFamiliaCtl
 
 FEITOS.update({
     "mudou_titular": "Pronto: a pessoa passou para esta família (sem gastar vaga de substituição "
                      "da família de antes). Confira a mensalidade com o titular.",
+    # Q44 (obra 0512): o termo de inclusão da família nova nasceu e vai para o NOVO titular assinar
+    "mudou_titular_termo": "Pronto: a pessoa passou para esta família (sem gastar vaga de "
+                           "substituição da família de antes). O termo de inclusão vai para este "
+                           "titular assinar (\"Contratos desta família\"). Confira a mensalidade "
+                           "com ele.",
 })
 
 
@@ -78,7 +85,8 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
     @http.route(FAMILIA + "/<string:ref>/virar_titular/<string:pessoa>", type="http",
                 auth="user", website=False, sitemap=False, methods=["GET", "POST"])
     @porta()
-    def gz_rc_familia_virar_titular(self, ator, ref, pessoa, ato=None, conferiu=None, **kw):
+    def gz_rc_familia_virar_titular(self, ator, ref, pessoa, ato=None, conferiu=None, cpf=None,
+                                    **kw):
         titular = self._gz_fam(ator, ref)
         Familia = self._gz_fam_env(ator)
         vinculo = Familia._gz_pessoa(titular, _numero(pessoa)) if titular else titular
@@ -87,8 +95,8 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
             return self._gz_neutro()
         erro = ""
         if request.httprequest.method == "POST":
-            resultado = Familia._gz_virar_titular(
-                ator, titular, vinculo, conferiu if isinstance(conferiu, str) else "", ato)
+            resultado = self._gz_saida_do_proprio(
+                Familia._gz_virar_titular, ator, titular, vinculo, conferiu, cpf, ato)
             if resultado["ok"]:
                 if resultado["repetido"]:
                     return self._gz_ir("%s/%d" % (FAMILIA, titular.id), "repetido")
@@ -97,39 +105,87 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
             erro = resultado["erro"]
         return request.render("gz_portal_recepcao.familia_virar_titular", self._gz_valores(
             ator, j=Familia._gz_janela_virar_titular(ator.unidade, titular, vinculo), erro=erro,
+            cpf=(cpf or "")[:14] if isinstance(cpf, str) else "",
             acao="%s/%d/virar_titular/%d" % (FAMILIA, titular.id, vinculo.id),
             voltar="%s/%d?pessoa=%d" % (FAMILIA, titular.id, vinculo.id),
             titulo="Virar titular · Gestão de Contratos"))
 
-    # ── Mudar de titular: registro do gestor (obra 2811, F3.4; antes O2C, S8) ───
-    @http.route(FAMILIA + "/<string:ref>/mudar_titular", type="http", auth="user",
-                website=False, sitemap=False, methods=["GET"])
+    # ── Sair do convênio (assinado por ele) (Q49, obra 0512) ───────────
+    @http.route(FAMILIA + "/<string:ref>/sair_proprio/<string:pessoa>", type="http",
+                auth="user", website=False, sitemap=False, methods=["GET", "POST"])
     @porta()
-    def gz_rc_familia_mudar_titular_gestor(self, ator, ref, pessoa=None, **kw):
-        """O "Registrar para o gestor" com o motivo "outro" e a frase pronta (como a troca de
-        cooperativa); `pessoa` (o vínculo do dependente, desta família) já vem escolhida."""
+    def gz_rc_familia_sair_proprio(self, ator, ref, pessoa, ato=None, conferiu=None, cpf=None,
+                                   **kw):
         titular = self._gz_fam(ator, ref)
-        if not titular or not titular.ativo:
+        Familia = self._gz_fam_env(ator)
+        vinculo = Familia._gz_pessoa(titular, _numero(pessoa)) if titular else titular
+        if not vinculo or not titular.ativo or vinculo == titular or not vinculo.ativo \
+                or vinculo.tipo_titularidade != "dependente":
             return self._gz_neutro()
-        from ..models.porta_unica import FRASE_MUDAR_TITULAR
-        vinculo = self._gz_fam_env(ator)._gz_pessoa(titular, _numero(pessoa)) \
-            if pessoa else titular.browse()
-        return self._gz_gestor_pagina(ator, titular=titular, v={
-            "motivo": "outro", "frase": FRASE_MUDAR_TITULAR,
-            "pessoa": vinculo.paciente_id.id if vinculo else None})
+        erro = ""
+        if request.httprequest.method == "POST":
+            resultado = self._gz_saida_do_proprio(
+                Familia._gz_sair_proprio, ator, titular, vinculo, conferiu, cpf, ato)
+            if resultado["ok"]:
+                if resultado["repetido"]:
+                    return self._gz_ir("%s/%d" % (FAMILIA, titular.id), "repetido")
+                return self._gz_ir("%s/saida/%d" % (AREA, resultado["termo"].id), "saida_salvo",
+                                   imprimir="1")
+            erro = resultado["erro"]
+        return request.render("gz_portal_recepcao.familia_sair_proprio", self._gz_valores(
+            ator, j=Familia._gz_janela_sair_proprio(ator.unidade, titular, vinculo), erro=erro,
+            cpf=(cpf or "")[:14] if isinstance(cpf, str) else "",
+            acao="%s/%d/sair_proprio/%d" % (FAMILIA, titular.id, vinculo.id),
+            voltar="%s/%d?pessoa=%d" % (FAMILIA, titular.id, vinculo.id),
+            titulo="Sair do convênio · Gestão de Contratos"))
 
+    def _gz_saida_do_proprio(self, metodo, ator, titular, vinculo, conferiu, cpf, ato):
+        """O POST do "Virar titular" e do "Sair do convênio (assinado por ele)": o "conferi" e,
+        quando a janela pede (Q65), o CPF e a foto do documento (multipart)."""
+        foto, grande = self._gz_arquivo("foto")
+        if grande:
+            return {"ok": False, "repetido": False, "erro": ERRO_ARQUIVO}
+        return metodo(ator, titular, vinculo, conferiu if isinstance(conferiu, str) else "", ato,
+                      cpf=cpf if isinstance(cpf, str) else "", foto=foto)
+
+    # ── Mudar de titular (O2C, S8; Q44 da obra 0512: com a recepção) ───
     @http.route(FAMILIA + "/<string:ref>/mudar_titular/<string:pessoa>", type="http",
                 auth="user", website=False, sitemap=False, methods=["GET", "POST"])
     @porta()
-    def gz_rc_familia_mudar_titular(self, ator, ref, pessoa, **kw):
-        """A tela antiga (O2C, S8) congelada: vai ao registro do gestor com a pessoa escolhida (a
-        regra do núcleo, `gz_mudar_titular`, fica para o gestor no Odoo). Nada se grava aqui."""
+    def gz_rc_familia_mudar_titular(self, ator, ref, pessoa, ato=None, etapa=None, cpf=None,
+                                    presente=None, **kw):
         titular = self._gz_fam(ator, ref)
-        vinculo = self._gz_fam_env(ator)._gz_pessoa(titular, _numero(pessoa)) \
-            if titular else titular
-        if not vinculo or not titular.ativo:
+        Familia = self._gz_fam_env(ator)
+        vinculo = Familia._gz_pessoa(titular, _numero(pessoa)) if titular else titular
+        if not vinculo or not titular.ativo or vinculo == titular or not vinculo.ativo \
+                or vinculo.tipo_titularidade != "dependente":
             return self._gz_neutro()
-        return self._gz_ir("%s/%d/mudar_titular" % (FAMILIA, titular.id), pessoa=vinculo.id)
+        cpf = _texto(cpf, 20) if request.httprequest.method == "POST" else ""
+        erro = ""
+        if request.httprequest.method == "POST" and etapa == "confirmar":
+            resultado = Familia._gz_mudar_titular(
+                ator, titular, vinculo, cpf, presente if isinstance(presente, str) else "", ato)
+            if resultado["ok"]:
+                if resultado["repetido"]:
+                    return self._gz_ir("%s/%d" % (FAMILIA, titular.id), "repetido")
+                entra = resultado["vinculo"]
+                destino = Familia._gz_url(entra) or "%s/%d" % (FAMILIA, titular.id)
+                destino, _sep, consulta = destino.partition("?")
+                extra = {"pessoa": entra.id} if consulta else {}
+                feito = "mudou_titular_termo" if resultado.get("termo") else "mudou_titular"
+                return self._gz_ir(destino, feito=feito, **extra)
+            erro = resultado["erro"]
+        if request.httprequest.method == "POST":
+            excesso = self._gz_teto(ator, "buscou")
+            if excesso:
+                return excesso
+            self._gz_log()._gz_registrar("buscou", empresa=ator.unidade)
+        janela = Familia._gz_janela_mudar_titular(ator.unidade, titular, vinculo, cpf=cpf)
+        return request.render("gz_portal_recepcao.familia_mudar_titular", self._gz_valores(
+            ator, j=janela, erro=erro or janela["recusa"], cpf=cpf,
+            acao="%s/%d/mudar_titular/%d" % (FAMILIA, titular.id, vinculo.id),
+            voltar="%s/%d?pessoa=%d" % (FAMILIA, titular.id, vinculo.id),
+            titulo="Mudar de titular · Gestão de Contratos"))
 
     # ── Trocar de cooperativa: registro "a conferir" do gestor (O5B) ───
     @http.route(FAMILIA + "/<string:ref>/cooperativa", type="http", auth="user", website=False,

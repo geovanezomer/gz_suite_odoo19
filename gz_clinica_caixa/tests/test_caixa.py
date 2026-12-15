@@ -6,9 +6,11 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.gz_clinica.tests.comum import RelogioDaUnidade
+
 
 @tagged("post_install", "-at_install", "gz_caixa")
-class TestCaixa(TransactionCase):
+class TestCaixa(RelogioDaUnidade, TransactionCase):
 
     @classmethod
     def setUpClass(cls):

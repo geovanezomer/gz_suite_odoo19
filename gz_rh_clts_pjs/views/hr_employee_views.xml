@@ -227,6 +227,51 @@
                     <field name="gz_repasse_count" invisible="1"/>
                 </page>
 
+                <!-- VALORES POR UNIDADE (04/12/2026) — PJ.
+                     Onde há linha vigente, ela vale no repasse daquela
+                     unidade; onde não há, vale o padrão da aba Remuneração.
+                     O histórico fica: reajuste cria linha nova. -->
+                <page string="Valores por unidade" name="gz_valores_unidade"
+                      groups="hr.group_hr_user"
+                      invisible="gz_vinculo != 'pj'">
+                    <div class="alert alert-info" role="status"
+                         invisible="not gz_valores_aviso">
+                        <strong>A tabela difere do padrão do cadastro.</strong>
+                        Nestas unidades o repasse usa a tabela:
+                        <field name="gz_valores_aviso" nolabel="1"
+                               readonly="1"/>
+                    </div>
+                    <div class="d-flex gap-2 mb-2">
+                        <button name="action_gz_reajustar_valores"
+                                type="object" string="Reajustar"
+                                class="btn-secondary"
+                                invisible="not gz_valor_ids"/>
+                        <button name="action_gz_ver_valores" type="object"
+                                string="Ver vigentes por unidade"
+                                class="btn-link"
+                                invisible="not gz_valor_ids"/>
+                    </div>
+                    <field name="gz_valor_ids" nolabel="1"
+                           context="{'default_company_id': company_id}">
+                        <list editable="bottom"
+                              decoration-muted="not vigente_hoje">
+                            <field name="company_id" string="Unidade"
+                                   options="{'no_create': True}"/>
+                            <field name="tipo"/>
+                            <field name="descricao"
+                                   required="tipo == 'outro'"/>
+                            <field name="forma"/>
+                            <field name="valor"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="vigencia_inicio"/>
+                            <field name="vigencia_fim"
+                                   placeholder="Sem prazo"/>
+                            <field name="vigente_hoje" column_invisible="1"/>
+                            <field name="observacao" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+
             </xpath>
         </field>
     </record>

@@ -2,7 +2,7 @@
     "name": "GZ Contratos — Clínica",
     "summary": "Termos automáticos da clínica: adesão, inclusão, exclusão e "
                "cancelamento enviados ao titular para assinar",
-    "version": "19.0.2.30.0",
+    "version": "19.0.2.34.0",
     "category": "Productivity",
     "author": "GZ Consultoria",
     "license": "LGPL-3",
@@ -17,6 +17,8 @@
         "data/termos_data.xml",
         # FR3 (22/10/2026, D-R4): o termo aditivo de dados (tipo, modelo e versão).
         "data/termo_aditivo_data.xml",
+        # Correção 1 da obra 0512 (Q54): o texto da saída a pedido do próprio dependente.
+        "data/termo_exclusao_proprio_data.xml",
         "views/contrato_views.xml",
         "views/vinculo_views.xml",
         "views/config_views.xml",

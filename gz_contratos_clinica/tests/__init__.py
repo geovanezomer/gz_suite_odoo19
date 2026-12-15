@@ -62,3 +62,7 @@ from . import test_o5b_termos
 from . import test_2811_s_c
 # Obra 2811, frente D2: o termo com taxa zero e a data da chave D4(a).
 from . import test_2811_s_d2
+# Obra 0512 (Q46): a tarefa do termo pela regra única da unidade do vínculo.
+from . import test_0512_responsavel
+# Obra 0512 (integração): o termo nasce sem a idade máxima do plano (Q48, P0).
+from . import test_0512_integ

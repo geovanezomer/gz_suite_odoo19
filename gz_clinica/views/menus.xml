@@ -133,6 +133,11 @@
               action="action_convenio_remessa" groups="group_gestor,base.group_system"/>
     <menuitem id="menu_remessa_divergencias" name="Divergências da remessa" parent="menu_rel_sec_convenio" sequence="50"
               action="action_remessa_divergencias" groups="group_gestor,base.group_system"/>
+    <!-- Correção 1 da obra 0512 (REV-1/Q51): a recepção resolve a divergência com o titular. A
+         lista é a mesma; a regra `rule_remessa_linha_recepcao_unidade` mostra só as da unidade. -->
+    <menuitem id="menu_recepcao_remessa_divergencias" name="Divergências da remessa"
+              parent="menu_recepcao" sequence="60" action="action_remessa_divergencias"
+              groups="group_recepcao"/>
 
     <!-- ══ CONFIGURAÇÕES — em seções, na ordem de frequência de uso ═══ -->
     <menuitem id="menu_configuracoes" name="Configurações" parent="menu_clinica_root" sequence="90"

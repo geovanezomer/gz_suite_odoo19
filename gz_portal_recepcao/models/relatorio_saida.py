@@ -4,7 +4,7 @@ recepção baixa e envia à cooperativa para ela ajustar ou parar o débito na c
 
 **O que entra** (O6/Q-REL-1: o que VALEU no período, pela data da unidade): os eventos
 `exclusao`/`cancelamento` do NÚCLEO (`gz.clinica.vinculo.evento`) do convênio da unidade — também a
-saída feita pelo gestor direto no Odoo, pela idade máxima, pela troca de família e pela remessa
+saída feita pelo gestor direto no Odoo, pela troca de família e pela remessa
 (Q-REL-2: entra, com "Informado pela cooperativa") — e o termo do SISTEMA ANTIGO assinado (FR14: o
 titular sem cadastro, que não gera evento). Pedido registrado e não concluído (a desistência, o
 termo à espera do papel) NÃO entra: ainda pode ser revertido.
@@ -12,9 +12,11 @@ termo à espera do papel) NÃO entra: ainda pode ser revertido.
 **As armadilhas da regra** (conferidas no código do núcleo):
 * cascata — cancelar o titular grava o `cancelamento` e, na MESMA transação, um `exclusao` por
   dependente (`create_date` igual, o da transação: `odoo/orm/models.py:4809`): essas exclusões
-  contam em "Pessoas no contrato" e NÃO aparecem no relatório de exclusão;
-* idade máxima — `exclusao` + `saida_idade` do mesmo vínculo na mesma transação: conta o
-  `exclusao`, o irmão dá o motivo;
+  contam em "Pessoas no contrato" — a contagem e os NOMES de quem caiu junto, o titular primeiro
+  (obra 0512, Q51) — e NÃO aparecem no relatório de exclusão;
+* idade máxima — SAIU (obra 0512, Q48: a "idade máxima do dependente" sai do sistema; nunca houve
+  evento `saida_idade` na produção). Um `saida_idade` antigo ao lado da exclusão é ignorado: a
+  linha sai com o motivo pelas outras regras;
 * troca de família — `exclusao` (família antiga) + `inclusao` (a nova) do mesmo vínculo na mesma
   transação: entra na exclusão da família antiga ("Passou para outra família").
 
@@ -39,7 +41,6 @@ XMLID_TERMO = {"exclusao": "gz_contratos_clinica.tipo_termo_exclusao",
                "cancelamento": "gz_contratos_clinica.tipo_termo_cancelamento"}
 #: os rótulos fixos (Q-REL-3); os da FR14 e do Editar vêm do termo (também fixos)
 MOTIVO_GESTOR = "Registrado pelo gestor"
-MOTIVO_IDADE = "Idade máxima do plano"
 MOTIVO_OUTRA_FAMILIA = "Passou para outra família"
 MOTIVO_DESISTENCIA = "Desistência em 7 dias"
 MOTIVO_COOPERATIVA = "Informado pela cooperativa"
@@ -48,6 +49,17 @@ MOTIVO_FAMILIA = "Saída da família"
 #: o começo do motivo que a remessa grava (`gz_clinica/models/convenio_remessa.py:685-688`); a
 #: marca segura da origem (um campo no evento) é do núcleo (Q-REL-2)
 PREFIXO_REMESSA = "Cancelado pela cooperativa"
+
+
+def pessoas_no_contrato(titulares, dependentes):
+    """ "3 pessoas: Jair Cancela, Lia Cancela, Davi Cancela" — a contagem no começo e os nomes de
+    quem caiu junto (`nome_seguro`), o titular primeiro e os dependentes na ordem da cascata (obra
+    0512, Q51: a cooperativa para o débito de cada um)."""
+    pessoas = titulares | dependentes
+    nomes = [nome_seguro(p.name or "") for p in (titulares + (dependentes - titulares))]
+    nomes = [nome for nome in nomes if nome]
+    contagem = "1 pessoa" if len(pessoas) == 1 else "%d pessoas" % len(pessoas)
+    return "%s: %s" % (contagem, ", ".join(nomes)) if nomes else contagem
 
 
 class GzRecepcaoRelatorioSaida(models.AbstractModel):
@@ -72,13 +84,13 @@ class GzRecepcaoRelatorioSaida(models.AbstractModel):
             ("anulacao_ids", "=", False),
             ("data", ">=", desde), ("data", "<", ate)], order="data asc, id asc",
             limit=LINHAS_MAXIMO)
-        # os eventos das MESMAS transações (cascata, idade, troca de família)
+        # os eventos das MESMAS transações (cascata, troca de família)
         instantes = list(set(principais.mapped("create_date")))
         da_transacao = {}
         if instantes:
             for evento in Evento.search([
                     ("convenio_id", "=", convenio.id), ("create_date", "in", instantes),
-                    ("tipo", "in", ("cancelamento", "exclusao", "saida_idade", "inclusao"))],
+                    ("tipo", "in", ("cancelamento", "exclusao", "inclusao"))],
                     order="id asc"):
                 da_transacao.setdefault(evento.create_date, Evento)
                 da_transacao[evento.create_date] |= evento
@@ -139,8 +151,9 @@ class GzRecepcaoRelatorioSaida(models.AbstractModel):
     def _gz_linha_saida(self, unidade, convenio, grupo, tipo, com_qr=True):
         """{"data", "tipo", "titular", "cpf", "cpf_inteiro", "uc", "c5", "c6", "cidade", "qr",
         "tem_qr", "termo", "papel", "termo_id", "eventos", "avisar_termo_id", "enviado"}.
-        Exclusão: c5 = quem saiu, c6 = o motivo. Cancelamento: c5 = "N pessoas" (o titular + a
-        cascata; no antigo, o texto do termo), c6 = o motivo."""
+        Exclusão: c5 = quem saiu, c6 = o motivo. Cancelamento: c5 = "N pessoas: <nomes>" (o
+        titular primeiro, depois os dependentes da cascata — obra 0512, Q51; no antigo, o texto do
+        termo), c6 = o motivo."""
         if grupo["antigo"]:
             return self._gz_linha_antiga(unidade, grupo, tipo, com_qr)
         titular = grupo["titular"]
@@ -154,8 +167,7 @@ class GzRecepcaoRelatorioSaida(models.AbstractModel):
                                          for e in grupo["eventos"]))
             dependentes = Vinculo.concat(*[e.vinculo_id for e in grupo["eventos"]])
         else:
-            pessoas = len(grupo["eventos"].paciente_id | grupo["cascata"].paciente_id)
-            c5 = "1 pessoa" if pessoas == 1 else "%d pessoas" % pessoas
+            c5 = pessoas_no_contrato(grupo["eventos"].paciente_id, grupo["cascata"].paciente_id)
             dependentes = Vinculo.concat(*[e.vinculo_id for e in grupo["cascata"]])
         termo = self._gz_termo_saida(tipo, vinculo, dependentes, grupo["quando"])
         motivos = [self._gz_motivo_saida(tipo, evento, vinculo, termo,
@@ -233,7 +245,8 @@ class GzRecepcaoRelatorioSaida(models.AbstractModel):
     @api.model
     def _gz_motivo_saida(self, tipo, evento, vinculo, termo, irmaos):
         """O motivo de UMA saída, só com rótulo fixo (Q-REL-3), nesta ordem: falecimento; o termo
-        da área; a idade máxima; a troca de família; a desistência nos 7 dias; a remessa; o gestor."""
+        da área; a troca de família; a desistência nos 7 dias; a remessa; o gestor. (A idade
+        máxima saiu: obra 0512, Q48.)"""
         if tipo == "exclusao" and evento.paciente_id.falecido:
             return MOTIVO_FAMILIA
         if termo and (tipo == "cancelamento"
@@ -241,8 +254,6 @@ class GzRecepcaoRelatorioSaida(models.AbstractModel):
             rotulo = self._gz_motivo_do_termo(termo, tipo)
             if rotulo:
                 return rotulo
-        if irmaos.filtered(lambda e: e.tipo == "saida_idade"):
-            return MOTIVO_IDADE
         if irmaos.filtered(lambda e: e.tipo == "inclusao" and e.titular_id != evento.titular_id):
             return MOTIVO_OUTRA_FAMILIA
         if tipo == "cancelamento" and vinculo and self.env["gz.recepcao.desistencia"].search_count([

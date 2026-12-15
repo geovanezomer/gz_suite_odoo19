@@ -21,6 +21,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_contato_adesao import ANTIGO, NOVO, _Contato
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 def _digitos(texto):
@@ -77,6 +78,7 @@ class TestV4Adesao(_Contato, GzClinicaTestCase):
     def test_eng04_previa_e_gravacao_pela_mesma_regra(self):
         cadastro = self._pedido(tipo="cadastro")
         self.env["res.partner"].create({"name": "Ana Clara Souza", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "phone": "+55 48 99666-4321"})
         # a prévia (simular): o mesmo resultado, e nada nos alertas do pedido
         previa = cadastro._gz_contato_da_correcao(None, "(48) 99666-4321", self.admin,

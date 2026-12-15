@@ -30,6 +30,7 @@ from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
 from .comum import AREA, ATO, CSRF
 from .comum_r3 import CELULAR, _R3
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_fr3", "gz_portal_recepcao")
@@ -49,6 +50,7 @@ class TestR3AchadosR2(_R3, HttpCase):
         self.assertFalse(self._pedido())
         # o de outro paciente (o mesmo número sem o 9 e com o 55 também é ele): segue, com aviso
         self.env["res.partner"].create({"name": "Outra Pessoa Da Base", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "phone": "+55 48 9123-4567"})
         resposta = self._enviar()
         self.assertEqual(resposta.status_code, 303, resposta.text[-800:])
@@ -77,6 +79,7 @@ class TestR3AchadosR2(_R3, HttpCase):
         pedido_b.write({"estado": "cancelada"})
         # cadastro de outra unidade com outro celular: nada de lá (nem o final)
         self.env["res.partner"].create({"name": "Carlos Pereira Dias", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": "390.533.447-05", "phone": "+55 48 99700-0002",
                                         "company_id": outra.id})
         resposta = self._enviar()

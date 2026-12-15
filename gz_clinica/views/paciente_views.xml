@@ -454,6 +454,14 @@
                         help="Quem saiu do convênio. Para voltar, abra o cadastro e use Desarquivar."/>
                 <filter string="Falecidos" name="falecidos"
                         domain="[('falecido', '=', True)]"/>
+                <!-- Correção 1 da obra 0512 (REV-Q57, recomendação da revisão — não a ARQ-Q57 do dono): o titular que já existe sem a data de nascimento
+                     continua (válvula), mas a recepção completa o cadastro — sem ela, a regra do
+                     adulto (Q47) recusa a readesão e o "religar". -->
+                <filter string="Titular sem data de nascimento" name="titular_sem_nascimento"
+                        domain="[('data_nascimento', '=', False),
+                                 ('convenio_ids', 'any', [('tipo_titularidade', '=', 'titular'),
+                                                          ('ativo', '=', True)])]"
+                        help="Titulares ativos sem a data de nascimento no cadastro: complete para a regra do adulto valer."/>
             </xpath>
         </field>
     </record>

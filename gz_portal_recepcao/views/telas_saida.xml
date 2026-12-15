@@ -16,9 +16,11 @@
                     <input type="hidden" name="csrf_token" t-att-value="csrf"/>
                     <div t-if="erro" class="gz-saida-erro">
                         <div class="gz-erro" role="alert" t-out="erro"/>
-                        <!-- O9: só o titular assina a saída; a separação sem o titular vai ao gestor -->
-                        <p t-if="separacao" class="gz-aviso gz-aviso-info gz-separacao" data-gz-motivo-gestor="separacao">
-                            <span>Dependente adulto que quer sair sem o titular: só o titular assina a saída. Registre o pedido para o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'separacao'"/></t></span>
+                        <!-- O9/Q49 (obra 0512): o CPF de um dependente — a ficha da família e, adulto, a saída
+                             assinada por ele (não vai mais ao gestor como separação) -->
+                        <p t-if="dependente and (dependente.get('sair_url') or dependente.get('familia_url'))" class="gz-aviso gz-aviso-info gz-dependente-pediu" data-gz-dependente-pediu="1">
+                            <a t-if="dependente.get('sair_url')" class="gz-link" t-att-href="dependente['sair_url']" data-gz-acao="sair_proprio">Sair do convênio (assinado por ele)</a>
+                            <a t-else="" class="gz-link" t-att-href="dependente['familia_url']">Abrir a ficha da família</a>
                         </p>
                     </div>
 
@@ -99,7 +101,7 @@
                                                 </label>
                                                 <span t-else="" class="gz-pilha-curta">
                                                     <b t-out="d['nome']"/>
-                                                    <small>Não sai por aqui (<t t-out="d['bloqueio']"/>). <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'isencao_multa'"/></t></small>
+                                                    <small><t t-out="d['bloqueio']"/> <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'isencao_multa'"/></t></small>
                                                 </span>
                                             </div>
                                         </div>
@@ -248,7 +250,8 @@
                     </dl>
 
                     <t t-if="t['papel']">
-                        <p>Imprima o termo, confira o documento com foto do titular e peça para ele assinar e datar a última folha. Depois, anexe a foto ou o PDF do papel assinado <b>com o número do termo (<t t-out="t['numero']"/>) visível</b>: o sistema conclui a saída na hora e o gestor confere pelo número.</p>
+                        <p t-if="t.get('pelo_proprio')" data-gz-pelo-proprio="1">Imprima o termo, confira o documento com foto de <t t-out="t['assinante']"/> e peça para ele assinar e datar a última folha (é ele quem pede a própria saída; o titular é avisado). Depois, anexe a foto ou o PDF do papel assinado <b>com o número do termo (<t t-out="t['numero']"/>) visível</b>: o sistema conclui a saída na hora.</p>
+                        <p t-else="">Imprima o termo, confira o documento com foto do titular e peça para ele assinar e datar a última folha. Depois, anexe a foto ou o PDF do papel assinado <b>com o número do termo (<t t-out="t['numero']"/>) visível</b>: o sistema conclui a saída na hora e o gestor confere pelo número.</p>
                         <t t-call="gz_portal_recepcao.bloco_papel">
                             <t t-set="url_imprimir" t-value="'/recepcao/contratos/saida/%s/pdf' % t['id']"/>
                             <t t-set="abrir" t-value="imprimir"/>

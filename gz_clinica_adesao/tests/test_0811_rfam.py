@@ -9,7 +9,7 @@
   das tarefas;
 * "Contratos desta família" (item 15; BUG-05; PRD §5-E, PRD-10): os termos da FAMÍLIA, com o estado
   escrito, e o porquê do "Enviar ao associado" desligado (E5);
-* "Fez 18 sem CPF" (item 16b; BUG-07; PRD §7.2): no dia da UNIDADE, sem depender da idade máxima;
+* "Fez 18 sem CPF" (item 16b; BUG-07; PRD §7.2): no dia da UNIDADE (a idade máxima saiu: 0512);
 * (o "pedido aberto como credencial na junção" saiu no V4: ENG-03, a junção de contato com contrato
   passou a ser só do administrador, no núcleo).
 
@@ -248,10 +248,9 @@ class TestRFamAdesao(GzClinicaTestCase, _Cenario):
             self.assertIn(fez_hoje, lista)
             for fora in (amanha, com_cpf, sem_nasc, inativo, outra):
                 self.assertNotIn(fora, lista, fora.paciente_id.name)
-            # sem depender da idade máxima do plano (padrão 0)
-            plano = self.env["gz.clinica.plano.comercial"].search(
-                [("convenio_id", "=", self.coop_a.id)], limit=1)
-            self.assertFalse(plano.idade_max_dependente)
+            # obra 0512 (Q48): a idade máxima do plano saiu do sistema (o campo não existe mais)
+            self.assertNotIn("idade_max_dependente",
+                             self.env["gz.clinica.plano.comercial"]._fields)
             # completar o CPF tira da lista
             fez_hoje.paciente_id.sudo()._gz_completar_cpf(
                 _cpf("530175820"), "aW1hZ2Vt", self.recep_a, self.emp_a)

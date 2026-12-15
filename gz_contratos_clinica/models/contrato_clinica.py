@@ -11,6 +11,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.gz_clinica.models.gestor_caixa import TIPO_GESTOR
+from odoo.addons.gz_base.models.gz_extensao import gz_despacho
 from odoo.addons.gz_contratos.models.contrato import GzDados, _documento_br
 
 EFEITOS = [("adesao", "Adesão do titular"),
@@ -121,6 +122,25 @@ class GzContratoClinica(models.Model):
         ciclo do contrato. O `gz_contratos` é genérico e fica no "A fazer"."""
         return TIPO_GESTOR
 
+    @gz_despacho
+    def _gz_responsaveis_atividade(self):
+        """Obra 0512 (Q46; correção 1, REV-Q58): quem recebe a tarefa do termo ligado a um vínculo do
+        convênio ("Assinatura vencida", "Contrato assinado: efeito pendente") é a REGRA ÚNICA da
+        unidade do vínculo (`res.company._gz_contato_responsaveis`, gz_clinica) — a mesma das
+        outras tarefas da caixa "Para o gestor" — com UMA tarefa para CADA responsável, como as do
+        núcleo (falecimento, troca). Sem vínculo, ou convênio sem unidade: o padrão do
+        `gz_contratos` (`super`). Despacho (`@gz_despacho`): cada módulo trata o SEU caso e passa
+        o resto adiante; o erro sobe."""
+        self.ensure_one()
+        contrato = self.sudo()
+        vinculo = (contrato.vinculo_id or contrato.dependente_vinculo_ids)[:1]
+        unidade = vinculo.convenio_id.convenio_company_id
+        if unidade:
+            usuarios = unidade._gz_contato_responsaveis()
+            if usuarios:
+                return usuarios.with_env(self.env)
+        return super()._gz_responsaveis_atividade()
+
     # ── dados para o texto: os mesmos nomes das minutas ──────────────
     def _gz_documentos_publicos(self):
         """Versão vigente dos Termos e da Política, para o termo registrar
@@ -170,7 +190,6 @@ class GzContratoClinica(models.Model):
             "multa_modelo": rotulo_multa, "multa_valor": multa_valor,
             "multa_descricao": multa_desc,
             "limite_dependentes": plano.dependentes_max or _("sem limite"),
-            "idade_maxima": plano.idade_max_dependente or _("sem limite"),
             "trocas_max": plano.trocas_max,
             "trocas_periodo_meses": plano.trocas_periodo_meses,
             "quarentena_dias": plano.quarentena_reinclusao_dias,
@@ -416,8 +435,8 @@ class GzContratoClinica(models.Model):
             _("Termo de inclusão %s assinado pelo titular%s.") % (self.name, self._gz_em_papel()))
 
     def _gz_efeito_exclusao(self):
-        # O2C / D4(a): com a saída assinada pelo PRÓPRIO dependente (configuração da empresa,
-        # depende de parecer jurídico), o registro diz quem assinou de fato — o contratante do
+        # Obra 0512 (Q49): com a saída assinada pelo PRÓPRIO dependente adulto (o balcão, "Sair do
+        # convênio (assinado por ele)"), o registro diz quem assinou de fato — o contratante do
         # termo (`_gz_termo_assinante`), e não "o titular".
         contrato = self.sudo()
         assinante = contrato.parte_ids.filtered(lambda p: p.papel == "contratante")[:1].partner_id

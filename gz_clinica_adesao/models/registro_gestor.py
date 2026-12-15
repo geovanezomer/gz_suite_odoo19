@@ -5,10 +5,11 @@ Hoje a área diz "fale com o gestor" e nada fica registrado: só o "Não fui eu"
 um pedido. Aqui nasce o REGISTRO com protocolo — `GES/2026/00123`, a sequência
 `gz.clinica.registro.gestor` (o molde de `AUT/` e `CANC/`):
 
-* seis motivos fixos (C3) e a frase do que a pessoa pediu (até 200 letras; obrigatória só em
+* os motivos fixos (C3; sete desde a obra 0512) e a frase do que a pessoa pediu (até 200 letras; obrigatória só em
   "Outro"); a frase vai escapada para a tarefa e o histórico (SEG-9), nunca para a mensagem;
 * a tarefa vai aos RESPONSÁVEIS da unidade (`gz_adesao_responsavel_ids`), com o prazo da resposta
-  ESCRITO: 2 dias úteis (segunda a sexta) contados no dia da unidade — o mesmo que o associado lê;
+  ESCRITO: 2 dias úteis (1 na saída por engano, Q50) contados no dia da unidade — o mesmo que o
+  associado lê;
 * unidade sem responsável: a regra única de quem recebe (`res.company._gz_adesao_responsaveis()`
   = `_gz_contato_responsaveis`, obra 2811 F2.2): o ADMINISTRADOR (conselho V3, PRD-1, dono
   09/11 19:04). Antes recusava (PRD-8, texto C9) e o
@@ -21,6 +22,17 @@ um pedido. Aqui nasce o REGISTRO com protocolo — `GES/2026/00123`, a sequênci
   à pessoa. Nos outros motivos a área manda o protocolo pelo momento `protocolo_gestor` (N2b);
 * separação sem o titular (O9, dono 08/11 22:23: "só o titular pode assinar"): o dependente adulto
   não assina a própria saída — a recepção registra para o gestor com o motivo "separacao".
+  Obra 0512 (Q49): a saída do dependente adulto voltou ao balcão (ele mesmo assina); a separação
+  aqui é o caso em que o gestor decide a família (quem fica com o contrato);
+* obra 0512 (Q50): "Saída por engano" (`saida_engano`) — a recepção tirou alguém sem querer e o
+  gestor desfaz a saída. O prazo da resposta é de 1 dia útil SÓ neste motivo
+  (`DIAS_UTEIS_POR_MOTIVO`); os outros seguem 2. O prazo é calculado uma vez
+  (`_gz_responder_ate`) e gravado em `responder_ate`: a tarefa, a mensagem ao associado, o cartão
+  e o resumo diário leem dali;
+* obra 0512 (avaliação de 05/12, item a): no falecimento do titular e na separação, o gestor
+  "Conclui a transferência" a partir do registro — o assistente do NÚCLEO
+  (`gz.clinica.contrato.transferir.wizard`) abre com o vínculo do titular e o motivo preenchidos;
+  a regra (quem transfere, adulto, provas) continua lá.
 
 Prova imutável: nasce só pelo servidor (marca `gz_registro_gestor`), os dados não mudam depois e nada
 se apaga. "Respondido" é a tarefa feita: o Odoo 19 ARQUIVA a atividade feita, com `date_done`
@@ -44,7 +56,8 @@ from .adesao import celular_do_cadastro
 from .higiene import primeiro_nome_seguro, sem_invisiveis
 from .mensagens import ASSUNTOS_PROTOCOLO, ESTADOS_ENVIO_ABERTOS
 
-#: os seis motivos (C3): código, título, a linha de ajuda e o exemplo do campo da frase (C4)
+#: os motivos (C3; obra 0512 Q50: + "Saída por engano"): código, título, a linha de ajuda e o
+#: exemplo do campo da frase (C4)
 MOTIVOS_GESTOR = (
     ("cobranca", "Cobrança",
      "Valor na conta de luz, cobrança em dobro, débito que não reconhece.",
@@ -60,9 +73,16 @@ MOTIVOS_GESTOR = (
      "Ex.: vai morar com a filha em outra cidade."),
     # O9 (dono, 08/11 22:23): só o titular assina a saída — o dependente adulto que quer sair sem
     # ele vira registro para o gestor, com este motivo
+    # obra 0512 (Q49): só SAIR o dependente adulto assina no balcão; aqui fica a separação que o
+    # gestor decide (quem fica com o contrato — "Concluir transferência" no registro)
     ("separacao", "Separação sem o titular",
-     "Dependente adulto quer sair sem o titular: só o titular assina a saída.",
-     "Ex.: separou em setembro e quer contrato próprio."),
+     "Quem fica com o contrato depois da separação: o gestor decide. Só para sair, o dependente "
+     "adulto assina a própria saída na recepção.",
+     "Ex.: separou em setembro e quer ficar com o contrato."),
+    # obra 0512 (Q50): a recepção tirou alguém sem querer; o gestor desfaz a saída (1 dia útil)
+    ("saida_engano", "Saída por engano",
+     "A recepção tirou alguém do contrato sem querer. O gestor desfaz a saída em até 1 dia útil.",
+     "Ex.: tiramos a Ana no lugar do Pedro, hoje de manhã."),
     ("outro", "Outro",
      "Troca de plano, apagar dados, \"Não fui eu\" com termo assinado, 2ª troca de contato…",
      "O que a pessoa pediu, em uma frase."),
@@ -72,6 +92,11 @@ MOTIVOS_GESTOR = (
 SEM_MENSAGEM = ("falecimento", "separacao")
 FRASE_MAX = 200
 DIAS_UTEIS_RESPOSTA = 2
+#: obra 0512 (Q50): o prazo da resposta que foge dos 2 dias úteis (só a saída por engano)
+DIAS_UTEIS_POR_MOTIVO = {"saida_engano": 1}
+#: obra 0512 (avaliação 05/12, a): o motivo do registro → o motivo da transferência do núcleo
+#: (`MOTIVOS_TRANSFERENCIA`, gz_clinica/models/vinculo_transferencia.py)
+MOTIVO_TRANSFERENCIA = {"falecimento": "obito", "separacao": "separacao"}
 DIAS_DA_SEMANA = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira",
                   "sábado", "domingo")
 MARCA_REGISTRO = "gz_registro_gestor"
@@ -80,6 +105,12 @@ _logger = logging.getLogger(__name__)
 CAMPOS_DO_REGISTRO = ("name", "company_id", "motivo", "frase", "titular_id", "vinculo_id",
                       "pedido_id", "pessoa_id", "falecimento_data", "autor_id", "autor_nome",
                       "responder_ate", "mensagem", "mensagem_enfileirada")
+
+
+def dias_uteis_do_motivo(motivo):
+    """Quantos dias úteis o gestor tem para responder neste motivo (Q50: 1 na saída por engano;
+    2 nos outros)."""
+    return DIAS_UTEIS_POR_MOTIVO.get(motivo, DIAS_UTEIS_RESPOSTA)
 
 
 def dias_uteis_depois(dia, quantos=DIAS_UTEIS_RESPOSTA):
@@ -121,8 +152,8 @@ class GzClinicaRegistroGestor(models.Model):
     autor_id = fields.Many2one("res.users", "Registrado por", readonly=True, ondelete="set null")
     autor_nome = fields.Char("Registrado por (nome na hora)", readonly=True)
     responder_ate = fields.Date("Resposta até", readonly=True,
-                                help="2 dias úteis (segunda a sexta) depois do registro, no dia da "
-                                     "unidade: o prazo que o associado recebe escrito.")
+                                help="2 dias úteis depois do registro (1 na saída por engano), "
+                                     "no dia da unidade: o prazo que o associado recebe escrito.")
     mensagem = fields.Char("Protocolo ao associado", readonly=True,
                            help="Para onde a mensagem com o protocolo foi registrada (\"WhatsApp de "
                                 "{primeiro nome}\" — nunca o número: depois de uma troca de "
@@ -132,6 +163,10 @@ class GzClinicaRegistroGestor(models.Model):
         "Protocolo na fila para o associado", readonly=True,
         help="A mensagem entrou na fila do WhatsApp. A fila ainda pode descartá-la (janela, "
              "número marcado como errado no intervalo): o envio de fato está na fila.")
+    gz_pode_concluir_transferencia = fields.Boolean(
+        "Pode concluir a transferência", compute="_compute_gz_pode_concluir_transferencia",
+        help="Falecimento do titular ou separação, com a família ativa e alguém para assumir, e "
+             "você pode transferir (gestor ou administrador).")
 
     # ── prova imutável ──────────────────────────────────────────────────
     @api.model_create_multi
@@ -157,11 +192,18 @@ class GzClinicaRegistroGestor(models.Model):
 
     # ── a regra ────────────────────────────────────────────────────────
     @api.model
-    def _gz_motivos(self):
-        """[{"codigo", "titulo", "ajuda", "exemplo", "mensagem"}] — a janela (C3/C4)."""
-        return [{"codigo": codigo, "titulo": titulo, "ajuda": ajuda, "exemplo": exemplo,
-                 "mensagem": codigo not in SEM_MENSAGEM}
-                for codigo, titulo, ajuda, exemplo in MOTIVOS_GESTOR]
+    def _gz_motivos(self, empresa=None):
+        """[{"codigo", "titulo", "ajuda", "exemplo", "mensagem", "dias_uteis"}] — a janela (C3/C4).
+        Com `empresa`, também "data_resposta" (o prazo daquele motivo, escrito: Q50)."""
+        motivos = []
+        for codigo, titulo, ajuda, exemplo in MOTIVOS_GESTOR:
+            motivo = {"codigo": codigo, "titulo": titulo, "ajuda": ajuda, "exemplo": exemplo,
+                      "mensagem": codigo not in SEM_MENSAGEM,
+                      "dias_uteis": dias_uteis_do_motivo(codigo)}
+            if empresa:
+                motivo["data_resposta"] = data_escrita(self._gz_responder_ate(empresa, codigo))
+            motivos.append(motivo)
+        return motivos
 
     @api.model
     def _gz_destinatarios(self, empresa):
@@ -181,8 +223,10 @@ class GzClinicaRegistroGestor(models.Model):
             and admin not in empresa.sudo()._gz_adesao_responsaveis_validos()
 
     @api.model
-    def _gz_responder_ate(self, empresa):
-        return dias_uteis_depois(empresa._gz_hoje())
+    def _gz_responder_ate(self, empresa, motivo=None):
+        """O dia da resposta, contado do dia da unidade: 2 dias úteis; 1 na saída por engano
+        (Q50). Sem `motivo`: o prazo padrão (2)."""
+        return dias_uteis_depois(empresa._gz_hoje(), dias_uteis_do_motivo(motivo))
 
     @api.model
     def _gz_frase_limpa(self, frase):
@@ -205,6 +249,10 @@ class GzClinicaRegistroGestor(models.Model):
             raise UserError(self.env._("Resuma em até %s letras.", FRASE_MAX))
         if motivo == "outro" and not texto:
             raise UserError(self.env._("Escreva em uma frase o que a pessoa pediu."))
+        if motivo == "saida_engano" and not texto:
+            # quem saiu não está mais na família (`_gz_pessoas_da_familia`): a frase diz quem foi
+            raise UserError(self.env._("Escreva quem saiu por engano (e quem devia ter saído, se "
+                                       "for o caso)."))
         vinculo = vinculo.sudo() if vinculo else self.env["gz.clinica.paciente.convenio"].sudo()
         pedido = pedido.sudo() if pedido else self.env["gz.clinica.adesao"].sudo()
         titular = self._gz_conferir_familia(empresa, vinculo, pedido)
@@ -220,7 +268,7 @@ class GzClinicaRegistroGestor(models.Model):
                 raise UserError(self.env._("Informe a data do falecimento."))
             if falecimento_data > empresa._gz_hoje():
                 raise UserError(self.env._("A data do falecimento não pode ser depois de hoje."))
-        responder = self._gz_responder_ate(empresa)
+        responder = self._gz_responder_ate(empresa, motivo)
         criado = self.sudo().with_context(**{MARCA_REGISTRO: MARCA, "mail_create_nolog": True,
                                               "tracking_disable": True}).create({
             "company_id": empresa.id, "motivo": motivo, "frase": texto or False,
@@ -314,6 +362,67 @@ class GzClinicaRegistroGestor(models.Model):
                 subtype_xmlid="mail.mt_note",
                 author_id=registro.autor_id.partner_id.id or False)
         return True
+
+    # ── concluir a transferência (obra 0512, avaliação de 05/12, item a) ──
+    def _gz_vinculo_para_transferir(self):
+        """O vínculo do titular que o assistente de transferência do núcleo recebe, ou vazio
+        quando não há transferência a concluir por este registro: o motivo não é falecimento nem
+        separação; a família não está ativa (sem vínculo de titular ativo — já transferida ou
+        cancelada); no falecimento, quem faleceu não é o titular; ou não há dependente ativo para
+        assumir. A permissão (quem transfere) não entra aqui: `_gz_pode_transferir` do núcleo."""
+        self.ensure_one()
+        registro = self.sudo()
+        Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
+        if registro.motivo not in MOTIVO_TRANSFERENCIA:
+            return Vinculo
+        vinculo = registro.vinculo_id or registro.pedido_id.titular_vinculo_id
+        if not vinculo or not vinculo.ativo or vinculo.tipo_titularidade != "titular":
+            return Vinculo
+        if registro.motivo == "falecimento" and registro.pessoa_id \
+                and registro.pessoa_id != vinculo.paciente_id:
+            return Vinculo  # faleceu um dependente: não há titularidade a passar
+        if not Vinculo._gz_vinculos_familia(vinculo.paciente_id, vinculo.convenio_id):
+            return Vinculo
+        return vinculo
+
+    @api.depends_context("uid")
+    @api.depends("motivo", "pessoa_id", "vinculo_id.ativo", "vinculo_id.tipo_titularidade",
+                 "pedido_id")
+    def _compute_gz_pode_concluir_transferencia(self):
+        pode = self.env["gz.clinica.paciente.convenio"]._gz_pode_transferir()
+        for registro in self:
+            registro.gz_pode_concluir_transferencia = pode and isinstance(registro.id, int) \
+                and bool(registro._gz_vinculo_para_transferir())
+
+    def action_gz_concluir_transferencia(self):
+        """"Concluir transferência": abre o assistente do núcleo com o vínculo do titular e o motivo
+        (falecimento → óbito; separação → separação). Na separação, quem quer ficar com o
+        contrato (a pessoa do registro) já vem como o novo titular, se for dependente ativo. A
+        regra (gestor, adulto, provas, termo do novo titular) é do núcleo, na conclusão."""
+        self.ensure_one()
+        self.env["gz.clinica.paciente.convenio"]._gz_exigir_gestor_transferencia()
+        self.check_access("read")
+        vinculo = self._gz_vinculo_para_transferir()
+        if not vinculo:
+            raise UserError(self.env._(
+                "Não há transferência a concluir por este registro: a família não está ativa, "
+                "não há dependente ativo para assumir ou o assunto não é falecimento do titular "
+                "nem separação."))
+        registro = self.sudo()
+        contexto = {"default_vinculo_id": vinculo.id,
+                    "default_motivo_tipo": MOTIVO_TRANSFERENCIA[registro.motivo],
+                    "default_motivo": self.env._("Registro para o gestor %s.", registro.name)}
+        if registro.motivo == "falecimento":
+            contexto["default_antigo_fica"] = "sai"
+        elif registro.pessoa_id:
+            novo = self.env["gz.clinica.paciente.convenio"].sudo()._gz_vinculos_familia(
+                vinculo.paciente_id, vinculo.convenio_id).filtered(
+                lambda v: v.paciente_id == registro.pessoa_id)[:1]
+            if novo:
+                contexto["default_novo_id"] = novo.id
+        return {"type": "ir.actions.act_window", "name": self.env._("Transferir titularidade"),
+                "res_model": "gz.clinica.contrato.transferir.wizard", "view_mode": "form",
+                "target": "new", "context": contexto}
 
     def _gz_marcar_mensagem(self, texto, enfileirada=False):
         """Grava UMA vez para onde foi o protocolo (é prova: a segunda marcação não muda nada).

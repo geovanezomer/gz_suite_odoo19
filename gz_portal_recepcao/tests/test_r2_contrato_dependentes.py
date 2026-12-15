@@ -19,6 +19,7 @@ from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO, _M2
 
 from .comum import AREA, ATO, CSRF, NAVEGADOR, jpeg, senha, valor
+from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
 NOVO = AREA + "/contrato/novo"
 CPF = "390.533.447-05"
@@ -242,6 +243,7 @@ class TestR2ContratoDependentes(_M2, HttpCase):
 
     def test_cpf_com_cadastro_e_outro_celular_e_recusado(self):
         self.env["res.partner"].create({"name": "Carlos Pereira Dias", "is_paciente": True,
+                                        "data_nascimento": NASCIMENTO_ADULTO,
                                         "vat": CPF, "phone": "+55 48 99700-0000"})
         resposta = self._enviar()
         self.assertIn("já tem cadastro com outro celular (+55 48 99700-0000)", resposta.text)
