@@ -12,3 +12,4 @@ from . import test_b3_despacho
 from . import test_b3_tokens
 # Obra ARQ, F2 (15/12/2026): o relógio único dos testes (`relogio.py`, módulo auxiliar).
 from . import test_f2_relogio
+from . import test_arq_duplicacao
