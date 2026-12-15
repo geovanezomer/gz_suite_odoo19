@@ -21,8 +21,9 @@ from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 from . import test_f3_e3_ponte as e3
 
 
-@tagged("post_install", "-at_install", "gz_f3", "gz_f3_c3")
-class TestF3C3Termos(GzClinicaTestCase):
+class _BaseC3Termos(GzClinicaTestCase):
+    """O cenário da C3 (sem testes): a unidade, o plano com o produto da taxa e os usuários. A 3c
+    (`test_f3_c3c_termos`) usa o mesmo."""
 
     @classmethod
     def setUpClass(cls):
@@ -71,6 +72,10 @@ class TestF3C3Termos(GzClinicaTestCase):
         dep.sudo().with_context(gz_transferencia=MARCA).write(
             {"gz_permanencia_desde": self.unidade._gz_hoje() - relativedelta(months=2)})
         return fam, dep
+
+
+@tagged("post_install", "-at_install", "gz_f3", "gz_f3_c3")
+class TestF3C3Termos(_BaseC3Termos):
 
     # ── REAUD-1: a prévia, o termo e o efeito dão o mesmo valor ─────────────
     def test_reaud1_o_termo_de_exclusao_diz_a_multa_da_previa_e_do_efeito(self):

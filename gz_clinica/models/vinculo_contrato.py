@@ -35,6 +35,9 @@ DIAS_DESISTENCIA = 7
 #: a Gestão de Contratos (`gz_portal_recepcao`, termo de saída: os 7 dias com a data provada pelo
 #: servidor, ou a multa que vai à conferência do gestor, V4). Do cliente não vale (`_gz_marca`).
 MARCA_ISENCAO = "gz_isencao_conferida"
+#: Decisão 6 do dono (15/12, F3 etapa 3c): a saída pelo termo cobra a multa do DIA DO PEDIDO (a
+#: geração do termo), não a do dia da assinatura. Marca do servidor + o dia (`gz_multa_dia`).
+MARCA_DIA_DO_PEDIDO = "gz_multa_do_pedido"
 
 
 def regra_troca(exclusoes, trocas, saem, entram, maximo):
@@ -802,11 +805,27 @@ class PacienteConvenioContrato(models.Model):
         """S2: {vínculo: multa própria} dos dependentes que SAEM nesta gravação e pagam a multa
         deles — pela regra única `_gz_multa_propria_na_saida` (BUG-3, C2)."""
         multas = {}
+        # Decisão 6 (F3 etapa 3c): o termo de saída assinado cobra a multa do dia do PEDIDO (o
+        # motor põe o dia com a marca do servidor; o `gz_multa_dia` do cliente não vale)
+        dia = self.env.context.get("gz_multa_dia") if gz_marca(
+            self.env, MARCA_DIA_DO_PEDIDO) else None
         for v in saindo.filtered(lambda x: x.tipo_titularidade == "dependente").sudo():
-            propria = v.with_env(self.env)._gz_multa_propria_na_saida()
+            propria = v.with_env(self.env)._gz_multa_propria_na_saida(dia)
             if propria["valor"]:
                 multas[v.id] = propria
         return multas
+
+    @api.private
+    def _gz_dia_do_pedido_da_saida(self, pedido_em):
+        """Decisão 6 do dono (15/12, F3 etapa 3c): o DIA DO PEDIDO da saída — a hora em que o
+        termo de saída foi gerado (`pedido_em`, UTC), no dia da UNIDADE deste vínculo. É o dia da
+        multa de quem sai: a que o termo imprime é a que o efeito cobra, assinado quando for
+        (como o cancelamento, `gz_rc_saida_pedido_em`). Sem `pedido_em`: None (vale o dia de
+        quem chama)."""
+        if not pedido_em:
+            return None
+        return hoje_da_unidade(self.env, self[:1]._gz_empresa_da_regra(),
+                               fields.Datetime.to_datetime(pedido_em))
 
     def _gz_registrar_multa_propria(self, multa):
         """S2/S2f: a multa própria do dependente vira cobrança À PARTE — a fatura no TITULAR (a

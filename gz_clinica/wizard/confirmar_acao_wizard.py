@@ -8,6 +8,8 @@ confere tudo de novo. "Não" (special="cancel") fecha sem gravar."""
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from ..models.familia_ator import Ator
+
 
 #: obra ARQ F3: a ação da janela → o pedido ao motor de família ("volta", o "Incluir de novo", não
 #: passa pelo motor: o desenho o tira — quem saiu entra por "Incluir dependente", decisão 5)
@@ -28,18 +30,39 @@ class GzClinicaVinculoConfirmarWizard(models.TransientModel):
     erro = fields.Text("Não é possível", compute="_compute_texto")
     motivo = fields.Char(
         "Motivo", help="Fica no histórico do vínculo (o evento de saída ou de cancelamento).")
+    # Decisão 7 do dono (15/12, F3 etapa 3c): a isenção da multa de quem sai é do GESTOR, aqui no
+    # backend (o balcão só tem usuários portal). Quem pode e o motivo obrigatório: o motor
+    # (`_gz_pode_isentar_multa`, a recusa `isencao_sem_motivo`); a janela só mostra e repassa.
+    isentar_multa = fields.Boolean(
+        "Isentar a multa (gestor)",
+        help="O gestor isenta a multa de quem sai. O motivo é obrigatório e vai ao termo e ao "
+             "histórico.")
+    isentar_motivo = fields.Char("Motivo da isenção")
+    gz_pode_isentar_multa = fields.Boolean(compute="_compute_gz_pode_isentar_multa")
 
     @api.model
     def _gz_motor_dependencias(self):
-        return ["vinculo_id", "acao"]
+        return ["vinculo_id", "acao", "isentar_multa", "isentar_motivo"]
+
+    @api.depends("acao")
+    @api.depends_context("uid")
+    def _compute_gz_pode_isentar_multa(self):
+        pode = self.env["gz.clinica.familia"]._gz_pode_isentar_multa(
+            Ator.interno(self.env.user))
+        for wiz in self:
+            wiz.gz_pode_isentar_multa = pode and wiz.acao == "saida"
 
     def _gz_motor_pedido(self):
         acao, dados = ACAO_DO_MOTOR.get(self.acao, (None, None))
         if not (acao and self.vinculo_id):
             return None, None, None
-        return acao, self.vinculo_id, dict(dados, motivo=self.motivo or "")
+        dados = dict(dados, motivo=self.motivo or "")
+        if self.acao == "saida" and self.isentar_multa:
+            # o `excluir` do motor com `isentar` (o motivo): o motor confere quem pode e o motivo
+            dados["isentar"] = " ".join((self.isentar_motivo or "").split())
+        return acao, self.vinculo_id, dados
 
-    @api.depends("vinculo_id", "acao")
+    @api.depends("vinculo_id", "acao", "isentar_multa", "isentar_motivo")
     def _compute_texto(self):
         for wiz in self:
             wiz.texto = wiz.erro = False

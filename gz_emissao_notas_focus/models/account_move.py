@@ -2044,6 +2044,48 @@ class AccountMove(models.Model):
                 "date_deadline": fields.Date.context_today(self),
             })
 
+    @api.private
+    def _gz_pedir_cancelamento_nfse(self, motivo=""):
+        """O documento contábil desta fatura foi estornado por outro módulo (ex.: a multa da
+        saída desfeita, `gz_clinica`), mas a NFS-e dela continua valendo na prefeitura. Este
+        módulo é o dono da nota: NADA é cancelado automaticamente — vira uma atividade para o
+        financeiro cancelar a NFS-e pelo botão "Cancelar NFS-e" (com a justificativa) ou, com a
+        nota ainda em emissão, consultar o status antes. Decisão 8 do dono (15/12, obra ARQ F3
+        etapa 3c).
+
+        Só para notas autorizadas ou em emissão; uma atividade por fatura (não empilha). Mesmo
+        destinatário do aviso de rejeição (`_gz_avisar_erro_fiscal`): o responsável da fatura ou,
+        sem ele, quem a lançou. Devolve as atividades criadas."""
+        Atividade = self.env["mail.activity"].sudo()
+        criadas = Atividade
+        modelo_id = self.env["ir.model"]._get_id("account.move")
+        tipo = self.env.ref("mail.mail_activity_data_todo")
+        for move in self.sudo().filtered(
+                lambda m: m.l10n_br_fiscal_state in ("authorized", "pending")):
+            resumo = _("Cancelar a NFS-e: %s") % (move.name or move.id)
+            if Atividade.search_count([("res_model_id", "=", modelo_id),
+                                       ("res_id", "=", move.id), ("summary", "=", resumo)]):
+                continue
+            if move.l10n_br_fiscal_state == "authorized":
+                passo = Markup(_("Cancele a NFS-e %s pelo botão <b>Cancelar NFS-e</b> desta "
+                                 "fatura, com a justificativa.")) % (
+                    move.l10n_br_fiscal_number or "")
+            else:
+                passo = Markup(_("A NFS-e ainda está em emissão: consulte o status fiscal e, "
+                                 "autorizada, cancele pelo botão <b>Cancelar NFS-e</b>."))
+            criadas |= Atividade.create({
+                "res_model_id": modelo_id,
+                "res_id": move.id,
+                "activity_type_id": tipo.id,
+                "user_id": (move.invoice_user_id or move.create_uid or self.env.user).id,
+                "summary": resumo,
+                "note": Markup("<p>%s</p><p>%s</p>") % (
+                    _("O lançamento desta fatura foi estornado (%s), mas a NFS-e continua "
+                      "valendo na prefeitura.") % (motivo or _("estorno")), passo),
+                "date_deadline": fields.Date.context_today(self),
+            })
+        return criadas
+
     @api.model
     def _cron_check_fiscal_status(self):
         """Consulta status de documentos fiscais pendentes."""

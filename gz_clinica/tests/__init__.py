@@ -333,5 +333,7 @@ from . import test_f3_canal
 from . import test_f3_c2_revisao
 # Obra ARQ F3, etapa 3b (C3): a reauditoria (BUG-7, REAUD-2..6) e as decisões do dono de 15/12
 from . import test_f3_c3_reaud
+# Obra ARQ F3, etapa 3c: decisões 6 (multa do dia do pedido) e 8 (NFS-e no desfazer) do dono
+from . import test_f3_c3c
 # Obra ARQ, limpeza 1 (15/12/2026): o aviso dos métodos públicos marcados para remoção.
 from . import test_limpeza_log_0612

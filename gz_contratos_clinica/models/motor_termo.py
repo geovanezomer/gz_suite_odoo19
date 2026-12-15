@@ -45,7 +45,8 @@ ACOES_DO_TERMO = [
 ]
 #: as ações assinadas pelo próprio dependente (o termo de exclusão em nome dele, Q49/Q54)
 ASSINA_O_DEPENDENTE = ("sair_proprio", "virar_titular")
-CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca_ids", "gz_motor_isencao")
+CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca_ids", "gz_motor_isencao",
+                   "gz_motor_pedido_em")
 
 
 class GzContratoMotorFamilia(models.Model):
@@ -60,6 +61,12 @@ class GzContratoMotorFamilia(models.Model):
         "Isenção da multa (gestor)", readonly=True, copy=False,
         help="Q-C (dono, 15/12): o gestor isentou a multa própria de quem este termo tira, com o "
              "motivo (e quem isentou). Gravado só pelo sistema; vai ao histórico da saída.")
+    # Decisão 6 do dono (15/12, F3 etapa 3c): a multa do termo de saída é a do dia do PEDIDO
+    gz_motor_pedido_em = fields.Datetime(
+        "Pedido em", readonly=True, copy=False,
+        help="Quando a saída foi pedida (o termo gerado pelo motor). A multa de quem sai é a "
+             "deste dia, assinado quando for. Gravado só pelo sistema; sem ele (termo antigo), "
+             "vale a data de criação do termo.")
     # REAUD-2 (C3; decisão do dono de 15/12): a troca é POR PESSOA — cada entrada do mesmo pedido
     # isenta UMA saída, a de maior multa (`_gz_pares_da_troca`); era um "sim/não" do termo inteiro
     gz_motor_troca_ids = fields.Many2many(
@@ -121,6 +128,11 @@ class GzContratoMotorFamilia(models.Model):
             dados["troca_ids"] = self.sudo().gz_motor_troca_ids.ids
         if acao == "excluir" and self.sudo().gz_motor_isencao:
             dados["isentar"] = self.sudo().gz_motor_isencao
+        pedido_em = self.sudo().gz_motor_pedido_em or self.sudo().create_date
+        if acao == "excluir" and pedido_em:
+            # decisão 6 do dono (15/12, F3 etapa 3c): a multa é a do dia do PEDIDO — a geração
+            # deste termo —, não a do dia da assinatura (o motor converte ao dia da unidade)
+            dados["pedido_em"] = fields.Datetime.to_string(pedido_em)
         return dados
 
     # ── REAUD-1 (C3; decisão do dono de 15/12): o termo de exclusão diz a multa ──────────────
@@ -223,7 +235,10 @@ class GzClinicaFamiliaTermos(models.AbstractModel):
     @gz_despacho
     def _gz_motor_termo_gerado(self, termos, acao, dados):
         """Q-C (C2): a isenção do gestor fica NO termo (o motivo e quem): assinado, a saída sai sem
-        a multa própria e o histórico diz por quê."""
+        a multa própria e o histórico diz por quê. Decisão 6 (3c): o momento do pedido também."""
+        if acao == "excluir":
+            # decisão 6 (3c): o momento do pedido (o relógio do servidor, o mesmo da prévia)
+            termos.sudo().write({"gz_motor_pedido_em": fields.Datetime.now()})
         motivo = " ".join(str(dados.get("isentar") or "").split())
         if acao == "excluir" and motivo:
             termos.sudo().write({"gz_motor_isencao": ("%s — %s" % (

@@ -4,6 +4,26 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.19.0 — 2026-12-15 (obra ARQ, F3 etapa 3c: decisões 6, 7 e 8 do dono)
+
+MINOR (sem migração: os campos novos da janela são de assistente).
+
+- Decisão 6 do dono (15/12): o termo de saída ("Tirar do contrato") assinado dias depois cobra a
+  multa do DIA DO PEDIDO (a geração do termo), o valor que o termo imprimiu. Um dono só:
+  `gz.clinica.familia._gz_multa_da_saida` lê o dia do pedido (`dados["pedido_em"]`, só do termo;
+  o canal não o escolhe) por `_gz_dia_do_pedido_da_saida` (o dia da UNIDADE); o efeito grava com a
+  marca do servidor `MARCA_DIA_DO_PEDIDO` + `gz_multa_dia`, lida por `_gz_multas_proprias_da_saida`
+  (o `gz_multa_dia` do cliente não vale).
+- Decisão 7: "Isentar a multa (gestor)" com motivo obrigatório na janela "Tirar do contrato" do
+  backend (`gz.clinica.vinculo.confirmar.wizard`: `isentar_multa`, `isentar_motivo`); a janela
+  repassa `isentar` ao `excluir` do motor, que confere quem pode (`_gz_pode_isentar_multa`) e o
+  motivo (recusa `isencao_sem_motivo`). A opção só aparece para quem o motor deixa isentar.
+- Decisão 8: desfazer a saída com a fatura da multa emitida e com NFS-e — o estorno contábil segue
+  (REAUD-3) e o módulo de notas, se instalado, abre a tarefa do financeiro para cancelar a nota
+  (`account.move._gz_pedir_cancelamento_nfse`, checagem opcional, sem dependência). Nada é
+  cancelado automaticamente.
+- Testes: `test_f3_c3c.py` (etiqueta `gz_f3_c3c`).
+
 ## 19.0.85.18.1 — 2026-12-15 (obra ARQ, integração arq_integ1: F3 + limpeza 1)
 
 PATCH. Sem migração. Integra o ramo `arq_limpeza1` (cece261) sobre a F3 (`arq_f3_motor`, d3457f8).

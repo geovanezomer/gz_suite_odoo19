@@ -4,6 +4,16 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.12.0 — 2026-12-15 (obra ARQ, F3 etapa 3c: decisões 6, 7 e 8 do dono)
+
+MINOR (sem migração).
+
+- Decisão 8 do dono (15/12, obra ARQ F3 etapa 3c): `account.move._gz_pedir_cancelamento_nfse(motivo)`
+  — o lançamento da fatura foi estornado por outro módulo (a multa da saída desfeita do
+  `gz_clinica`) e a NFS-e continua valendo: vira uma atividade para o financeiro cancelar a nota
+  pelo "Cancelar NFS-e" (ou consultar, se em emissão). Nada é cancelado automaticamente; uma
+  atividade por fatura. Teste `test_pedir_cancelamento_nfse`.
+
 ## 19.0.18.11.1 — 2026-12-15 (obra ARQ, limpeza 1)
 
 PATCH. Sem migração, sem efeito externo observável.

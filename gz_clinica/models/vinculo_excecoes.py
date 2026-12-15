@@ -146,7 +146,8 @@ class GzClinicaVinculoExcecao(models.Model):
         estornada pela NOTA DE CRÉDITO do Odoo (`account.move._reverse_moves(cancel=True)`: a
         nota nasce lançada e conciliada com a fatura, que fica "Estornada" e deixa de cobrar e de
         travar a inclusão, S2g). Com pagamento, quem recusa antes é `_gz_desfazer_conferir`.
-        Devolve as notas de crédito."""
+        Com NFS-e emitida (decisão 8), o módulo de notas abre a tarefa do financeiro para
+        cancelá-la. Devolve as notas de crédito."""
         notas = self.env["account.move"]
         for multa in self._gz_multas_da_saida(saida):
             fatura = multa.fatura_id.sudo()
@@ -160,6 +161,12 @@ class GzClinicaVinculoExcecao(models.Model):
                 nota.message_post(body=_("Estorno da multa da saída desfeita: %s") % texto,
                                   subtype_xmlid="mail.mt_note")
                 notas |= nota
+                # Decisão 8 do dono (15/12, F3 etapa 3c): a NFS-e da fatura continua valendo na
+                # prefeitura — o dono da nota (`gz_emissao_notas_focus`, quando instalado) abre a
+                # tarefa do financeiro; nada é cancelado automaticamente. Checagem opcional: o
+                # núcleo não depende do módulo de notas.
+                if hasattr(fatura, "_gz_pedir_cancelamento_nfse"):
+                    fatura._gz_pedir_cancelamento_nfse(_("multa da saída desfeita: %s") % texto)
         return notas
 
     def _gz_desfazer_conferir(self):

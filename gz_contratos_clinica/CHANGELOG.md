@@ -8,6 +8,17 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.40.0 — 2026-12-15 (obra ARQ, F3 etapa 3c: decisões 6, 7 e 8 do dono)
+
+MINOR (sem migração: o campo novo nasce vazio; termos antigos usam a data de criação).
+
+- Decisão 6 do dono (15/12): o termo de exclusão guarda o momento do pedido
+  (`gz.contrato.gz_motor_pedido_em`, gravado só pelo sistema na geração pelo motor) e o leva ao
+  motor (`dados["pedido_em"]`): o termo imprime e o efeito cobra a multa daquele dia, assinado
+  quando for.
+- Testes: `test_f3_c3c_termos.py` (decisões 6 e 7: a janela do backend com a isenção do gestor);
+  `test_f3_c3_termos.py` ganhou a base sem testes `_BaseC3Termos` (o mesmo cenário).
+
 ## 19.0.2.39.1 — 2026-12-15 (obra ARQ, integração arq_integ1: F3 + limpeza 1)
 
 PATCH. Sem migração. Integra o ramo `arq_limpeza1` (cece261) sobre a F3 (`arq_f3_motor`, d3457f8).

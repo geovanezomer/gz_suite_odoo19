@@ -37,3 +37,4 @@ from . import test_nfse_ao_receber
 from . import test_reserva_fiscal
 from . import test_pendencias_fiscais
 from . import test_limpeza_log_0612
+from . import test_pedir_cancelamento_nfse

@@ -72,3 +72,5 @@ from . import test_f3_e3_ponte
 from . import test_f3_c2_termos
 # Obra ARQ F3, etapa 3b (C3): a multa no termo de exclusão (REAUD-1) e o ciclo da S9 (Q-A)
 from . import test_f3_c3_termos
+# Obra ARQ F3, etapa 3c: decisões 6 (multa do dia do pedido) e 7 (isenção no backend) do dono
+from . import test_f3_c3c_termos

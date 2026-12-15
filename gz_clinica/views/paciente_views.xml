@@ -510,6 +510,14 @@
                     <field name="texto" nolabel="1" colspan="2" readonly="1"/>
                     <field name="motivo" invisible="acao == 'volta'"/>
                 </group>
+                <!-- Decisão 7 (F3 etapa 3c): "Isentar a multa" do gestor no "Tirar do contrato";
+                     fora do grupo que o erro esconde (a recusa "sem motivo" pede o motivo aqui) -->
+                <field name="gz_pode_isentar_multa" invisible="1"/>
+                <group invisible="not gz_pode_isentar_multa">
+                    <field name="isentar_multa"/>
+                    <field name="isentar_motivo" invisible="not isentar_multa"
+                           required="isentar_multa"/>
+                </group>
                 <footer>
                     <button name="action_sim" type="object" string="Sim, prosseguir"
                             class="btn-primary" invisible="erro"/>

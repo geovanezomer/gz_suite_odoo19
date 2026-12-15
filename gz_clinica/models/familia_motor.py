@@ -48,7 +48,7 @@ from . import familia_frases as frases
 from .familia_ator import CANAIS, Ator
 from .familia_trava import ESPERA_TRAVA_FAMILIA, TRAVA_FAMILIA
 from .gz_marcas import MARCA
-from .vinculo_contrato import MARCA_ISENCAO
+from .vinculo_contrato import MARCA_DIA_DO_PEDIDO, MARCA_ISENCAO
 
 _logger = logging.getLogger(__name__)
 
@@ -635,8 +635,10 @@ class GzClinicaFamilia(models.AbstractModel):
         # S2/S9: a multa PRÓPRIA do dependente (só quem entrou com a cláusula); a saída não trava.
         # REAUD-1/REAUD-2 (C3): a regra única da multa de quem sai (a mesma do termo e do efeito).
         # A troca no mesmo pedido vem só do termo assinado (a marca que o pedido gravou nele)
+        # Decisão 6 (3c): o dia do pedido (`pedido_em`) também só vem do termo, nunca do canal
         multa = self._gz_multa_da_saida(
-            saem, dia, dados if ator.tipo in ("termo", "sistema") else dict(dados, troca_ids=()))
+            saem, dia, dados if ator.tipo in ("termo", "sistema")
+            else dict(dados, troca_ids=(), pedido_em=None))
         sem_produto = self._motor_recusa_sem_produto(multa)
         if sem_produto:
             return {"recusa": sem_produto}
@@ -673,9 +675,13 @@ class GzClinicaFamilia(models.AbstractModel):
         campo `multa` da prévia, o valor que o termo de exclusão imprime e o que o efeito cobra:
         cada pessoa pela regra única `_gz_multa_propria_na_saida`, com as exceções que quem chama
         já sabe — a troca no mesmo pedido SÓ para quem sai em par (`dados["troca_ids"]`, os pares
-        de `_gz_pares_da_troca` gravados no termo) e a isenção do gestor (`dados["isentar"]`,
-        Q-C)."""
+        de `_gz_pares_da_troca` gravados no termo), a isenção do gestor (`dados["isentar"]`,
+        Q-C) e o dia do pedido do termo (`dados["pedido_em"]`, decisão 6)."""
         dados = dados if isinstance(dados, dict) else {}
+        # Decisão 6 do dono (15/12, 3c): o termo de saída vale a multa do DIA DO PEDIDO (a
+        # geração do termo, `dados["pedido_em"]`): o termo, a prévia do efeito e a cobrança dão o
+        # mesmo valor, assinado quando for
+        dia = saem[:1]._gz_dia_do_pedido_da_saida(dados.get("pedido_em")) or dia
         troca = {i for i in (dados.get("troca_ids") or ()) if isinstance(i, int)}
         isencao = bool(str(dados.get("isentar") or "").strip())
         pessoas, excecoes = [], []
@@ -740,6 +746,10 @@ class GzClinicaFamilia(models.AbstractModel):
             troca = v.id in [i for i in (dados.get("troca_ids") or ()) if isinstance(i, int)]
             contexto = {"gz_troca_no_termo": MARCA} if troca else {}
             motivo = dados.get("motivo") or None
+            dia_do_pedido = v._gz_dia_do_pedido_da_saida(dados.get("pedido_em"))
+            if dia_do_pedido:
+                # decisão 6 (3c): a cobrança é a do dia do pedido — o valor do termo
+                contexto.update({MARCA_DIA_DO_PEDIDO: MARCA, "gz_multa_dia": dia_do_pedido})
             if str(dados.get("isentar") or "").strip():
                 contexto[MARCA_ISENCAO] = MARCA
                 motivo = "%s %s" % (motivo or "", frases.frase_isencao(dados["isentar"]))
