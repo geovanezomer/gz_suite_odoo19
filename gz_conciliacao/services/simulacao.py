@@ -196,20 +196,20 @@ def simular(env, st_line, decisao):
             balance = spec['balance']
             natureza = spec['conta'] not in tecnicas \
                 and spec['conta'].account_type not in svc_contas.TIPOS_PASSAGEM
-            falta = [campo for campo, valor in (('produto', spec['produto']),
+            faltando = [campo for campo, valor in (('produto', spec['produto']),
                                                 ('parceiro', spec['parceiro'])) if not valor] \
                 if natureza else []
             linhas.append({'conta': rotulo_conta(spec['conta']),
                            'parceiro': spec['parceiro'].name or '',
                            'produto': spec['produto'].display_name or '',
                            'debito': max(balance, 0.0), 'credito': max(-balance, 0.0),
-                           'rotulo': spec['nome'] or '', 'natureza': natureza, 'falta': falta})
-            if falta:
+                           'rotulo': spec['nome'] or '', 'natureza': natureza, 'falta': faltando})
+            if faltando:
                 avisos.append(env._(
                     "%(conta)s will be booked without %(falta)s: the line goes to the Complete "
                     "tab.", conta=rotulo_conta(spec['conta']),
                     falta=' / '.join(env._("product") if f == 'produto' else env._("partner")
-                                     for f in falta)))
+                                     for f in faltando)))
     return {
         'ok': not bloqueios,
         'linhas_lancamento': linhas,
