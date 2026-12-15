@@ -2,6 +2,11 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.43.0 — 2026-12-15 (obra ARQ, F3 etapa 3, C2)
+
+MINOR. A chave do motor do balcão no formato da prévia (BUG-1); a revisão do "Editar contrato"
+mostra a multa própria de quem sai, pela regra única do núcleo (BUG-3).
+
 ## 19.0.6.42.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5, o balcão pelo motor)
 
 MINOR (telas com o campo oculto da versão do motor; sem migração).

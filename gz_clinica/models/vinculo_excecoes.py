@@ -97,13 +97,50 @@ class GzClinicaVinculoExcecao(models.Model):
         return ""
 
     def _gz_ultima_saida(self):
-        """A exclusão (não anulada) que é o ÚLTIMO fato deste vínculo, ou vazio."""
+        """A exclusão (não anulada) que é o ÚLTIMO fato deste vínculo, ou vazio. BUG-2 (revisão
+        da F3, C2): a multa própria lançada pela MESMA saída (S2, o evento "multa" logo depois
+        dela) não conta como fato novo."""
         self.ensure_one()
-        ultimo = self.env["gz.clinica.vinculo.evento"].sudo().search(
-            [("vinculo_id", "=", self.id)], order="data desc, id desc", limit=1)
-        if ultimo.tipo == "exclusao" and not ultimo.anulacao_ids:
-            return ultimo
-        return ultimo.browse()
+        eventos = self.env["gz.clinica.vinculo.evento"].sudo().search(
+            [("vinculo_id", "=", self.id)], order="data desc, id desc")
+        for ultimo in eventos:
+            if ultimo.tipo == "multa" and self._gz_multa_da_saida(ultimo, eventos):
+                continue
+            if ultimo.tipo == "exclusao" and not ultimo.anulacao_ids:
+                return ultimo
+            break
+        return eventos.browse()
+
+    @staticmethod
+    def _gz_multa_da_saida(multa, eventos):
+        """A `multa` é a multa própria da saída deste vínculo: o fato anterior a ela é a exclusão."""
+        anteriores = eventos.filtered(lambda e: (e.data, e.id) < (multa.data, multa.id)
+                                      and e.tipo != "multa")
+        return bool(anteriores) and anteriores.sorted(
+            lambda e: (e.data, e.id), reverse=True)[0].tipo == "exclusao"
+
+    def _gz_desfazer_multa_da_saida(self, saida, texto):
+        """BUG-2 (C2): a saída desfeita leva junto a multa própria dela — a fatura em rascunho é
+        cancelada; a já emitida e ainda em aberto fica com o registro "multa_resolvida" (perdoada:
+        a saída não aconteceu), e assim não trava mais a inclusão (S2g)."""
+        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
+        multas = Evento.search([("vinculo_id", "=", self.id), ("tipo", "=", "multa"),
+                                ("id", ">", saida.id)])
+        for multa in multas:
+            fatura = multa.fatura_id.sudo()
+            if fatura and fatura.state == "draft":
+                fatura.button_cancel()
+                continue
+            if fatura and not self._gz_fatura_em_aberto(fatura):
+                continue
+            Evento.create({
+                "vinculo_id": self.id, "paciente_id": self.paciente_id.id,
+                "titular_id": multa.titular_id.id, "convenio_id": self.convenio_id.id,
+                "plano_id": self.plano_id.id or False, "tipo": "multa_resolvida",
+                "gz_multa_resolucao": "perdoada", "valor": multa.valor,
+                "fatura_id": fatura.id or False,
+                "motivo": _("Multa da saída desfeita: %s") % texto})
+        return multas
 
     def _gz_desfazer_conferir(self):
         """RA-3 (correção 2 da obra 0512): a regra ÚNICA de "a saída pode ser desfeita" (Q50).
@@ -160,6 +197,7 @@ class GzClinicaVinculoExcecao(models.Model):
         texto = _("Saída de %(data)s desfeita por %(quem)s: %(motivo)s") % {
             "data": fields.Datetime.context_timestamp(self, saida.data).strftime("%d/%m/%Y"),
             "quem": self.env.user.name, "motivo": motivo}
+        vinculo._gz_desfazer_multa_da_saida(saida, texto)
         self.env["gz.clinica.vinculo.evento"].sudo().create({
             "vinculo_id": vinculo.id, "paciente_id": vinculo.paciente_id.id,
             "titular_id": saida.titular_id.id or vinculo.titular_id.id,

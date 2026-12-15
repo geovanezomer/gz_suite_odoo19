@@ -8,6 +8,16 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.38.0 — 2026-12-15 (obra ARQ, F3 etapa 3, C2)
+
+MINOR (campo novo `gz_motor_isencao`, nasce vazio; sem migração).
+
+- BUG-1: o adaptador do termo não passa chave (o motor a faz do termo).
+- BUG-4: o termo de inclusão em voo de família já encerrada só registra.
+- BUG-5: `_gz_motor_termo_autoriza(..., acao)` recusa a ação que não é a do termo.
+- Q-C: a isenção do gestor fica no termo (`gz_motor_isencao`, `_gz_motor_termo_gerado`) e vale na
+  assinatura.
+
 ## 19.0.2.37.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5)
 
 MINOR (campo novo `gz_motor_troca`, nasce vazio; sem migração).

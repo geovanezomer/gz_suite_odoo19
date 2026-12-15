@@ -39,15 +39,21 @@ class GzClinicaAto(models.Model):
     _chave_unica = models.Constraint("UNIQUE(chave)", "Chave de ato repetida.")
 
     @api.model
-    def _gz_ler(self, chave):
-        """O resultado gravado com esta `chave`, ou None. Só LÊ (REV-3)."""
+    def _gz_ler(self, chave, acao=None, vinculo_id=None):
+        """O resultado gravado com esta `chave`, ou None. Só LÊ (REV-3). BUG-1 (C2): com `acao` e
+        `vinculo_id`, a chave gravada para OUTRA ação ou outro vínculo devolve False (quem chama
+        recusa) — nunca o resultado de outro ato."""
         if not chave:
             return None
-        self.env.cr.execute("SELECT resultado FROM gz_clinica_ato WHERE chave = %s", (chave,))
+        self.env.cr.execute("SELECT resultado, acao, vinculo_id FROM gz_clinica_ato "
+                            "WHERE chave = %s", (chave,))
         linha = self.env.cr.fetchone()
         if not linha:
             return None
-        valor = linha[0]
+        valor, gravada, vinculo = linha
+        if (acao is not None and gravada != acao) or (
+                vinculo_id is not None and (vinculo or None) != (vinculo_id or None)):
+            return False
         return json.loads(valor) if isinstance(valor, str) else valor
 
     @api.model

@@ -5,6 +5,8 @@ do backend ("Tirar do contrato", "Cancelar por falecimento", "Mudar de titular")
 Vermelho no código antigo: a janela não tinha a versão (`gz_versao`) — o "Sim" executava sobre a
 família como estivesse, mesmo que ela tivesse mudado com a janela aberta.
 """
+from dateutil.relativedelta import relativedelta
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -23,12 +25,16 @@ class TestF3CanalBackend(_BaseMotor):
             self.recepcao).create({"vinculo_id": self.dep.id, "novo_id": novo.id})
 
     def test_janela_mostra_a_previa_do_motor(self):
+        """ENG-3 (revisão da F3, C2): o motor diz o que a prévia antiga não dizia — a mensalidade
+        da família que RECEBE a pessoa (§1.5 item 6). Com a janela de volta à prévia antiga
+        (`gz_mudar_titular_previa`), a frase some: o teste pega."""
         b = self._familia_b()
         janela = self._janela_mudar(b.vinculo)
         familia, ator = self._como(self.recepcao)
         previa = familia.previa("mudar_titular", self.dep, ator, {"novo_id": b.vinculo.id})
         self.assertEqual(janela.previa_texto, previa["texto"])
         self.assertEqual(janela.gz_versao, previa["versao"])
+        self.assertIn("Mensalidade da família de %s" % b.titular.name, janela.previa_texto)
 
     def test_janela_recusa_quando_a_familia_mudou_depois_de_aberta(self):
         """Antes, o "Sim" executava sobre a família como estivesse; agora a versão que a janela
@@ -50,9 +56,22 @@ class TestF3CanalBackend(_BaseMotor):
         self.assertEqual(set(novo.evento_ids.mapped("canal")), {"backend"})
 
     def test_tirar_do_contrato_pela_janela_usa_o_motor(self):
+        """ENG-2 (revisão da F3, C2): um caso em que o motor acrescenta o que a prévia antiga não
+        tinha — a multa PRÓPRIA do dependente (S2, com a cláusula S9). Com a janela de volta à
+        prévia antiga, a frase da multa some: o teste pega."""
+        self.patch(type(self.env["gz.clinica.paciente.convenio"]),
+                   "_gz_tem_clausula_multa_dependente", lambda self: True)
+        plano = fabrica.plano(self.env, self.convenio, "Plano F3 ENG-2", permanencia_meses=6,
+                              multa_modelo="proporcional", multa_percentual=100.0)
+        fam = fabrica.familia(self.env, n_dependentes=1, convenio=self.convenio, plano=plano,
+                              nome="F3 ENG-2", data_adesao=self.unidade._gz_hoje()
+                              - relativedelta(months=2))
+        dep = fam.vinculos_dependentes
         janela = self.env["gz.clinica.vinculo.confirmar.wizard"].with_user(self.recepcao).create(
-            {"vinculo_id": self.dep.id, "acao": "saida"})
+            {"vinculo_id": dep.id, "acao": "saida"})
         familia, ator = self._como(self.recepcao)
-        previa = familia.previa("excluir", self.dep, ator, {})
+        previa = familia.previa("excluir", dep, ator, {})
+        self.assertTrue(previa["multa"]["valor"], "premissa: há multa própria")
         self.assertEqual(janela.texto, "\n".join("• %s" % f for f in previa["frases"]))
+        self.assertIn("Multa por saída antecipada", janela.texto)
         self.assertEqual(janela.gz_versao, previa["versao"])

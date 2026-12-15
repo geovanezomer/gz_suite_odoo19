@@ -4,6 +4,23 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.17.0 — 2026-12-15 (obra ARQ, F3 etapa 3, C2: os achados da revisão independente)
+
+MINOR (sem migração).
+
+- BUG-1: a chave do termo é feita pelo motor, do próprio termo; a do canal só no formato da prévia
+  (`uuid4().hex`) e nunca com o prefixo `termo:`; a chave de outro ato (outra ação ou vínculo) é
+  recusada (`chave_invalida`), nunca devolve o resultado dele (`gz.clinica.ato._gz_ler`).
+- BUG-2: a saída por engano com multa própria se desfaz (a multa da mesma saída não é "fato novo";
+  a fatura em rascunho é cancelada, a emitida ganha `multa_resolvida`) e deixa de travar a inclusão.
+- BUG-3: uma regra só da multa própria na saída, `_gz_multa_propria_na_saida` (prévia do motor,
+  prévia da alteração e efeito), com as exceções.
+- BUG-5: o termo autoriza só a ação dele. BUG-6: a trava S2g segue a linhagem da família.
+- ENG-3: a prévia do motor do "Mudar de titular" diz a mensalidade da família que recebe.
+- Q-B (dono): a recusa da multa de dependente em aberto diz de quem é a multa (vale também para
+  receber alguém de outra família). Q-C (dono): `excluir` com `isentar` (só o gestor, com motivo,
+  registrado no histórico). Q-A (dono): a S9 vai à produção só neste pacote (C + desfazer).
+
 ## 19.0.85.16.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5, o balcão pelo motor)
 
 MINOR (acréscimo; sem migração).

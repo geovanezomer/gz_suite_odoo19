@@ -69,3 +69,4 @@ from . import test_0512_integ
 # Obra ARQ, F2 (15/12/2026): a fábrica única dos dados de teste do termo (`fabrica.py`).
 from . import test_f2_fabrica
 from . import test_f3_e3_ponte
+from . import test_f3_c2_termos

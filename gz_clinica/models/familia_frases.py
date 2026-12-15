@@ -50,6 +50,11 @@ RECUSAS = {
                         "tente de novo."),
     "contrato_mudou": TEXTO_MUDOU_CONTRATO,
     "chave_faltando": "Abra o \"o que vai acontecer\" de novo e confirme.",
+    # Q-C (dono, 15/12): a isenção da multa própria do dependente pede o motivo
+    "isencao_sem_motivo": "Para isentar a multa, escreva o motivo (fica registrado no histórico).",
+    # BUG-1 (C2): a chave que não é da prévia deste ato (forjada, de outro ato ou de um termo)
+    "chave_invalida": "Esta confirmação não é deste pedido. Abra o \"o que vai acontecer\" de "
+                      "novo e confirme.",
     "confirmacao_faltando": "Marque: %(pergunta)s",
     "sem_modulo_termos": ("Isto se faz com o termo assinado, e o módulo dos termos não está "
                           "instalado. Fale com o administrador."),
@@ -64,8 +69,11 @@ RECUSAS = {
     "menor_de_18": TEXTO_MENOR_DE_18,
     "falecimento_nao_confirmado": ("O falecimento de %(p)s ainda não foi confirmado pelo gestor "
                                    "(\"Confirmar falecimento\" no cadastro)."),
-    "cobranca_em_aberto": ("%(p)s tem cobrança da família em aberto (%(v)s). Quite ou fale com o "
-                           "gestor antes de incluir ou voltar."),
+    # Q-B (dono, 15/12): vale também para receber alguém de outra família (mudar de titular), e
+    # diz de quem é a multa
+    "cobranca_em_aberto": ("%(p)s tem cobrança da família em aberto (%(v)s): a multa de saída de "
+                           "%(quem)s. Quite ou fale com o gestor antes de incluir, voltar ou "
+                           "receber alguém de outra família."),
     # E5 (obra ARQ F3, etapa 3): o termo de saída desta família ainda sem assinatura (era a frase da
     # janela do balcão, `porta_unica._gz_janela_*`, e a do FR14, `saida._gz_salvar`) — um texto só
     "termo_aberto": ("Já existe o termo %(n)s desta família esperando a assinatura. Conclua ou "
@@ -111,6 +119,9 @@ PORQUES_SEM_MULTA = {
     "troca": "troca no mesmo termo: quem entra fica com o tempo que faltava",
     "sem_clausula": "entrou antes da cláusula de multa do dependente",
     "mudar_titular": "mudança de titular (as datas seguem com a pessoa)",
+    # BUG-3 (C2): as exceções da regra única `_gz_multa_propria_na_saida`
+    "nao_escolheu": "a saída não foi escolha da família (a pedido próprio ou mudança de família)",
+    "cascata": "a multa está na conta do cancelamento da família",
 }
 
 
@@ -132,6 +143,12 @@ def frase_multa(multa):
     if multa.get("porque"):
         return ("Sem multa: %s.") % multa["porque"]
     return ""
+
+
+def frase_isencao(motivo, quem=""):
+    """Q-C (C2): o registro da isenção da multa própria no histórico da saída."""
+    texto = " ".join(str(motivo or "").split())[:300]
+    return ("Multa própria isenta pelo gestor%s: %s." % (" (%s)" % quem if quem else "", texto))
 
 
 def frase_consultas(consultas, nome):

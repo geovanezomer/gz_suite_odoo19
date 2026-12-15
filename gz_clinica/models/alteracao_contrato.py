@@ -484,6 +484,10 @@ class VinculoAlteracao(models.Model):
             len(incluir) - len(excluir))
         taxa = (vinculo.plano_id.taxa_inclusao_dependente or 0.0) * len(incluir)
         nomes_saem = _curtos([por_id[c].paciente_id.name for c in excluir])
+        # BUG-3 (C2): a multa própria de quem sai — a regra única `_gz_multa_propria_na_saida`
+        # (a mesma da prévia do motor e do efeito); sai um e entra outro = troca no mesmo termo
+        multa_saida = round(sum(por_id[c]._gz_multa_propria_na_saida(
+            excecao="troca" if incluir else "")["valor"] for c in excluir), 2)
         nomes_entram = _curtos([str(p.get("nome") or "") for p in incluir])
         return {
             "avisos": dicas, "desfazer_saida": list(dicas),
@@ -493,11 +497,11 @@ class VinculoAlteracao(models.Model):
                                                    mensal_antes, mensal_depois),
             "mensalidade_antes": _moeda(mensal_antes), "mensalidade_depois": _moeda(mensal_depois),
             "mensalidade_muda": round(mensal_antes, 2) != round(mensal_depois, 2),
-            "limite": limite, "multa": 0.0, "versao": vinculo._gz_alteracao_versao(),
+            "limite": limite, "multa": multa_saida, "versao": vinculo._gz_alteracao_versao(),
             "plano": plano, "atos": atos, "bloqueios": [], "sem_termo": sem_termo,
             "precisa_assinar": alteracao_regra.precisa_assinar(atos),
             "custo": {"mensalidade_antes": mensal_antes, "mensalidade_depois": mensal_depois,
-                      "taxa_inclusao": taxa, "multa": 0.0}}
+                      "taxa_inclusao": taxa, "multa": multa_saida}}
 
     def _gz_alteracao_contato_dependente(self, pessoa, pedido):
         """D2: {campo: valor novo} do contato do dependente (celular, e-mail) que MUDA de fato,

@@ -39,7 +39,7 @@ ACOES_DO_TERMO = [
 ]
 #: as ações assinadas pelo próprio dependente (o termo de exclusão em nome dele, Q49/Q54)
 ASSINA_O_DEPENDENTE = ("sair_proprio", "virar_titular")
-CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca")
+CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca", "gz_motor_isencao")
 
 
 class GzContratoMotorFamilia(models.Model):
@@ -50,6 +50,10 @@ class GzContratoMotorFamilia(models.Model):
         help="O que este termo faz na família ao ser assinado, pelo motor de família (gravado "
              "pelo sistema ao gerar o termo).")
     gz_motor_motivo = fields.Char("Motivo da ação", readonly=True, copy=False)
+    gz_motor_isencao = fields.Char(
+        "Isenção da multa (gestor)", readonly=True, copy=False,
+        help="Q-C (dono, 15/12): o gestor isentou a multa própria de quem este termo tira, com o "
+             "motivo (e quem isentou). Gravado só pelo sistema; vai ao histórico da saída.")
     gz_motor_troca = fields.Boolean(
         "Troca no mesmo termo", readonly=True, copy=False,
         help="S2d/S2e: quem este termo de exclusão tira sai numa TROCA (no mesmo pedido entra "
@@ -79,7 +83,14 @@ class GzContratoMotorFamilia(models.Model):
         termo = self.sudo()
         if termo.gz_motor_acao:
             return termo.gz_motor_acao
-        return "incluir" if termo.efeito == "inclusao" else ""
+        if termo.efeito != "inclusao":
+            return ""
+        # BUG-4 (C2): o termo de inclusão em voo de uma família já encerrada (o titular inativo e
+        # sem aguardar a aprovação) só registra, como antes da ponte — sem "efeito pendente" falso
+        titular = termo.vinculo_id
+        if titular and not (titular.ativo or titular.aguardando_aprovacao):
+            return ""
+        return "incluir"
 
     @gz_despacho
     def _gz_motor_motivo_do_termo(self):
@@ -98,6 +109,8 @@ class GzContratoMotorFamilia(models.Model):
         dados = {"motivo": self._gz_motor_texto_do_termo(acao)}
         if self.sudo().gz_motor_troca:
             dados["troca_no_termo"] = True
+        if acao == "excluir" and self.sudo().gz_motor_isencao:
+            dados["isentar"] = self.sudo().gz_motor_isencao
         return dados
 
     def _gz_motor_texto_do_termo(self, acao):
@@ -131,8 +144,8 @@ class GzContratoMotorFamilia(models.Model):
             alvos = termo.dependente_vinculo_ids.filtered("ativo")
         resultados = []
         for vinculo in alvos:
-            resultado = Familia.efetivar(acao, vinculo, ator, dados=dados, versao=SEM_PREVIA,
-                                         chave="termo:%s:%s" % (termo.id, vinculo.id))
+            # BUG-1 (C2): a chave do termo é o motor que faz, do próprio termo
+            resultado = Familia.efetivar(acao, vinculo, ator, dados=dados, versao=SEM_PREVIA)
             if not resultado["ok"]:
                 raise UserError((resultado["recusa"] or {}).get("texto")
                                 or _("O efeito do termo não pôde ser aplicado."))
@@ -145,7 +158,7 @@ class GzClinicaFamiliaTermos(models.AbstractModel):
     _inherit = "gz.clinica.familia"
 
     @gz_despacho
-    def _gz_motor_termo_autoriza(self, contrato, vinculo):
+    def _gz_motor_termo_autoriza(self, contrato, vinculo, acao=None):
         """O termo `contrato` faz efeito sobre `vinculo`: assinado, ainda sem efeito executado, e
         o vínculo é o titular do termo ou um dependente dele DESTA família (o dependente que mudou
         de família depois do termo não é mais tocado por ele)."""
@@ -153,12 +166,25 @@ class GzClinicaFamiliaTermos(models.AbstractModel):
         if termo._name != "gz.contrato" or termo.estado != "assinado" \
                 or termo.efeito_estado == "executado":
             return False
+        # BUG-5 (C2): só a ação deste termo (o termo de exclusão não cancela o contrato)
+        if acao and acao != termo._gz_motor_acao_do_termo():
+            return False
         titular = termo.vinculo_id
         v = vinculo.sudo()
         if v == titular:
             return True
         return v in termo.dependente_vinculo_ids and v.titular_id == titular.paciente_id \
             and v.convenio_id == titular.convenio_id
+
+    @gz_despacho
+    def _gz_motor_termo_gerado(self, termos, acao, dados):
+        """Q-C (C2): a isenção do gestor fica NO termo (o motivo e quem): assinado, a saída sai sem
+        a multa própria e o histórico diz por quê."""
+        motivo = " ".join(str(dados.get("isentar") or "").split())
+        if acao == "excluir" and motivo:
+            termos.sudo().write({"gz_motor_isencao": ("%s — %s" % (
+                motivo, self.env.user.sudo().name or ""))[:300]})
+        return super()._gz_motor_termo_gerado(termos, acao, dados)
 
     @gz_despacho
     def _gz_motor_gerar_termo(self, acao, vinculo, dados):

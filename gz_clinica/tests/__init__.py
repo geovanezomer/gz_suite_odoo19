@@ -330,3 +330,4 @@ from . import test_f2_fabrica
 from . import test_f3_motor
 from . import test_f3_sabatina
 from . import test_f3_canal
+from . import test_f3_c2_revisao

@@ -694,6 +694,10 @@ class GzRecepcaoEditar(models.AbstractModel):
                             limite.get("trocas") or 0, custo, previa))
         if separado["livres"]:
             resposta["sem_termo"] = separado["livres"]
+        # BUG-3 (C2): a multa própria de quem sai (S2), pela regra única do núcleo — a mesma que
+        # o efeito cobra (a chave só aparece quando há)
+        if previa.get("multa"):
+            resposta["multa"] = _moeda_br(previa["multa"])
         # Q50 (correção 1 da obra 0512, REV-2): quem volta e saiu por engano — a frase do NÚCLEO
         # (`_gz_frases_desfazer_saida`, na chave própria `desfazer_saida` da prévia — RA-10: um
         # aviso novo do núcleo não ganha o link "Saída por engano") e o caminho do registro para

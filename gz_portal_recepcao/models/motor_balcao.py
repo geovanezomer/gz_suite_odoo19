@@ -18,6 +18,8 @@ contrato" — entra pelos ganchos do motor:
 
 `dados["balcao"]` leva o que só o balcão coleta (fica fora da versão do motor).
 """
+import hashlib
+
 from odoo import _, api, models
 from odoo.exceptions import UserError
 
@@ -41,8 +43,9 @@ class GzRecepcaoPortaMotor(models.AbstractModel):
 
     @api.model
     def _gz_chave_motor(self, codigo):
-        """A chave do clique duplo do motor (D4) a partir do código de ato da tela."""
-        return "balcao:%s:%s" % (self.env.uid, codigo)
+        """A chave do clique duplo do motor (D4) a partir do código de ato da tela (aleatório):
+        32 hexadecimais (BUG-1, C2: o formato da chave da prévia), do usuário e do código."""
+        return hashlib.sha256(("balcao:%s:%s" % (self.env.uid, codigo)).encode()).hexdigest()[:32]
 
     @api.model
     def _gz_motor(self, ator, acao, vinculo, dados, versao, codigo):

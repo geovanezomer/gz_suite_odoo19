@@ -458,6 +458,7 @@
                                 <li t-foreach="previa.get('termos') or []" t-as="tx" t-out="tx"/>
                                 <!-- O3T3A (D2): o dado livre muda na hora, sem termo -->
                                 <li t-if="previa.get('sem_termo')">Endereço, sexo ou grafia do nome: mudam agora, sem termo e sem assinatura (fica o registro do antes e depois).</li>
+                                <li t-if="previa.get('multa')">Multa por saída antecipada (permanência própria de quem sai): <t t-out="previa['multa']"/>, cobrada à parte.</li>
                                 <li t-if="previa.get('trocas')">Trocas usadas nesta mudança: <t t-out="previa['trocas']"/>, no período do plano<t t-if="previa.get('vagas')"> · <t t-out="previa['vagas']"/></t>.</li>
                                 <li t-if="previa.get('mensalidade_muda')">Mensalidade na conta de luz: <t t-out="previa['mensalidade_antes']"/> → <b><t t-out="previa['mensalidade_depois']"/></b> por mês, depois da assinatura.</li>
                             </ul>

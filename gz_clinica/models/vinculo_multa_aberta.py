@@ -30,6 +30,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
 
 from .gestor_caixa import TIPO_GESTOR
 from .gz_marcas import MARCA
@@ -107,10 +108,18 @@ class GzClinicaVinculoMultaAberta(models.Model):
         Evento = self.env["gz.clinica.vinculo.evento"].sudo()
         if not (titular and convenio):
             return Evento, Evento
-        eventos = Evento.search([
-            ("titular_id", "=", titular.id), ("convenio_id", "=", convenio.id),
-            ("tipo", "=", "multa"), ("vinculo_id.tipo_titularidade", "=", "dependente")],
+        # BUG-6 (C2): a família pela LINHAGEM (a transferência de titularidade não apaga a multa
+        # de dependente do titular anterior) — o mesmo domínio das trocas e da quarentena
+        eventos = Evento.search(
+            self._gz_dominio_eventos_familia(titular, convenio)
+            & Domain([("convenio_id", "=", convenio.id), ("tipo", "=", "multa"),
+                      ("vinculo_id.tipo_titularidade", "=", "dependente")]),
             order="id").filtered(lambda e: self._gz_fatura_em_aberto(e.fatura_id))
+        # BUG-2 (C2): a multa resolvida depois (a saída desfeita, ou o gestor) não está em aberto
+        resolvidas = Evento.search([("vinculo_id", "in", eventos.vinculo_id.ids),
+                                    ("tipo", "=", "multa_resolvida")])
+        eventos = eventos.filtered(lambda e: not resolvidas.filtered(
+            lambda r: r.vinculo_id == e.vinculo_id and r.id > e.id))
         inicio = self._gz_inicio_contrato_familia(titular.id, convenio.id)
         if not inicio:
             return Evento, eventos
@@ -125,6 +134,13 @@ class GzClinicaVinculoMultaAberta(models.Model):
         `_gz_incluir_dependente`). A de contrato anterior não trava a readesão (D5)."""
         atual, _anteriores = self._gz_multas_de_dependente_em_aberto(titular, convenio)
         return sum(e.valor or 0.0 for e in atual)
+
+    @api.model
+    def _gz_quem_deve_multa_de_dependente(self, titular, convenio):
+        """Q-B (dono, 15/12): os nomes de quem saiu deixando a multa própria em aberto (a do
+        contrato atual, a que trava) — a recusa diz de quem é a multa."""
+        atual, _anteriores = self._gz_multas_de_dependente_em_aberto(titular, convenio)
+        return ", ".join(n for n in atual.vinculo_id.paciente_id.mapped("name") if n)
 
     @api.model
     def _gz_multas_a_conferir(self, vinculos):

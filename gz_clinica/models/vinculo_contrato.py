@@ -460,7 +460,9 @@ class PacienteConvenioContrato(models.Model):
             devendo = self._gz_multa_de_dependente_em_aberto(titular, self.convenio_id)
             if devendo:
                 raise UserError(recusa("cobranca_em_aberto", p=titular.name or "",
-                                       v=_moeda_texto(devendo))["texto"])
+                                       v=_moeda_texto(devendo),
+                                       quem=self._gz_quem_deve_multa_de_dependente(
+                                           titular, self.convenio_id))["texto"])
             inicio_contrato = self._gz_inicio_contrato_familia(
                 titular.id, self.convenio_id.id)
             do_contrato = self._gz_depois_do_inicio(inicio_contrato)
@@ -623,7 +625,9 @@ class PacienteConvenioContrato(models.Model):
         devendo = self._gz_multa_de_dependente_em_aberto(titular, self.convenio_id)
         if devendo:     # S2g: a multa de dependente em aberto trava a inclusão
             return dict(base, erro=recusa("cobranca_em_aberto", p=titular.name or "",
-                                          v=_moeda_texto(devendo))["texto"],
+                                          v=_moeda_texto(devendo),
+                                          quem=self._gz_quem_deve_multa_de_dependente(
+                                              titular, self.convenio_id))["texto"],
                         codigo="cobranca_em_aberto", trocas=0, a_mais=0)
         do_contrato = self._gz_depois_do_inicio(
             self._gz_inicio_contrato_familia(titular.id, self.convenio_id.id))
@@ -756,28 +760,50 @@ class PacienteConvenioContrato(models.Model):
             p["valor"] for p in pessoas if p.get("propria"))
         return round(valor, 2), restantes, pessoas
 
+    #: BUG-3 (C2): as marcas de contexto da saída que NÃO cobram a multa própria → o porquê
+    EXCECOES_DA_MULTA_PROPRIA = (
+        ("gz_troca_no_termo", "troca"),             # S2d: a troca no mesmo termo
+        ("gz_sem_troca", "nao_escolheu"),          # S2c/S10: a pedido próprio, mudar de titular
+        ("gz_cascata_familia", "cascata"),          # S6: está na soma do cancelamento
+        ("gz_cancelamento_registrado", "cascata"),
+        (MARCA_ISENCAO, "isencao"),                 # S8: a isenção conferida pelo servidor
+    )
+
+    @api.private
+    def _gz_multa_propria_na_saida(self, dia=None, excecao=""):
+        """BUG-3 (revisão da F3, C2): A REGRA ÚNICA da multa própria deste dependente quando ele
+        SAI — a prévia do motor, a prévia da alteração ("Editar contrato") e o efeito (o `write`)
+        chamam esta. É `_gz_multa_propria` (S2/S4/S7/S9) com as exceções: a saída que a família não
+        escolheu, a troca no mesmo termo (S2d), quem cai junto no cancelamento (S6), a isenção
+        (S8: a do gestor, `excecao="isencao"`, ou a marca do servidor), o falecimento e a janela
+        sem multa de um reajuste. `excecao`: o porquê que quem chama já sabe (a prévia: "troca",
+        "isencao"); vazio = lido das marcas da gravação. Devolve o item de `_gz_multa_propria`
+        (valor zero e o `porque` da exceção, quando há)."""
+        self.ensure_one()
+        v = self.sudo()
+        dia = fields.Date.to_date(dia) or v._gz_hoje_do_vinculo()
+        item = v._gz_multa_propria(dia)
+        if not item["valor"]:
+            return item
+        porque = excecao or next((codigo for marca, codigo in self.EXCECOES_DA_MULTA_PROPRIA
+                                  if gz_marca(self.env, marca)), "")
+        pessoa = v.paciente_id
+        if not porque and (pessoa.falecido or pessoa.data_falecimento
+                           or pessoa.gz_falecimento_informado):
+            porque = "falecimento"
+        if not porque and self.env["gz.clinica.reajuste"].sudo().gz_janela_sem_multa(
+                v.convenio_id, dia):
+            porque = "reajuste"
+        if porque:
+            return dict(item, valor=0.0, meses=0, porque=porque)
+        return item
+
     def _gz_multas_proprias_da_saida(self, saindo):
         """S2: {vínculo: multa própria} dos dependentes que SAEM nesta gravação e pagam a multa
-        deles. Não pagam (a regra única das exceções da multa por pessoa): a saída que a família
-        não escolheu (`gz_sem_troca`: mudar de titular, a pedido próprio — S2c, S10 —, virar
-        titular), a troca no mesmo termo (S2d, `gz_troca_no_termo`), quem cai junto no
-        cancelamento (a multa está na soma do titular, S6: `gz_cascata_familia`,
-        `gz_cancelamento_registrado`), a isenção conferida pelo servidor (S8, `MARCA_ISENCAO`), o
-        falecimento (S8) e a janela de saída sem multa de um reajuste (S8)."""
-        dependentes = saindo.filtered(lambda x: x.tipo_titularidade == "dependente")
-        if not dependentes or any(gz_marca(self.env, marca) for marca in (
-                "gz_sem_troca", "gz_troca_no_termo", "gz_cascata_familia",
-                "gz_cancelamento_registrado", MARCA_ISENCAO)):
-            return {}
+        deles — pela regra única `_gz_multa_propria_na_saida` (BUG-3, C2)."""
         multas = {}
-        for v in dependentes.sudo():
-            pessoa = v.paciente_id
-            if pessoa.falecido or pessoa.data_falecimento or pessoa.gz_falecimento_informado:
-                continue
-            dia = v._gz_hoje_do_vinculo()
-            if self.env["gz.clinica.reajuste"].sudo().gz_janela_sem_multa(v.convenio_id, dia):
-                continue
-            propria = v._gz_multa_propria(dia)
+        for v in saindo.filtered(lambda x: x.tipo_titularidade == "dependente").sudo():
+            propria = v.with_env(self.env)._gz_multa_propria_na_saida()
             if propria["valor"]:
                 multas[v.id] = propria
         return multas
