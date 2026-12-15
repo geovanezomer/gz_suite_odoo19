@@ -97,16 +97,34 @@ class GzClinicaVinculoMultaAberta(models.Model):
             and fatura.payment_state not in FATURA_SEM_DEBITO
 
     @api.model
-    def _gz_multa_de_dependente_em_aberto(self, titular, convenio):
-        """S2g (sabatina do dono, 06/12): quanto a família de `titular` (res.partner) em
-        `convenio` deve de multa PRÓPRIA de dependente (S2) ainda em aberto (a fatura sem baixa).
-        Enquanto houver, a inclusão é recusada (`gz_previa_entrada`, `_gz_incluir_dependente`)."""
+    def _gz_multas_de_dependente_em_aberto(self, titular, convenio):
+        """As multas PRÓPRIAS de dependente (S2) da família de `titular` (res.partner) em
+        `convenio` ainda em aberto (a fatura sem baixa), separadas pelo contrato — (do contrato
+        ATUAL, de contratos ANTERIORES), eventos "multa". A regra única das duas decisões do dono
+        (15/12): a do contrato atual trava a INCLUSÃO (S2g); a de contrato anterior segue a D5 na
+        readesão (não trava; vai ao gestor, `gz_multas_em_aberto`). Sem contrato ativo, toda multa
+        é de contrato anterior."""
+        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
         if not (titular and convenio):
-            return 0.0
-        eventos = self.env["gz.clinica.vinculo.evento"].sudo().search([
+            return Evento, Evento
+        eventos = Evento.search([
             ("titular_id", "=", titular.id), ("convenio_id", "=", convenio.id),
-            ("tipo", "=", "multa"), ("vinculo_id.tipo_titularidade", "=", "dependente")])
-        return sum(e.valor or 0.0 for e in eventos if self._gz_fatura_em_aberto(e.fatura_id))
+            ("tipo", "=", "multa"), ("vinculo_id.tipo_titularidade", "=", "dependente")],
+            order="id").filtered(lambda e: self._gz_fatura_em_aberto(e.fatura_id))
+        inicio = self._gz_inicio_contrato_familia(titular.id, convenio.id)
+        if not inicio:
+            return Evento, eventos
+        atual = eventos.filtered_domain(self._gz_depois_do_inicio(inicio))
+        return atual, eventos - atual
+
+    @api.model
+    def _gz_multa_de_dependente_em_aberto(self, titular, convenio):
+        """S2g (sabatina do dono, 06/12; decisão de 15/12): quanto a família de `titular`
+        (res.partner) em `convenio` deve de multa PRÓPRIA de dependente (S2) DO CONTRATO ATUAL
+        ainda em aberto. Enquanto houver, a INCLUSÃO é recusada (`gz_previa_entrada`,
+        `_gz_incluir_dependente`). A de contrato anterior não trava a readesão (D5)."""
+        atual, _anteriores = self._gz_multas_de_dependente_em_aberto(titular, convenio)
+        return sum(e.valor or 0.0 for e in atual)
 
     @api.model
     def _gz_multas_a_conferir(self, vinculos):
@@ -130,14 +148,19 @@ class GzClinicaVinculoMultaAberta(models.Model):
         if not vinculos:
             return []
         Evento = self.env["gz.clinica.vinculo.evento"].sudo()
-        eventos = Evento.search([("vinculo_id", "in", vinculos.ids),
+        # decisão do dono (15/12): a multa PRÓPRIA de dependente (S2) de contrato anterior segue a
+        # D5 — a readesão não trava; vai ao gestor junto com a do titular (e o registro dele fica
+        # no vínculo do dependente)
+        _atual, anteriores = Vinculo._gz_multas_de_dependente_em_aberto(paciente, convenio)
+        eventos = Evento.search([("vinculo_id", "in", (vinculos | anteriores.vinculo_id).ids),
                                  ("tipo", "in", ("multa", "multa_resolvida"))])
         resolvido = {}
         for evento in eventos.filtered(lambda e: e.tipo == "multa_resolvida"):
             resolvido[evento.vinculo_id.id] = max(resolvido.get(evento.vinculo_id.id, 0),
                                                   evento.id)
         pendencias = []
-        for evento in eventos.filtered(lambda e: e.tipo == "multa").sorted("id"):
+        for evento in eventos.filtered(
+                lambda e: e.tipo == "multa" and e.vinculo_id in vinculos).sorted("id"):
             if not self._gz_fatura_em_aberto(evento.fatura_id):
                 continue
             pendencias.append({
@@ -145,6 +168,14 @@ class GzClinicaVinculoMultaAberta(models.Model):
                 "fatura": evento.fatura_id, "depois_de": evento.id,
                 "texto": _("multa de R$ %(v)s do contrato encerrado (fatura %(f)s, sem baixa)") % {
                     "v": _moeda(evento.valor), "f": evento.fatura_id.name or evento.fatura_id.id}})
+        for evento in anteriores:
+            pendencias.append({
+                "vinculo": evento.vinculo_id, "valor": evento.valor or 0.0,
+                "fatura": evento.fatura_id, "depois_de": evento.id,
+                "texto": _("multa de R$ %(v)s da saída de %(p)s, dependente do contrato "
+                           "encerrado (fatura %(f)s, sem baixa)") % {
+                    "v": _moeda(evento.valor), "p": evento.paciente_id.name or "-",
+                    "f": evento.fatura_id.name or evento.fatura_id.id}})
         pendencias += Vinculo._gz_multas_a_conferir(vinculos)
         return [p for p in pendencias
                 if resolvido.get(p["vinculo"].id, 0) <= (p.get("depois_de") or 0)]

@@ -191,3 +191,87 @@ class TestF3MultaPorPessoa(_BaseSabatina):
         self.assertEqual(dep.data_adesao, self._hoje())
         self.assertFalse(dep.gz_permanencia_desde)
         self.assertEqual(dep._gz_multa_propria()["porque"], "desistencia")
+
+
+@tagged("post_install", "-at_install", "gz_f3", "gz_f3_sabatina", "gz_f3_decisoes")
+class TestF3DecisoesDono(_BaseSabatina):
+    """As decisões do dono de 15/12 sobre a sabatina (F3, etapa 2).
+
+    Vermelhos contra `c39c2a5` (prova: o relatório da etapa 2):
+    * decisão 2 — a multa de dependente em aberto do contrato ENCERRADO travava a readesão (a
+      inclusão do dependente que volta junto: "cobrança da família em aberto") e não ia ao gestor
+      (a D5 só via a multa do titular);
+    * decisão 4 e decisão 1 — confirmações: o `c39c2a5` já obedecia (a prova de que o teste morde
+      é por mutação, no relatório)."""
+
+    def test_decisao_1_troca_dentro_do_limite_paga_a_taxa(self):
+        """Decisão 1: a troca DENTRO do limite continua pagando a taxa de inclusão do plano."""
+        fam = self._familia(n=1)
+        fam.vinculos_dependentes.write({"ativo": False})
+        novo = fabrica.dependente(self.env, fam.vinculo, nome="Troca no limite F3")
+        inclusao = novo.evento_ids.filtered(lambda e: e.tipo == "inclusao")
+        self.assertTrue(inclusao.eh_troca, "dentro do limite: conta como troca")
+        self.assertEqual(inclusao.valor, 10.0, "e paga a taxa de inclusão do plano")
+        self.assertNotIn("a mais", inclusao.motivo or "")
+
+    def _cancelada_com_multa_de_dependente(self):
+        self._com_clausula()
+        fam = self._familia(meses=2, n=1)
+        dep = fam.vinculos_dependentes
+        dep.write({"ativo": False})
+        multa = self._multas(dep)
+        self.assertTrue(multa.fatura_id, "premissa: a multa própria do dependente em aberto")
+        fam.vinculo.gz_cancelar_contrato("Mudou de cidade (F3 decisão 2)")
+        self.assertFalse(fam.vinculo.ativo)
+        return fam, dep, multa
+
+    def test_decisao_2_readesao_nao_trava_e_a_multa_vai_ao_gestor(self):
+        """Decisão 2: a multa de dependente em aberto do contrato ENCERRADO não trava a readesão
+        (nem o dependente que volta junto); segue a D5 — fica "a conferir" pelo gestor."""
+        fam, dep, multa = self._cancelada_com_multa_de_dependente()
+        novo = fabrica.titular(self.env, self.convenio, pessoa=fam.titular,
+                               uc=fam.vinculo.numero_identificacao)
+        self.assertTrue(novo.ativo)
+        self.assertEqual(novo.gz_multa_anterior_estado, "a_conferir")
+        self.assertIn(dep.paciente_id.name, novo.gz_multa_anterior_texto)
+        pendencias = self.env["gz.clinica.paciente.convenio"].gz_multas_em_aberto(
+            fam.titular, self.convenio)
+        self.assertIn(multa.fatura_id, [p["fatura"] for p in pendencias])
+        volta = fabrica.dependente(self.env, novo, nome="Volta na readesão F3")
+        self.assertTrue(volta.ativo, "a inclusão no contrato NOVO não é travada")
+        # o gestor resolve: a multa sai da fila
+        self.env["gz.clinica.paciente.convenio"].gz_resolver_multa_em_aberto(
+            fam.titular, self.convenio, "perdoada", "Combinado com o gestor (F3)")
+        self.assertFalse(self.env["gz.clinica.paciente.convenio"].gz_multas_em_aberto(
+            fam.titular, self.convenio))
+
+    def test_decisao_2_no_contrato_atual_trava_so_a_inclusao(self):
+        """Decisão 2: no contrato ATUAL, a multa de dependente em aberto trava a inclusão (S2g),
+        e não aparece como multa "de contrato anterior"."""
+        self._com_clausula()
+        fam = self._familia(meses=2, n=1)
+        fam.vinculos_dependentes.write({"ativo": False})
+        previa = fam.vinculo.gz_previa_entrada(entram=1)
+        self.assertEqual(previa["codigo"], "cobranca_em_aberto")
+        self.assertFalse(self.env["gz.clinica.paciente.convenio"].gz_multas_em_aberto(
+            fam.titular, self.convenio))
+
+    def test_decisao_4_plano_de_multa_fixa_nao_gera_multa_por_dependente(self):
+        """Decisão 4: a multa própria do dependente só existe no plano de multa PROPORCIONAL; no
+        de multa FIXA, a multa é da família (uma só) — nem na saída, nem na soma por pessoa."""
+        convenio = fabrica.convenio(self.env, "Convênio F3 Fixa", 30.0, 15.0,
+                                    convenio_company_id=self.unidade.id)
+        plano = fabrica.plano(
+            self.env, convenio, "Plano F3 Fixa", permanencia_meses=6, multa_modelo="fixa",
+            multa_valor_fixo=150.0, cobrar_taxas_em="recepcao", produto_taxa_id=self.produto.id)
+        self._com_clausula()
+        fam = fabrica.familia(self.env, n_dependentes=2, convenio=convenio, plano=plano,
+                              nome="F3 Fixa", data_adesao=self._hoje() - relativedelta(months=2))
+        fam.vinculo.gz_registrar_aceite("presencial", "termo de teste F3")
+        dep = fam.vinculos_dependentes[0]
+        propria = dep._gz_multa_propria()
+        self.assertEqual((propria["valor"], propria["porque"]), (0.0, "sem_multa_no_plano"))
+        self.assertEqual(fam.vinculo.gz_multa_por_pessoa(), [])
+        self.assertEqual(fam.vinculo.gz_calcular_multa(), (150.0, 4), "a multa fixa da família")
+        dep.write({"ativo": False})
+        self.assertFalse(self._multas(dep), "a saída não gera multa por dependente")
