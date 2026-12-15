@@ -89,7 +89,31 @@
                             </section>
                             <section class="gz-cartao gz-secao">
                                 <h2 t-out="tipo_texto"/>
-                                <t t-if="v.get('tipo') == 'exclusao'">
+                                <t t-if="v.get('tipo') == 'exclusao' and previa">
+                                    <!-- REAUD-1 (C3): o "o que vai acontecer" do motor (a multa de quem sai, a
+                                         mensalidade, a volta), com a versão que o "Salvar" devolve -->
+                                    <input type="hidden" name="versao" t-att-value="previa['versao']"/>
+                                    <input type="hidden" name="isentar" t-att-value="previa['isentar']"/>
+                                    <input t-foreach="previa['deps']" t-as="i" type="hidden" name="dep" t-att-value="i"/>
+                                    <p class="gz-sub">Sai do contrato: <b t-out="', '.join(d['nome'] for d in achado['dependentes'] if d['id'] in previa['deps'])"/>.</p>
+                                    <div class="gz-aviso gz-aviso-info gz-saida-previa" role="note" data-gz-previa="1">
+                                        <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'info'"/></t>
+                                        <div class="gz-pilha-curta">
+                                            <b>O que vai acontecer</b>
+                                            <ul class="gz-lista-simples"><li t-foreach="previa['frases']" t-as="f" t-out="f"/></ul>
+                                            <span t-if="previa['multa'].get('valor')">Informe a multa ao titular antes de imprimir: ela vai no termo que ele assina.</span>
+                                        </div>
+                                    </div>
+                                    <!-- Q-C (dono, 15/12): isentar a multa é do GESTOR (o papel lido do banco); a recepção não vê -->
+                                    <div t-if="previa['pode_isentar'] and (previa['multa'].get('valor') or previa['multa'].get('isenta'))" class="gz-pilha-curta gz-saida-isencao" data-gz-isencao="1">
+                                        <label for="gz-s-isentar">Isentar a multa (gestor) — motivo</label>
+                                        <input id="gz-s-isentar" name="isentar_novo" class="gz-campo" maxlength="300" t-att-value="previa['isentar']" autocomplete="off"/>
+                                        <small>O motivo fica no termo e no histórico da saída.</small>
+                                        <button type="submit" name="etapa" value="previa" class="gz-btn gz-btn-contorno" formnovalidate="formnovalidate">Isentar e ver de novo</button>
+                                    </div>
+                                    <button type="submit" name="etapa" value="buscar" class="gz-btn gz-btn-fant" formnovalidate="formnovalidate">Mudar quem sai</button>
+                                </t>
+                                <t t-elif="v.get('tipo') == 'exclusao'">
                                     <fieldset class="gz-pilha-curta">
                                         <legend class="gz-rotulo-campo">Quem sai do contrato?</legend>
                                         <p t-if="not achado['dependentes']" class="gz-sub">Este contrato não tem dependentes.</p>
@@ -106,7 +130,7 @@
                                             </div>
                                         </div>
                                     </fieldset>
-                                    <p class="gz-sub">Na exclusão de dependente não há multa. Quem sai só volta depois do prazo do plano, e a volta conta como troca.</p>
+                                    <p class="gz-sub">Marque quem sai e veja o que vai acontecer antes de imprimir: a multa (se houver), a mensalidade e a volta.</p>
                                 </t>
                                 <t t-else="">
                                     <div class="gz-aviso gz-aviso-alerta gz-multa" role="note">
@@ -183,8 +207,12 @@
                                  (o "Voltar" continua à esquerda na tela pela ordem do CSS). V4 (dono 19:04): o PAPEL
                                  é a prioridade — vem antes da eletrônica (opcional) também na tela -->
                             <div class="gz-dialogo-botoes">
-                                <button type="submit" name="etapa" value="salvar" class="gz-btn gz-ordem-2" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'imprimir'"/></t>Salvar e gerar PDF para impressão e assinatura</button>
-                                <button t-if="eletronica and achado['modo'] == 'titular'" type="submit" name="modo" value="eletronica" formaction="/recepcao/contratos/saida?etapa=salvar" class="gz-btn gz-btn-contorno gz-ordem-3" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'enviar'"/></t>Enviar para assinar no celular</button>
+                                <!-- REAUD-1 (C3): no "Tirar dependente", primeiro o "o que vai acontecer" do motor -->
+                                <button t-if="v.get('tipo') == 'exclusao' and achado['modo'] == 'titular' and not previa" type="submit" name="etapa" value="previa" class="gz-btn gz-ordem-2"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'busca'"/></t>Ver o que vai acontecer</button>
+                                <t t-else="">
+                                    <button type="submit" name="etapa" value="salvar" class="gz-btn gz-ordem-2" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'imprimir'"/></t>Salvar e gerar PDF para impressão e assinatura</button>
+                                    <button t-if="eletronica and achado['modo'] == 'titular'" type="submit" name="modo" value="eletronica" formaction="/recepcao/contratos/saida?etapa=salvar" class="gz-btn gz-btn-contorno gz-ordem-3" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'enviar'"/></t>Enviar para assinar no celular</button>
+                                </t>
                                 <button type="submit" name="etapa" value="voltar" class="gz-btn gz-btn-fant gz-ordem-1" formnovalidate="formnovalidate">Voltar</button>
                             </div>
                         </section>

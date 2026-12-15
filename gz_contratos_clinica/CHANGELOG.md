@@ -8,6 +8,16 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.39.0 — 2026-12-15 (obra ARQ, F3 etapa 3b, C3)
+
+MINOR (sem migração: o campo novo nasce vazio; o `gz_motor_troca` do ramo, nunca publicado, sai).
+
+- REAUD-1: o termo de exclusão ("excluir", o titular assina) leva a multa de quem sai pela regra
+  única do motor — o dado `multa` (era a multa da família) e, no fim do texto, o parágrafo com o
+  valor (ou "Sem multa: isenção do gestor"); o texto do modelo não muda.
+- REAUD-2: `gz.contrato.gz_motor_troca_ids` (quem sai EM PAR com quem entra) no lugar do
+  `gz_motor_troca` (sim/não do termo inteiro); vai ao motor como `troca_ids`.
+
 ## 19.0.2.38.0 — 2026-12-15 (obra ARQ, F3 etapa 3, C2)
 
 MINOR (campo novo `gz_motor_isencao`, nasce vazio; sem migração).

@@ -153,3 +153,5 @@ from . import test_0512_correcao1
 # assina a própria saída (Q65) e a chave própria do "Desfazer a saída" na prévia (RA-10).
 from . import test_0512_correcao2
 from . import test_f3_e5_balcao
+# Obra ARQ F3, etapa 3b (C3): o FR14 com a prévia do motor (REAUD-1), Q-C na tela, REAUD-2
+from . import test_f3_c3_balcao

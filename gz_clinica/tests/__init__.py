@@ -331,3 +331,5 @@ from . import test_f3_motor
 from . import test_f3_sabatina
 from . import test_f3_canal
 from . import test_f3_c2_revisao
+# Obra ARQ F3, etapa 3b (C3): a reauditoria (BUG-7, REAUD-2..6) e as decisões do dono de 15/12
+from . import test_f3_c3_reaud

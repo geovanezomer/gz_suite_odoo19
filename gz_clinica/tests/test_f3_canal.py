@@ -61,8 +61,11 @@ class TestF3CanalBackend(_BaseMotor):
         prévia antiga, a frase da multa some: o teste pega."""
         self.patch(type(self.env["gz.clinica.paciente.convenio"]),
                    "_gz_tem_clausula_multa_dependente", lambda self: True)
+        # BUG-7 (C3): a multa sem o produto da taxa é recusada na prévia — o plano tem o produto
+        produto = self.env["product.product"].create({"name": "Taxas F3 ENG-2", "type": "service"})
         plano = fabrica.plano(self.env, self.convenio, "Plano F3 ENG-2", permanencia_meses=6,
-                              multa_modelo="proporcional", multa_percentual=100.0)
+                              multa_modelo="proporcional", multa_percentual=100.0,
+                              produto_taxa_id=produto.id)
         fam = fabrica.familia(self.env, n_dependentes=1, convenio=self.convenio, plano=plano,
                               nome="F3 ENG-2", data_adesao=self.unidade._gz_hoje()
                               - relativedelta(months=2))

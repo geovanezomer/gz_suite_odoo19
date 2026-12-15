@@ -239,9 +239,11 @@ class GzContratoSaida(models.Model):
         termo = self.sudo()
         if termo.gz_rc_saida_antigo:
             dados["antigo"] = GzDados("antigo", dict(termo.gz_rc_saida_antigo))
-        if termo.gz_rc_saida == "exclusao" and not termo.gz_rc_saida_antigo:
-            # A multa do vínculo do TITULAR é a da família inteira: na exclusão de um dependente
-            # não há multa (a área recusa a exclusão de quem tem multa ou permanência própria).
+        if termo.gz_rc_saida == "exclusao" and not termo.gz_rc_saida_antigo \
+                and termo._gz_motor_multa_do_termo() is None:
+            # REAUD-1 (C3): o "Tirar dependente" (o titular assina) leva a multa de quem sai, pela
+            # regra única do núcleo (`gz_contratos_clinica`, `_gz_motor_multa_do_termo`); a saída
+            # assinada pelo PRÓPRIO dependente (Q49/Q56) não tem multa
             dados["multa"] = GzDados("multa", {"valor": _moeda(0.0), "meses_restantes": 0})
         if termo.gz_rc_saida == "cancelamento" and not termo.gz_rc_saida_antigo:
             # O titular assina o valor que vai ser cobrado: o calculado ao gerar o termo.
@@ -862,10 +864,49 @@ class GzRecepcaoSaida(models.AbstractModel):
 
     # ── 2. salvar o termo ──────────────────────────────────────────────
     @api.model
+    def _gz_previa_exclusao(self, ator, achado, dependentes_ids, isentar=""):
+        """REAUD-1 (C3; decisão do dono de 15/12): o "o que vai acontecer" do "Tirar dependente" —
+        a PRÉVIA DO MOTOR (`excluir`, com quem sai junto), igual à do "Sair do convênio": as
+        frases (a multa de quem sai, pela regra única; a mensalidade; a volta), a recusa e a
+        versão que o "Salvar" devolve ao `efetivar`. `isentar`: o motivo da isenção da multa
+        (Q-C: só o gestor — a tela oferece a quem `_gz_pode_isentar_multa` deixa; o motor confere
+        de novo). Nada é gravado. {"erro", "frases", "multa", "versao", "pode_isentar", "deps",
+        "isentar"}."""
+        permitidos = [d["id"] for d in achado.get("dependentes") or []]
+        escolhidos = [i for i in (dependentes_ids or []) if i in permitidos]
+        Familia = self.env["gz.clinica.familia"]
+        ator_motor = self.env["gz.recepcao.porta"]._gz_ator_motor(ator)
+        vazio = {"erro": "", "frases": [], "multa": {}, "versao": "", "deps": escolhidos,
+                 "isentar": isentar or "",
+                 "pode_isentar": Familia._gz_pode_isentar_multa(ator_motor)}
+        if not escolhidos:
+            return dict(vazio, erro=TEXTO_MARQUE_QUEM_SAI)
+        Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
+        previa = Familia.previa("excluir", Vinculo.browse(escolhidos[0]), ator_motor,
+                                self._gz_dados_da_exclusao(escolhidos, isentar))
+        if not previa["pode"]:
+            return dict(vazio, erro=(previa["recusa"] or {}).get("texto") or "")
+        return dict(vazio, frases=list(previa["frases"]), multa=previa["multa"],
+                    versao=previa["versao"])
+
+    @api.model
+    def _gz_dados_da_exclusao(self, escolhidos, isentar="", motivo="", eletronica=False):
+        """Os `dados` do `excluir` do motor pelo FR14 — os MESMOS na prévia e no salvar (a versão
+        os inclui): quem sai junto e, do gestor, a isenção com o motivo (Q-C)."""
+        dados = {"motivo": motivo, "junto": list(escolhidos[1:]),
+                 "balcao": {"eletronica": bool(eletronica)}}
+        if isentar:
+            dados["isentar"] = isentar
+        return dados
+
+    @api.model
     def _gz_salvar(self, ator, tipo, cpf, motivo, dependentes_ids, antigo, eletronica, codigo,
-                   desmarcar=None):
+                   desmarcar=None, versao=None, isentar=""):
         """{"ok", "repetido", "erro", "termo"} — com o código de ato, num savepoint. `desmarcar`
-        (cancelamento, D3): ids das consultas marcadas que a família pediu para desmarcar."""
+        (cancelamento, D3): ids das consultas marcadas que a família pediu para desmarcar.
+        REAUD-1 (C3): no "Tirar dependente", `versao` é a da prévia do motor que a tela mostrou
+        (None: a API em Python, sem tela — a desta requisição) e `isentar`, o motivo da isenção
+        da multa que a prévia mostrou (Q-C, só o gestor)."""
         Ato = self.env["gz.recepcao.ato"]
         Log = self.env["gz.recepcao.log"]
         vazio = self.env["gz.contrato"]
@@ -895,7 +936,8 @@ class GzRecepcaoSaida(models.AbstractModel):
                                       "Imprima o termo para assinar em papel."))
                 if pelo_motor:
                     termo = self._gz_excluir_pelo_motor(ator, achado, motivos[motivo],
-                                                        dependentes_ids, eletronica, codigo)
+                                                        dependentes_ids, eletronica, codigo,
+                                                        versao=versao, isentar=isentar)
                 elif achado["modo"] == "titular":
                     termo = self._gz_criar_do_titular(unidade, achado, motivos[motivo],
                                                       dependentes_ids, desmarcar)
@@ -922,12 +964,13 @@ class GzRecepcaoSaida(models.AbstractModel):
         return {"ok": True, "repetido": False, "erro": "", "termo": termo}
 
     @api.model
-    def _gz_excluir_pelo_motor(self, ator, achado, motivo, dependentes_ids, eletronica, codigo):
+    def _gz_excluir_pelo_motor(self, ator, achado, motivo, dependentes_ids, eletronica, codigo,
+                               versao=None, isentar=""):
         """E5 (obra ARQ F3, etapa 3): "Tirar dependente" pelo MOTOR (`excluir`, com quem sai
         junto no mesmo termo): o balcão só diz quem foi marcado (dos desta família) e o motivo; as
-        regras (Q60, o termo da família esperando assinatura), a trava e o termo da FR14 são do
-        motor e do gancho `_gz_motor_gerar_termo`. A tela da FR14 não mostra prévia com versão: a
-        do motor é a desta requisição (ele confere tudo de novo, sob a trava)."""
+        regras (Q60, o termo da família esperando assinatura, a multa), a trava e o termo da FR14
+        são do motor e do gancho `_gz_motor_gerar_termo`. REAUD-1 (C3): a versão é a da prévia
+        que a tela mostrou (`_gz_previa_exclusao`); None = a desta requisição."""
         permitidos = [d["id"] for d in achado["dependentes"]]
         escolhidos = [i for i in (dependentes_ids or []) if i in permitidos]
         if not escolhidos:
@@ -935,8 +978,7 @@ class GzRecepcaoSaida(models.AbstractModel):
         Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
         resultado = self.env["gz.recepcao.porta"]._gz_motor(
             ator, "excluir", Vinculo.browse(escolhidos[0]),
-            {"motivo": motivo, "junto": escolhidos[1:], "balcao": {"eletronica": bool(eletronica)}},
-            None, codigo)
+            self._gz_dados_da_exclusao(escolhidos, isentar, motivo, eletronica), versao, codigo)
         if not resultado["ok"]:
             raise UserError(texto_resultado(resultado))
         return self.env["gz.contrato"].sudo().browse(resultado["termo_ids"][:1])

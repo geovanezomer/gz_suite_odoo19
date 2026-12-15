@@ -4,6 +4,28 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.18.0 — 2026-12-15 (obra ARQ, F3 etapa 3b, C3: a reauditoria)
+
+MINOR (sem migração).
+
+- REAUD-1: a multa de quem sai pelo "Tirar do contrato" tem um dono só,
+  `gz.clinica.familia._gz_multa_da_saida` (a prévia do motor, o termo e o efeito); a prévia diz
+  também a isenção do gestor ("Sem multa: isenção do gestor").
+- REAUD-2: a troca no mesmo pedido é por pessoa — cada entrada isenta UMA saída, a de maior multa
+  (`_gz_pares_da_troca`, o dono da prévia da alteração, da prévia do motor, da marca do termo e
+  da herança); a entrada que não acontece cobra a multa de quem saiu em par
+  (`_gz_cobrar_multa_da_troca_desfeita`, no dia da saída). Dados do motor: `troca_ids` (era
+  `troca_no_termo`).
+- REAUD-3: desfazer a saída com a fatura da multa EMITIDA e sem pagamento estorna pela nota de
+  crédito do Odoo (`_reverse_moves(cancel=True)`); com pagamento (total ou parcial), o desfazer é
+  recusado. Não grava mais "perdoada" com a fatura cobrando.
+- REAUD-4: o `novo_id` (mudar de titular, transferir) passa pelo escopo do ator antes de qualquer
+  leitura (`_motor_autorizar`, recusa `nao_encontrado`).
+- REAUD-5: "quem isenta" tem um dono (`_gz_pode_isentar_multa`; `_gz_pode_isentar` chama) e "multa
+  resolvida depois" também (`_gz_resolucoes_de_multa` + `_gz_resolvida_depois`).
+- BUG-7: a prévia (excluir, alterar) recusa a saída com multa num plano sem o produto da taxa
+  (recusa nova `multa_sem_produto`; o dono do produto: `_gz_produto_da_taxa`).
+
 ## 19.0.85.17.0 — 2026-12-15 (obra ARQ, F3 etapa 3, C2: os achados da revisão independente)
 
 MINOR (sem migração).

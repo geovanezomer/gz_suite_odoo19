@@ -962,10 +962,12 @@ class GzRecepcaoEditar(models.AbstractModel):
             exclusao = pedido._gz_rc_termo_exclusao(saem, motivos)
             # E5: a ação do motor no termo; S2d (sabatina do dono): sai um e entra outro no MESMO
             # pedido = a troca no mesmo termo (sem a multa própria de quem sai; quem entra fica
-            # com o tempo que faltava, na aprovação: `action_aprovar`)
+            # com o tempo que faltava, na aprovação: `action_aprovar`). REAUD-2 (C3): só quem sai
+            # EM PAR — cada entrada, uma saída, a de maior multa (a regra única do núcleo)
+            pares = saem._gz_pares_da_troca(saem, len(incluir or []))
             exclusao.sudo().write({"gz_motor_acao": "excluir",
                                    "gz_motor_motivo": (motivos or "")[:300],
-                                   "gz_motor_troca": bool(incluir)})
+                                   "gz_motor_troca_ids": [(6, 0, pares.ids)]})
             termos |= exclusao
         # item 8 (obra 0811, Q6): a parte de cada termo fica com o contato do CADASTRO (o termo
         # nasce assim, `termos.py`); o e-mail digitado não vai mais para ela nem para a cópia.
@@ -1107,7 +1109,11 @@ class GzClinicaAdesaoAditivo(models.Model):
             ultima = exclusoes.sorted("id")[-1]
             saem = ultima.dependente_vinculo_ids.filtered("ativo")
             if saem:
-                novo |= registro._gz_rc_termo_exclusao(saem, ultima.gz_rc_exclusao_motivo)
+                refeito = registro._gz_rc_termo_exclusao(saem, ultima.gz_rc_exclusao_motivo)
+                # REAUD-2 (C3): o termo refeito leva os mesmos pares da troca
+                refeito.sudo().write({"gz_motor_troca_ids": [
+                    (6, 0, (ultima.sudo().gz_motor_troca_ids & saem).ids)]})
+                novo |= refeito
         if not novo:
             return False
         for termo in novo:
@@ -1198,15 +1204,41 @@ class GzClinicaAdesaoAditivo(models.Model):
         self._gz_rc_herdar_da_troca()
         return resultado
 
+    def _gz_rc_saidas_em_troca(self):
+        """REAUD-2 (C3): quem já SAIU deste pedido em par com uma entrada (o termo de exclusão
+        assinado, com os pares gravados nele) — a isenção deles depende de a entrada acontecer."""
+        self.ensure_one()
+        termos = self.sudo()._gz_rc_exclusoes().filtered(
+            lambda c: c.gz_motor_troca_ids and c.estado == "assinado")
+        return termos.gz_motor_troca_ids.filtered(lambda v: not v.ativo)
+
     def _gz_rc_herdar_da_troca(self):
         """S2e: na aprovação, quem entrou numa troca no mesmo pedido herda a permanência de quem
-        saiu (a regra do núcleo). Privado: o `sudo` não fica num método público (RPC)."""
+        saiu em par (a regra do núcleo). REAUD-2 (C3; decisão do dono de 15/12): cada entrada
+        APROVADA isenta UMA saída (os pares de `_gz_pares_da_troca`); quem saiu em par sem
+        entrada correspondente (aprovado com menos gente) paga a multa própria
+        (`_gz_cobrar_multa_da_troca_desfeita`). Privado: o `sudo` não fica num método público
+        (RPC)."""
         for rec in self.sudo():
-            troca = rec._gz_rc_exclusoes().filtered(
-                lambda c: c.gz_motor_troca and c.estado == "assinado")
-            if not troca:
+            saiu = rec._gz_rc_saidas_em_troca()
+            if not saiu:
                 continue
-            saiu = troca.dependente_vinculo_ids.filtered(lambda v: not v.ativo)
             entram = rec.vinculo_ids.filtered(
                 lambda v: v.ativo and v.tipo_titularidade == "dependente")
-            entram._gz_herdar_permanencia_da_troca(saiu)
+            pares = saiu._gz_pares_da_troca(saiu, len(entram))
+            (saiu - pares)._gz_cobrar_multa_da_troca_desfeita(
+                _("o pedido %s foi aprovado com menos gente entrando") % rec.name)
+            entram._gz_herdar_permanencia_da_troca(pares)
+
+    def _gz_encerrar(self, motivo, momento="cancelado", avisar=True, manual=False):
+        """REAUD-2 (C3; decisão do dono de 15/12): o pedido da troca no mesmo termo RECUSADO ou
+        ENCERRADO — a entrada não acontece, e quem já saiu em par (o termo de exclusão assinado)
+        perde a isenção: a multa própria é cobrada (a regra do núcleo)."""
+        trocas = {rec: rec._gz_rc_saidas_em_troca() for rec in self.sudo()
+                  if rec.estado not in ("cancelada", "concluida")}
+        resultado = super()._gz_encerrar(motivo, momento=momento, avisar=avisar, manual=manual)
+        for rec, saiu in trocas.items():
+            if saiu and rec.estado == "cancelada":
+                saiu._gz_cobrar_multa_da_troca_desfeita(
+                    _("o pedido %s foi recusado ou encerrado") % rec.name)
+        return resultado

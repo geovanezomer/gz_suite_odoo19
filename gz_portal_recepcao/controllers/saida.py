@@ -28,15 +28,17 @@ class GzRecepcaoSaidaCtl(GzRecepcaoFR13Ctl):
     def _gz_saida_env(self, ator):
         return self._gz_ambiente(ator)["gz.recepcao.saida"]
 
-    def _gz_saida_pagina(self, ator, erro="", v=None, achado=None, dependente=None):
+    def _gz_saida_pagina(self, ator, erro="", v=None, achado=None, dependente=None, previa=None):
         """`dependente`: a busca achou o CPF de um dependente (O9/Q49) — {"familia_url",
-        "sair_url"}; a tela oferece a ficha da família e, adulto, a saída assinada por ele."""
+        "sair_url"}; a tela oferece a ficha da família e, adulto, a saída assinada por ele.
+        `previa` (REAUD-1, C3): o "o que vai acontecer" do "Tirar dependente", pelo motor."""
         Saida = self._gz_saida_env(ator)
         v = dict({"tipo": "", "cpf": "", "motivo": "", "nome": "", "uc": "", "convenio": "",
                   "adesao": "", "pessoas": [], "dep": [], "desmarcar": []}, **(v or {}))
         tipo = v.get("tipo") or ""
         return request.render("gz_portal_recepcao.saida", self._gz_valores(
             ator, erro=erro, v=v, achado=achado, tipos=TIPOS_SAIDA, dependente=dependente or {},
+            previa=previa,
             tipo_texto=dict(TIPOS_SAIDA).get(tipo, ""),
             motivos=Saida._gz_motivos(tipo), eletronica=Saida._gz_eletronica(),
             listas=Saida._gz_listas(ator.unidade), hoje=ator.unidade._gz_hoje().isoformat(),
@@ -55,6 +57,11 @@ class GzRecepcaoSaidaCtl(GzRecepcaoFR13Ctl):
         # como particular); o modelo aceita só as que a busca mostrou
         v["desmarcar"] = [n for n in (_numero(x) for x in formulario.getlist("desmarcar")[:40])
                           if n]
+        # REAUD-1 (C3): a versão da prévia do motor que a tela mostrou e, do gestor (Q-C), o
+        # motivo da isenção da multa (o da prévia mostrada; o campo novo pede a prévia de novo)
+        v["versao"] = _texto(formulario.get("versao"), 64)
+        v["isentar"] = _texto(formulario.get("isentar"), 300)
+        v["isentar_novo"] = _texto(formulario.get("isentar_novo"), 300)
         return v
 
     @http.route(SAIDA, type="http", auth="user", website=False, sitemap=False,
@@ -81,7 +88,7 @@ class GzRecepcaoSaidaCtl(GzRecepcaoFR13Ctl):
             resultado = Saida._gz_salvar(
                 ator, v["tipo"], v["cpf"], v["motivo"], v["dep"], antigo,
                 request.httprequest.form.get("modo") == "eletronica", ato,
-                desmarcar=v["desmarcar"])
+                desmarcar=v["desmarcar"], versao=v["versao"] or None, isentar=v["isentar"])
             if resultado["ok"]:
                 if resultado["repetido"]:
                     return self._gz_ir(SAIDA, "repetido")
@@ -106,7 +113,14 @@ class GzRecepcaoSaidaCtl(GzRecepcaoFR13Ctl):
             return self._gz_saida_pagina(
                 ator, erro=achado["erro"], v=v,
                 dependente=achado if achado.get("chave") == "dependente" else None)
-        return self._gz_saida_pagina(ator, erro=erro, v=v, achado=achado)
+        previa = None
+        if etapa == "previa" and achado.get("modo") == "titular" and v["tipo"] == "exclusao":
+            # REAUD-1 (C3): "Ver o que vai acontecer" — a prévia do motor para quem foi marcado
+            v["isentar"] = v["isentar_novo"]
+            previa = Saida._gz_previa_exclusao(ator, achado, v["dep"], v["isentar"])
+            if previa["erro"]:
+                erro, previa = previa["erro"], None
+        return self._gz_saida_pagina(ator, erro=erro, v=v, achado=achado, previa=previa)
 
     # ── o termo ────────────────────────────────────────────────────────
     def _gz_saida_termo(self, ator, ref):

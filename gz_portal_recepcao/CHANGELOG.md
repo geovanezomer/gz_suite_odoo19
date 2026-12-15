@@ -2,6 +2,20 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.44.0 — 2026-12-15 (obra ARQ, F3 etapa 3b, C3: a reauditoria)
+
+MINOR.
+
+- REAUD-1: o "Tirar dependente" (FR14) ganha o passo "Ver o que vai acontecer" — a prévia do motor
+  (a multa de quem sai, a mensalidade), com a versão que o "Salvar" devolve ao `efetivar`
+  (`_gz_previa_exclusao`, `_gz_dados_da_exclusao`); saiu a frase "Na exclusão de dependente não
+  há multa" e o R$ 0,00 fixo do termo.
+- Q-C na tela: "Isentar a multa" (com motivo) só para quem o motor deixa isentar
+  (`_gz_pode_isentar_multa`); o termo da FR14 é gerado de novo com a isenção.
+- REAUD-2: o "Editar contrato" marca no termo de exclusão só quem sai em par
+  (`gz_motor_troca_ids`, a regra do núcleo); na aprovação, quem saiu em par sem entrada aprovada
+  paga a multa; o pedido recusado ou encerrado (`_gz_encerrar`) cobra a multa de quem saiu em par.
+
 ## 19.0.6.43.1 — 2026-12-15 (obra ARQ, F3 etapa 3, C2: correção)
 
 PATCH. A herança S2e na aprovação saiu do `action_aprovar` (público) para `_gz_rc_herdar_da_troca`

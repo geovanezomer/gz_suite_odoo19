@@ -41,6 +41,9 @@ MULTA_RESOLUCOES = [("quitada", "Quitada"), ("parcelada", "Parcelada"),
 #: `account.move.payment_state` em que a fatura NÃO está mais em aberto (Odoo 19,
 #: `account/models/account_move.py`, PAYMENT_STATE_SELECTION)
 FATURA_SEM_DEBITO = ("paid", "in_payment", "reversed", "invoicing_legacy")
+#: REAUD-3 (C3): a fatura que já recebeu pagamento (total, em pagamento ou parcial) — o desfazer da
+#: saída é recusado (o mesmo `payment_state` do Odoo 19)
+FATURA_COM_PAGAMENTO = ("paid", "in_payment", "partial")
 
 
 def _moeda(valor):
@@ -115,11 +118,11 @@ class GzClinicaVinculoMultaAberta(models.Model):
             & Domain([("convenio_id", "=", convenio.id), ("tipo", "=", "multa"),
                       ("vinculo_id.tipo_titularidade", "=", "dependente")]),
             order="id").filtered(lambda e: self._gz_fatura_em_aberto(e.fatura_id))
-        # BUG-2 (C2): a multa resolvida depois (a saída desfeita, ou o gestor) não está em aberto
-        resolvidas = Evento.search([("vinculo_id", "in", eventos.vinculo_id.ids),
-                                    ("tipo", "=", "multa_resolvida")])
-        eventos = eventos.filtered(lambda e: not resolvidas.filtered(
-            lambda r: r.vinculo_id == e.vinculo_id and r.id > e.id))
+        # BUG-2 (C2): a multa resolvida depois (pelo gestor) não está em aberto — REAUD-5 (C3): a
+        # regra única `_gz_resolvida_depois`
+        resolucoes = self._gz_resolucoes_de_multa(eventos.vinculo_id)
+        eventos = eventos.filtered(
+            lambda e: not self._gz_resolvida_depois(resolucoes, e.vinculo_id.id, e.id))
         inicio = self._gz_inicio_contrato_familia(titular.id, convenio.id)
         if not inicio:
             return Evento, eventos
@@ -168,15 +171,10 @@ class GzClinicaVinculoMultaAberta(models.Model):
         # D5 — a readesão não trava; vai ao gestor junto com a do titular (e o registro dele fica
         # no vínculo do dependente)
         _atual, anteriores = Vinculo._gz_multas_de_dependente_em_aberto(paciente, convenio)
-        eventos = Evento.search([("vinculo_id", "in", (vinculos | anteriores.vinculo_id).ids),
-                                 ("tipo", "in", ("multa", "multa_resolvida"))])
-        resolvido = {}
-        for evento in eventos.filtered(lambda e: e.tipo == "multa_resolvida"):
-            resolvido[evento.vinculo_id.id] = max(resolvido.get(evento.vinculo_id.id, 0),
-                                                  evento.id)
+        eventos = Evento.search([("vinculo_id", "in", vinculos.ids), ("tipo", "=", "multa")],
+                                order="id")
         pendencias = []
-        for evento in eventos.filtered(
-                lambda e: e.tipo == "multa" and e.vinculo_id in vinculos).sorted("id"):
+        for evento in eventos:
             if not self._gz_fatura_em_aberto(evento.fatura_id):
                 continue
             pendencias.append({
@@ -193,8 +191,29 @@ class GzClinicaVinculoMultaAberta(models.Model):
                     "v": _moeda(evento.valor), "p": evento.paciente_id.name or "-",
                     "f": evento.fatura_id.name or evento.fatura_id.id}})
         pendencias += Vinculo._gz_multas_a_conferir(vinculos)
-        return [p for p in pendencias
-                if resolvido.get(p["vinculo"].id, 0) <= (p.get("depois_de") or 0)]
+        resolucoes = self._gz_resolucoes_de_multa(vinculos | anteriores.vinculo_id)
+        return [p for p in pendencias if not self._gz_resolvida_depois(
+            resolucoes, p["vinculo"].id, p.get("depois_de"))]
+
+    @api.model
+    def _gz_resolucoes_de_multa(self, vinculos):
+        """REAUD-5 (C3): {id do vínculo: id do último evento `multa_resolvida` dele} — com
+        `_gz_resolvida_depois`, a regra única de "a multa já foi resolvida pelo gestor" (a trava
+        S2g e a readesão, D5, leem esta)."""
+        resolucoes = {}
+        if not vinculos:
+            return resolucoes
+        for evento in self.env["gz.clinica.vinculo.evento"].sudo().search(
+                [("vinculo_id", "in", vinculos.ids), ("tipo", "=", "multa_resolvida")]):
+            resolucoes[evento.vinculo_id.id] = max(resolucoes.get(evento.vinculo_id.id, 0),
+                                                   evento.id)
+        return resolucoes
+
+    @staticmethod
+    def _gz_resolvida_depois(resolucoes, vinculo_id, depois_de):
+        """A multa (o evento `depois_de`, ou a pendência que ele cobre) foi resolvida DEPOIS dela
+        no mesmo vínculo (`resolucoes`, de `_gz_resolucoes_de_multa`)?"""
+        return resolucoes.get(vinculo_id, 0) > (depois_de or 0)
 
     def _gz_texto_multa_em_aberto(self, pendencias):
         """A frase da readesão com multa anterior em aberto. SÓ INFORMATIVA (dono, 24/11 19:09):

@@ -88,6 +88,19 @@ class GzClinicaFamiliaBalcao(models.AbstractModel):
             return super()._gz_motor_gerar_termo(acao, vinculo, dados)
         return self._gz_rc_termo_da_saida(acao, vinculo.sudo(), dados, ator.unidades[:1])
 
+    @gz_despacho
+    def _gz_motor_termo_gerado(self, termos, acao, dados):
+        """Q-C (C2) e REAUD-1 (C3): a isenção do gestor entra no termo (o dono do termo a grava,
+        `super`); o termo da FR14 já tinha o texto gerado (para imprimir na hora) — gera de novo,
+        para o papel dizer a isenção (e a multa que fica)."""
+        resultado = super()._gz_motor_termo_gerado(termos, acao, dados)
+        if acao == "excluir" and str(dados.get("isentar") or "").strip():
+            gerados = termos.sudo().filtered(lambda c: c.gz_rc_saida and c.estado == "gerado")
+            if gerados:
+                gerados._gz_invalidar_documento()
+                gerados.action_gerar_documento()
+        return resultado
+
     def _gz_rc_termo_da_saida(self, acao, vinculo, dados, unidade):
         """O termo de exclusão da FR14 desta saída, para imprimir (ou enviar): o titular assina
         ("excluir", também quem sai junto, `dados["junto"]`); o PRÓPRIO dependente assina no

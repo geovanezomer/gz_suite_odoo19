@@ -158,17 +158,19 @@ class TestF3E5Troca(_Integ, HttpCase):
         self.assertTrue(resultado["ok"], resultado["erro"])
         exclusao = resultado["pedido"].sudo()._gz_rc_exclusoes()
         self.assertEqual(len(exclusao), 1)
-        self.assertTrue(exclusao.gz_motor_troca, "a troca no mesmo termo fica no termo")
+        # REAUD-2 (C3): a troca é por pessoa (quem sai em par com quem entra)
+        self.assertEqual(exclusao.gz_motor_troca_ids, self.lia,
+                         "a troca no mesmo termo fica no termo")
         self.assertEqual(exclusao.gz_motor_acao, "excluir")
-        self.assertEqual(exclusao._gz_motor_dados_do_termo("excluir").get("troca_no_termo"),
-                         True)
+        self.assertEqual(exclusao._gz_motor_dados_do_termo("excluir").get("troca_ids"),
+                         self.lia.ids)
 
     def test_s2d_a_previa_da_troca_nao_cobra_e_s2e_quem_entra_herda(self):
         Vinc = type(self.env["gz.clinica.paciente.convenio"])
         self.patch(Vinc, "_gz_tem_clausula_multa_dependente", lambda self: True)
         Familia = self.env["gz.clinica.familia"].sudo()
         ator = AtorMotor.sistema(self.env, "teste")
-        previa = Familia.previa("excluir", self.lia, ator, {"troca_no_termo": True})
+        previa = Familia.previa("excluir", self.lia, ator, {"troca_ids": self.lia.ids})
         self.assertEqual(previa["multa"]["valor"], 0.0)
         self.assertIn("troca no mesmo termo", previa["multa"]["porque"])
         # S2e: quem entra (aqui, o vínculo do Davi no papel de "quem entra") fica com a data de

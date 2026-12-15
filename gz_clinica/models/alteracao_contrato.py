@@ -484,10 +484,13 @@ class VinculoAlteracao(models.Model):
             len(incluir) - len(excluir))
         taxa = (vinculo.plano_id.taxa_inclusao_dependente or 0.0) * len(incluir)
         nomes_saem = _curtos([por_id[c].paciente_id.name for c in excluir])
-        # BUG-3 (C2): a multa própria de quem sai — a regra única `_gz_multa_propria_na_saida`
-        # (a mesma da prévia do motor e do efeito); sai um e entra outro = troca no mesmo termo
-        multa_saida = round(sum(por_id[c]._gz_multa_propria_na_saida(
-            excecao="troca" if incluir else "")["valor"] for c in excluir), 2)
+        # BUG-3 (C2) e REAUD-2 (C3): a multa de quem sai — a regra única do motor
+        # (`_gz_multa_da_saida`, a mesma do termo e do efeito); cada entrada isenta UMA saída, a de
+        # maior multa (`_gz_pares_da_troca`)
+        saem = self.browse([por_id[c].id for c in excluir])
+        pares = self._gz_pares_da_troca(saem, len(incluir))
+        multa_saida = self.env["gz.clinica.familia"]._gz_multa_da_saida(
+            saem.sudo(), None, {"troca_ids": pares.ids})["valor"]
         nomes_entram = _curtos([str(p.get("nome") or "") for p in incluir])
         return {
             "avisos": dicas, "desfazer_saida": list(dicas),

@@ -819,15 +819,62 @@ class PacienteConvenioContrato(models.Model):
                                                     "%s mês(es) restante(s)") % multa["meses"])
         return self._gz_evento("multa", valor=multa["valor"], fatura=fatura, motivo=texto)
 
+    @api.model
+    def _gz_pares_da_troca(self, saem, entram, dia=None):
+        """REAUD-2 (obra ARQ F3, C3; decisão do dono de 15/12): A REGRA ÚNICA da troca no MESMO
+        pedido (S2d/S2e) — quem SAI em par com quem ENTRA. Cada entrada isenta UMA saída: a de
+        maior multa própria (`_gz_multa_propria_na_saida`; empate: o vínculo mais antigo). Quem
+        sai a mais paga a multa dele ("saída sozinha cobra", RETOMADA_0712). `entram`: quantos
+        entram. Devolve os vínculos de `saem` em par, NA ORDEM dos pares (o 1º par é o da maior
+        multa) — a prévia da alteração, a do motor, a marca do termo e a herança leem esta."""
+        saem = saem.sudo()
+        quantos = max(int(entram or 0), 0)
+        if not (quantos and saem):
+            return saem.browse()
+        valor = {v.id: v._gz_multa_propria_na_saida(dia)["valor"] for v in saem}
+        return saem.sorted(lambda v: (-valor[v.id], v.id))[:quantos]
+
+    @api.private
+    def _gz_cobrar_multa_da_troca_desfeita(self, porque):
+        """REAUD-2 (C3; decisão do dono de 15/12): a entrada da troca no mesmo pedido NÃO se
+        concretizou (o pedido recusado ou encerrado, ou aprovado com menos gente que os pares) —
+        quem saiu em par (`self`) perde a isenção: a multa própria é cobrada agora, à parte
+        (`_gz_registrar_multa_propria`), calculada no dia da SAÍDA pela regra única
+        (`_gz_multa_propria_na_saida`). Quem já voltou (saída desfeita), teve outro fato depois da
+        saída ou já tem a multa desta saída não é cobrado. `porque`: vai à nota da ficha. Devolve
+        os eventos "multa" lançados."""
+        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
+        lancados = Evento.browse()
+        for v in self.sudo().filtered(lambda x: x.tipo_titularidade == "dependente"
+                                      and not x.ativo):
+            saida = v._gz_ultima_saida()
+            if not saida or v._gz_multas_da_saida(saida):
+                continue
+            dia = hoje_da_unidade(self.env, v._gz_empresa_da_regra(), saida.data)
+            multa = v._gz_multa_propria_na_saida(dia)
+            if not multa["valor"]:
+                continue
+            evento = v._gz_registrar_multa_propria(multa)
+            lancados |= evento
+            v.paciente_id.with_context(gz_registro_clinico=True).message_post(
+                body=Markup("<p>%s</p>") % (_(
+                    "A troca no mesmo pedido não se concretizou (%(p)s): a multa própria da saída "
+                    "de %(n)s (%(v)s) foi lançada.") % {
+                    "p": porque, "n": v.paciente_id.name or "",
+                    "v": _moeda_texto(multa["valor"])}),
+                subtype_xmlid="mail.mt_note")
+        return lancados
+
     @api.private
     def _gz_herdar_permanencia_da_troca(self, saiu):
         """S2e (sabatina do dono, 06/12; E5 da obra ARQ F3): na troca no MESMO termo (sai um, entra
         outro), quem ENTRA (`self`, os vínculos novos) fica com o tempo que faltava a quem SAIU
-        (`saiu`): a permanência própria dele passa a contar de onde a de quem saiu contava
-        (`gz_permanencia_desde`, ou a inclusão). Os pares seguem a ordem (o 1º que entra com o 1º
-        que sai); quem entra a mais começa do zero. Devolve os vínculos que herdaram."""
+        em par (`saiu`, NA ORDEM dos pares de `_gz_pares_da_troca` — REAUD-2, C3): a permanência
+        própria dele passa a contar de onde a de quem saiu contava (`gz_permanencia_desde`, ou a
+        inclusão). O 1º que entra fica com o 1º par; quem entra a mais começa do zero. Devolve os
+        vínculos que herdaram."""
         herdaram = self.browse()
-        for entra, sai in zip(self.sudo().sorted("id"), saiu.sudo().sorted("id")):
+        for entra, sai in zip(self.sudo().sorted("id"), saiu.sudo()):
             desde = sai.gz_permanencia_desde or sai.data_adesao
             if desde and desde != entra.data_adesao:
                 entra.with_context(gz_transferencia=MARCA).write({"gz_permanencia_desde": desde})
@@ -920,11 +967,12 @@ class PacienteConvenioContrato(models.Model):
     @api.private
     def _gz_pode_isentar(self):
         """Quem isenta a multa por decisão própria: o gestor da clínica ou o administrador do
-        sistema (`base.group_system`). `env.su` NÃO conta: a Gestão de Contratos (o balcão) chama
-        em `sudo` com o usuário da recepção."""
-        usuario = self.env.user
-        return usuario.has_group("gz_clinica.group_gestor") \
-            or usuario.has_group("base.group_system")
+        sistema. `env.su` NÃO conta: a Gestão de Contratos (o balcão) chama em `sudo` com o usuário
+        da recepção. REAUD-5 (C3): a regra é a do motor de família (`_gz_pode_isentar_multa`, pelos
+        papéis do usuário, `_gz_ator_papeis`) — um dono só para o cancelamento, a adesão e o
+        "Tirar do contrato"."""
+        from .familia_ator import Ator
+        return self.env["gz.clinica.familia"]._gz_pode_isentar_multa(Ator.interno(self.env.user))
 
     @api.private
     def _gz_conferir_isencao(self, data, isentar_multa):
@@ -1170,10 +1218,17 @@ class PacienteConvenioContrato(models.Model):
             return self._gz_faturar(valor, descricao)
         return False
 
+    def _gz_produto_da_taxa(self):
+        """O produto com que a cobrança deste vínculo é faturada (o "produto de taxas" do plano).
+        BUG-7 (C3): o dono da pergunta "dá para faturar?" — sem ele, `_gz_faturar` não lança
+        nada, e a prévia da saída com multa recusa antes (`familia_motor`)."""
+        self.ensure_one()
+        return self.sudo().plano_id.produto_taxa_id
+
     def _gz_faturar(self, valor, descricao):
         """Fatura em RASCUNHO no titular — a recepção confere e confirma."""
         self.ensure_one()
-        produto = self.plano_id.produto_taxa_id
+        produto = self._gz_produto_da_taxa()
         if not (valor and produto):
             return False
         titular = self.titular_id or self.paciente_id

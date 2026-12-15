@@ -20,13 +20,19 @@ REV-2): a PONTE dos termos.
   aqui quando a Gestão de Contratos não está instalada — nunca mais "o módulo dos termos não está
   instalado" com este módulo instalado.
 """
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.gz_base.models.gz_extensao import gz_despacho
 from odoo.addons.gz_clinica.models.familia_ator import Ator
+from odoo.addons.gz_clinica.models.familia_frases import frase_multa
 from odoo.addons.gz_clinica.models.familia_motor import SEM_PREVIA
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
+from odoo.addons.gz_contratos.models.contrato import GzDados
+
+from .contrato_clinica import _moeda
 
 #: as ações da família que um termo assinado faz (o código do CATÁLOGO do motor)
 ACOES_DO_TERMO = [
@@ -39,7 +45,7 @@ ACOES_DO_TERMO = [
 ]
 #: as ações assinadas pelo próprio dependente (o termo de exclusão em nome dele, Q49/Q54)
 ASSINA_O_DEPENDENTE = ("sair_proprio", "virar_titular")
-CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca", "gz_motor_isencao")
+CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca_ids", "gz_motor_isencao")
 
 
 class GzContratoMotorFamilia(models.Model):
@@ -54,11 +60,15 @@ class GzContratoMotorFamilia(models.Model):
         "Isenção da multa (gestor)", readonly=True, copy=False,
         help="Q-C (dono, 15/12): o gestor isentou a multa própria de quem este termo tira, com o "
              "motivo (e quem isentou). Gravado só pelo sistema; vai ao histórico da saída.")
-    gz_motor_troca = fields.Boolean(
-        "Troca no mesmo termo", readonly=True, copy=False,
-        help="S2d/S2e: quem este termo de exclusão tira sai numa TROCA (no mesmo pedido entra "
-             "outra pessoa): sem a multa própria de quem sai; quem entra fica com o tempo que "
-             "faltava. Gravado só pelo sistema.")
+    # REAUD-2 (C3; decisão do dono de 15/12): a troca é POR PESSOA — cada entrada do mesmo pedido
+    # isenta UMA saída, a de maior multa (`_gz_pares_da_troca`); era um "sim/não" do termo inteiro
+    gz_motor_troca_ids = fields.Many2many(
+        "gz.clinica.paciente.convenio", "gz_contrato_motor_troca_rel", "contrato_id",
+        "vinculo_id", string="Saem em troca", readonly=True, copy=False,
+        help="S2d/S2e: quem este termo de exclusão tira EM PAR com quem entra no mesmo pedido "
+             "(cada entrada, uma saída — a de maior multa): sem a multa própria, e quem entra "
+             "fica com o tempo que faltava. Se a entrada não acontecer, a multa é cobrada. "
+             "Gravado só pelo sistema.")
 
     def _gz_motor_so_do_servidor(self, vals_list):
         if not self.env.su and any(set(CAMPOS_DO_MOTOR) & set(vals) for vals in vals_list):
@@ -107,11 +117,45 @@ class GzContratoMotorFamilia(models.Model):
         if acao == "incluir":
             return {"vinculo_ids": self.sudo().dependente_vinculo_ids.ids}
         dados = {"motivo": self._gz_motor_texto_do_termo(acao)}
-        if self.sudo().gz_motor_troca:
-            dados["troca_no_termo"] = True
+        if self.sudo().gz_motor_troca_ids:
+            dados["troca_ids"] = self.sudo().gz_motor_troca_ids.ids
         if acao == "excluir" and self.sudo().gz_motor_isencao:
             dados["isentar"] = self.sudo().gz_motor_isencao
         return dados
+
+    # ── REAUD-1 (C3; decisão do dono de 15/12): o termo de exclusão diz a multa ──────────────
+    def _gz_motor_multa_do_termo(self):
+        """A multa de quem este termo de EXCLUSÃO ("excluir", o titular assina) tira — a regra
+        única do motor (`gz.clinica.familia._gz_multa_da_saida`: a prévia, o termo e o efeito dão
+        o mesmo valor), com a troca e a isenção gravadas no termo. Outro termo: None."""
+        self.ensure_one()
+        termo = self.sudo()
+        if termo.efeito != "exclusao" or termo._gz_motor_acao_do_termo() != "excluir":
+            return None
+        saem = termo.dependente_vinculo_ids.filtered("ativo")
+        return self.env["gz.clinica.familia"].sudo()._gz_multa_da_saida(
+            saem, None, termo._gz_motor_dados_do_termo("excluir"))
+
+    def _gz_dados(self):
+        dados = super()._gz_dados()
+        multa = self._gz_motor_multa_do_termo()
+        if multa is not None:
+            dados["multa"] = GzDados("multa", {"valor": _moeda(multa["valor"]),
+                                               "meses_restantes": multa["meses"]})
+        return dados
+
+    def _gz_renderizar(self, html):
+        """REAUD-1 (C3): o termo de exclusão com multa (ou com a isenção do gestor) diz isso por
+        escrito, no fim do texto — quem assina vê o valor que vai ser cobrado (o texto do modelo
+        não muda; os anexos, também renderizados aqui, não levam o parágrafo)."""
+        corpo = super()._gz_renderizar(html)
+        termo = self.sudo()
+        if not (html and termo.versao_id and html == termo.versao_id.corpo):
+            return corpo
+        multa = self._gz_motor_multa_do_termo()
+        if multa and (multa["valor"] or multa["isenta"]):
+            corpo = Markup(corpo) + Markup("<p>%s</p>") % frase_multa(multa)
+        return corpo
 
     def _gz_motor_texto_do_termo(self, acao):
         """O motivo que vai no histórico da saída — o texto único (era repetido nas extensões da

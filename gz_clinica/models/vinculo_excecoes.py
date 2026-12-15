@@ -31,6 +31,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from .gz_marcas import MARCA, gz_marca
+from .vinculo_multa_aberta import FATURA_COM_PAGAMENTO
 
 #: a marca do servidor que dispensa a quarentena (posta só por `gz_reincluir_sem_quarentena`,
 #: depois de conferir o administrador)
@@ -119,28 +120,47 @@ class GzClinicaVinculoExcecao(models.Model):
         return bool(anteriores) and anteriores.sorted(
             lambda e: (e.data, e.id), reverse=True)[0].tipo == "exclusao"
 
+    def _gz_multas_da_saida(self, saida):
+        """Os eventos "multa" lançados por esta `saida` (a exclusão) — os registrados depois dela
+        no mesmo vínculo. Um lugar só para o desfazer (BUG-2, REAUD-3) e a troca desfeita
+        (REAUD-2)."""
+        self.ensure_one()
+        return self.env["gz.clinica.vinculo.evento"].sudo().search(
+            [("vinculo_id", "=", self.id), ("tipo", "=", "multa"), ("id", ">", saida.id)],
+            order="id")
+
+    def _gz_multa_paga_da_saida(self, saida):
+        """REAUD-3 (C3; decisão do dono de 15/12): a fatura da multa desta saída já recebeu
+        pagamento (total ou parcial)? Devolve a primeira assim, ou vazio. Com ela, o desfazer é
+        recusado: o dinheiro recebido não se estorna em silêncio."""
+        for multa in self._gz_multas_da_saida(saida):
+            fatura = multa.fatura_id.sudo()
+            if fatura and fatura.state == "posted" \
+                    and fatura.payment_state in FATURA_COM_PAGAMENTO:
+                return fatura
+        return self.env["account.move"]
+
     def _gz_desfazer_multa_da_saida(self, saida, texto):
-        """BUG-2 (C2): a saída desfeita leva junto a multa própria dela — a fatura em rascunho é
-        cancelada; a já emitida e ainda em aberto fica com o registro "multa_resolvida" (perdoada:
-        a saída não aconteceu), e assim não trava mais a inclusão (S2g)."""
-        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
-        multas = Evento.search([("vinculo_id", "=", self.id), ("tipo", "=", "multa"),
-                                ("id", ">", saida.id)])
-        for multa in multas:
+        """BUG-2 (C2) e REAUD-3 (C3; decisão do dono de 15/12): a saída desfeita leva junto a
+        multa própria dela — a fatura em rascunho é cancelada; a EMITIDA e sem pagamento é
+        estornada pela NOTA DE CRÉDITO do Odoo (`account.move._reverse_moves(cancel=True)`: a
+        nota nasce lançada e conciliada com a fatura, que fica "Estornada" e deixa de cobrar e de
+        travar a inclusão, S2g). Com pagamento, quem recusa antes é `_gz_desfazer_conferir`.
+        Devolve as notas de crédito."""
+        notas = self.env["account.move"]
+        for multa in self._gz_multas_da_saida(saida):
             fatura = multa.fatura_id.sudo()
             if fatura and fatura.state == "draft":
                 fatura.button_cancel()
-                continue
-            if fatura and not self._gz_fatura_em_aberto(fatura):
-                continue
-            Evento.create({
-                "vinculo_id": self.id, "paciente_id": self.paciente_id.id,
-                "titular_id": multa.titular_id.id, "convenio_id": self.convenio_id.id,
-                "plano_id": self.plano_id.id or False, "tipo": "multa_resolvida",
-                "gz_multa_resolucao": "perdoada", "valor": multa.valor,
-                "fatura_id": fatura.id or False,
-                "motivo": _("Multa da saída desfeita: %s") % texto})
-        return multas
+            elif fatura and fatura.state == "posted" and self._gz_fatura_em_aberto(fatura):
+                hoje = self._gz_hoje_do_vinculo()
+                nota = fatura.with_company(fatura.company_id)._reverse_moves([{
+                    "ref": _("Estorno: %s") % texto, "date": hoje, "invoice_date": hoje,
+                }], cancel=True)
+                nota.message_post(body=_("Estorno da multa da saída desfeita: %s") % texto,
+                                  subtype_xmlid="mail.mt_note")
+                notas |= nota
+        return notas
 
     def _gz_desfazer_conferir(self):
         """RA-3 (correção 2 da obra 0512): a regra ÚNICA de "a saída pode ser desfeita" (Q50).
@@ -148,8 +168,9 @@ class GzClinicaVinculoExcecao(models.Model):
         pede: a prévia do "Incluir de novo" (`_gz_saida_desfazivel`) e o "Desfazer a saída" do
         gestor (`gz_desfazer_saida`, que confere o papel antes) leem esta mesma regra. As
         condições: as da exceção (`_gz_excecao_impedimento`), a saída é o ÚLTIMO fato do vínculo,
-        a família não recomeçou o contrato (readesão) depois dela, e a família não está no limite
-        de dependentes do plano."""
+        a multa própria dela não recebeu pagamento (REAUD-3, C3), a família não recomeçou o
+        contrato (readesão) depois dela, e a família não está no limite de dependentes do
+        plano."""
         self.ensure_one()
         vinculo = self.sudo()
         vazio = self.env["gz.clinica.vinculo.evento"]
@@ -161,6 +182,14 @@ class GzClinicaVinculoExcecao(models.Model):
             return vazio, _("A saída de %s não é o último registro do contrato dele: depois dela "
                             "houve outra entrada ou outro fato. Use \"Reincluir\" se for o "
                             "caso.") % vinculo.paciente_id.name
+        paga = vinculo._gz_multa_paga_da_saida(saida)
+        if paga:
+            # REAUD-3 (C3; decisão do dono de 15/12): a multa desta saída já recebeu pagamento
+            return vazio, _("A multa da saída de %(p)s já foi paga, no todo ou em parte (fatura "
+                            "%(f)s). Desfazer a saída deixaria esse pagamento sem motivo: acerte a "
+                            "devolução com o financeiro antes e, se for o caso, use "
+                            "\"Reincluir\".") % {"p": vinculo.paciente_id.name,
+                                                  "f": paga.name or paga.id}
         inicio = self._gz_inicio_contrato_familia(vinculo.titular_id.id, vinculo.convenio_id.id)
         if isinstance(inicio, models.BaseModel) and inicio.id > saida.id:
             return vazio, _("A família começou um contrato novo (readesão) depois da saída de "
@@ -197,7 +226,10 @@ class GzClinicaVinculoExcecao(models.Model):
         texto = _("Saída de %(data)s desfeita por %(quem)s: %(motivo)s") % {
             "data": fields.Datetime.context_timestamp(self, saida.data).strftime("%d/%m/%Y"),
             "quem": self.env.user.name, "motivo": motivo}
-        vinculo._gz_desfazer_multa_da_saida(saida, texto)
+        notas = vinculo._gz_desfazer_multa_da_saida(saida, texto)
+        if notas:
+            texto += " " + _("A multa da saída foi estornada pela nota de crédito %s.") % ", ".join(
+                n.name or str(n.id) for n in notas)
         self.env["gz.clinica.vinculo.evento"].sudo().create({
             "vinculo_id": vinculo.id, "paciente_id": vinculo.paciente_id.id,
             "titular_id": saida.titular_id.id or vinculo.titular_id.id,

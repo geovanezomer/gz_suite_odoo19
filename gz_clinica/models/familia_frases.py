@@ -78,6 +78,10 @@ RECUSAS = {
     # janela do balcão, `porta_unica._gz_janela_*`, e a do FR14, `saida._gz_salvar`) — um texto só
     "termo_aberto": ("Já existe o termo %(n)s desta família esperando a assinatura. Conclua ou "
                      "descarte antes."),
+    # BUG-7 (C3; decisão do dono de 15/12): a multa de quem sai não teria como ser cobrada — antes,
+    # ela sumia em silêncio (`_gz_faturar` sem produto não lança nada)
+    "multa_sem_produto": ("A saída de %(p)s tem multa de %(v)s, mas o plano não tem o produto da "
+                          "taxa: fale com o gestor."),
     # a regra recusou com o texto da dona que ainda não tem código próprio (E1: as prévias de hoje)
     "regra": "%(texto)s",
 }

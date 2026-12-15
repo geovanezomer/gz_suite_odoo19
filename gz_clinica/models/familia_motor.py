@@ -173,7 +173,7 @@ class GzClinicaFamilia(models.AbstractModel):
         previa = self._motor_previa_vazia(acao)
         if acao not in CATALOGO:
             return dict(previa, pode=False, recusa=frases.recusa("acao_desconhecida"))
-        nao = self._motor_autorizar(acao, vinculo, ator, so_leitura=True)
+        nao = self._motor_autorizar(acao, vinculo, ator, so_leitura=True, dados=dados)
         if nao:
             return dict(previa, pode=False, recusa=nao)
         v = vinculo.sudo()
@@ -205,7 +205,7 @@ class GzClinicaFamilia(models.AbstractModel):
         resultado = self._motor_resultado_vazio(acao)
         if acao not in CATALOGO:
             return dict(resultado, recusa=frases.recusa("acao_desconhecida"))
-        nao = self._motor_autorizar(acao, vinculo, ator, so_leitura=False)
+        nao = self._motor_autorizar(acao, vinculo, ator, so_leitura=False, dados=dados)
         if nao:
             return dict(resultado, recusa=nao)
         automatico = ator.tipo in ("termo", "sistema")
@@ -309,6 +309,17 @@ class GzClinicaFamilia(models.AbstractModel):
         return {"balcao": {"recepcao"}, "publico": {"titular_portal"},
                 "termo": {"termo"}, "sistema": {"sistema"}}.get(ator.tipo, set())
 
+    @api.private
+    def _gz_pode_isentar_multa(self, ator):
+        """REAUD-5 (C3): A REGRA ÚNICA de quem isenta a multa por decisão própria — o gestor da
+        unidade (ou o administrador do sistema), pelo papel do `ator` lido do banco
+        (`_gz_ator_papeis`; `env.su` não conta); o sistema; e o termo assinado, que só leva a
+        isenção que o gestor já deu ao gerá-lo (Q-C). O `_gz_pode_isentar` do vínculo (o
+        cancelamento, a adesão) e a tela do balcão chamam esta."""
+        if not isinstance(ator, Ator):
+            return False
+        return ator.tipo == "termo" or bool({"gestor", "sistema"} & self._gz_ator_papeis(ator))
+
     def _motor_papel_exigido(self, acao):
         papeis = CATALOGO[acao]["papeis"]
         for papel, _codigo in RECUSA_DO_PAPEL:
@@ -323,10 +334,13 @@ class GzClinicaFamilia(models.AbstractModel):
         exigido = self._motor_papel_exigido(acao)
         return frases.recusa(dict(RECUSA_DO_PAPEL).get(exigido, "so_gestor"))
 
-    def _motor_autorizar(self, acao, vinculo, ator, so_leitura=True):
+    def _motor_autorizar(self, acao, vinculo, ator, so_leitura=True, dados=None):
         """REV-1: a 1ª linha das três portas, antes de qualquer `sudo`. Fora do escopo → a recusa
         neutra `nao_encontrado` (a mesma, byte a byte, para "não existe" e "não é seu"). Com
-        `so_leitura=False`, confere também o papel do efeito."""
+        `so_leitura=False`, confere também o papel do efeito. REAUD-4 (C3): o OUTRO vínculo que a
+        ação lê (`dados["novo_id"]`: o novo titular, quem recebe a família) passa pelo MESMO
+        escopo, antes de qualquer leitura — a recusa e a prévia nunca dizem nomes, dívida ou
+        mensalidade de uma família fora do alcance de quem pede."""
         if not isinstance(ator, Ator):
             return frases.recusa("nao_encontrado")
         if acao == "carregar":
@@ -334,6 +348,9 @@ class GzClinicaFamilia(models.AbstractModel):
         if not vinculo or len(vinculo) != 1 or not vinculo.sudo().exists():
             return frases.recusa("nao_encontrado")
         if not self._motor_no_escopo(vinculo, ator, acao):
+            return frases.recusa("nao_encontrado")
+        novo = self._motor_novo(dados)
+        if novo and not self._motor_no_escopo(novo, ator, acao):
             return frases.recusa("nao_encontrado")
         if not so_leitura and acao:
             return self._motor_papel(acao, ator)
@@ -601,7 +618,7 @@ class GzClinicaFamilia(models.AbstractModel):
             # Q-C (dono, 15/12): a isenção da multa própria na saída é do GESTOR, com motivo
             if not str(dados.get("isentar") or "").strip():
                 return {"recusa": frases.recusa("isencao_sem_motivo")}
-            if ator.tipo != "termo" and not ({"gestor", "sistema"} & self._gz_ator_papeis(ator)):
+            if not self._gz_pode_isentar_multa(ator):           # REAUD-5 (C3): um dono só
                 return {"recusa": frases.recusa("so_gestor")}
         for pessoa in saem:
             legado = pessoa._gz_previa_saida()
@@ -616,21 +633,19 @@ class GzClinicaFamilia(models.AbstractModel):
         legado = v._gz_previa_saida()
         plano = titular.plano_id
         # S2/S9: a multa PRÓPRIA do dependente (só quem entrou com a cláusula); a saída não trava.
-        # S2d (E5): a troca no MESMO termo (sai um, entra outro) não cobra a multa de quem sai
-        # BUG-3 (C2): a regra ÚNICA da multa própria na saída (a mesma do efeito e da prévia da
-        # alteração), com as exceções; Q-C (dono, 15/12): a isenção do gestor, com motivo
-        excecao = "troca" if dados.get("troca_no_termo") else (
-            "isencao" if dados.get("isentar") else "")
-        multa = self._motor_multa([p._gz_multa_propria_na_saida(dia, excecao=excecao)
-                                   for p in saem])
-        if excecao and not multa["valor"]:
-            multa["porque"] = frases.PORQUES_SEM_MULTA[excecao]
-            multa["isenta"] = excecao == "isencao"
+        # REAUD-1/REAUD-2 (C3): a regra única da multa de quem sai (a mesma do termo e do efeito).
+        # A troca no mesmo pedido vem só do termo assinado (a marca que o pedido gravou nele)
+        multa = self._gz_multa_da_saida(
+            saem, dia, dados if ator.tipo in ("termo", "sistema") else dict(dados, troca_ids=()))
+        sem_produto = self._motor_recusa_sem_produto(multa)
+        if sem_produto:
+            return {"recusa": sem_produto}
         linhas = list(legado["linhas"])
         if junto:
             linhas.insert(1, "Saem no mesmo termo: %s." % ", ".join(
                 p.paciente_id.name or "" for p in junto))
-        if multa["valor"]:
+        if multa["valor"] or multa["isenta"]:
+            # Q-C (C3): a isenção do gestor também se diz ("Sem multa: isenção do gestor.")
             linhas.insert(1, frases.frase_multa(multa))
         return {
             "multa": multa,
@@ -651,6 +666,41 @@ class GzClinicaFamilia(models.AbstractModel):
             "desfazer": {"caminho": "Desfazer a saída", "quem": "gestor", "prazo": ""},
             "frases": linhas,
         }
+
+    @api.private
+    def _gz_multa_da_saida(self, saem, dia, dados):
+        """REAUD-1/REAUD-2 (obra ARQ F3, C3): A MULTA DE QUEM SAI pelo "Tirar do contrato" — o
+        campo `multa` da prévia, o valor que o termo de exclusão imprime e o que o efeito cobra:
+        cada pessoa pela regra única `_gz_multa_propria_na_saida`, com as exceções que quem chama
+        já sabe — a troca no mesmo pedido SÓ para quem sai em par (`dados["troca_ids"]`, os pares
+        de `_gz_pares_da_troca` gravados no termo) e a isenção do gestor (`dados["isentar"]`,
+        Q-C)."""
+        dados = dados if isinstance(dados, dict) else {}
+        troca = {i for i in (dados.get("troca_ids") or ()) if isinstance(i, int)}
+        isencao = bool(str(dados.get("isentar") or "").strip())
+        pessoas, excecoes = [], []
+        for pessoa in saem:
+            excecao = "troca" if pessoa.id in troca else ("isencao" if isencao else "")
+            if excecao and excecao not in excecoes:
+                excecoes.append(excecao)
+            pessoas.append(pessoa._gz_multa_propria_na_saida(dia, excecao=excecao))
+        multa = self._motor_multa(pessoas)
+        if excecoes and not multa["valor"]:
+            multa["porque"] = frases.PORQUES_SEM_MULTA[excecoes[0]]
+            multa["isenta"] = excecoes[0] == "isencao"
+        return multa
+
+    def _motor_recusa_sem_produto(self, multa):
+        """BUG-7 (C3; decisão do dono de 15/12): a multa de quem sai (> 0) não tem como ser
+        cobrada — o plano dela sem o produto da taxa (`_gz_produto_da_taxa`, o mesmo que a fatura
+        usa): a prévia RECUSA, em vez de a multa sumir em silêncio. A recusa, ou None."""
+        Vinc = self.env["gz.clinica.paciente.convenio"].sudo()
+        for pessoa in multa.get("pessoas") or []:
+            vinculo = Vinc.browse(pessoa.get("vinculo_id")).exists()
+            if pessoa.get("valor") and vinculo and not vinculo._gz_produto_da_taxa():
+                return frases.recusa("multa_sem_produto", p=pessoa.get("nome") or "",
+                                     v=frases.reais(pessoa["valor"]))
+        return None
 
     def _excluir_falecido_previa(self, v, titular, dia):
         """Q62 (dono): o dependente FALECIDO sai pela recepção, sem termo do titular, com o
@@ -684,9 +734,11 @@ class GzClinicaFamilia(models.AbstractModel):
             # E3: o termo de exclusão ASSINADO pelo titular faz a saída (o caminho de sempre do
             # vínculo: o evento "exclusao", a quarentena e as trocas contam dali), sem um segundo
             # termo de exclusão (este é o termo)
-            # S2d (E5): a troca no mesmo termo não cobra a multa própria de quem sai; Q-C: a
-            # isenção do gestor (com o motivo no histórico)
-            contexto = {"gz_troca_no_termo": MARCA} if dados.get("troca_no_termo") else {}
+            # S2d (E5): a troca no mesmo termo não cobra a multa própria de quem sai EM PAR
+            # (REAUD-2, C3: `troca_ids`, os pares gravados no termo); Q-C: a isenção do gestor
+            # (com o motivo no histórico)
+            troca = v.id in [i for i in (dados.get("troca_ids") or ()) if isinstance(i, int)]
+            contexto = {"gz_troca_no_termo": MARCA} if troca else {}
             motivo = dados.get("motivo") or None
             if str(dados.get("isentar") or "").strip():
                 contexto[MARCA_ISENCAO] = MARCA
@@ -877,13 +929,19 @@ class GzClinicaFamilia(models.AbstractModel):
         Vinc = self.env["gz.clinica.paciente.convenio"].sudo()
         saem = Vinc.browse([int(i) for i in (plano.get("excluir") or {})]).exists()
         entram = plano.get("incluir") or []
+        # REAUD-2 (C3): cada entrada isenta UMA saída, a de maior multa (a regra única)
+        pares = Vinc._gz_pares_da_troca(saem, len(entram), dia)
+        multa = self._gz_multa_da_saida(saem, dia, {"troca_ids": pares.ids})
+        sem_produto = self._motor_recusa_sem_produto(multa)
+        if sem_produto:
+            return {"recusa": sem_produto}
         custo = legado.get("custo") or {}
         limite = legado.get("limite") or {}
         taxa = custo.get("taxa_inclusao") or 0.0
         return {
             "efetivo_em": "quando %s assinar" % (v.paciente_id.name or "")
             if legado.get("precisa_assinar") else "agora",
-            "quem_sai": [self._motor_pessoa(d, "dependente", "troca no mesmo termo" if entram
+            "quem_sai": [self._motor_pessoa(d, "dependente", "troca no mesmo termo" if d in pares
                                             else "") for d in saem],
             "quem_entra": [{"id": False, "nome": str(p.get("nome") or ""), "papel": "dependente"}
                            for p in entram],
@@ -899,9 +957,8 @@ class GzClinicaFamilia(models.AbstractModel):
             "mensalidade": {"antes": custo.get("mensalidade_antes") or 0.0,
                             "depois": custo.get("mensalidade_depois") or 0.0,
                             "muda": bool(legado.get("mensalidade_muda"))},
-            # BUG-3 (C2): a regra única (a troca no mesmo termo não cobra, S2d)
-            "multa": self._motor_multa([d._gz_multa_propria_na_saida(
-                dia, excecao="troca" if entram else "") for d in saem]),
+            # BUG-3 (C2) e REAUD-2 (C3): a regra única (só quem sai em par não cobra, S2d)
+            "multa": multa,
             "avisos": [{"a_quem": "associado", "como": d} for d in legado.get("avisos") or []],
             "frases": list(legado.get("frases") or []),
         }
