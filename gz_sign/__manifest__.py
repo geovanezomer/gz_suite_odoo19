@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'GZ Sign — assinatura eletrônica',
-    'version': '19.0.6.25.0',
+    'version': '19.0.6.25.1',
     'category': 'Productivity',
     'summary': 'Assinatura de termo de consentimento, contrato de '
                'trabalho e documento externo, com vários signatários e '

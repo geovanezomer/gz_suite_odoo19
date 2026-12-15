@@ -133,6 +133,7 @@ class GzNfeRecebidaPrevia(models.Model):
         Existe para o caso comum de cadastrar o fornecedor com a nota
         aberta na tela — sem isto, seria preciso reimportar.
         """
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_gz_revincular_parceiro", self.env.uid)
         adotadas = 0
         for nota in self:
             if nota.partner_id or not nota.emitente_cnpj:

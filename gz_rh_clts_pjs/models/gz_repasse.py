@@ -20,6 +20,7 @@ retenções — IRRF, PIS/COFINS/CSLL, INSS quando há cessão, e ISS.
 Isso é o que faz o líquido bater com o PIX do extrato: o valor apurado
 é o BRUTO, e a fatura calcula o que sai.
 """
+import logging
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
@@ -28,6 +29,8 @@ from odoo.exceptions import UserError
 from odoo.addons.gz_base.hoje import hoje
 
 from .gz_pj_valor import CAMPO_DO_REPASSE
+
+_logger = logging.getLogger(__name__)
 
 # Constante do gz_addons — importar quebraria se gz_addons não estiver
 # instalado (não está no depends direto). Redeclarada aqui com o mesmo
@@ -585,29 +588,6 @@ class GzRepasse(models.Model):
 
 
     # ------------------------------------------------------------------
-    def _gz_descricao_linha(self):
-        """A memória de cálculo na própria fatura.
-
-        Sem isto, a fatura diz só "Serviço médico R$ 8.160" e a conta
-        de como se chegou lá fica noutro lugar. Na linha, ela viaja
-        junto com o documento.
-        """
-        self.ensure_one()
-        partes = [_("Repasse %(mes)s — %(nome)s") % {
-            "mes": self.competencia.strftime("%m/%Y"),
-            "nome": self.employee_id.name}]
-        if self.modelo in ("mensal", "mensal_beneficio"):
-            partes.append(_("Valor mensal contratado"))
-        if self.qtd_atendimentos and self.modelo in ("fixo", "fixo_variavel"):
-            partes.append(_("%(q)s atendimento(s) × R$ %(v).2f") % {
-                "q": self.qtd_atendimentos, "v": self.valor_consulta})
-        if self.valor_turnos:
-            partes.append(_("%(q)s turno(s) × R$ %(v).2f") % {
-                "q": self.qtd_turnos, "v": self.valor_turno})
-        if self.observacao:
-            partes.append(self.observacao)
-        return "\n".join(partes)
-
     @api.depends("partner_id", "competencia", "valor_total", "company_id",
                  "acrescimo_ids.valor", "acrescimo_ids.tipo")
     def _compute_gz_nota_status(self):
@@ -925,6 +905,7 @@ class GzRepasse(models.Model):
         Achado pelo verificador de chamadas internas, escrito hoje
         depois de um argumento inexistente derrubar a base.
         """
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_gz_reconferir", self.env.uid)
         self._compute_gz_nota_status()
         return True
 

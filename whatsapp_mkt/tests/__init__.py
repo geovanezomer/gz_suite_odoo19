@@ -33,3 +33,4 @@ from . import test_lote_b_1111
 # Pacote 0811p, grupo A4 (12/11/2026): LID da Evolution, concorrência no webhook, envio indefinido e a
 # resposta ao "PARAR" pela porta segura (WPP-1..4).
 from . import test_lote_a4_1211
+from . import test_limpeza_log_0612

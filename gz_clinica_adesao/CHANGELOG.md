@@ -8,6 +8,12 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.5.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.5.50.2 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove `_vinculo_titular` do controlador, `gz.clinica.adesao._gz_por_tempo_recente` sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+
 ## 19.0.5.50.1 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a)
 
 PATCH. Sem migração.

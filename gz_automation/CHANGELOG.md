@@ -4,6 +4,13 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.4.16.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove `account.move._gz_dias_de_atraso` sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `gz.alerta.action_gz_reabrir` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.4.16.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

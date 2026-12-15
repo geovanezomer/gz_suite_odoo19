@@ -98,16 +98,6 @@ def _fone_nacional(numero):
     return digitos
 
 
-def gz_sign_mascarar_documento(documento):
-    """CPF "***.456.789-**" / CNPJ "**.345.678/****-**" — como a verificação pública mostra."""
-    digitos = _digitos(documento)
-    if len(digitos) == 11:
-        return "***.%s.%s-**" % (digitos[3:6], digitos[6:9])
-    if len(digitos) == 14:
-        return "**.%s.%s/****-**" % (digitos[2:5], digitos[5:8])
-    return ""
-
-
 class GzSignRequestAutenticacaoPrevia(models.Model):
     _inherit = "gz.sign.request"
 

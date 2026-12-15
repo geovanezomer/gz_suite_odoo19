@@ -227,15 +227,6 @@ def disjuntor_fechar(env):
         estado["ok_em"] = time.time()
 
 
-def disjuntor_zerar(env=None):
-    """Esquece o estado (os testes começam do zero)."""
-    with _DISJUNTOR_TRAVA:
-        if env is None:
-            _DISJUNTOR.clear()
-        else:
-            _DISJUNTOR.pop(_disjuntor_chave(env), None)
-
-
 def whatsapp_indisponivel(env):
     """`(True, motivo)` quando o código NÃO deve ir ao provedor agora: o disjuntor está aberto, ou a
     instância foi avisada desconectada (webhook) depois do último envio que deu certo e esse aviso

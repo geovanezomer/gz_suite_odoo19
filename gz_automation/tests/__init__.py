@@ -10,3 +10,4 @@ from . import test_fw1_restrito
 from . import test_lote_b_1111
 # Obra 2811 (F2.3): o tipo de atividade próprio dos alertas financeiros.
 from . import test_s_a_alerta_tipo
+from . import test_limpeza_log_0612

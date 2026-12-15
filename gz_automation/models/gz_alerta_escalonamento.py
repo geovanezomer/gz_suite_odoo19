@@ -100,6 +100,7 @@ class GzAlerta(models.Model):
         return self.write({"estado": "resolvido"})
 
     def action_gz_reabrir(self):
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_gz_reabrir", self.env.uid)
         return self.write({
             "estado": "aberto",
             "responsavel_id": False,

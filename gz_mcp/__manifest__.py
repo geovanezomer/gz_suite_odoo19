@@ -21,7 +21,7 @@
 ##############################################################################
 {
     'name': 'GZ | MCP',
-    'version': '19.0.54.4.0',
+    'version': '19.0.54.4.1',
     'category': 'Productivity/AI',
     'summary': 'MCP Manager, MCP Connector, Odoo MCP, Odoo Claude Connector, Claude Odoo, MCP Odoo, AI Odoo Connector, AI Odoo',
     'description': """

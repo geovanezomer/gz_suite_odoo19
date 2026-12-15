@@ -5,12 +5,15 @@ Extensão de res.partner — dados clínicos de paciente.
 SSOT: nome, telefone, e-mail, foto, CPF (l10n_br_base) moram em
 res.partner. Aqui só adicionamos campos clínicos específicos.
 """
+import logging
 import re
 
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError, RedirectWarning
+
+_logger = logging.getLogger(__name__)
 
 
 class ResPartner(models.Model):
@@ -354,6 +357,7 @@ class ResPartner(models.Model):
 
     def action_agendar_consulta_paciente(self):
         """Abre a tela de agendamento já com o paciente pré-selecionado."""
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_agendar_consulta_paciente", self.env.uid)
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",

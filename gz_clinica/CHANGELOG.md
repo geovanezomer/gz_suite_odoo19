@@ -4,6 +4,13 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.13.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove a função `atos_sem_termo` (alteracao_regra.py) sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `res.partner.action_agendar_consulta_paciente`, `gz.clinica.consulta.action_gz_ver_remarcacoes` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.85.13.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a — Q63, Q64, RA-3, RA-5, RA-7, RA-9)
 
 MINOR. Sem migração (nenhum campo novo; a trava é código).

@@ -48,3 +48,4 @@ from . import test_caminho_v2
 from . import test_prova_transferencia
 from . import test_transferencia_grupo_d9
 from . import test_pendencias_configuracao
+from . import test_limpeza_log_0612

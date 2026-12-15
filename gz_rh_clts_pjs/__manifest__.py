@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ RH — CLTs e PJs",
-    "version": "19.0.36.14.0",
+    "version": "19.0.36.14.1",
     "category": "Human Resources",
     "summary": "Ponto, repasse PJ, ASO, férias, vacinas, ocorrências e dashboard",
     "description": """

@@ -2349,11 +2349,6 @@ class GzNfeRecebida(models.Model):
         return Emp.with_context(active_test=False).search([
             ("gz_pj_partner_id", "!=", False)]).mapped("gz_pj_partner_id").ids
 
-    def _gz_eh_prestador_pj(self):
-        self.ensure_one()
-        return bool(self.partner_id) and \
-            self.partner_id.id in self._gz_parceiros_prestadores_pj()
-
     def _gz_parceiro_do_prestador(self):
         """Localiza ou cria o parceiro do prestador pelo CNPJ."""
         self.ensure_one()

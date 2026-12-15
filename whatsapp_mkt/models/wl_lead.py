@@ -132,6 +132,7 @@ class WlLead(models.Model):
                 rec.group_id._recompute_state()
 
     def action_mark_removed(self):
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_mark_removed", self.env.uid)
         self.write({'state': 'removed', 'exited_at': fields.Datetime.now()})
 
     def action_create_partner(self):
@@ -164,6 +165,7 @@ class WlLead(models.Model):
     @api.model
     def export_phones_for_group(self, group_id):
         """Retorna lista de telefones ativos de um grupo."""
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "export_phones_for_group", self.env.uid)
         leads = self.search([
             ('group_id', '=', group_id),
             ('state', '=', 'active'),

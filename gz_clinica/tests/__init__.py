@@ -324,3 +324,4 @@ from . import test_0512_correcao1
 # Correção 2 da obra 0512 (reauditoria 0512a, Q63–Q65): trava da família (fase 1), desfazer com
 # uma regra só, "Resolvida" da remessa, prévia do falecimento.
 from . import test_0512_correcao2
+from . import test_limpeza_log_0612

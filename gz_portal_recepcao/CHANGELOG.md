@@ -2,6 +2,12 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.41.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove `gz.recepcao.familia._gz_janela_transferir`, `gz.recepcao.familia._gz_transferir_preparar`, a função `proibidos_em` (porta_unica.py) sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+
 ## 19.0.6.41.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a — RA-1, Q65, RA-10)
 
 MINOR. Sem migração (template novo `saida_do_proprio_cpf`, criado no `-u`).

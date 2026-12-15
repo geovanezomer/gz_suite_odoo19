@@ -316,6 +316,7 @@ class ConsultaReagendamento(models.Model):
         realmente faz: "esse aqui costuma remarcar?". Inclui as que
         nasceram da remarcação de uma falta ou cancelada.
         """
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_gz_ver_remarcacoes", self.env.uid)
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",

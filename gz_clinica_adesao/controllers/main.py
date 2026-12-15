@@ -523,11 +523,6 @@ class GzAdesaoController(http.Controller):
         empresa = request.website.company_id
         return empresa.sudo()._gz_adesao_link_suporte() if empresa else False
 
-    def _vinculo_titular(self, cpf, convenio):
-        """O vínculo de titular ativo do CPF no convênio (FP1: do modelo,
-        `_gz_vinculo_titular_do_cpf`)."""
-        return request.env["gz.clinica.adesao"].sudo()._gz_vinculo_titular_do_cpf(cpf, convenio)
-
     # ── 2. Código ─────────────────────────────────────────────────────
     @http.route("/adesao/api/codigo", type="jsonrpc", auth="public", website=True)
     @gravar_antes_da_sessao

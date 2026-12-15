@@ -4,6 +4,13 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.54.4.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove `ai.tool._gz_diario_do_lancamento_extrato`, `gz.nfe.recebida._gz_eh_prestador_pj`, `gz.nfe.import.wizard._gz_linhas_tem_conta_propria` sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `gz.codigo.servico.conta.gz_semear_ncm`, `gz.nfe.recebida.action_gz_revincular_parceiro` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.54.4.0 — 2026-11-12 (pacote 0811r: B1 Definições + B2 "O que falta configurar")
 
 **B2** — MINOR. Sem migração.

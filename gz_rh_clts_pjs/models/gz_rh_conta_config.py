@@ -12,7 +12,10 @@ Benefícios (VT, VR, alimentação) têm suas próprias contas, que
 o administrador pode configurar aqui se quiser separar na DRE.
 Sem configuração, usam a mesma conta de salários.
 """
+import logging
 from odoo import _, api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 _FINALIDADES = [
     ("salario_liquido", "Salário líquido CLT"),
@@ -105,6 +108,7 @@ class GzRhContaConfig(models.Model):
     @api.model
     def gz_conta_do_tipo_contrato(self, employee):
         """CLT → salario_liquido, PJ → servico_pj."""
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "gz_conta_do_tipo_contrato", self.env.uid)
         vinculo = getattr(employee, "gz_vinculo", "clt")
         if vinculo == "pj":
             return self.gz_conta_da_finalidade("servico_pj")

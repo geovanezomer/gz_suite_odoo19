@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Rastreamento (Meta, Google, Clarity)",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.3.1",
     "category": "Website",
     "summary": "Pixel e API de Conversões do Meta com deduplicação, Google Tag "
                "Manager e GA4 (Consent Mode v2), Microsoft Clarity, correspondência "

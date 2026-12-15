@@ -243,6 +243,7 @@ class GzCodigoServicoConta(models.Model):
         configurada. A semeadura só monta a lista para o operador
         completar na tela.
         """
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "gz_semear_ncm", self.env.uid)
         FAMILIAS = [
             ("9018", "Material odontológico e médico"),
             ("3004", "Medicamento e anestésico"),

@@ -31,9 +31,12 @@ número como pertencente ao país do **remetente**; funciona por acaso
 enquanto operador e destinatário estão no Brasil, e abre conversa com
 número errado ou inexistente assim que não estão.
 """
+import logging
 import re
 
 from odoo import api, models
+
+_logger = logging.getLogger(__name__)
 
 # DDI padrão quando o número não traz um. Brasil.
 DDI_PADRAO = "55"
@@ -94,4 +97,5 @@ class ResPartnerTelefone(models.AbstractModel):
 
     @api.model
     def gz_normalizar_telefone(self, numero):
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "gz_normalizar_telefone", self.env.uid)
         return normalizar_telefone(numero)

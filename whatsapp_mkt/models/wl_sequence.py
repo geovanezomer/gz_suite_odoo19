@@ -347,6 +347,7 @@ class WlSequenceEnrollment(models.Model):
     )
 
     def action_stop(self):
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_stop", self.env.uid)
         self.write({"state": "stopped"})
 
     @api.model

@@ -919,13 +919,6 @@ class GzTermoLinkLog(models.Model):
             limit=RECUSAS_POR_IP) >= RECUSAS_POR_IP
 
     @api.model
-    def _gz_downloads_na_hora(self, link):
-        return self.sudo().search_count([
-            ("link_id", "=", link.id), ("acao", "=", "baixou"),
-            ("create_date", ">=", self.env.cr.now() - timedelta(hours=1))],
-            limit=DOWNLOADS_POR_HORA)
-
-    @api.model
     def _gz_atos_na_hora(self, link):
         """Downloads, reenvios, cliques no WhatsApp, anotações e recusas deste link na última hora
         (PAR1; recusas desde a PAR2; anotações desde a FD1): o teto da hora é um só para tudo o que
