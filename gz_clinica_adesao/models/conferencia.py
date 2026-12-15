@@ -1070,13 +1070,16 @@ class PacienteConvenioPedidosAbertos(models.Model):
         return frases
 
     @api.private
-    def _gz_encerrar_abertos_da_familia(self, motivo):
+    def _gz_encerrar_abertos_da_familia(self, motivo, vinculos=None):
         """Encerra os pedidos abertos (`_gz_encerrar`: os pendentes deixam de aguardar, os termos
         não assinados são cancelados, nada se apaga). Sem aviso ao associado pelo WhatsApp: quem
         cancelou o contrato está sendo atendido; o motivo fica no pedido."""
-        frases = super()._gz_encerrar_abertos_da_familia(motivo)
+        frases = super()._gz_encerrar_abertos_da_familia(motivo, vinculos=vinculos)
         texto = self.env._("Encerrado: %s.", motivo)
         for pedido in self._gz_pedidos_abertos_da_familia():
+            if vinculos is not None and not ((pedido.termo_ids | pedido.contrato_id)
+                                             .dependente_vinculo_ids & vinculos):
+                continue        # R2 (E5): só o pedido cujo termo toca quem mudou de família
             try:
                 with self.env.cr.savepoint():
                     pedido._gz_encerrar(texto, momento="cancelado", avisar=False)

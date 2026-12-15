@@ -104,6 +104,7 @@
                         <form method="post" enctype="multipart/form-data" t-att-action="acao">
                             <input type="hidden" name="csrf_token" t-att-value="csrf"/>
                             <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <input type="hidden" name="versao" t-att-value="j.get('versao') or ''"/>
                             <t t-call="gz_portal_recepcao.saida_do_proprio_cpf"/>
                             <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Conferi a conta de luz: está no nome de <t t-out="j['primeiro']"/>.</label>
                             <p class="gz-dica">A conta no nome de outra pessoa não serve: peça outra conta, ou <t t-out="j['primeiro']"/> continua como dependente.</p>
@@ -137,6 +138,7 @@
                         <form method="post" enctype="multipart/form-data" t-att-action="acao">
                             <input type="hidden" name="csrf_token" t-att-value="csrf"/>
                             <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <input type="hidden" name="versao" t-att-value="j.get('versao') or ''"/>
                             <t t-call="gz_portal_recepcao.saida_do_proprio_cpf"/>
                             <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Conferi o documento com foto de <t t-out="j['primeiro']"/>, que está aqui e pede a própria saída.</label>
                             <div class="gz-dialogo-botoes">
@@ -169,6 +171,7 @@
                             </div>
                         </div>
                         <t t-if="j['novo'] and j['previa'] and not j['recusa']">
+                            <input type="hidden" name="versao" t-att-value="j.get('versao') or ''"/>
                             <div class="gz-aviso gz-aviso-info" role="note"><span class="gz-forte">O que vai acontecer: </span><t t-out="j['previa']"/></div>
                             <label class="gz-check"><input type="checkbox" name="presente" value="1" required="required"/> Conferi o documento com foto de <t t-out="j['novo']['nome']"/>, que está aqui e concorda em receber <t t-out="j['primeiro']"/> na família.</label>
                             <div class="gz-dialogo-botoes">

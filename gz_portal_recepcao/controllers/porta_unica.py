@@ -26,11 +26,11 @@ from .contrato import _texto
 from .familia import ERRO_ARQUIVO, FAMILIA, FEITOS, GzRecepcaoFamiliaCtl
 
 FEITOS.update({
-    "mudou_titular": "Pronto: a pessoa passou para esta família (sem gastar vaga de substituição "
-                     "da família de antes). Confira a mensalidade com o titular.",
+    "mudou_titular": "Pronto: a pessoa passou para esta família (sem gastar troca da família de "
+                     "antes). Confira a mensalidade com o titular.",
     # Q44 (obra 0512): o termo de inclusão da família nova nasceu e vai para o NOVO titular assinar
-    "mudou_titular_termo": "Pronto: a pessoa passou para esta família (sem gastar vaga de "
-                           "substituição da família de antes). O termo de inclusão vai para este "
+    "mudou_titular_termo": "Pronto: a pessoa passou para esta família (sem gastar troca da "
+                           "família de antes). O termo de inclusão vai para este "
                            "titular assinar (\"Contratos desta família\"). Confira a mensalidade "
                            "com ele.",
 })
@@ -67,8 +67,7 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
     @http.route()
     @porta()
     def gz_rc_editar(self, ator, ref, etapa=None, ato=None, versao=None, **kw):
-        """A revisão diz o limite do plano em palavras do associado: "vagas de substituição:
-        restam N" depois desta mudança (glossário). A prévia do núcleo não muda (a fotografia da
+        """A revisão diz o limite do plano (glossário): "trocas: restam N" depois desta mudança. A prévia do núcleo não muda (a fotografia da
         onda 3 continua igual): a frase é acrescentada só na página."""
         resposta = super().gz_rc_editar(ref=ref, etapa=etapa, ato=ato, versao=versao, **kw)
         if getattr(resposta, "is_qweb", False) \
@@ -86,7 +85,7 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
                 auth="user", website=False, sitemap=False, methods=["GET", "POST"])
     @porta()
     def gz_rc_familia_virar_titular(self, ator, ref, pessoa, ato=None, conferiu=None, cpf=None,
-                                    **kw):
+                                    versao=None, **kw):
         titular = self._gz_fam(ator, ref)
         Familia = self._gz_fam_env(ator)
         vinculo = Familia._gz_pessoa(titular, _numero(pessoa)) if titular else titular
@@ -96,7 +95,7 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
         erro = ""
         if request.httprequest.method == "POST":
             resultado = self._gz_saida_do_proprio(
-                Familia._gz_virar_titular, ator, titular, vinculo, conferiu, cpf, ato)
+                Familia._gz_virar_titular, ator, titular, vinculo, conferiu, cpf, ato, versao)
             if resultado["ok"]:
                 if resultado["repetido"]:
                     return self._gz_ir("%s/%d" % (FAMILIA, titular.id), "repetido")
@@ -115,7 +114,7 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
                 auth="user", website=False, sitemap=False, methods=["GET", "POST"])
     @porta()
     def gz_rc_familia_sair_proprio(self, ator, ref, pessoa, ato=None, conferiu=None, cpf=None,
-                                   **kw):
+                                   versao=None, **kw):
         titular = self._gz_fam(ator, ref)
         Familia = self._gz_fam_env(ator)
         vinculo = Familia._gz_pessoa(titular, _numero(pessoa)) if titular else titular
@@ -125,7 +124,7 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
         erro = ""
         if request.httprequest.method == "POST":
             resultado = self._gz_saida_do_proprio(
-                Familia._gz_sair_proprio, ator, titular, vinculo, conferiu, cpf, ato)
+                Familia._gz_sair_proprio, ator, titular, vinculo, conferiu, cpf, ato, versao)
             if resultado["ok"]:
                 if resultado["repetido"]:
                     return self._gz_ir("%s/%d" % (FAMILIA, titular.id), "repetido")
@@ -139,21 +138,23 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
             voltar="%s/%d?pessoa=%d" % (FAMILIA, titular.id, vinculo.id),
             titulo="Sair do convênio · Gestão de Contratos"))
 
-    def _gz_saida_do_proprio(self, metodo, ator, titular, vinculo, conferiu, cpf, ato):
+    def _gz_saida_do_proprio(self, metodo, ator, titular, vinculo, conferiu, cpf, ato, versao):
         """O POST do "Virar titular" e do "Sair do convênio (assinado por ele)": o "conferi" e,
-        quando a janela pede (Q65), o CPF e a foto do documento (multipart)."""
+        quando a janela pede (Q65), o CPF e a foto do documento (multipart). `versao`: a da prévia
+        do motor que a tela mostrou (sem ela, o motor pede para abrir de novo)."""
         foto, grande = self._gz_arquivo("foto")
         if grande:
             return {"ok": False, "repetido": False, "erro": ERRO_ARQUIVO}
         return metodo(ator, titular, vinculo, conferiu if isinstance(conferiu, str) else "", ato,
-                      cpf=cpf if isinstance(cpf, str) else "", foto=foto)
+                      cpf=cpf if isinstance(cpf, str) else "", foto=foto,
+                      versao=versao if isinstance(versao, str) else "")
 
     # ── Mudar de titular (O2C, S8; Q44 da obra 0512: com a recepção) ───
     @http.route(FAMILIA + "/<string:ref>/mudar_titular/<string:pessoa>", type="http",
                 auth="user", website=False, sitemap=False, methods=["GET", "POST"])
     @porta()
     def gz_rc_familia_mudar_titular(self, ator, ref, pessoa, ato=None, etapa=None, cpf=None,
-                                    presente=None, **kw):
+                                    presente=None, versao=None, **kw):
         titular = self._gz_fam(ator, ref)
         Familia = self._gz_fam_env(ator)
         vinculo = Familia._gz_pessoa(titular, _numero(pessoa)) if titular else titular
@@ -164,7 +165,8 @@ class GzRecepcaoPortaUnicaCtl(GzRecepcaoFamiliaCtl):
         erro = ""
         if request.httprequest.method == "POST" and etapa == "confirmar":
             resultado = Familia._gz_mudar_titular(
-                ator, titular, vinculo, cpf, presente if isinstance(presente, str) else "", ato)
+                ator, titular, vinculo, cpf, presente if isinstance(presente, str) else "", ato,
+                versao=versao if isinstance(versao, str) else "")
             if resultado["ok"]:
                 if resultado["repetido"]:
                     return self._gz_ir("%s/%d" % (FAMILIA, titular.id), "repetido")

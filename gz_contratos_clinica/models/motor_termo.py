@@ -34,10 +34,12 @@ ACOES_DO_TERMO = [
     ("sair_proprio", "Sair do convênio (o dependente assina)"),
     ("virar_titular", "Sair para ter o próprio contrato (o dependente assina)"),
     ("incluir", "Incluir dependente (o titular assina)"),
+    # E5 (decisão R3 do coordenador): o termo de cancelamento do balcão, assinado, cancela pelo motor
+    ("cancelar", "Cancelar o contrato (o titular assina)"),
 ]
 #: as ações assinadas pelo próprio dependente (o termo de exclusão em nome dele, Q49/Q54)
 ASSINA_O_DEPENDENTE = ("sair_proprio", "virar_titular")
-CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo")
+CAMPOS_DO_MOTOR = ("gz_motor_acao", "gz_motor_motivo", "gz_motor_troca")
 
 
 class GzContratoMotorFamilia(models.Model):
@@ -48,6 +50,11 @@ class GzContratoMotorFamilia(models.Model):
         help="O que este termo faz na família ao ser assinado, pelo motor de família (gravado "
              "pelo sistema ao gerar o termo).")
     gz_motor_motivo = fields.Char("Motivo da ação", readonly=True, copy=False)
+    gz_motor_troca = fields.Boolean(
+        "Troca no mesmo termo", readonly=True, copy=False,
+        help="S2d/S2e: quem este termo de exclusão tira sai numa TROCA (no mesmo pedido entra "
+             "outra pessoa): sem a multa própria de quem sai; quem entra fica com o tempo que "
+             "faltava. Gravado só pelo sistema.")
 
     def _gz_motor_so_do_servidor(self, vals_list):
         if not self.env.su and any(set(CAMPOS_DO_MOTOR) & set(vals) for vals in vals_list):
@@ -80,6 +87,19 @@ class GzContratoMotorFamilia(models.Model):
         self.ensure_one()
         return self.sudo().gz_motor_motivo or ""
 
+    @gz_despacho
+    def _gz_motor_dados_do_termo(self, acao):
+        """Os `dados` da ação do motor para este termo assinado. Saídas: o motivo do histórico e a
+        troca no mesmo termo (S2d). O dono de outro termo (o cancelamento do balcão) acrescenta os
+        dele (a data do pedido, a isenção conferida)."""
+        self.ensure_one()
+        if acao == "incluir":
+            return {"vinculo_ids": self.sudo().dependente_vinculo_ids.ids}
+        dados = {"motivo": self._gz_motor_texto_do_termo(acao)}
+        if self.sudo().gz_motor_troca:
+            dados["troca_no_termo"] = True
+        return dados
+
     def _gz_motor_texto_do_termo(self, acao):
         """O motivo que vai no histórico da saída — o texto único (era repetido nas extensões da
         Gestão de Contratos)."""
@@ -103,13 +123,12 @@ class GzContratoMotorFamilia(models.Model):
         termo = self.sudo()
         Familia = self.env["gz.clinica.familia"].sudo()
         ator = Ator.termo(termo)
-        if acao == "incluir":
+        dados = self._gz_motor_dados_do_termo(acao)
+        if acao in ("incluir", "cancelar"):
             alvos = termo.vinculo_id
-            dados = {"vinculo_ids": termo.dependente_vinculo_ids.ids}
         else:
             # só quem ainda está: quem já saiu (o termo reexecutado) não sai de novo
             alvos = termo.dependente_vinculo_ids.filtered("ativo")
-            dados = {"motivo": self._gz_motor_texto_do_termo(acao)}
         resultados = []
         for vinculo in alvos:
             resultado = Familia.efetivar(acao, vinculo, ator, dados=dados, versao=SEM_PREVIA,
@@ -168,6 +187,23 @@ class GzClinicaVinculoTermoDeSaida(models.Model):
         termos.sudo().write({"gz_motor_acao": acao,
                              "gz_motor_motivo": " ".join(str(motivo or "").split())[:300]})
         return termos
+
+    @api.private
+    def _gz_encerrar_abertos_da_familia(self, motivo, vinculos=None):
+        """R2 (E5): o termo de saída gerado pelo motor (vale NA assinatura) que leva quem mudou de
+        família é encerrado — "Cancelado", com a nota. Só com `vinculos` (a pessoa que mudou)."""
+        frases = super()._gz_encerrar_abertos_da_familia(motivo, vinculos=vinculos)
+        if vinculos is None:
+            return frases
+        termos = self.env["gz.contrato"].sudo().search([
+            ("gz_motor_acao", "!=", False), ("dependente_vinculo_ids", "in", vinculos.ids),
+            ("estado", "in", ("rascunho", "gerado", "em_assinatura"))])
+        for termo in termos:
+            termo.envio_pendente = False
+            termo.action_cancelar()
+            termo.message_post(body=_("Encerrado: %s.") % motivo, subtype_xmlid="mail.mt_note")
+            frases.append(_("termo %s cancelado") % (termo.name or ""))
+        return frases
 
     @gz_despacho
     def _gz_pedir_saida_por_termo(self, motivo=None):

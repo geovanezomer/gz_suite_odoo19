@@ -267,6 +267,16 @@ class PacienteConvenioTitularUnico(models.Model):
         if motivo:
             texto = "%s %s" % (texto, " ".join(str(motivo).split())[:300])
         saem.with_context(gz_motivo=texto, gz_sem_troca=MARCA).write({"ativo": False})
+        # R2 (E5, decisão do coordenador): o termo de SAÍDA ainda sem assinatura da família antiga
+        # que leva esta pessoa perdeu o sentido — encerrado pelo gancho de sempre, só o dela
+        # (assinado depois, só registraria: a pessoa já não é daquela família)
+        Familia = self.env["gz.clinica.familia"].sudo()
+        for velho in saem:
+            titular_antigo = Familia._motor_titular_do(velho)
+            if titular_antigo:
+                titular_antigo._gz_encerrar_abertos_da_familia(
+                    _("%(p)s mudou para a família de %(t)s", p=pessoa.name,
+                      t=novo.paciente_id.name), vinculos=velho)
         vals = {"paciente_id": pessoa.id, "convenio_id": novo.convenio_id.id,
                 "tipo_titularidade": "dependente", "titular_id": novo.paciente_id.id,
                 "numero_identificacao": novo.numero_identificacao or False}

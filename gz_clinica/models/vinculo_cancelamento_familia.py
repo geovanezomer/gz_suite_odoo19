@@ -177,14 +177,20 @@ class PacienteConvenioCancelamentoFamilia(models.Model):
                 for v in self._gz_pendentes_da_familia()]
 
     @api.private
-    def _gz_encerrar_abertos_da_familia(self, motivo):
+    def _gz_encerrar_abertos_da_familia(self, motivo, vinculos=None):
         """Encerra o que `_gz_abertos_da_familia` lista (chamado na cascata, em `sudo`). Nada se
         apaga: estado final + nota. Devolve uma frase por item encerrado.
+
+        `vinculos` (E5, obra ARQ F3, decisão R2 do coordenador): encerra SÓ o que toca estas
+        pessoas (a que mudou de família: o termo de saída dela, gerado antes, perdeu o sentido);
+        vazio = a família inteira (o cancelamento).
 
         Aqui: solta quem aguardava (o vínculo deixa de aguardar e fica inativo, no histórico — a
         aprovação já não o liga e o plano não o conta). A pessoa fica livre."""
         self.ensure_one()
         pendentes = self._gz_pendentes_da_familia()
+        if vinculos is not None:
+            pendentes &= vinculos
         frases = []
         for vinculo in pendentes:
             vinculo.sudo().write({"aguardando_aprovacao": False})

@@ -66,6 +66,10 @@ RECUSAS = {
                                    "(\"Confirmar falecimento\" no cadastro)."),
     "cobranca_em_aberto": ("%(p)s tem cobrança da família em aberto (%(v)s). Quite ou fale com o "
                            "gestor antes de incluir ou voltar."),
+    # E5 (obra ARQ F3, etapa 3): o termo de saída desta família ainda sem assinatura (era a frase da
+    # janela do balcão, `porta_unica._gz_janela_*`, e a do FR14, `saida._gz_salvar`) — um texto só
+    "termo_aberto": ("Já existe o termo %(n)s desta família esperando a assinatura. Conclua ou "
+                     "descarte antes."),
     # a regra recusou com o texto da dona que ainda não tem código próprio (E1: as prévias de hoje)
     "regra": "%(texto)s",
 }
@@ -146,6 +150,37 @@ def frase_troca_sem_vaga(usadas, maximo, meses, taxa):
     if taxa:
         return texto + " " + ("e paga a taxa de inclusão de dependente (%s).") % reais(taxa)
     return texto + "."
+
+
+def frases_saida_por_si(acao, pessoa, titular, mensalidade):
+    """E5 (obra ARQ F3, etapa 3): o "o que vai acontecer" da saída assinada pelo PRÓPRIO dependente
+    — `sair_proprio` (Q49) e `virar_titular` (Q56). Eram as frases da janela do balcão
+    (`porta_unica._gz_janela_sair_proprio`/`_gz_janela_virar_titular`), com a palavra antiga
+    "vaga de substituição"; agora todo canal imprime estas. `pessoa`/`titular`: os nomes;
+    `mensalidade`: o campo da prévia ({antes, depois})."""
+    valores = {"p": pessoa, "t": titular, "a": reais(mensalidade.get("antes")),
+               "d": reais(mensalidade.get("depois"))}
+    conta = "a mensalidade de %(t)s vai de %(a)s para %(d)s" % valores
+    avisado = "%(t)s é avisado da saída (não precisa concordar)" % valores
+    if acao == "virar_titular":
+        return [
+            "%(p)s sai da família de %(t)s e abre o próprio contrato, com a conta de luz no nome "
+            "dele" % valores,
+            "a saída não gasta troca da família de %(t)s" % valores,
+            "o contrato novo feito até 30 dias depois da saída continua o prazo para uso do "
+            "desconto (não recomeça)",
+            conta,
+            "quem assina o termo de saída é %(p)s, aqui, no papel (com documento com foto); "
+            "assinado, abra o Contrato novo" % valores,
+            avisado,
+        ]
+    return [
+        "%(p)s sai da família de %(t)s; o contrato de %(t)s continua" % valores,
+        "quem assina o termo de saída é %(p)s, aqui, no papel (com documento com foto)" % valores,
+        "sem multa e sem gastar troca da família",
+        avisado,
+        conta,
+    ]
 
 
 ETAPAS = {

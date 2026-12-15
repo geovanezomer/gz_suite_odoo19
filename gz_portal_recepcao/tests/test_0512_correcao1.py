@@ -25,7 +25,7 @@ from odoo.tests import HttpCase, tagged
 
 from odoo.addons.gz_clinica.tests import fabrica
 
-from .comum import AREA, arvore
+from .comum import AREA, arvore, valor
 from .comum_r3 import DAVI_CPF
 from .test_0512_integ import _Integ, _texto_pdf
 from .test_o4a_porta import BRUNO_CPF, _erros, _texto
@@ -186,10 +186,12 @@ class TestSaidaAssinadaPeloDependente(_Integ, HttpCase):
         novo = fabrica.titular(sistema, self.coop, bruno, uc="55554444")
         self.env["gz.contrato"].sudo()._cron_gz_termos_enviar()
         caminho = AREA + "/familia/%d/mudar_titular/%d" % (self.vinculo.id, self.lia.id)
-        previa = _texto(self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "previa"}).text)
+        pagina = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "previa"}).text
+        previa = _texto(pagina)
         self.assertIn("Bruno Novo Titular assina o termo de inclusão", previa)
+        # E5: a confirmação devolve a versão da prévia do motor que a tela mostrou
         resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "confirmar",
-                                          "presente": "1"})
+                                          "presente": "1", "versao": valor(pagina, "versao")})
         self.assertEqual(resposta.status_code, 303, _erros(resposta.text))
         entra = self.env["gz.clinica.paciente.convenio"].sudo().search([
             ("paciente_id", "=", self.lia.paciente_id.id), ("titular_id", "=", bruno.id)])
@@ -307,7 +309,7 @@ class TestSaidaDoBackendPeloTermo(_Integ, HttpCase):
         self.davi.invalidate_recordset()
         recusa = self.davi.sudo()._gz_recusa_saida()
         self.assertTrue(recusa, "cenário: permanência própria")
-        Porta = self.env["gz.recepcao.familia"].sudo()
+        Porta = self.env["gz.recepcao.familia"].with_user(self.recep).sudo()  # E5: a prévia do motor é da recepção
         self.assertEqual(Porta._gz_janela_sair_proprio(self.unidade, self.vinculo, self.davi)[
             "recusa"], recusa)
         self.assertEqual(Porta._gz_janela_virar_titular(self.unidade, self.vinculo, self.davi)[

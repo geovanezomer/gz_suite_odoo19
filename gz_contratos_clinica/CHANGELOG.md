@@ -8,6 +8,16 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.37.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5)
+
+MINOR (campo novo `gz_motor_troca`, nasce vazio; sem migração).
+
+- A ação `cancelar` no termo (R3: o cancelamento do balcão assinado passa pelo motor).
+- `gz_motor_troca` (S2d) e o despacho `_gz_motor_dados_do_termo` (os dados da ação do motor; o dono
+  de cada termo acrescenta os dele).
+- `_gz_encerrar_abertos_da_familia(motivo, vinculos=None)`: com `vinculos`, só os termos que tocam
+  essas pessoas; e o termo de saída do motor de quem mudou de família (R2).
+
 ## 19.0.2.36.0 — 2026-12-15 (obra ARQ, F3 etapa 2: E3, a ponte dos termos)
 
 MINOR (acréscimo; colunas novas nascem vazias, sem migração).

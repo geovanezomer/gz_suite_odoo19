@@ -405,7 +405,7 @@
                     <aside class="gz-dep-lateral">
                         <section class="gz-cartao gz-secao gz-o-que-vai" aria-labelledby="gz-ovai-tit">
                             <h2 id="gz-ovai-tit">O que vai acontecer</h2>
-                            <p class="gz-sub">Revise antes de enviar: a confirmação mostra os termos, as vagas de substituição e a mensalidade, calculados pelo sistema.</p>
+                            <p class="gz-sub">Revise antes de enviar: a confirmação mostra os termos, as trocas e a mensalidade, calculados pelo sistema.</p>
                             <div class="gz-deps" data-gz-previa-viva="1" aria-live="polite">
                                 <div class="gz-dep" data-gz-previa-vazia="1">
                                     <span class="gz-pilha-curta"><b>Nada a mudar ainda</b><small>Inclua, troque ou exclua alguém, ou corrija um dado.</small></span>
@@ -415,7 +415,7 @@
                             <dl class="gz-dados">
                                 <div class="gz-dados-largo"><dt>Pessoas no contrato</dt><dd data-gz-pessoas-texto="1"><t t-out="1 + len(form['dependentes'])"/></dd></div>
                             </dl>
-                            <p t-if="form['dependentes']" class="gz-mini"><t t-if="form['quarentena']">Quem sai só pode voltar depois de <t t-out="form['quarentena']"/> dia(s), e a volta usa uma vaga de substituição.</t><t t-else="">Se quem sair voltar depois, a volta usa uma vaga de substituição.</t> A saída vale quando o titular assinar o termo de exclusão.</p>
+                            <p t-if="form['dependentes']" class="gz-mini"><t t-if="form['quarentena']">Quem sai só pode voltar depois de <t t-out="form['quarentena']"/> dia(s), e a volta usa uma troca.</t><t t-else="">Se quem sair voltar depois, a volta usa uma troca.</t> A saída vale quando o titular assinar o termo de exclusão.</p>
                             <button type="submit" name="etapa" value="revisar" class="gz-btn gz-btn-largo" data-gz-revisar-editar="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'seguir'"/></t>Revisar e enviar para nova assinatura</button>
                             <hr class="gz-sep"/>
                             <p class="gz-mini">Falecimento de alguém da família: registre para o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'falecimento'"/></t></p>
@@ -458,7 +458,7 @@
                                 <li t-foreach="previa.get('termos') or []" t-as="tx" t-out="tx"/>
                                 <!-- O3T3A (D2): o dado livre muda na hora, sem termo -->
                                 <li t-if="previa.get('sem_termo')">Endereço, sexo ou grafia do nome: mudam agora, sem termo e sem assinatura (fica o registro do antes e depois).</li>
-                                <li t-if="previa.get('trocas')">Usa <t t-out="previa['trocas']"/> vaga(s) de substituição do período<t t-if="previa.get('vagas')"> · <t t-out="previa['vagas']"/></t>.</li>
+                                <li t-if="previa.get('trocas')">Trocas usadas nesta mudança: <t t-out="previa['trocas']"/>, no período do plano<t t-if="previa.get('vagas')"> · <t t-out="previa['vagas']"/></t>.</li>
                                 <li t-if="previa.get('mensalidade_muda')">Mensalidade na conta de luz: <t t-out="previa['mensalidade_antes']"/> → <b><t t-out="previa['mensalidade_depois']"/></b> por mês, depois da assinatura.</li>
                             </ul>
                             <span t-if="previa.get('termos')">O contrato atual vale até o titular assinar. Nada muda na cobrança antes disso.</span>

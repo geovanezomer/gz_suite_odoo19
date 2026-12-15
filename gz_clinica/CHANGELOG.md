@@ -4,6 +4,25 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.16.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5, o balcão pelo motor)
+
+MINOR (acréscimo; sem migração).
+
+- Motor: ação nova `alterar` (o "Editar contrato": dados, UC, quem sai e quem entra num pedido só),
+  com a regra da alteração do núcleo e a versão `_gz_alteracao_versao`; o pedido vem do dono do
+  pedido (o balcão), pelo gancho `_gz_motor_gerar_termo`.
+- Motor: `excluir` aceita quem sai junto no mesmo termo (`dados["junto"]`); a troca no mesmo termo
+  (S2d, `dados["troca_no_termo"]`) não cobra a multa própria (prévia e efeito).
+- Motor: recusa `termo_aberto` (o termo de saída da família esperando assinatura) pelo despacho
+  `_gz_motor_termo_aberto`; as frases do "Sair do convênio" e do "Virar titular" moram em
+  `familia_frases.frases_saida_por_si` (a palavra é "troca").
+- Motor: "incluir"/"alterar" devolvem o PEDIDO quando o gerador o cria (`pedido_id`).
+- `_gz_encerrar_abertos_da_familia(motivo, vinculos=None)`: com `vinculos`, encerra só o que toca
+  essas pessoas. `gz_mudar_titular` encerra o termo de saída aberto de quem mudou (R2).
+- `_gz_herdar_permanencia_da_troca` (S2e): quem entra numa troca no mesmo termo fica com o tempo
+  que faltava a quem saiu.
+- A versão do motor não inclui o que só o canal coleta (`balcao`) nem `junto`.
+
 ## 19.0.85.15.0 — 2026-12-15 (obra ARQ, F3 etapa 2: decisões do dono e a ponte dos termos)
 
 MINOR (acréscimo; sem migração de dados).

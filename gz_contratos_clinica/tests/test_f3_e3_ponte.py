@@ -129,7 +129,10 @@ class TestF3E3PonteDosTermos(GzClinicaTestCase):
         outra, _deps = self._familia(n=0)
         termo = self._pedir("excluir", dep)
         novo = dep.gz_mudar_titular(outra.vinculo)
-        self._assinar(termo)
+        # E5 (decisão R2): mudar de família encerra o termo de saída aberto dela — não há mais o
+        # que assinar; a família nova não é tocada
+        termo.invalidate_recordset()
+        self.assertEqual(termo.estado, "cancelado", "R2: o termo de saída perdeu o sentido")
         self.assertTrue(novo.ativo, "a família nova não é tocada")
         self.assertFalse(self._saida(novo))
 
@@ -157,7 +160,10 @@ class TestF3E3PonteDosTermos(GzClinicaTestCase):
                                           versao=previa["versao"], chave=previa["chave"])
         self.assertFalse(resultado["ok"])
         self.assertNotIn("módulo dos termos", resultado["recusa"]["texto"])
-        self.assertIn("pedido de inclusão", resultado["recusa"]["texto"])
+        if "gz.recepcao.editar" not in self.env:
+            # sem o balcão (o dono do pedido), a recusa aponta o caminho; com ele, o incluir do
+            # motor nasce do pedido do balcão (R1, E5) e a recusa é a da regra do pedido
+            self.assertIn("pedido de inclusão", resultado["recusa"]["texto"])
 
     # ── ODO-2: a concorrência no efeito sobe (o Odoo repete), não vira "falhou" ──
     def test_concorrencia_no_efeito_sobe(self):

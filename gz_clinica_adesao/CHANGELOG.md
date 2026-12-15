@@ -8,6 +8,11 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.5.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.5.51.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5)
+
+MINOR. `_gz_encerrar_abertos_da_familia(motivo, vinculos=None)`: com `vinculos` (R2: quem mudou de
+família), só o pedido cujo termo toca essas pessoas.
+
 ## 19.0.5.50.3 — 2026-12-15 (obra ARQ, F3)
 
 PATCH (sem efeito externo).

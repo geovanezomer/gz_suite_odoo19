@@ -793,6 +793,21 @@ class PacienteConvenioContrato(models.Model):
                                                     "%s mês(es) restante(s)") % multa["meses"])
         return self._gz_evento("multa", valor=multa["valor"], fatura=fatura, motivo=texto)
 
+    @api.private
+    def _gz_herdar_permanencia_da_troca(self, saiu):
+        """S2e (sabatina do dono, 06/12; E5 da obra ARQ F3): na troca no MESMO termo (sai um, entra
+        outro), quem ENTRA (`self`, os vínculos novos) fica com o tempo que faltava a quem SAIU
+        (`saiu`): a permanência própria dele passa a contar de onde a de quem saiu contava
+        (`gz_permanencia_desde`, ou a inclusão). Os pares seguem a ordem (o 1º que entra com o 1º
+        que sai); quem entra a mais começa do zero. Devolve os vínculos que herdaram."""
+        herdaram = self.browse()
+        for entra, sai in zip(self.sudo().sorted("id"), saiu.sudo().sorted("id")):
+            desde = sai.gz_permanencia_desde or sai.data_adesao
+            if desde and desde != entra.data_adesao:
+                entra.with_context(gz_transferencia=MARCA).write({"gz_permanencia_desde": desde})
+                herdaram |= entra
+        return herdaram
+
     @gz_despacho
     def _gz_tem_clausula_multa_dependente(self):
         """S9 (sabatina do dono, 06/12): este dependente entrou por um termo cuja versão tem a

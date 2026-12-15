@@ -48,7 +48,9 @@ class _Integ(_Porta):
     def _postar(self, caminho, dados):
         html = self._abrir(caminho)
         dados = dict(dados, csrf_token=valor(html, "csrf_token"),
-                     ato=valor(html, "ato") or secrets.token_urlsafe(24))
+                     ato=valor(html, "ato") or secrets.token_urlsafe(24),
+                     # E5: a versão da prévia do motor que a tela mostrou
+                     **({"versao": valor(html, "versao")} if valor(html, "versao") else {}))
         with mute_logger(*SILENCIO):
             return self.url_open(caminho, data=dados, allow_redirects=False)
 
@@ -90,9 +92,10 @@ class TestQ49SairPeloProprio(_Integ, HttpCase):
 
     def test_a_saida_assinada_por_ele_e_a_do_nucleo(self):
         texto = _texto(self._abrir(self._janela(self.davi)))
-        for frase in ("O que vai acontecer", "Davi sai da família de Carlos Pereira Dias",
+        # E5: as frases são as do motor (o nome inteiro; a palavra é "troca", decisão 15)
+        for frase in ("O que vai acontecer", "Davi Pereira Dias sai da família de Carlos Pereira Dias",
                       "quem assina o termo de saída é Davi", "sem multa",
-                      "sem gastar vaga de substituição", "Carlos Pereira Dias é avisado",
+                      "sem gastar troca", "Carlos Pereira Dias é avisado",
                       "a mensalidade de Carlos Pereira Dias vai de"):
             self.assertIn(frase, texto)
         Contrato = self.env["gz.contrato"].sudo()

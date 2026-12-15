@@ -52,6 +52,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 
+from odoo.addons.gz_clinica.models.familia_frases import texto_resultado
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica.models.gestor_caixa import TIPO_GESTOR
 from odoo.addons.gz_clinica.models.vinculo_cancelamento_familia import (
@@ -120,6 +121,8 @@ NOME_MAX = 120
 #: o pedido de cancelamento registrado ("O associado quer cancelar?") vale como data do pedido
 #: até este tanto de dias (depois, a data é a do termo)
 DIAS_DO_REGISTRO = 30
+#: a exclusão sem ninguém marcado (o FR14 e o motor)
+TEXTO_MARQUE_QUEM_SAI = "Marque quem sai do contrato."
 TEXTO_TETO = "Muitas tentativas nesta hora. Espere um pouco e tente de novo."
 #: O9 (dono, 08/11 22:23; revisto na obra 0512, Q49): o CPF de um dependente na busca da saída
 #: a chave do erro "dependente pediu a saída" no retorno de `_gz_buscar` (O9; o L4 testa esta)
@@ -347,11 +350,16 @@ class GzContratoSaida(models.Model):
                 # termo); a cascata desmarca só as que ela mesma acha
                 desmarcar = EscolhasConsultas(
                     i for i in (termo.gz_rc_saida_desmarcar or []) if isinstance(i, int))
-                multa = vinculo.with_context(
-                    gz_termos_desligados=MARCA, **{MARCA_ISENCAO: MARCA,
-                                                   CHAVE_DESMARCAR: desmarcar}).gz_cancelar_contrato(
-                    motivo, data=termo._gz_rc_saida_data(),
-                    isentar_multa=termo.gz_rc_saida_isenta or conferir)
+                # E5 (decisão R3 do coordenador): o cancelamento passa pelo MOTOR (`cancelar`, com
+                # o `Ator` do termo: a trava, a regra do núcleo, a chave do termo); os dados da
+                # ação são os deste termo (`_gz_motor_dados_do_termo`)
+                resultados = termo.with_context(
+                    gz_termos_desligados=MARCA, gz_rc_motivo_cancelamento=motivo,
+                    **{MARCA_ISENCAO: MARCA, CHAVE_DESMARCAR: desmarcar}
+                )._gz_motor_efeito_do_termo()
+                eventos = self.env["gz.clinica.vinculo.evento"].sudo().browse(
+                    [i for r in resultados for i in r["evento_ids"]])
+                multa = sum(eventos.filtered(lambda e: e.tipo == "multa").mapped("valor"))
                 # o que perdeu o sentido (adesão ou inclusão ainda sem assinatura da família): o
                 # mesmo que o cancelamento pelo Odoo faz, calado aqui pela marca de cima
                 (vinculo | vinculo.with_context(active_test=False).search(
@@ -370,6 +378,26 @@ class GzContratoSaida(models.Model):
                         else _("Convênio cancelado, sem multa."))})
                 termo._gz_rc_saida_concluir_pedidos()
         return super()._gz_efeito_cancelamento()
+
+    # ── E5: o termo de cancelamento diz ao motor o que faz ─────────────
+    def _gz_motor_acao_do_termo(self):
+        """O termo de cancelamento da área (com cadastro no sistema novo) cancela pelo motor."""
+        termo = self.sudo()
+        if not termo.gz_motor_acao and termo.gz_rc_saida == "cancelamento" \
+                and not termo.gz_rc_saida_antigo and termo.efeito == "cancelamento":
+            return "cancelar"
+        return super()._gz_motor_acao_do_termo()
+
+    def _gz_motor_dados_do_termo(self, acao):
+        """Os dados do `cancelar`: o motivo do histórico (o que o efeito montou), a data do pedido
+        (a que conta a multa e os 7 dias) e a isenção que o SERVIDOR conferiu (os 7 dias ou a multa
+        que espera o gestor, V4)."""
+        if acao != "cancelar":
+            return super()._gz_motor_dados_do_termo(acao)
+        termo = self.sudo()
+        return {"motivo": self.env.context.get("gz_rc_motivo_cancelamento") or termo.name,
+                "data": termo._gz_rc_saida_data(),
+                "isentar": bool(termo.gz_rc_saida_isenta or termo._gz_rc_multa_a_conferir())}
 
     # ── V4 (OPS-1): a multa do cancelamento passa pelo gestor ──────────
     def _gz_rc_multa_a_conferir(self):
@@ -588,9 +616,11 @@ class PacienteConvenioSaidaAberta(models.Model):
         return frases
 
     @api.private
-    def _gz_encerrar_abertos_da_familia(self, motivo):
-        frases = super()._gz_encerrar_abertos_da_familia(motivo)
+    def _gz_encerrar_abertos_da_familia(self, motivo, vinculos=None):
+        frases = super()._gz_encerrar_abertos_da_familia(motivo, vinculos=vinculos)
         for termo in self._gz_saidas_abertas_da_familia():
+            if vinculos is not None and not (termo.dependente_vinculo_ids & vinculos):
+                continue        # R2 (E5): só o termo de saída de quem mudou de família
             try:
                 with self.env.cr.savepoint():
                     termo.envio_pendente = False
@@ -852,7 +882,8 @@ class GzRecepcaoSaida(models.AbstractModel):
                 achado = self._gz_buscar(unidade, tipo, cpf)
                 if achado["erro"]:
                     raise UserError(achado["erro"])
-                if achado["aberto"]:
+                pelo_motor = achado["modo"] == "titular" and tipo == "exclusao"
+                if achado["aberto"] and not pelo_motor:
                     raise UserError(_("Já existe o termo %s deste titular esperando a "
                                       "assinatura. Abra-o na lista \"Esperando o papel "
                                       "assinado\".") % achado["aberto"].name)
@@ -862,12 +893,16 @@ class GzRecepcaoSaida(models.AbstractModel):
                 if eletronica and (not self._gz_eletronica() or achado["modo"] != "titular"):
                     raise UserError(_("A assinatura eletrônica destes termos está desligada. "
                                       "Imprima o termo para assinar em papel."))
-                if achado["modo"] == "titular":
+                if pelo_motor:
+                    termo = self._gz_excluir_pelo_motor(ator, achado, motivos[motivo],
+                                                        dependentes_ids, eletronica, codigo)
+                elif achado["modo"] == "titular":
                     termo = self._gz_criar_do_titular(unidade, achado, motivos[motivo],
                                                       dependentes_ids, desmarcar)
                 else:
                     termo = self._gz_criar_antigo(unidade, achado, tipo, motivos[motivo], antigo)
-                termo.sudo().action_gerar_documento()
+                if termo.sudo().estado == "rascunho":
+                    termo.sudo().action_gerar_documento()
                 if eletronica:
                     termo.sudo()._gz_termo_enviar_agora()
                     termo.invalidate_recordset()
@@ -885,6 +920,26 @@ class GzRecepcaoSaida(models.AbstractModel):
             from .acoes import texto_do_erro
             return {"ok": False, "repetido": False, "erro": texto_do_erro(erro), "termo": vazio}
         return {"ok": True, "repetido": False, "erro": "", "termo": termo}
+
+    @api.model
+    def _gz_excluir_pelo_motor(self, ator, achado, motivo, dependentes_ids, eletronica, codigo):
+        """E5 (obra ARQ F3, etapa 3): "Tirar dependente" pelo MOTOR (`excluir`, com quem sai
+        junto no mesmo termo): o balcão só diz quem foi marcado (dos desta família) e o motivo; as
+        regras (Q60, o termo da família esperando assinatura), a trava e o termo da FR14 são do
+        motor e do gancho `_gz_motor_gerar_termo`. A tela da FR14 não mostra prévia com versão: a
+        do motor é a desta requisição (ele confere tudo de novo, sob a trava)."""
+        permitidos = [d["id"] for d in achado["dependentes"]]
+        escolhidos = [i for i in (dependentes_ids or []) if i in permitidos]
+        if not escolhidos:
+            raise UserError(TEXTO_MARQUE_QUEM_SAI)
+        Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
+        resultado = self.env["gz.recepcao.porta"]._gz_motor(
+            ator, "excluir", Vinculo.browse(escolhidos[0]),
+            {"motivo": motivo, "junto": escolhidos[1:], "balcao": {"eletronica": bool(eletronica)}},
+            None, codigo)
+        if not resultado["ok"]:
+            raise UserError(texto_resultado(resultado))
+        return self.env["gz.contrato"].sudo().browse(resultado["termo_ids"][:1])
 
     @api.model
     def _gz_nota(self, termo, texto):
@@ -935,7 +990,7 @@ class GzRecepcaoSaida(models.AbstractModel):
             permitidos = {d["id"]: d for d in achado["dependentes"]}
             escolhidos = [i for i in (dependentes_ids or []) if i in permitidos]
             if not escolhidos:
-                raise UserError(_("Marque quem sai do contrato."))
+                raise UserError(TEXTO_MARQUE_QUEM_SAI)
             for i in escolhidos:
                 if permitidos[i]["bloqueio"]:
                     raise UserError(permitidos[i]["bloqueio"])     # RA-1: a frase do núcleo

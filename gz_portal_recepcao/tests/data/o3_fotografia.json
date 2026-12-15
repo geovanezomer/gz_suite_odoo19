@@ -895,12 +895,33 @@
   "uc": {}
  },
  "troca_com_trocas_esgotadas": {
-  "erro": "Esta família já usou 0 vaga(s) de substituição nos últimos 12 meses, e o plano Plano Autoatendimento permite 0. Incluir alguém A MAIS (sem tirar ninguém) continua possível; trocar, só depois do período.",
-  "novos": [],
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [
+   "Theo Pereira Dias"
+  ],
+  "papel_obrigatorio": false,
   "quarentena": 0,
-  "resumo": [],
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (pedido do titular)",
+    "quem": "Dependente Lia",
+    "rotulo": "Tirar dependente"
+   }
+  ],
   "resumo_aditivo": [],
-  "saem": [],
+  "saem": [
+   "Lia"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de inclusão (Theo Pereira Dias)",
+   "Termo de exclusão (Lia)"
+  ],
+  "trocas": 0,
   "uc": {}
  },
  "troca_dentro_do_limite": {

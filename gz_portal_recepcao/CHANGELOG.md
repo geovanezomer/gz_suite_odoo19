@@ -2,6 +2,21 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.42.0 — 2026-12-15 (obra ARQ, F3 etapa 3: E5, o balcão pelo motor)
+
+MINOR (telas com o campo oculto da versão do motor; sem migração).
+
+- `models/motor_balcao.py`: o papel do balcão conferido no banco (`_gz_ator_papeis`), o termo de
+  saída aberto (`_gz_motor_termo_aberto`), o termo da FR14 e o pedido do "Editar contrato" pelo
+  gancho `_gz_motor_gerar_termo` (R1: o incluir do motor nasce deste pedido).
+- "Sair do convênio", "Virar titular" e "Mudar de titular": a janela é a prévia do motor (frases,
+  recusa, versão) e a confirmação é `efetivar`; o balcão só coleta (o "conferi", o CPF de quem
+  assina, Q65).
+- "Tirar dependente" (FR14) pelo motor, vários no mesmo termo; "Editar contrato" pelo motor
+  (`alterar`), com a troca no mesmo termo marcada (S2d) e a herança na aprovação (S2e).
+- O termo de cancelamento assinado cancela pelo motor (R3).
+- Sai "vaga de substituição" das telas, do JS e das mensagens: a palavra é "troca".
+
 ## 19.0.6.41.3 — 2026-12-15 (obra ARQ, F3 etapa 2: E3)
 
 PATCH (sem mudança na tela).

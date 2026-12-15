@@ -102,6 +102,11 @@ CATALOGO = {
                       "papeis": ("recepcao", "sistema"), "termo": False},
     "incluir": {"rotulo": "Incluir dependente", "linha": _titular_ativo,
                 "papeis": ("recepcao", "termo", "sistema"), "termo": True},
+    # E5 (etapa 3): o "Editar contrato" — dados (aditivo), UC, quem sai e quem entra NUM pedido
+    # (a troca no mesmo termo, S2d/e). A regra é a da alteração do núcleo (`_gz_previa_alteracao`
+    # / `_gz_aplicar_alteracao`); o pedido e os termos, do dono do pedido (o balcão)
+    "alterar": {"rotulo": "Editar contrato", "linha": _titular_ativo,
+                "papeis": ("recepcao", "sistema"), "termo": True},
     "cancelar": {"rotulo": "Cancelar contrato", "linha": _titular_ativo,
                  "papeis": ("recepcao", "termo", "sistema"), "termo": False},
     "transferir": {"rotulo": "Transferir titularidade", "linha": _titular_ativo,
@@ -357,12 +362,35 @@ class GzClinicaFamilia(models.AbstractModel):
     def _gz_motor_gerar_termo(self, acao, vinculo, dados):
         """O termo da `acao` para assinar (a etapa "termo" da recepção). Devolve o `gz.contrato`
         ou levanta a recusa. O módulo dos termos implementa cada ação; aqui, só a que já tem
-        despacho no núcleo (Q57: a saída do dependente, `_gz_pedir_saida_por_termo`)."""
+        despacho no núcleo (Q57: a saída do dependente, `_gz_pedir_saida_por_termo` — uma por
+        pessoa, também as de `dados["junto"]`). "incluir" e "alterar" nascem do PEDIDO (R1: o
+        pedido de inclusão do balcão, o mesmo do "Editar contrato"), que o dono do pedido gera."""
         if acao == "excluir":
-            return vinculo.gz_tirar_dependente(dados.get("motivo"))
-        if acao == "incluir":
+            termos = vinculo.gz_tirar_dependente(dados.get("motivo"))
+            for outro in self._motor_junto(vinculo, dados):
+                termos |= outro.gz_tirar_dependente(dados.get("motivo"))
+            return termos
+        if acao in ("incluir", "alterar"):
             raise UserError(frases.recusa("incluir_pelo_pedido")["texto"])
         raise UserError(frases.recusa("sem_modulo_termos")["texto"])
+
+    @gz_despacho
+    def _gz_motor_termo_aberto(self, titular):
+        """E5: o nome do termo de SAÍDA desta família (o vínculo do titular) ainda esperando a
+        assinatura, ou "". O dono do termo de saída responde (o balcão, FR14); aqui, nenhum."""
+        return ""
+
+    def _motor_junto(self, vinculo, dados):
+        """Os outros dependentes ATIVOS desta família que saem no MESMO termo (`dados["junto"]`:
+        ids de vínculo; o FR14 do balcão tira vários num termo só). Fora da família: ignorado."""
+        ids = [i for i in (dados.get("junto") or ()) if isinstance(i, int)] \
+            if isinstance(dados, dict) else []
+        v = vinculo.sudo()
+        if not ids:
+            return v.browse()
+        return v.browse(ids).exists().filtered(
+            lambda d: d != v and _dependente_ativo(d) and d.titular_id == v.titular_id
+            and d.convenio_id == v.convenio_id)
 
     @gz_despacho
     def _gz_motor_depois(self, acao, vinculo, ator, dados, resultado):
@@ -452,6 +480,10 @@ class GzClinicaFamilia(models.AbstractModel):
         último evento da família, o dia da unidade, a ação e os dados."""
         if acao == "carregar":
             return SEM_PREVIA
+        if acao == "alterar":
+            # a versão da ALTERAÇÃO (a da família que a prévia da alteração viu, a regra única
+            # `_gz_alteracao_versao`): é a que o "Editar contrato" já leva na confirmação
+            return v._gz_alteracao_versao()
         titular = self._motor_titular_do(v) or v
         Vinc = self.env["gz.clinica.paciente.convenio"].sudo()
         linhas = (titular | v | Vinc._gz_vinculos_familia(
@@ -464,8 +496,11 @@ class GzClinicaFamilia(models.AbstractModel):
             [[x.id, x.ativo, x.aguardando_aprovacao, x.tipo_titularidade, x.titular_id.id,
               x.plano_id.id, str(x.data_inicio_contrato or ""), x.numero_identificacao or "",
               bool(x.paciente_id.falecido)] for x in linhas],
-            # o motivo (texto livre) e as confirmações não mudam a regra: ficam fora da versão
-            {k: dados[k] for k in sorted(dados) if k not in ("confirmado", "motivo")},
+            # o motivo (texto livre) e as confirmações não mudam a regra: ficam fora da versão; E5:
+            # nem o que só o canal coleta (`balcao`: o papel, a assinatura eletrônica) nem quem
+            # mais sai no mesmo termo (`junto`: a escolha da tela, não o estado da família)
+            {k: dados[k] for k in sorted(dados)
+             if k not in ("confirmado", "motivo", "balcao", "junto")},
         ], default=str, sort_keys=True)
         return hashlib.sha256(bruto.encode()).hexdigest()[:32]
 
@@ -541,31 +576,48 @@ class GzClinicaFamilia(models.AbstractModel):
         titular = self._motor_titular_do(v)
         if dados.get("falecimento"):
             return self._excluir_falecido_previa(v, titular, dia)
+        junto = self._motor_junto(v, dados)
+        saem = v | junto
+        for pessoa in saem:
+            legado = pessoa._gz_previa_saida()
+            if legado["erro"]:
+                return {"recusa": self._motor_recusa_saida(pessoa) or frases.recusa_da_regra(
+                    legado["erro"])}
+        if ator.tipo != "termo":
+            # E5: o termo de saída da família ainda esperando a assinatura (o dono do termo diz)
+            aberto = self._gz_motor_termo_aberto(titular)
+            if aberto:
+                return {"recusa": frases.recusa("termo_aberto", n=aberto)}
         legado = v._gz_previa_saida()
-        if legado["erro"]:
-            return {"recusa": self._motor_recusa_saida(v) or frases.recusa_da_regra(
-                legado["erro"])}
         plano = titular.plano_id
-        # S2/S9: a multa PRÓPRIA do dependente (só quem entrou com a cláusula); a saída não trava
-        multa = self._motor_multa([v._gz_multa_propria(dia)])
+        # S2/S9: a multa PRÓPRIA do dependente (só quem entrou com a cláusula); a saída não trava.
+        # S2d (E5): a troca no MESMO termo (sai um, entra outro) não cobra a multa de quem sai
+        if dados.get("troca_no_termo"):
+            multa = self._motor_multa([], porque=frases.PORQUES_SEM_MULTA["troca"])
+        else:
+            multa = self._motor_multa([p._gz_multa_propria(dia) for p in saem])
         linhas = list(legado["linhas"])
+        if junto:
+            linhas.insert(1, "Saem no mesmo termo: %s." % ", ".join(
+                p.paciente_id.name or "" for p in junto))
         if multa["valor"]:
             linhas.insert(1, frases.frase_multa(multa))
         return {
             "multa": multa,
             "efetivo_em": "quando %s assinar" % (v.titular_id.name or ""),
-            "quem_sai": [self._motor_pessoa(v, "dependente", dados.get("motivo") or "")],
+            "quem_sai": [self._motor_pessoa(p, "dependente", dados.get("motivo") or "")
+                         for p in saem],
             "quem_assina": [{"id": v.titular_id.id, "nome": v.titular_id.name or "",
                              "papel": "titular", "como": "papel"}],
             "termos": [{"evento": "exclusao", "assinante_id": v.titular_id.id,
                         "valem": "quando %s assinar" % (v.titular_id.name or ""),
                         "gerado": False, "termo_id": False}],
-            "mensalidade": self._motor_mensalidade(titular, -1),
+            "mensalidade": self._motor_mensalidade(titular, -len(saem)),
             "troca": self._motor_troca(titular),
             "quarentena": {"dias": plano.quarentena_reinclusao_dias or 0,
                            "volta_em": fields.Date.add(dia, days=plano.quarentena_reinclusao_dias)
                            if plano.quarentena_reinclusao_dias else False},
-            "consultas": self._motor_consultas(v, v.paciente_id),
+            "consultas": self._motor_consultas(v, saem.paciente_id),
             "desfazer": {"caminho": "Desfazer a saída", "quem": "gestor", "prazo": ""},
             "frases": linhas,
         }
@@ -602,16 +654,19 @@ class GzClinicaFamilia(models.AbstractModel):
             # E3: o termo de exclusão ASSINADO pelo titular faz a saída (o caminho de sempre do
             # vínculo: o evento "exclusao", a quarentena e as trocas contam dali), sem um segundo
             # termo de exclusão (este é o termo)
-            v.with_context(gz_motivo=dados.get("motivo") or None,
-                           gz_termos_desligados=MARCA).write({"ativo": False})
+            # S2d (E5): a troca no mesmo termo não cobra a multa própria de quem sai
+            contexto = {"gz_troca_no_termo": MARCA} if dados.get("troca_no_termo") else {}
+            v.with_context(gz_motivo=dados.get("motivo") or None, gz_termos_desligados=MARCA,
+                           **contexto).write({"ativo": False})
             return {"vinculo_ids": v.ids}
         termo = self._gz_motor_gerar_termo("excluir", vinculo, dados)
-        return {"termo_ids": termo.ids if termo else [], "vinculo_ids": v.ids,
+        return {"termo_ids": termo.ids if termo else [],
+                "vinculo_ids": (v | self._motor_junto(v, dados)).ids,
                 "proximo_passo": "Imprima o termo para %s assinar (ou envie o link)."
                 % (v.titular_id.name or "")}
 
     # ── sair pelo próprio (Q49) e virar titular (Q56): o termo é assinado pelo dependente ──
-    def _saida_por_si_previa(self, v, dia, acao_texto):
+    def _saida_por_si_previa(self, v, ator, dia, acao, acao_texto):
         titular = self._motor_titular_do(v)
         recusa = v._gz_recusa_titular_adulto(v.paciente_id, v._gz_empresa_da_regra(),
                                              acao=acao_texto)
@@ -620,9 +675,14 @@ class GzClinicaFamilia(models.AbstractModel):
         barrada = self._motor_recusa_saida(v)
         if barrada:
             return {"recusa": barrada}
+        aberto = self._gz_motor_termo_aberto(titular) if ator.tipo != "termo" else ""
+        if aberto:
+            return {"recusa": frases.recusa("termo_aberto", n=aberto)}
         nome = v.paciente_id.name or ""
         mensalidade = self._motor_mensalidade(titular, -1)
         return {"efetivo_em": "quando %s assinar" % nome,
+                "frases": frases.frases_saida_por_si(acao, nome, v.titular_id.name or "",
+                                                     mensalidade),
                 "quem_sai": [self._motor_pessoa(v, "dependente", "a pedido próprio")],
                 "quem_assina": [{"id": v.paciente_id.id, "nome": nome, "papel": "dependente",
                                  "como": "papel"}],
@@ -636,10 +696,10 @@ class GzClinicaFamilia(models.AbstractModel):
                 "avisos": [{"a_quem": "titular", "como": "nota na ficha (não precisa concordar)"}]}
 
     def _acao_sair_proprio_previa(self, v, ator, dados, dia):
-        return self._saida_por_si_previa(v, dia, "assinar a própria saída")
+        return self._saida_por_si_previa(v, ator, dia, "sair_proprio", "assinar a própria saída")
 
     def _acao_virar_titular_previa(self, v, ator, dados, dia):
-        return self._saida_por_si_previa(v, dia, "ter o próprio contrato")
+        return self._saida_por_si_previa(v, ator, dia, "virar_titular", "ter o próprio contrato")
 
     def _acao_sair_proprio_efeito(self, vinculo, ator, dados, previa):
         if ator.tipo in ("termo", "sistema"):
@@ -747,8 +807,63 @@ class GzClinicaFamilia(models.AbstractModel):
                 vinculo.sudo(), list(dados["pessoas"]), origem=dados.get("origem") or "sistema",
                 ativo=dados.get("ativo", True))
             return {"vinculo_ids": novos.ids}
-        termo = self._gz_motor_gerar_termo("incluir", vinculo, dados)
-        return {"termo_ids": termo.ids if termo else []}
+        # R1 (E5): a inclusão pedida pela recepção (ou pelo backend) nasce do PEDIDO de inclusão
+        # do balcão — o mesmo do "Editar contrato" (o dono do pedido gera o pedido e os termos)
+        return self._motor_do_gerado(self._gz_motor_gerar_termo("incluir", vinculo, dados))
+
+    @staticmethod
+    def _motor_do_gerado(gerado):
+        """O que o gerador do termo devolveu, no resultado: o termo (`gz.contrato`) ou o PEDIDO
+        que leva os termos (o "Editar contrato" do balcão) — vazio: nada a assinar."""
+        if not gerado:
+            return {"termo_ids": []}
+        if gerado._name == "gz.contrato":
+            return {"termo_ids": gerado.ids}
+        return {"pedido_id": gerado.id, "termo_ids": []}
+
+    # ── alterar (o "Editar contrato": dados, UC, quem sai e quem entra num pedido só) ──
+    def _acao_alterar_previa(self, v, ator, dados, dia):
+        """A prévia da ALTERAÇÃO do núcleo (`_gz_previa_alteracao`, a regra única: limite, trocas,
+        quarentena, Q60, quem sai e quem entra) no contrato da prévia. `dados["mudancas"]`: o
+        dicionário da alteração (o canal só traduz o formulário dele)."""
+        mudancas = dados.get("mudancas") if isinstance(dados.get("mudancas"), dict) else {}
+        legado = v._gz_previa_alteracao(mudancas)
+        if legado["erro"]:
+            return {"recusa": frases.recusa_da_regra(legado["erro"])}
+        plano = legado.get("plano") or {}
+        Vinc = self.env["gz.clinica.paciente.convenio"].sudo()
+        saem = Vinc.browse([int(i) for i in (plano.get("excluir") or {})]).exists()
+        entram = plano.get("incluir") or []
+        custo = legado.get("custo") or {}
+        limite = legado.get("limite") or {}
+        taxa = custo.get("taxa_inclusao") or 0.0
+        return {
+            "efetivo_em": "quando %s assinar" % (v.paciente_id.name or "")
+            if legado.get("precisa_assinar") else "agora",
+            "quem_sai": [self._motor_pessoa(d, "dependente", "troca no mesmo termo" if entram
+                                            else "") for d in saem],
+            "quem_entra": [{"id": False, "nome": str(p.get("nome") or ""), "papel": "dependente"}
+                           for p in entram],
+            "quem_assina": [{"id": v.paciente_id.id, "nome": v.paciente_id.name or "",
+                             "papel": "titular", "como": "papel"}]
+            if legado.get("precisa_assinar") else [],
+            "taxa": {"valor": taxa, "onde": ("fatura em rascunho no titular"
+                                             if v.plano_id.cobrar_taxas_em == "recepcao"
+                                             else "conta de energia") if taxa else ""},
+            "troca": self._motor_troca(v, gasta=limite.get("trocas") or 0),
+            "limite": {"max": limite.get("dependentes_max") or 0,
+                       "ficariam": limite.get("ficariam") or 0},
+            "mensalidade": {"antes": custo.get("mensalidade_antes") or 0.0,
+                            "depois": custo.get("mensalidade_depois") or 0.0,
+                            "muda": bool(legado.get("mensalidade_muda"))},
+            "multa": self._motor_multa([], porque=frases.PORQUES_SEM_MULTA["troca"])
+            if saem and entram else self._motor_multa([d._gz_multa_propria(dia) for d in saem]),
+            "avisos": [{"a_quem": "associado", "como": d} for d in legado.get("avisos") or []],
+            "frases": list(legado.get("frases") or []),
+        }
+
+    def _acao_alterar_efeito(self, vinculo, ator, dados, previa):
+        return self._motor_do_gerado(self._gz_motor_gerar_termo("alterar", vinculo, dados))
 
     # ── cancelar (o pedido; o falecimento do titular, sem multa) ──
     def _acao_cancelar_previa(self, v, ator, dados, dia):

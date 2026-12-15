@@ -46,7 +46,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from odoo.addons.gz_clinica.models.alteracao_regra import normal
 # a frase da versão que mudou é a do núcleo (obra ARQ F3: a cópia daqui saiu)
-from odoo.addons.gz_clinica.models.familia_frases import TEXTO_MUDOU_CONTRATO
+from odoo.addons.gz_clinica.models.familia_frases import TEXTO_MUDOU_CONTRATO, texto_resultado
 from odoo.addons.gz_clinica_adesao.models.adesao import TERMO_FORA, celular_do_cadastro, \
     so_digitos
 from odoo.addons.gz_clinica_adesao.models.cadastro import CANAL_EQUIPE, SEM_EMAIL_MOTIVO_MAX
@@ -770,16 +770,14 @@ class GzRecepcaoEditar(models.AbstractModel):
                 if Log._gz_contar("editou_contrato") >= EDITAR_POR_HORA:
                     raise UserError(_("Muitos contratos editados nesta hora. Espere um pouco ou "
                                       "fale com o gestor."))
-                self._gz_travar_vinculo(vinculo)
                 vinculo.invalidate_recordset()
                 if not isinstance(versao, str) or versao != self._gz_versao(vinculo):
                     raise UserError(TEXTO_MUDOU_CONTRATO)
                 feito = {}
-                pedido = self._gz_montar(unidade, vinculo, titular_form, dependentes_form, novos,
-                                         sem_email_motivo, foto_conta=foto_conta,
-                                         conta_no_nome=conta_no_nome, papel=papel,
-                                         versao_familia=versao_familia if isinstance(
-                                             versao_familia, str) else None, feito=feito)
+                pedido = self._gz_alterar_pelo_motor(
+                    ator, vinculo, titular_form, dependentes_form, novos, sem_email_motivo,
+                    codigo, foto_conta, conta_no_nome, papel,
+                    versao_familia if isinstance(versao_familia, str) else None, feito)
                 if pedido:
                     self.env.cr.execute("UPDATE gz_recepcao_ato SET pedido_id = %s "
                                         "WHERE usuario_id = %s AND codigo = %s",
@@ -798,6 +796,32 @@ class GzRecepcaoEditar(models.AbstractModel):
             return {"ok": False, "repetido": False, "erro": texto_do_erro(erro)}
         return {"ok": True, "repetido": False, "erro": "", "pedido": pedido,
                 "livre": not pedido and bool(feito.get("livres"))}
+
+    @api.model
+    def _gz_alterar_pelo_motor(self, ator, vinculo, titular_form, dependentes_form, novos,
+                               sem_email_motivo, codigo, foto_conta, conta_no_nome, papel,
+                               versao_familia, feito):
+        """E5 (obra ARQ F3, etapa 3): o "Editar contrato" PELO MOTOR (`alterar`). O balcão traduz
+        o formulário no dicionário da alteração (`_gz_mudancas_do_form`: a coleta e a validação
+        dos campos) e o motor faz o resto — a regra da alteração do núcleo, a trava, a versão da
+        família que a revisão mostrou e, pelo gancho, o pedido de sempre (`_gz_montar`). A recusa
+        do motor sobe com o texto dela. Devolve o pedido (vazio: só dado livre, já gravado)."""
+        self._gz_recusar_inclusao_titular_falecido(vinculo, novos)
+        mudancas = self._gz_mudancas_do_form(vinculo, ator.unidade, titular_form,
+                                             dependentes_form, novos, sem_email_motivo,
+                                             previa=False)["mudancas"]
+        form = {"unidade_id": ator.unidade.id, "titular_form": titular_form,
+                "dependentes_form": dependentes_form, "novos": novos,
+                "sem_email_motivo": sem_email_motivo, "foto_conta": foto_conta,
+                "conta_no_nome": conta_no_nome, "papel": papel,
+                "versao_familia": versao_familia, "feito": feito}
+        resultado = self.env["gz.recepcao.porta"]._gz_motor(
+            ator, "alterar", vinculo.sudo(), {"mudancas": mudancas, "form": form,
+                                              "balcao": {"papel": bool(papel)}},
+            versao_familia, codigo)
+        if not resultado["ok"]:
+            raise UserError(texto_resultado(resultado))
+        return self.env["gz.clinica.adesao"].browse(resultado["pedido_id"] or [])
 
     @api.model
     def _gz_rotulo_do_ato(self, pedido):
@@ -932,6 +956,12 @@ class GzRecepcaoEditar(models.AbstractModel):
             saem = familia.filtered(lambda v: v.id in excluir)
             motivos = "; ".join(dict.fromkeys(dict(MOTIVOS_SAIDA)[m] for m in excluir.values()))
             exclusao = pedido._gz_rc_termo_exclusao(saem, motivos)
+            # E5: a ação do motor no termo; S2d (sabatina do dono): sai um e entra outro no MESMO
+            # pedido = a troca no mesmo termo (sem a multa própria de quem sai; quem entra fica
+            # com o tempo que faltava, na aprovação: `action_aprovar`)
+            exclusao.sudo().write({"gz_motor_acao": "excluir",
+                                   "gz_motor_motivo": (motivos or "")[:300],
+                                   "gz_motor_troca": bool(incluir)})
             termos |= exclusao
         # item 8 (obra 0811, Q6): a parte de cada termo fica com o contato do CADASTRO (o termo
         # nasce assim, `termos.py`); o e-mail digitado não vai mais para ela nem para a cópia.
@@ -1153,9 +1183,21 @@ class GzClinicaAdesaoAditivo(models.Model):
         return super()._gz_crm_aplicar()
 
     def action_aprovar(self):
-        """No Odoo, o pedido só do aditivo não se aprova à mão: ele se encerra na assinatura."""
+        """No Odoo, o pedido só do aditivo não se aprova à mão: ele se encerra na assinatura.
+        S2e (E5): aprovada a entrada de uma TROCA no mesmo termo, quem entra fica com o tempo que
+        faltava a quem saiu (a regra do núcleo, `_gz_herdar_permanencia_da_troca`)."""
         for rec in self:
             if rec._gz_rc_so_aditivo():
                 raise UserError(_("Este pedido é um aditivo: ele vale quando o titular o assina e "
                                   "se encerra sozinho. Não há nada a aprovar."))
-        return super().action_aprovar()
+        resultado = super().action_aprovar()
+        for rec in self.sudo():
+            troca = rec._gz_rc_exclusoes().filtered(
+                lambda c: c.gz_motor_troca and c.estado == "assinado")
+            if not troca:
+                continue
+            saiu = troca.dependente_vinculo_ids.filtered(lambda v: not v.ativo)
+            entram = rec.vinculo_ids.filtered(
+                lambda v: v.ativo and v.tipo_titularidade == "dependente")
+            entram._gz_herdar_permanencia_da_troca(saiu)
+        return resultado

@@ -152,3 +152,4 @@ from . import test_0512_correcao1
 # Correção 2 da obra 0512 (reauditoria 0512a, Q63–Q65): a recusa única nas telas (RA-1), o CPF de quem
 # assina a própria saída (Q65) e a chave própria do "Desfazer a saída" na prévia (RA-10).
 from . import test_0512_correcao2
+from . import test_f3_e5_balcao

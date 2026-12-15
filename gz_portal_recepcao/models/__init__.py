@@ -79,3 +79,5 @@ from . import o4b_fluxos
 # CONTRATOS com as linhas dos Concluídos (depois de dia, lembrete_cooperativa e familia: usa as linhas
 # deles e a ficha)
 from . import op_portas
+# E5 do motor de família (obra ARQ F3, etapa 3): o balcão pelo motor (ganchos do motor)
+from . import motor_balcao

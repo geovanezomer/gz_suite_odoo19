@@ -391,8 +391,8 @@
                 itens.push(item("Termo de exclusão", saem.join(", ") + " · o titular assina", "Sai", "alerta"));
             }
             if (trocas) {
-                itens.push(item(trocas === 1 ? "Usa 1 vaga de substituição" : "Usa " + trocas + " vagas de substituição",
-                                "O plano limita as substituições no período", "Substituição", "alerta"));
+                itens.push(item(trocas === 1 ? "Usa 1 troca" : "Usa " + trocas + " trocas",
+                                "O plano limita as trocas no período", "Troca", "alerta"));
             }
             itens.forEach(function (el) { caixa.appendChild(el); });
             if (vazia) {

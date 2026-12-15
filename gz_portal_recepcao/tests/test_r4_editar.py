@@ -143,7 +143,7 @@ class TestR4Exclusao(_R4, HttpCase):
             "dependentes"]].index(lia.id)
         html, revisao, confirmacao = self._editar(vinculo, ex={posicao: {"sai": "pedido_titular"}})
         self.assertIn("Tirar dependente: pedido do titular", html)  # O4A: glossário
-        self.assertIn("a volta usa uma vaga de substituição", html)  # O4A: glossário
+        self.assertIn("a volta usa uma troca", html)  # O4A: glossário
         for esperado in ("Saem do contrato:", "Lia", "Termo de exclusão:",
                          "quando o titular assinar o termo de exclusão"):
             self.assertIn(esperado, revisao.text)

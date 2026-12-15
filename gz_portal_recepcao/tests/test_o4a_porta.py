@@ -301,10 +301,10 @@ class TestO4aCartoes(_Porta, HttpCase):
         plano.with_context(gz_plano_sem_versao=marca_do_servidor()).write(
             {"trocas_max": 2, "trocas_periodo_meses": 12})
         ficha = self._ficha()
-        self.assertEqual(ficha["vagas"], "vagas de substituição: restam 2")
+        self.assertEqual(ficha["vagas"], "trocas: restam 2")      # E5: a palavra é "troca"
         trocar = [c for c in ficha["cartoes"] if c["codigo"] == "trocar"][0]
-        self.assertIn("Vagas de substituição: restam 2", trocar["frase"])
-        self.assertIn("vagas de substituição: restam 2", self._abrir(self.ficha_url))
+        self.assertIn("Trocas: restam 2", trocar["frase"])
+        self.assertIn("trocas: restam 2", self._abrir(self.ficha_url))
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -393,15 +393,18 @@ class TestO4aVirarTitular(_Porta, HttpCase):
     def _postar(self, caminho, dados, arquivos=None):
         html = self._abrir(caminho)
         dados = dict(dados, csrf_token=valor(html, "csrf_token"),
-                     ato=valor(html, "ato") or secrets.token_urlsafe(24))
+                     ato=valor(html, "ato") or secrets.token_urlsafe(24),
+                     # E5: a versão da prévia do motor que a tela mostrou
+                     **({"versao": valor(html, "versao")} if valor(html, "versao") else {}))
         with mute_logger(*SILENCIO):
             return self.url_open(caminho, data=dados, files=arquivos, allow_redirects=False)
 
     def test_virar_titular_pelo_termo_do_titular_e_a_saida_do_nucleo(self):
         html = self._abrir(self._janela(self.davi))
         texto = _texto(html)
-        for frase in ("O que vai acontecer", "Davi sai da família de Carlos Pereira Dias",
-                      "não gasta vaga de substituição", "prazo para uso do desconto",
+        # E5: as frases são as do motor (o nome inteiro; a palavra é "troca", decisão 15)
+        for frase in ("O que vai acontecer", "Davi Pereira Dias sai da família de Carlos Pereira Dias",
+                      "não gasta troca", "prazo para uso do desconto",
                       "a mensalidade de Carlos Pereira Dias vai de"):
             self.assertIn(frase, texto)
         # sem o "conferi a conta de luz": recusa, nada nasce
@@ -489,6 +492,9 @@ class TestO4aVirarTitular(_Porta, HttpCase):
         resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "previa"})
         self.assertEqual(resposta.status_code, 200)
         texto = _texto(resposta.text)
+        # E5: a confirmação devolve a versão da prévia do motor que a tela mostrou
+        versao = valor(resposta.text, "versao")
+        self.assertTrue(versao, "a prévia leva a versão do motor")
         self.assertIn("sai da família de Carlos Pereira Dias (sem gastar troca) e entra "
                       "na de Bruno Novo Titular", texto)
         self.assertIn("Sim, prosseguir", texto)
@@ -504,7 +510,7 @@ class TestO4aVirarTitular(_Porta, HttpCase):
         self.assertTrue(self.lia.ativo)
         # confirmado: a pessoa vai para a família do Bruno; a ficha nova abre com ela em destaque
         resposta = self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "confirmar",
-                                          "presente": "1"})
+                                          "presente": "1", "versao": versao})
         self.assertEqual(resposta.status_code, 303, _erros(resposta.text))
         self.assertIn("/familia/%d" % novo.id, resposta.headers["Location"])
         lia = self.lia.paciente_id

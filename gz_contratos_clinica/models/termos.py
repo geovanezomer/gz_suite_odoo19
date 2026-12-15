@@ -649,12 +649,14 @@ class PacienteConvenioTermos(models.Model):
         return frases
 
     @api.private
-    def _gz_encerrar_abertos_da_familia(self, motivo):
+    def _gz_encerrar_abertos_da_familia(self, motivo, vinculos=None):
         """Cancela os termos de `_gz_termos_abertos_da_familia` (nada se apaga: o termo fica
         "Cancelado", com a nota do motivo). Um termo que não cancela não trava o cancelamento do
         contrato: fica a nota no titular para a equipe cancelar à mão."""
-        frases = super()._gz_encerrar_abertos_da_familia(motivo)
+        frases = super()._gz_encerrar_abertos_da_familia(motivo, vinculos=vinculos)
         for termo in self._gz_termos_abertos_da_familia():
+            if vinculos is not None and not (termo.dependente_vinculo_ids & vinculos):
+                continue        # R2 (E5): só o termo que toca quem mudou de família
             try:
                 with self.env.cr.savepoint():
                     termo.envio_pendente = False

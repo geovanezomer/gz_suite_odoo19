@@ -18,15 +18,15 @@ comprador leigo): cada cartão abre a tela que JÁ existe —
   sem ele (a base sem a O4B), os dois cartões SOMEM (decisão do coordenador, 25/11);
 * Virar titular: o dependente adulto sai pelo termo de exclusão que o TITULAR assina (o mesmo papel
   da FR14), marcado pelo servidor — na assinatura a saída é a do núcleo para quem vai ter o próprio
-  contrato (`gz_sair_para_ser_titular`, O2C: não gasta vaga de substituição; o contrato novo até 30
+  contrato (`gz_sair_para_ser_titular`, O2C: não gasta troca; o contrato novo até 30
   dias herda o prazo para uso do desconto); depois, o "Abrir um Contrato novo" que já existe. Quem
   está "sem titular" (O2A) abre o Contrato novo já preenchido;
 * Sair do convênio (assinado por ele) (Q49/Q49a, obra 0512: substitui a O9 de 08/11, que mandava a
   saída do adulto ao gestor como "separacao", e a D4(a)): ação na linha do dependente ADULTO; a tela
   mostra o que vai acontecer e gera o termo de exclusão da FR14 que o PRÓPRIO dependente assina no
   papel (o contratante é ele: `gz_contratos_clinica`, `_gz_termo_assinante`); anexado o papel, a
-  saída é a do núcleo (`gz_sair_pelo_proprio`: sem gestor, sem UC dele, sem multa, sem gastar vaga
-  de substituição, o titular avisado);
+  saída é a do núcleo (`gz_sair_pelo_proprio`: sem gestor, sem UC dele, sem multa, sem gastar troca,
+  o titular avisado);
 * Mudar de titular (Q44, obra 0512: volta para a RECEPÇÃO, desfazendo a F3.4 da obra 2811): ação
   na linha do dependente ativo; a tela pede o CPF do novo titular, mostra a prévia do núcleo
   (`gz_mudar_titular_previa`) e conclui pela regra do núcleo (`gz_mudar_titular`); o termo de
@@ -47,8 +47,10 @@ from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica_adesao.models.adesao import cpf_valido, so_digitos
 from odoo.addons.gz_clinica_adesao.models.higiene import nome_seguro, primeiro_nome_seguro
 
+from odoo.addons.gz_clinica.models.familia_frases import TEXTO_MUDOU_CONTRATO, texto_resultado
+
+from .ator import Ator as AtorBalcao
 from .consultas import cpf_formatado
-from .editar import _moeda_br
 from .saida import SAIDAS_POR_HORA, TEXTO_TETO
 
 AREA = "/recepcao/contratos"
@@ -97,7 +99,7 @@ GLOSSARIO = {
     "cancelar": "Cancelar o contrato",
     "voltar": "Voltar a ser associado",
     "virar_titular": "Virar titular",
-    "vagas": "vagas de substituição: restam %d",
+    "vagas": "trocas: restam %d",
     "prazo": "prazo para uso do desconto",
 }
 #: o que NÃO pode voltar às telas do balcão (o teste-catraca procura cada um como está escrito):
@@ -402,12 +404,12 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
         return {"nome": pessoa.name or "", "cpf": cpf_formatado(pessoa.vat),
                 "nascimento": pessoa.data_nascimento.isoformat()}
 
-    # ── "vagas de substituição: restam N" ──────────────────────────────
+    # ── "trocas: restam N" ─────────────────────────────────────────────
     @api.model
     def _gz_vagas_substituicao(self, titular, gastas=0):
-        """O limite de trocas do plano em palavras do associado (glossário): "vagas de
-        substituição: restam N" — pela conta do núcleo (`gz_previa_entrada`, as do período). Plano
-        sem limite numérico: "" (a tela não fala do que não existe)."""
+        """O limite de trocas do plano (glossário; E5: a palavra é "troca", decisão 15 do desenho):
+        "trocas: restam N" — pela conta do núcleo (`gz_previa_entrada`, as do período). Plano sem
+        limite numérico: "" (a tela não fala do que não existe)."""
         titular = titular.sudo()
         if not titular.ativo or titular.tipo_titularidade != "titular" or not titular.plano_id:
             return ""
@@ -421,43 +423,27 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
 
     # ── Virar titular (D4; O2C) ────────────────────────────────────────
     @api.model
-    def _gz_janela_virar_titular(self, unidade, titular, vinculo):
-        """O que a tela "Virar titular" mostra — "O que vai acontecer", calculado aqui."""
+    def _gz_janela_saida_por_si(self, acao, unidade, titular, vinculo):
+        """E5 (obra ARQ F3, etapa 3): o que a tela "Virar titular" / "Sair do convênio (assinado
+        por ele)" mostra — a PRÉVIA DO MOTOR (`gz.clinica.familia.previa`, com o `Ator` do
+        balcão): as frases, a recusa (adulto, Q60, termo da família esperando assinatura) e a
+        versão que a tela devolve. Do balcão, só a coleta do CPF de quem assina (Q65)."""
         titular, vinculo = titular.sudo(), vinculo.sudo()
         pessoa = vinculo.paciente_id
         primeiro = primeiro_nome_seguro(pessoa.name or "") or nome_seguro(pessoa.name or "")
-        nome_titular = nome_seguro(titular.paciente_id.name or "")
-        Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
-        conta = Vinculo.gz_mensalidade_da_familia(titular.paciente_id, titular.convenio_id)
-        valor = (titular.convenio_id.valor_dependente or 0.0)
-        antes = conta.get("total") or 0.0
-        # Q47: o texto da recusa é o do núcleo (sem data de nascimento ou menor de 18 anos)
-        recusa = self._gz_recusa_adulto(vinculo, acao=_("ter o próprio contrato"))
-        if not recusa:
-            recusa = vinculo._gz_recusa_saida()     # Q60: a recusa única do núcleo
-        aberto = self.env["gz.recepcao.saida"]._gz_aberto(unidade, vinculo=titular)
-        if not recusa and aberto:
-            recusa = _("Já existe o termo %s desta família esperando a assinatura. Conclua ou "
-                       "descarte antes.") % aberto.name
+        Porta = self.env["gz.recepcao.porta"]
+        previa = self.env["gz.clinica.familia"].previa(
+            acao, vinculo, Porta._gz_ator_motor(AtorBalcao(self.env.user, unidade, unidade)), {})
         cpf = self._gz_cpf_do_assinante(vinculo, primeiro)          # Q65
-        recusa = recusa or cpf["recusa"]
-        frases = [
-            _("%(p)s sai da família de %(t)s e abre o próprio contrato, com a conta de luz no "
-              "nome dele") % {"p": primeiro, "t": nome_titular},
-            _("a saída não gasta vaga de substituição da família de %s") % nome_titular,
-            _("o contrato novo feito até 30 dias depois da saída continua o %s (não recomeça)")
-            % GLOSSARIO["prazo"],
-            _("a mensalidade de %(t)s vai de %(a)s para %(d)s") % {
-                "t": nome_titular, "a": _moeda_br(antes), "d": _moeda_br(max(0.0, antes - valor))},
-        ]
-        # Q56 (correção 1 da obra 0512): quem assina a saída é o PRÓPRIO dependente (o caminho do
-        # "Sair do convênio (assinado por ele)"); o titular é avisado
-        frases.append(_("quem assina o termo de saída é %(p)s, aqui, no papel (com documento com "
-                        "foto); assinado, abra o Contrato novo") % {"p": primeiro})
-        frases.append(_("%s é avisado da saída (não precisa concordar)") % nome_titular)
-        return {"titular": nome_titular, "nome": nome_seguro(pessoa.name or ""),
-                "primeiro": primeiro, "o_que_acontece": frases, "recusa": recusa,
-                "pede_cpf": cpf["pede_cpf"]}
+        recusa = (previa["recusa"] or {}).get("texto") or cpf["recusa"]
+        return {"titular": nome_seguro(titular.paciente_id.name or ""),
+                "nome": nome_seguro(pessoa.name or ""), "primeiro": primeiro,
+                "o_que_acontece": list(previa["frases"]), "recusa": recusa,
+                "pede_cpf": cpf["pede_cpf"], "versao": previa["versao"]}
+
+    @api.model
+    def _gz_janela_virar_titular(self, unidade, titular, vinculo):
+        return self._gz_janela_saida_por_si("virar_titular", unidade, titular, vinculo)
 
     @api.model
     def _gz_cpf_do_assinante(self, vinculo, primeiro):
@@ -475,14 +461,10 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
         return {"pede_cpf": True, "recusa": ""}
 
     @api.model
-    def _gz_virar_titular(self, ator, titular, vinculo, conferiu, codigo, cpf="", foto=b""):
-        """Gera o termo de exclusão da FR14 para `vinculo`, assinado no papel pelo PRÓPRIO
-        dependente (Q56, correção 1 da obra 0512: o mesmo caminho do "Sair do convênio (assinado
-        por ele)", `_gz_termo_do_dependente`), marcado pelo servidor: na assinatura, a saída é
-        `gz_sair_para_ser_titular` (O2C). Devolve {"ok", "repetido", "erro", "termo"} (o mesmo
-        da FR14)."""
-        unidade = ator.unidade
-
+    def _gz_virar_titular(self, ator, titular, vinculo, conferiu, codigo, cpf="", foto=b"",
+                          versao=None):
+        """O termo de saída que o PRÓPRIO dependente assina para ter o próprio contrato (Q56),
+        pelo motor (`virar_titular`). Devolve {"ok", "repetido", "erro", "termo"}."""
         def falta(janela):
             if conferiu != "1":
                 return _("Marque que conferiu: a conta de luz nova está no nome de %s.") % \
@@ -491,15 +473,13 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
 
         def nota(janela, termo):
             return _("Virar titular: %(p)s sai da família de %(t)s para ter o próprio contrato "
-                     "(não gasta vaga de substituição) e assina o termo %(n)s no papel. Conta de "
-                     "luz no nome dele conferida por %(u)s; o titular é avisado quando a saída "
-                     "for concluída.") % {"p": janela["nome"], "t": janela["titular"],
-                                          "n": termo.name, "u": self.env.user.sudo().name or ""}
+                     "(não gasta troca) e assina o termo %(n)s no papel. Conta de luz no nome dele "
+                     "conferida por %(u)s; o titular é avisado quando a saída for concluída.") % {
+                "p": janela["nome"], "t": janela["titular"], "n": termo.name,
+                "u": self.env.user.sudo().name or ""}
         return self._gz_termo_do_dependente(
-            ator, titular, vinculo, codigo,
-            janela=lambda: self._gz_janela_virar_titular(unidade, titular, vinculo),
-            falta=falta, motivo=MOTIVO_VIRAR_TITULAR, marcas={"gz_rc_para_ser_titular": True},
-            nota=nota, cpf=cpf, foto=foto)
+            ator, titular, vinculo, codigo, "virar_titular", falta=falta,
+            motivo=MOTIVO_VIRAR_TITULAR, nota=nota, cpf=cpf, foto=foto, versao=versao)
 
     # ── Sair do convênio (assinado por ele) (Q49/Q49a, obra 0512) ───────
     @api.model
@@ -518,47 +498,14 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
 
     @api.model
     def _gz_janela_sair_proprio(self, unidade, titular, vinculo):
-        """O que a tela "Sair do convênio (assinado por ele)" mostra — "O que vai acontecer" e a
-        recusa (não adulto, bloqueio da saída, termo da família esperando assinatura)."""
-        titular, vinculo = titular.sudo(), vinculo.sudo()
-        pessoa = vinculo.paciente_id
-        primeiro = primeiro_nome_seguro(pessoa.name or "") or nome_seguro(pessoa.name or "")
-        nome_titular = nome_seguro(titular.paciente_id.name or "")
-        Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
-        conta = Vinculo.gz_mensalidade_da_familia(titular.paciente_id, titular.convenio_id)
-        valor = (titular.convenio_id.valor_dependente or 0.0)
-        antes = conta.get("total") or 0.0
-        recusa = self._gz_recusa_adulto(vinculo)
-        if not recusa:
-            recusa = vinculo._gz_recusa_saida()     # Q60: a recusa única do núcleo
-        aberto = self.env["gz.recepcao.saida"]._gz_aberto(unidade, vinculo=titular)
-        if not recusa and aberto:
-            recusa = _("Já existe o termo %s desta família esperando a assinatura. Conclua ou "
-                       "descarte antes.") % aberto.name
-        cpf = self._gz_cpf_do_assinante(vinculo, primeiro)          # Q65
-        recusa = recusa or cpf["recusa"]
-        frases = [
-            _("%(p)s sai da família de %(t)s; o contrato de %(t)s continua") % {
-                "p": primeiro, "t": nome_titular},
-            _("quem assina o termo de saída é %s, aqui, no papel (com documento com foto)")
-            % primeiro,
-            _("sem multa e sem gastar vaga de substituição da família"),
-            _("%s é avisado da saída (não precisa concordar)") % nome_titular,
-            _("a mensalidade de %(t)s vai de %(a)s para %(d)s") % {
-                "t": nome_titular, "a": _moeda_br(antes), "d": _moeda_br(max(0.0, antes - valor))},
-        ]
-        return {"titular": nome_titular, "nome": nome_seguro(pessoa.name or ""),
-                "primeiro": primeiro, "o_que_acontece": frases, "recusa": recusa,
-                "pede_cpf": cpf["pede_cpf"]}
+        return self._gz_janela_saida_por_si("sair_proprio", unidade, titular, vinculo)
 
     @api.model
-    def _gz_sair_proprio(self, ator, titular, vinculo, conferiu, codigo, cpf="", foto=b""):
-        """Gera o termo de exclusão da FR14 que o PRÓPRIO dependente assina no papel, marcado pelo
-        servidor: anexado o papel, a saída é `gz_sair_pelo_proprio` (núcleo). Não precisa do CPF
-        do titular (a família vem da ficha). Devolve {"ok", "repetido", "erro", "termo"} (o
-        mesmo da FR14). Q65: sem CPF no cadastro, `cpf` e `foto` (o documento) vêm da janela."""
-        unidade = ator.unidade
-
+    def _gz_sair_proprio(self, ator, titular, vinculo, conferiu, codigo, cpf="", foto=b"",
+                         versao=None):
+        """O termo de saída que o PRÓPRIO dependente adulto assina no papel (Q49), pelo motor
+        (`sair_proprio`). Q65: sem CPF no cadastro, `cpf` e `foto` vêm da janela. Devolve
+        {"ok", "repetido", "erro", "termo"}."""
         def falta(janela):
             if conferiu != "1":
                 return _("Marque que conferiu o documento com foto de %s, que está aqui e pede a "
@@ -572,26 +519,22 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
                 "p": janela["nome"], "t": janela["titular"], "n": termo.name,
                 "u": self.env.user.sudo().name or ""}
         return self._gz_termo_do_dependente(
-            ator, titular, vinculo, codigo,
-            janela=lambda: self._gz_janela_sair_proprio(unidade, titular, vinculo),
-            falta=falta, motivo=MOTIVO_PELO_PROPRIO, marcas={"gz_rc_pelo_proprio": True},
-            nota=nota, cpf=cpf, foto=foto)
+            ator, titular, vinculo, codigo, "sair_proprio", falta=falta,
+            motivo=MOTIVO_PELO_PROPRIO, nota=nota, cpf=cpf, foto=foto, versao=versao)
 
     @api.model
-    def _gz_termo_do_dependente(self, ator, titular, vinculo, codigo, janela, falta, motivo,
-                                marcas, nota, cpf="", foto=b""):
-        """O termo de exclusão da FR14 que o PRÓPRIO dependente assina no papel — UM caminho para
-        o "Sair do convênio (assinado por ele)" (Q49) e o "Virar titular" (Q56, correção 1 da
-        obra 0512): o ato de uma vez só (`gz.recepcao.ato`), o teto por hora, a janela conferida de
-        novo (recusa), o que falta marcar (`falta(janela)`), o termo assinado pelo dependente
-        (`_gz_criar_do_titular(..., assina_dependente=True)`), as `marcas` do servidor (qual saída
-        o papel faz), o documento e a nota. Q65 (correção 2 da obra 0512): sem CPF no cadastro
-        (`janela()["pede_cpf"]`), o CPF e a foto do documento são gravados ANTES do termo, pelo
-        "Completar CPF" (`_gz_gravar_cpf`) — no mesmo ponto de restauração: o termo recusado não
-        deixa o CPF gravado. Devolve {"ok", "repetido", "erro", "termo"}."""
-        Saida = self.env["gz.recepcao.saida"]
+    def _gz_termo_do_dependente(self, ator, titular, vinculo, codigo, acao, falta, motivo, nota,
+                                cpf="", foto=b"", versao=None):
+        """UM caminho para o "Sair do convênio (assinado por ele)" e o "Virar titular": o balcão
+        coleta (o código de ato, o teto por hora, o "conferi", o CPF e a foto de quem assina —
+        Q65) e o MOTOR faz o resto (`efetivar(acao)`: as regras, a trava, a versão que a tela
+        mostrou e o termo da FR14 pelo gancho `_gz_motor_gerar_termo`). O CPF gravado antes do
+        termo fica no mesmo ponto de restauração: o termo recusado não o deixa gravado.
+        `versao`: a da tela; None (a API em Python) = a desta requisição."""
         Ato = self.env["gz.recepcao.ato"]
         Log = self.env["gz.recepcao.log"]
+        Saida = self.env["gz.recepcao.saida"]
+        Porta = self.env["gz.recepcao.porta"]
         vazio = self.env["gz.contrato"]
         unidade = ator.unidade
         if not Ato._gz_valido(codigo):
@@ -603,21 +546,26 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
             with self.env.cr.savepoint():
                 if not Ato._gz_marcar(codigo, "saida_salvou"):
                     return {"ok": True, "repetido": True, "erro": "", "termo": vazio}
-                dados = janela()
-                if dados["recusa"]:
-                    raise UserError(dados["recusa"])
-                erro = falta(dados)
+                janela = self._gz_janela_saida_por_si(acao, unidade, titular, vinculo)
+                if janela["recusa"]:
+                    raise UserError(janela["recusa"])
+                if versao is not None and versao != janela["versao"]:
+                    raise UserError(TEXTO_MUDOU_CONTRATO)
+                erro = falta(janela)
                 if erro:
                     raise UserError(erro)
-                if dados.get("pede_cpf"):
+                if janela.get("pede_cpf"):
+                    # Q65: o CPF muda a pessoa (e a versão): a versão da tela já foi conferida
+                    # acima; o motor confere de novo todas as regras, sob a trava
                     self._gz_gravar_cpf(vinculo, cpf, foto, unidade)
-                achado = dict(Saida._gz_dados_titular(unidade, "exclusao", titular.sudo()),
-                              tipo="exclusao")
-                termo = Saida._gz_criar_do_titular(unidade, achado, motivo, [vinculo.id],
-                                                   assina_dependente=True)
-                termo.sudo().with_context(gz_rc_vira_titular=MARCA).write(marcas)
-                termo.sudo().action_gerar_documento()
-                Saida._gz_nota(termo, nota(dados, termo))
+                    versao = None
+                resultado = Porta._gz_motor(ator, acao, vinculo,
+                                            {"motivo": motivo, "balcao": {"papel": True}},
+                                            versao, codigo)
+                if not resultado["ok"]:
+                    raise UserError(texto_resultado(resultado))
+                termo = vazio.sudo().browse(resultado["termo_ids"][:1])
+                Saida._gz_nota(termo, nota(janela, termo))
                 Log._gz_registrar("saida_salvou", empresa=unidade, campo=termo.name)
         except UserError as erro:
             from .acoes import texto_do_erro
@@ -640,15 +588,15 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
 
     @api.model
     def _gz_janela_mudar_titular(self, unidade, titular, vinculo, cpf=""):
-        """A tela "Mudar de titular": o CPF do novo titular e, achado, a prévia S8 do núcleo
-        (`gz_mudar_titular_previa`, sem gravar)."""
+        """A tela "Mudar de titular": o CPF do novo titular e, achado, a PRÉVIA DO MOTOR
+        (`mudar_titular`, sem gravar), com a versão que a confirmação devolve."""
         vinculo = vinculo.sudo()
         pessoa = vinculo.paciente_id
         janela = {"nome": nome_seguro(pessoa.name or ""),
                   "primeiro": primeiro_nome_seguro(pessoa.name or "") or nome_seguro(
                       pessoa.name or ""),
                   "titular": nome_seguro(titular.sudo().paciente_id.name or ""),
-                  "novo": None, "previa": "", "recusa": ""}
+                  "novo": None, "previa": "", "recusa": "", "versao": ""}
         if not cpf:
             return janela
         novo = self._gz_achar_novo_titular(unidade, cpf)
@@ -656,16 +604,21 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
             janela["recusa"] = _("Não achamos um titular ativo com este CPF nesta unidade. "
                                  "Confira o número.")
             return janela
-        previa = vinculo.gz_mudar_titular_previa(novo)
+        previa = self.env["gz.clinica.familia"].previa(
+            "mudar_titular", vinculo, self.env["gz.recepcao.porta"]._gz_ator_motor(
+                AtorBalcao(self.env.user, unidade, unidade)), {"novo_id": novo.id})
         janela.update({"novo": {"id": novo.id, "nome": nome_seguro(novo.paciente_id.name or "")},
-                       "previa": previa.get("texto") or "", "recusa": previa.get("erro") or ""})
+                       "previa": previa["texto"] if previa["pode"] else "",
+                       "recusa": (previa["recusa"] or {}).get("texto") or "",
+                       "versao": previa["versao"]})
         return janela
 
     @api.model
-    def _gz_mudar_titular(self, ator, titular, vinculo, cpf, presente, codigo):
-        """Passa o dependente para a família do titular do CPF pelo núcleo (`gz_mudar_titular`),
-        com o esqueleto dos atos da ficha. Devolve o resultado com "vinculo" (o vínculo novo) e
-        "termo" (o termo de inclusão da família nova, ou vazio)."""
+    def _gz_mudar_titular(self, ator, titular, vinculo, cpf, presente, codigo, versao=None):
+        """Passa o dependente para a família do titular do CPF PELO MOTOR (`mudar_titular`: a
+        regra do núcleo, a trava das duas famílias, a versão que a tela mostrou), com o esqueleto
+        dos atos da ficha. Devolve o resultado com "vinculo" (o vínculo novo) e "termo" (o termo
+        de inclusão da família nova, ou vazio)."""
         def fazer():
             novo = self._gz_achar_novo_titular(ator.unidade, cpf)
             if not novo:
@@ -674,17 +627,22 @@ class GzRecepcaoFamiliaPorta(models.AbstractModel):
                 raise UserError(_("Marque que conferiu o documento com foto do novo titular e "
                                   "que ele concorda em receber %s.") % primeiro_nome_seguro(
                                       vinculo.paciente_id.name or ""))
-            self.env["gz.recepcao.editar"]._gz_travar_vinculo(novo)
-            entra = vinculo.sudo().gz_mudar_titular(novo, motivo=_("Pelo balcão."))
+            resultado = self.env["gz.recepcao.porta"]._gz_motor(
+                ator, "mudar_titular", vinculo.sudo(),
+                {"novo_id": novo.id, "motivo": _("Pelo balcão.")}, versao, codigo)
+            if not resultado["ok"]:
+                raise UserError(texto_resultado(resultado))
+            Vinculo = self.env["gz.clinica.paciente.convenio"].sudo()
+            entra = Vinculo.browse(resultado["vinculo_ids"]).filtered(
+                lambda v: v.ativo and v.titular_id == novo.paciente_id)[:1]
             # o termo da família nova que leva a pessoa (o NOVO titular assina) nasce pelos gatilhos
-            # de sempre do vínculo (`gz_contratos_clinica`), com o envio automático ligado: o de
-            # inclusão ou, se o termo de adesão do novo titular ainda está na fila, esse mesmo
-            # ("família nova recebe um termo só", `_gz_termo_criar`)
+            # de sempre do vínculo (`gz_contratos_clinica`, Q53)
             termo = self.env["gz.contrato"].sudo().search([
                 ("dependente_vinculo_ids", "in", entra.ids),
                 ("efeito", "in", ("inclusao", "adesao"))], order="id desc", limit=1)
             return {"vinculo": entra, "termo": termo}
-        return self._gz_ato(ator, titular, None, "mudou_titular", codigo, fazer)
+        # a trava é a do motor (as duas famílias, em ordem): o esqueleto não trava o titular
+        return self._gz_ato(ator, None, None, "mudou_titular", codigo, fazer)
 
 
 class GzContratoViraTitular(models.Model):
@@ -696,13 +654,13 @@ class GzContratoViraTitular(models.Model):
     gz_rc_para_ser_titular = fields.Boolean(
         "Saída para virar titular", readonly=True, copy=False,
         help="O dependente deste termo sai para ter o próprio contrato (\"Virar titular\" no "
-             "balcão): a saída não gasta vaga de substituição da família e o contrato novo feito "
+             "balcão): a saída não gasta troca da família e o contrato novo feito "
              "até 30 dias depois continua o prazo para uso do desconto.")
     gz_rc_pelo_proprio = fields.Boolean(
         "Saída assinada pelo próprio dependente", readonly=True, copy=False,
         help="O dependente adulto deste termo pediu a própria saída e assina o termo (\"Sair do "
-             "convênio (assinado por ele)\" no balcão): sem multa, sem gastar vaga de "
-             "substituição da família; o titular é avisado.")
+             "convênio (assinado por ele)\" no balcão): sem multa, sem gastar troca da "
+             "família; o titular é avisado.")
 
     def _gz_rc_vira_titular_so_do_servidor(self, vals_list):
         campos = set().union(*[set(v) for v in vals_list])

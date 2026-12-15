@@ -85,13 +85,14 @@ class TestCpfDeQuemAssinaAPropriaSaida(_Integ, HttpCase):
 
     def _postar_com_foto(self, caminho, dados):
         html = self._abrir(caminho)
-        dados = dict(dados, csrf_token=valor(html, "csrf_token"), ato=valor(html, "ato"))
+        dados = dict(dados, csrf_token=valor(html, "csrf_token"), ato=valor(html, "ato"),
+                     **({"versao": valor(html, "versao")} if valor(html, "versao") else {}))
         with mute_logger(*SILENCIO):
             return self.url_open(caminho, data=dados, files={"foto": self._foto((10, 90, 90))},
                                  allow_redirects=False)
 
     def test_q65_janela_pede_o_cpf_e_sem_ele_nao_ha_termo(self):
-        Porta = self.env["gz.recepcao.familia"].sudo()
+        Porta = self.env["gz.recepcao.familia"].with_user(self.recep).sudo()  # E5: a prévia do motor é da recepção
         for janela in (Porta._gz_janela_sair_proprio, Porta._gz_janela_virar_titular):
             with self.subTest(janela=janela.__name__):
                 dados = janela(self.unidade, self.vinculo, self.davi)
