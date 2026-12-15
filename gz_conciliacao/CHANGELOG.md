@@ -50,8 +50,9 @@ método novo `dispensar_completar`). Migração `19.0.1.2.0`: cópia da linha na
   gzc_completar_dispensa` tira a linha da fila e da trava do fechamento; desfazer a conciliação limpa.
   Botão "Dispensar com motivo" no painel da linha feita (aba Completar).
 - **Trava do fechamento fail-closed**: `versoes.verificacao_fechamento_falhou` (usado pela ponte).
-- Testes: `TestConc12DecisoesDono` (5) + `test_importador.test_gestor_desfaz_importacao_com_linha_conciliada_e_desfeita`
-  + ponte `test_falha_na_checagem_bloqueia_com_a_politica`.
+- Testes: `TestConc12DecisoesDono` (4) + `test_importador.test_gestor_desfaz_importacao_com_linha_conciliada_e_desfeita`
+  + ponte `test_falha_na_checagem_bloqueia_com_a_politica` + 2 hoot (botão Dispensar). Os 14 testes Python novos
+  falham em `a4943c4` (`/home/claude/logs/c12r_vermelho2_1215_114413.log`).
 
 ## 19.0.1.1.0 — 2026-12-15 (CONC12: entregas 1 e 2 da proposta de conciliação aceita em 15/12)
 
