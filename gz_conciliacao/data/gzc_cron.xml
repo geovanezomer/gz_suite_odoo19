@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- decisao_admin §2.8 item 4. The other jobs (suggest, rebuild, breaker,
+         automatic) are declared by the tasks that implement their methods. -->
+    <record id="ir_cron_gzc_reabrir_adiadas" model="ir.cron">
+        <field name="name">Bank reconciliation: reopen postponed lines</field>
+        <field name="model_id" ref="account.model_account_bank_statement_line"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gzc_reabrir_adiadas()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=3, minute=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+    </record>
+</odoo>

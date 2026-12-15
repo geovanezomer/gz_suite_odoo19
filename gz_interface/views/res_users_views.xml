@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             PREFERÊNCIA DE CHATTER À DIREITA
+
+             Duas views porque o Odoo tem duas telas de usuário: a
+             completa (Configurações → Usuários) e a simplificada
+             (menu do avatar → Minhas preferências). Quem usa o sistema
+             todo dia só vê a segunda.
+
+             Os XPaths vêm do módulo de origem, que roda em produção —
+             `other_preferences` é grupo estável nas duas telas.
+
+             As preferências de TAMANHO não aparecem aqui de propósito:
+             são definidas arrastando a alça na própria tela, que é
+             onde a decisão faz sentido. Expor quatro campos numéricos
+             seria pedir que alguém adivinhasse "quantos pixels".
+             ============================================================ -->
+
+        <record id="view_users_form_gz_chatter" model="ir.ui.view">
+            <field name="name">res.users.form.gz.chatter</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='preferences']/group/group[@name='other_preferences']"
+                       position="inside">
+                    <field name="gz_chatter_direita"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_users_form_simple_gz_chatter" model="ir.ui.view">
+            <field name="name">res.users.preferences.form.gz.chatter</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='preferences_page']/group/group[@name='other_preferences']"
+                       position="inside">
+                    <field name="gz_chatter_direita"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

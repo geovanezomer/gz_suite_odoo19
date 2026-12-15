@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retrato diário da ocupação (REL-14) — tarefa R3.
+
+     Toda madrugada refaz, por filial, a janela [hoje − 7, hoje + 30] de cada
+     profissional: minutos disponíveis (`gz_capacidade_minutos`), agendados,
+     realizados, falta e encaixes. Idempotente (um registro por profissional
+     e dia); o que passou de 7 dias fica congelado. Teto de profissionais por
+     rodada e savepoint por filial e por profissional
+     (`_cron_gz_ocupacao_retratar`).
+
+     Primeira execução: 06:00 UTC (03:00 em São Paulo) do dia seguinte à
+     instalação. noupdate: o horário pode ser ajustado em produção. -->
+<odoo noupdate="1">
+    <record id="cron_gz_ocupacao_retratar" model="ir.cron">
+        <field name="name">Clínica: retrato diário da ocupação da agenda</field>
+        <field name="model_id" ref="model_gz_clinica_ocupacao_dia"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gz_ocupacao_retratar(limite=500)</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 06:00:00')"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

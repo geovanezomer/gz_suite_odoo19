@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         LISTA — os três badges, na cor que o operador já associa
+
+         verde    convergente : o holerite bate ao centavo
+         vermelho divergente  : bate errado, e a coluna diz o quanto
+         preto    ausente     : sem holerite no arquivo
+
+         `decoration-muted` para "não interpretado" de propósito: é
+         defeito NOSSO de leitura, não divergência da folha, e pintá-lo
+         de vermelho misturaria erro de parser com erro de valor.
+         ================================================================ -->
+    <record id="view_gz_holerite_list" model="ir.ui.view">
+        <field name="name">gz.holerite.importado.list</field>
+        <field name="model">gz.holerite.importado</field>
+        <field name="arch" type="xml">
+            <list string="Holerites importados"
+                  create="false"
+                  decoration-success="situacao == 'convergente'"
+                  decoration-danger="situacao == 'divergente'"
+                  decoration-muted="situacao == 'nao_interpretado'">
+                <header>
+                    <button name="action_gz_trazer_do_holerite"
+                            type="object"
+                            string="Trazer valores do holerite"
+                            class="btn-secondary"/>
+                </header>
+                <field name="nome" string="Funcionário"/>
+                <field name="employee_id" string="Cadastro"
+                       optional="show"/>
+                <field name="company_id" string="Empresa"
+                       optional="show"/>
+                <field name="codigo" string="Cód. Domínio"
+                       optional="hide"/>
+                <field name="competencia" optional="hide"/>
+                <field name="total_vencimentos" sum="Vencimentos"
+                       optional="hide"/>
+                <field name="total_descontos" sum="Descontos"
+                       optional="hide"/>
+                <field name="liquido" sum="Líquido do holerite"/>
+                <field name="folha_id" string="Folha apurada"
+                       optional="hide"/>
+                <field name="diferenca" string="Diferença"
+                       sum="Diferença total"/>
+                <field name="explicacao" string="O que diverge"
+                       optional="show"/>
+                <field name="situacao" widget="badge"
+                       decoration-success="situacao == 'convergente'"
+                       decoration-danger="situacao == 'divergente'"
+                       decoration-info="situacao == 'ausente'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="parse_ok" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_holerite_form" model="ir.ui.view">
+        <field name="name">gz.holerite.importado.form</field>
+        <field name="model">gz.holerite.importado</field>
+        <field name="arch" type="xml">
+            <form string="Holerite importado" create="false" edit="false">
+                <header>
+                    <button name="action_gz_trazer_do_holerite"
+                            type="object"
+                            string="Trazer valores do holerite"
+                            class="btn-primary"
+                            invisible="situacao != 'divergente'"/>
+                    <button name="action_gz_ver_folha" type="object"
+                            string="Abrir a folha apurada"
+                            invisible="not folha_id"/>
+                    <field name="situacao" widget="statusbar"
+                           statusbar_visible="ausente,divergente,convergente"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="parse_ok">
+                        <b>Este holerite não foi interpretado.</b>
+                        A soma das rubricas não bate com o total
+                        impresso na página — o problema é a LEITURA do
+                        arquivo, não a folha. Ele fica fora da
+                        conferência até ser lido corretamente.
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="employee_id">
+                        <b>Sem funcionário correspondente no sistema.</b>
+                        O holerite existe na contabilidade e o cadastro
+                        não. Confira o código na Domínio, ou cadastre a
+                        pessoa.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="nome" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identificação">
+                            <field name="employee_id" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="codigo" readonly="1"/>
+                            <field name="cbo" readonly="1"/>
+                            <field name="cnpj_empresa" readonly="1"/>
+                            <field name="competencia" readonly="1"/>
+                        </group>
+                        <group string="Conferência">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_vencimentos" readonly="1"/>
+                            <field name="total_descontos" readonly="1"/>
+                            <field name="liquido" readonly="1"/>
+                            <field name="folha_id" readonly="1"/>
+                            <field name="diferenca" readonly="1"/>
+                            <field name="explicacao" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rubricas" name="rubricas">
+                            <field name="rubrica_ids" readonly="1">
+                                <list>
+                                    <field name="codigo"/>
+                                    <field name="descricao"/>
+                                    <field name="referencia"/>
+                                    <field name="vencimento"
+                                           sum="Vencimentos"/>
+                                    <field name="desconto"
+                                           sum="Descontos"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_holerite_search" model="ir.ui.view">
+        <field name="name">gz.holerite.importado.search</field>
+        <field name="model">gz.holerite.importado</field>
+        <field name="arch" type="xml">
+            <search string="Holerites">
+                <field name="nome"/>
+                <field name="employee_id"/>
+                <field name="codigo"/>
+                <separator/>
+                <filter name="f_divergente" string="Divergente"
+                        domain="[('situacao', '=', 'divergente')]"/>
+                <filter name="f_ausente" string="Ausente"
+                        domain="[('situacao', '=', 'ausente')]"/>
+                <filter name="f_nao_lido" string="Não interpretado"
+                        domain="[('parse_ok', '=', False)]"/>
+                <filter name="f_sem_cadastro" string="Sem funcionário"
+                        domain="[('employee_id', '=', False)]"/>
+                <separator/>
+                <filter name="f_convergente" string="Convergente"
+                        domain="[('situacao', '=', 'convergente')]"/>
+                <!-- SEM `<group>` AQUI (08/09/2026).
+
+                     No Odoo 19, `<group string=...>` dentro de
+                     `<search>` é inválido e ABORTA a instalação — e a
+                     mensagem do validador não diz o arquivo, só uma
+                     linha do `<arch>` que não corresponde à do
+                     código. Escrevi assim por hábito da v16.
+
+                     A regra veio das views do próprio módulo que já
+                     sobreviveram a vários upgrades: agrupamento é
+                     `<filter>` com `context`, depois de um
+                     `<separator/>`. Regra tirada de código que roda
+                     não tem esse defeito. -->
+                <separator/>
+                <filter name="g_comp" string="Competência"
+                        context="{'group_by': 'competencia:month'}"/>
+                <filter name="g_situacao" string="Situação"
+                        context="{'group_by': 'situacao'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_holerite" model="ir.actions.act_window">
+        <field name="path">rh-holerite</field>
+        <field name="name">Holerites importados</field>
+        <field name="res_model">gz.holerite.importado</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_g_situacao': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum holerite importado ainda.
+            </p>
+            <p>
+                Importe o PDF que a contabilidade envia. O sistema
+                distribui cada holerite ao seu funcionário, compara com
+                a folha apurada e marca convergente, divergente ou
+                ausente. Só com tudo convergente as faturas são
+                geradas.
+            </p>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         WIZARD DE IMPORTAÇÃO
+         ================================================================ -->
+    <record id="view_gz_holerite_importar_form" model="ir.ui.view">
+        <field name="name">gz.holerite.importar.form</field>
+        <field name="model">gz.holerite.importar</field>
+        <field name="arch" type="xml">
+            <form string="Importar holerites">
+                <group>
+                    <field name="arquivo" filename="nome_arquivo"
+                           widget="binary"/>
+                    <field name="nome_arquivo" invisible="1"/>
+                    <field name="competencia"/>
+                    <field name="substituir"/>
+                </group>
+                <div class="text-muted">
+                    O arquivo é o PDF que a contabilidade envia, com um
+                    holerite por página. Um mesmo PDF pode conter
+                    holerites de empresas diferentes — cada um vai para
+                    a empresa do CNPJ impresso no cabeçalho dele.
+                    <br/><br/>
+                    O sistema reporta separadamente quem tem holerite e
+                    não tem cadastro, e quem tem folha apurada e não
+                    apareceu no arquivo. As duas coisas costumam passar
+                    despercebidas.
+                </div>
+                <field name="resultado" readonly="1" nolabel="1"
+                       invisible="not resultado"/>
+                <footer>
+                    <button name="action_gz_importar" type="object"
+                            string="Importar" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_holerite_importar" model="ir.actions.act_window">
+        <field name="path">rh-holerite-importar</field>
+        <field name="name">Importar holerites</field>
+        <field name="res_model">gz.holerite.importar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_rh_relatorio_form" model="ir.ui.view">
+        <field name="name">gz.rh.relatorio.form</field>
+        <field name="model">gz.rh.relatorio</field>
+        <field name="arch" type="xml">
+            <form string="Relatório de Fechamento da Folha">
+                <group>
+                    <group string="Período e tipo">
+                        <field name="tipo"/>
+                        <field name="data_de"/>
+                        <field name="data_ate"/>
+                    </group>
+                    <group string="Filtros">
+                        <field name="employee_id"
+                               options="{'no_create': True}"/>
+                        <field name="company_id"
+                               groups="base.group_multi_company"/>
+                        <field name="filtro_status"/>
+                        <field name="filtro_nota"
+                               invisible="tipo != 'pj'"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_visualizar" type="object"
+                            string="Visualizar" class="btn-primary"/>
+                    <button name="action_exportar_xlsx" type="object"
+                            string="Exportar XLSX" class="btn-secondary"/>
+                    <button string="Descartar" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_rh_relatorio" model="ir.actions.act_window">
+        <field name="path">rh-relatorio</field>
+        <field name="name">Relatório da Folha</field>
+        <field name="res_model">gz.rh.relatorio</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

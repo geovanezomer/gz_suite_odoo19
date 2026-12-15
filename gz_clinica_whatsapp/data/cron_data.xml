@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Enqueue: varre consultas futuras (7 dias) e materializa
+         mensagens de regras agendadas (D-1, H-2 etc.). Idempotente. -->
+    <record id="cron_wa_enqueue" model="ir.cron">
+        <field name="name">Clínica WA: enfileirar mensagens agendadas</field>
+        <field name="model_id" ref="model_gz_clinica_whatsapp_message"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_enqueue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Dispatch: pega queued com scheduled_at <= now, verifica
+         janela horária, opt-in e throttle, e envia. -->
+    <record id="cron_wa_dispatch" model="ir.cron">
+        <field name="name">Clínica WA: despachar mensagens</field>
+        <field name="model_id" ref="model_gz_clinica_whatsapp_message"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_dispatch()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Recall: identifica planos de tratamento parados há mais de
+         N dias e enfileira mensagens de reativação. Semanal. -->
+    <record id="cron_wa_recall" model="ir.cron">
+        <field name="name">Clínica WA: recall de planos de tratamento</field>
+        <field name="model_id" ref="model_gz_clinica_whatsapp_message"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_recall_planos()</field>
+        <field name="interval_number">7</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Limpeza (DB-5, decisão Q10): o que já terminou há mais de 180 dias sai da fila
+         (o recall fica, sem o texto: é a trava de "não repetir"). Diária, com teto por rodada. -->
+    <record id="cron_wa_limpar_fila" model="ir.cron">
+        <field name="name">Clínica WA: limpar a fila (mais de 180 dias)</field>
+        <field name="model_id" ref="model_gz_clinica_whatsapp_message"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_limpar_fila()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- B2 (0811r) — "O que falta configurar": a lista que antes só a ferramenta MCP mostrava
+         (UX-3 = CLI-6 = ARQ-4). Por unidade (painel à esquerda, ou o botão no cadastro da
+         empresa) e para as cinco; "impede" antes de "atrapalha"; o atalho leva aonde se
+         configura. -->
+
+    <record id="gz_configuracao_pendencia_list" model="ir.ui.view">
+        <field name="name">gz.configuracao.pendencia.list</field>
+        <field name="model">gz.configuracao.pendencia</field>
+        <field name="arch" type="xml">
+            <list string="O que falta configurar" create="0" delete="0" edit="0">
+                <field name="company_id" optional="show"/>
+                <field name="gravidade" widget="badge"
+                       decoration-danger="gravidade == 'impede'"
+                       decoration-warning="gravidade == 'atrapalha'"/>
+                <field name="area"/>
+                <field name="texto"/>
+                <field name="onde" optional="show"/>
+                <field name="acao" column_invisible="1"/>
+                <button name="action_gz_abrir" type="object" string="Abrir"
+                        icon="fa-arrow-right" invisible="not acao"
+                        title="Abre a tela onde isto se configura"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_configuracao_pendencia_search" model="ir.ui.view">
+        <field name="name">gz.configuracao.pendencia.search</field>
+        <field name="model">gz.configuracao.pendencia</field>
+        <field name="arch" type="xml">
+            <search string="O que falta configurar">
+                <field name="texto"/>
+                <field name="area"/>
+                <field name="company_id"/>
+                <filter name="impede" string="Impede operar" domain="[('gravidade', '=', 'impede')]"/>
+                <filter name="atrapalha" string="Atrapalha" domain="[('gravidade', '=', 'atrapalha')]"/>
+                <separator/>
+                <filter name="por_unidade" string="Unidade" context="{'group_by': 'company_id'}"/>
+                <filter name="por_area" string="Área" context="{'group_by': 'area'}"/>
+                <searchpanel>
+                    <field name="company_id" string="Unidade" icon="fa-building" enable_counters="1"/>
+                    <field name="gravidade" select="multi" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- O menu das cinco unidades (Configurações › Usuários e empresas). O gz_clinica põe o mesmo
+         em "Pendências do gestor". -->
+    <record id="action_gz_configuracao_pendencia" model="ir.actions.server">
+        <field name="name">O que falta configurar</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="path">o-que-falta-configurar</field>
+        <field name="code">action = model._gz_abrir_pendencias()</field>
+    </record>
+
+    <menuitem id="menu_gz_configuracao_pendencia" name="O que falta configurar"
+              parent="base.menu_users" sequence="5"
+              action="action_gz_configuracao_pendencia" groups="base.group_system"/>
+
+    <!-- A faixa no topo do cadastro da empresa (só o administrador): quantas pendências, quantas
+         impedem, e o botão que abre a lista desta unidade. -->
+    <record id="view_company_form_gz_pendencias" model="ir.ui.view">
+        <field name="name">res.company.form.gz.pendencias</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="status" name="gz_pendencias"
+                     groups="base.group_system" invisible="not gz_pendencias_total">
+                    <i class="fa fa-wrench me-1" title="Configuração"/>
+                    <strong>Falta configurar nesta unidade: </strong>
+                    <field name="gz_pendencias_total" class="d-inline" readonly="1"/>
+                    <span> item(ns), dos quais </span>
+                    <field name="gz_pendencias_impedem" class="d-inline" readonly="1"/>
+                    <span> impedem operar. </span>
+                    <button name="action_gz_pendencias" type="object" string="Ver o que falta"
+                            class="btn-link p-0 align-baseline"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

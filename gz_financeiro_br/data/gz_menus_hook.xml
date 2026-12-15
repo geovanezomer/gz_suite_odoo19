@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Renomeia os menus a cada carga do módulo.
+
+             O post_init_hook do Odoo roda apenas na INSTALAÇÃO, não na
+             atualização — e é justamente na atualização que os nomes
+             precisam ser reaplicados, porque um "-u account" reescreve a
+             tradução padrão por cima.
+
+             <function> executa toda vez que o módulo é carregado, que é o
+             comportamento desejado aqui. Barato: são ~46 escritas.
+
+             ATENÇÃO: nenhum comentário pode ficar DENTRO de <function> —
+             o Odoo itera os nós filhos e trataria o comentário como
+             argumento posicional, quebrando a chamada.
+             ============================================================ -->
+        <function model="ir.ui.menu" name="gz_aplicar_nomes_br"/>
+
+    </data>
+</odoo>

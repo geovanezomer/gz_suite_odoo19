@@ -1,0 +1,127 @@
+# Tradução pt_BR do gz_mcp
+# Os nomes já estão em português no XML; estas entradas existem para que a
+# tradução pt_BR seja gravada também — sem elas o valor vai só para o
+# idioma base e a tela continua mostrando a tradução antiga.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: pt_BR\n"
+"Language-Team: Portuguese (Brazil)\n"
+"Last-Translator: GZ Consultoria\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: gz_mcp
+#: model:ir.actions.act_window,name:gz_mcp.action_gz_nfe_import_wizard
+msgid "Importar XML de NF-e"
+msgstr "Importar XML de NF-e"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_dashboard
+msgid "Painel"
+msgstr "Painel"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_config
+msgid "Configuração"
+msgstr "Configuração"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_settings
+msgid "Ajustes"
+msgstr "Ajustes"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_providers
+#: model:ir.actions.act_window,name:gz_mcp.ai_provider_action
+msgid "Provedores de IA"
+msgstr "Provedores de IA"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_models
+#: model:ir.actions.act_window,name:gz_mcp.ai_model_action
+msgid "Modelos de IA"
+msgstr "Modelos de IA"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_tools
+#: model:ir.actions.act_window,name:gz_mcp.ai_tool_action
+msgid "Ferramentas"
+msgstr "Ferramentas"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_resources
+msgid "Recursos"
+msgstr "Recursos"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_bot_channels
+#: model:ir.actions.act_window,name:gz_mcp.ai_bot_channel_action
+msgid "Canais do robô"
+msgstr "Canais do robô"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_tool_access
+#: model:ir.actions.act_window,name:gz_mcp.ai_tool_access_action
+msgid "Regras de acesso das ferramentas"
+msgstr "Regras de acesso das ferramentas"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_ops
+msgid "Operação"
+msgstr "Operação"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_sessions
+msgid "Sessões"
+msgstr "Sessões"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_logs
+#: model:ir.actions.act_window,name:gz_mcp.ai_tool_log_action
+msgid "Registro das ferramentas"
+msgstr "Registro das ferramentas"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.mcp_gateway_menu_consents
+msgid "Consentimentos"
+msgstr "Consentimentos"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.menu_ai_bot_conversation
+#: model:ir.actions.act_window,name:gz_mcp.action_ai_bot_conversation
+msgid "Conversas do robô"
+msgstr "Conversas do robô"
+
+#. module: gz_mcp
+#: model:ir.ui.menu,name:gz_mcp.menu_gz_codigo_servico
+#: model:ir.actions.act_window,name:gz_mcp.action_gz_codigo_servico
+msgid "Memória de Produtos e Serviços"
+msgstr "Memória de Produtos e Serviços"
+
+#. module: gz_mcp
+#: model:ir.actions.act_window,name:gz_mcp.ai_consent_action
+msgid "Consentimentos das ferramentas"
+msgstr "Consentimentos das ferramentas"
+
+#. module: gz_mcp
+#: model:ir.actions.client,name:gz_mcp.ai_hub_dashboard_client_action
+msgid "Painel do MCP"
+msgstr "Painel do MCP"
+
+#. module: gz_mcp
+#: model:ir.actions.act_window,name:gz_mcp.ai_resource_action
+msgid "Recursos do MCP"
+msgstr "Recursos do MCP"
+
+#. module: gz_mcp
+#: model:ir.actions.act_window,name:gz_mcp.ai_session_action
+msgid "Sessões do MCP"
+msgstr "Sessões do MCP"
+
+#. module: gz_mcp
+#: model:ir.actions.act_window,name:gz_mcp.res_config_settings_action
+msgid "Ajustes do MCP"
+msgstr "Ajustes do MCP"

@@ -1,0 +1,4 @@
+# -*- coding: utf-8 -*-
+from . import test_rh
+from . import test_dominio_export
+from . import test_a2_seguranca_fuso

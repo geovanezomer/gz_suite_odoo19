@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Renomear e reordenar sobrescreve o registro existente pelo
+             mesmo ID XML. Nenhum menu novo é criado (exceto o de
+             Relatórios de Pagamentos), então nada duplica.
+
+             Os agrupamentos intermediários (Transações, Fechamento,
+             Gestão, Ações, Controle, Registros) ficam sem filhos depois
+             que movemos os itens para o nível de cima. Menu sem filhos e
+             sem ação o Odoo oculta sozinho — não é preciso desativá-los.
+             ============================================================ -->
+
+        <!-- ============================================================
+             CLIENTES
+             ============================================================ -->
+        <menuitem id="account.menu_finance_receivables"
+                  name="Clientes"
+                  parent="account.menu_finance"
+                  sequence="2"/>
+
+        <menuitem id="account.menu_action_move_out_invoice_type"
+                  name="Contas a Receber"
+                  parent="account.menu_finance_receivables"
+                  sequence="1"/>
+
+        <menuitem id="account.menu_account_customer"
+                  name="Cadastro de Clientes"
+                  parent="account.menu_finance_receivables"
+                  sequence="3"/>
+
+        <menuitem id="base_accounting_kit.menu_account_recurring_invoice"
+                  name="Faturas Recorrentes (Planos)"
+                  parent="account.menu_finance_receivables"
+                  sequence="4"/>
+
+        <menuitem id="account.menu_action_account_payments_receivable"
+                  name="Pagamentos Clientes"
+                  parent="account.menu_finance_receivables"
+                  sequence="5"/>
+
+        <menuitem id="account.menu_action_move_out_refund_type"
+                  name="Notas de Crédito Clientes"
+                  parent="account.menu_finance_receivables"
+                  sequence="6"/>
+
+        <menuitem id="account.product_product_menu_sellable"
+                  name="Produtos &amp; Serviços"
+                  parent="account.menu_finance_receivables"
+                  sequence="7"/>
+
+        <menuitem id="base_accounting_kit.customer_statements_menu"
+                  name="Relatórios de Cobrança"
+                  parent="account.menu_finance_receivables"
+                  sequence="8"/>
+
+        <!-- ============================================================
+             FORNECEDORES
+             ============================================================ -->
+        <menuitem id="account.menu_finance_payables"
+                  name="Fornecedores"
+                  parent="account.menu_finance"
+                  sequence="3"/>
+
+        <menuitem id="account.menu_action_move_in_invoice_type"
+                  name="Contas a Pagar"
+                  parent="account.menu_finance_payables"
+                  sequence="1"/>
+
+        <menuitem id="account.menu_account_supplier"
+                  name="Cadastro de Fornecedores"
+                  parent="account.menu_finance_payables"
+                  sequence="3"/>
+
+        <menuitem id="base_accounting_kit.menu_account_bulk_payment"
+                  name="Pagamentos em Lote"
+                  parent="account.menu_finance_payables"
+                  sequence="4"/>
+
+        <menuitem id="account.menu_action_account_payments_payable"
+                  name="Pagamentos Fornecedores"
+                  parent="account.menu_finance_payables"
+                  sequence="5"/>
+
+        <menuitem id="account.menu_action_move_in_refund_type"
+                  name="Notas de Crédito Fornecedores"
+                  parent="account.menu_finance_payables"
+                  sequence="6"/>
+
+        <!-- Menu novo: não existe equivalente no padrão -->
+        <!-- Sequência 90: o último do menu.
+             Relatório é consulta, não tarefa — quem entra em Fornecedores
+             está pagando alguém, não analisando. Fica depois até do
+             cadastro de produtos. -->
+        <menuitem id="menu_gz_relatorio_pagamentos"
+                  name="Relatórios de Pagamentos"
+                  parent="account.menu_finance_payables"
+                  action="action_gz_relatorio_pagamentos"
+                  sequence="90"/>
+
+        <!-- Produtos some do menu de Fornecedores: o cadastro é o mesmo
+             que aparece em Clientes, e duplicar confunde. -->
+        <menuitem id="account.product_product_menu_purchasable"
+                  name="Produtos &amp; Serviços"
+                  parent="account.menu_finance_payables"
+                  sequence="80"/>
+
+        <!-- ============================================================
+             FINANCEIRO — itens sobem um nível, sem os agrupamentos
+             ============================================================ -->
+        <menuitem id="account.menu_finance_entries"
+                  name="Financeiro"
+                  parent="account.menu_finance"
+                  sequence="4"/>
+
+        <menuitem id="account.menu_action_move_journal_line_form"
+                  name="Lançamentos de Diário"
+                  parent="account.menu_finance_entries"
+                  sequence="60"/>
+
+        <menuitem id="account.menu_action_analytic_lines_tree"
+                  name="Itens Analíticos Avulsos"
+                  parent="account.menu_finance_entries"
+                  sequence="70"/>
+
+        <menuitem id="base_account_budget.menu_act_budget_view"
+                  name="Orçamentos"
+                  parent="account.menu_finance_entries"
+                  sequence="40"/>
+
+        <menuitem id="base_accounting_kit.menu_action_account_asset_asset_form"
+                  name="Gestão de Ativos"
+                  parent="account.menu_finance_entries"
+                  sequence="50"/>
+
+        <!-- Fechamento por último, com as duas operações que travam
+             período: Datas de Bloqueio e Proteger Lançamentos.
+
+             ORDEM DO FINANCEIRO, e a razão dela: as três primeiras são
+             a rotina semanal (conciliar, classificar, importar), depois
+             o que se consulta (extratos, transferências), depois o que
+             se configura (orçamento, ativos), depois o técnico
+             (lançamentos, analíticos). Fechamento no fim porque é
+             mensal e irreversível. -->
+        <menuitem id="account.account_closing_menu"
+                  name="Fechamento"
+                  parent="account.menu_finance_entries"
+                  sequence="90"/>
+
+        <!-- Datas de Bloqueio migra para Fechamento: travar período é
+             ato de fechamento, não rotina do dia. Fica ao lado de
+             Proteger Lançamentos, que é a mesma natureza. -->
+        <menuitem id="base_accounting_kit.menu_lock_dates"
+                  name="Datas de Bloqueio"
+                  parent="account.account_closing_menu"
+                  sequence="10"/>
+
+        <menuitem id="account.menu_action_secure_entries"
+                  name="Proteger Lançamentos"
+                  parent="account.account_closing_menu"
+                  sequence="10"/>
+
+        <!-- ============================================================
+             REVISAR
+             ============================================================ -->
+        <menuitem id="account.account_audit_menu"
+                  name="Revisar"
+                  parent="account.menu_finance"
+                  sequence="7"/>
+
+        <menuitem id="account.menu_action_account_moves_all"
+                  name="Itens de Diário"
+                  parent="account.account_audit_menu"
+                  sequence="1"/>
+
+        <!-- Sequência 90: última do menu Revisar.
+             Trilha de auditoria é consulta de exceção — abre-se quando há
+             uma pergunta a responder, não na rotina. Os itens do dia a dia
+             (marcação, fechamento, prestação de contas) vêm antes.
+             O 90 deixa folga para itens novos sem renumerar tudo. -->
+        <menuitem id="account.account_audit_trail_menu"
+                  name="Trilha de Auditoria"
+                  parent="account.account_audit_menu"
+                  sequence="90"/>
+
+        <!-- ============================================================
+             RELATÓRIOS — só os rótulos, a estrutura permanece
+             ============================================================ -->
+        <menuitem id="account.menu_finance_reports"
+                  name="Relatórios"
+                  parent="account.menu_finance"
+                  sequence="20"/>
+
+        <menuitem id="base_accounting_kit.account_reports_generic_statements"
+                  name="Demonstrações"
+                  parent="account.menu_finance_reports"
+                  sequence="1"/>
+
+        <menuitem id="base_accounting_kit.account_reports_daily_reports"
+                  name="Livros Diários"
+                  parent="account.menu_finance_reports"
+                  sequence="2"/>
+
+        <menuitem id="base_accounting_kit.menu_aged_trial_balance"
+                  name="Antiguidade de Saldos"
+                  parent="account.menu_finance_reports"
+                  sequence="3"/>
+
+        <menuitem id="base_accounting_kit.account_reports_audit"
+                  name="Auditoria"
+                  parent="account.menu_finance_reports"
+                  sequence="4"/>
+
+        <menuitem id="base_accounting_kit.account_reports_partner"
+                  name="Por Parceiro"
+                  parent="account.menu_finance_reports"
+                  sequence="5"/>
+
+        <menuitem id="account.account_reports_management_menu"
+                  name="Gerenciais"
+                  parent="account.menu_finance_reports"
+                  sequence="6"/>
+
+        <menuitem id="base_account_budget.menu_act_crossovered_budget_lines_view"
+                  name="Orçamentos"
+                  parent="account.account_reports_management_menu"
+                  sequence="20"/>
+
+        <menuitem id="base_accounting_kit.menu_account_fx_revaluation"
+                  name="Reavaliação Cambial"
+                  parent="account.menu_finance_reports"
+                  sequence="90"/>
+
+    </data>
+</odoo>

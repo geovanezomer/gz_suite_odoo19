@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Sincronização automática das notas de entrada.
+
+             noupdate="1" é deliberado: sem isso, cada atualização do
+             módulo devolveria o intervalo ao padrão, desfazendo o que o
+             usuário configurou na tela.
+
+             Requer workers > 0 ou max_cron_threads > 0 no odoo.conf —
+             com ambos em zero, o agendador simplesmente não roda.
+             ============================================================ -->
+        <record id="cron_gz_nfe_sincronizar" model="ir.cron">
+            <field name="name">GZ: sincronizar NF-e recebidas (Focus)</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sincronizar()</field>
+            <field name="interval_number">4</field>
+            <field name="interval_type">hours</field>
+            <!-- Nasce ATIVO. _cron_sincronizar só percorre empresas com
+                 token da Focus e CNPJ preenchidos, então em base sem
+                 configuração fiscal ele não faz nada. Nascer desativado
+                 significava, na prática, que a caixa de entrada nunca
+                 enchia sozinha e ninguém entendia por quê. -->
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- ============================================================
+             Reforço semanal da memória de classificação.
+
+             A memória aprende no `_post` da fatura — o caminho
+             principal. Mas nem tudo passa por lá: fatura importada por
+             planilha, conta CORRIGIDA depois de postada (o `_post` já
+             rodou com a errada), lançamento anterior ao módulo.
+
+             O caso da correção é o que mais dói: alguém percebe que a
+             conta estava errada, corrige, e a memória continua
+             ensinando o erro — porque a decisão mais confiável, a que
+             veio depois de alguém olhar, nunca é aprendida.
+
+             SEM `numbercall` e SEM `nextcall`. A primeira versão trazia
+             os dois, copiados de memória do padrão de versões
+             anteriores, e o upgrade quebrou com
+
+                 ValueError: Invalid field 'numbercall' in 'ir.cron'
+
+             `numbercall` saiu do modelo no Odoo 19. E `nextcall` com
+             `eval` de datetime depende de `timedelta` estar no contexto
+             de avaliação — que também não é garantido.
+
+             Os dois crons que já rodam nesta base não usam nenhum dos
+             dois: definem intervalo e deixam o Odoo calcular a primeira
+             execução. Copiar o que funciona AO LADO é mais seguro que
+             lembrar o que funcionava antes.
+             ============================================================ -->
+        <record id="cron_gz_memoria_reforcar" model="ir.cron">
+            <field name="name">GZ: reforçar memória de classificação</field>
+            <field name="model_id" ref="model_gz_conta_memoria"/>
+            <field name="state">code</field>
+            <field name="code">model.gz_cron_reforcar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">weeks</field>
+            <field name="active" eval="True"/>
+        </record>
+
+
+        <!-- CORREÇÃO 11/09/2026: estava DEPOIS do </data>.
+             XML válido, upgrade sem erro, e o Odoo IGNORA
+             em silêncio. -->
+
+    <!-- Limpeza dos planos de lote do MCP.
+
+         Pendentes e expirados saem em 1 dia: nao descrevem nada que
+         aconteceu. Aplicados ficam 30 dias porque sao a trilha que
+         faltava — respondem "o que o assistente mudou na base e
+         quando", cruzando com o ai.tool.log da chamada. -->
+    <record id="cron_gz_mcp_gc_planos" model="ir.cron">
+        <field name="name">GZ MCP: limpar planos de lote</field>
+        <field name="model_id" ref="model_gz_mcp_plano"/>
+        <field name="state">code</field>
+        <field name="code">model._gc_planos()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">60</field>
+    </record>
+
+    </data>
+</odoo>

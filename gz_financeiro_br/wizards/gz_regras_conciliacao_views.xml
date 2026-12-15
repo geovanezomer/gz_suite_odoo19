@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_regras_conciliacao_form" model="ir.ui.view">
+            <field name="name">gz.regras.conciliacao.form</field>
+            <field name="model">gz.regras.conciliacao</field>
+            <field name="arch" type="xml">
+                <form string="Regras de Conciliação">
+                    <div class="alert alert-info" role="alert">
+                        <b>O extrato repete os mesmos lançamentos todo mês.</b>
+                        <p class="mb-0 mt-2">
+                            Tarifa, IOF, juros, rendimento, guia de tributo.
+                            Escolha a conta contábil de cada natureza e o
+                            sistema passa a reconhecê-los pelo texto do
+                            extrato, sugerindo a classificação na hora de
+                            conciliar.
+                        </p>
+                    </div>
+
+                    <group>
+                        <group string="Despesas">
+                            <field name="company_id" invisible="1"/>
+                            <field name="conta_tarifa_id"
+                                   options="{'no_create': True}"/>
+                            <field name="conta_iof_id"
+                                   options="{'no_create': True}"/>
+                            <field name="conta_juros_id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group string="Receitas e tributos">
+                            <field name="conta_rendimento_id"
+                                   options="{'no_create': True}"/>
+                            <field name="conta_tributo_id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <group string="Onde aplicar">
+                        <field name="diario_ids" widget="many2many_tags"
+                               options="{'no_create': True}"
+                               placeholder="Em branco: todos os diários bancários"/>
+                    </group>
+
+                    <field name="previa" readonly="1" nolabel="1"/>
+
+                    <footer>
+                        <button name="action_criar" type="object"
+                                string="Criar Regras" class="btn-primary"/>
+                        <button string="Cancelar" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_regras_conciliacao" model="ir.actions.act_window">
+            <field name="path">financeiro-regras-conciliacao</field>
+            <field name="name">Configurar Regras de Conciliação</field>
+            <field name="res_model">gz.regras.conciliacao</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- Em Configuração, ao lado dos modelos de conciliação nativos:
+             quem procura a tela intimidante encontra o atalho antes. -->
+        <menuitem id="menu_gz_regras_conciliacao"
+                  name="Assistente de Regras de Conciliação"
+                  parent="account.menu_finance_configuration"
+                  action="action_gz_regras_conciliacao"
+                  sequence="35"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_clinica.CapturaFotoAction">
+        <div class="gzcf-wrap" t-att-data-modo="modo">
+
+            <!-- ════════ Câmera guiada ao vivo (núcleo JS puro; sempre no DOM para o t-ref) ════════ -->
+            <div t-ref="nucleo" class="gzcf-nucleo" t-att-class="{ 'd-none': state.etapa !== 'camera' }"/>
+
+            <!-- ════════ Prévia: o próprio arquivo que será gravado (sem espelho) ════════ -->
+            <div t-if="state.etapa !== 'camera'" class="gzcf-palco">
+                <img t-if="state.previaUrl"
+                     class="gzcf-previa"
+                     t-att-src="state.previaUrl"
+                     alt="Prévia (como será salva, sem espelho)"/>
+                <div t-elif="state.pdfNome" class="gzcf-aviso gzcf-pdf">
+                    <i class="fa fa-file-pdf-o fa-3x"/>
+                    <p class="gzcf-aviso-titulo" t-esc="state.pdfNome"/>
+                    <p class="gzcf-aviso-dica">O PDF vai como está; o sistema confere ao salvar.</p>
+                </div>
+                <div t-if="state.etapa === 'salvando'" class="gzcf-aviso gzcf-aviso-sobreposto">
+                    <i class="fa fa-spinner fa-spin fa-2x"/>
+                    <p class="gzcf-aviso-titulo">Salvando…</p>
+                </div>
+            </div>
+
+            <!-- ════════ Alternativa: enviar arquivo ════════ -->
+            <div class="gzcf-opcoes">
+                <button type="button"
+                        class="btn btn-sm btn-link gzcf-link"
+                        t-att-disabled="state.etapa === 'salvando'"
+                        t-on-click="abrirSeletorArquivo">
+                    <i class="fa fa-upload me-1"/>Enviar arquivo
+                </button>
+                <input type="file"
+                       t-ref="arquivo"
+                       class="d-none"
+                       t-att-accept="aceita"
+                       t-att-capture="captura"
+                       t-on-change="onArquivoSelecionado"/>
+            </div>
+
+            <!-- ════════ Rodapé ════════ -->
+            <div class="gzcf-rodape">
+                <button type="button" class="btn btn-secondary gzcf-cancelar" t-on-click="fechar">
+                    Cancelar
+                </button>
+                <t t-if="state.etapa === 'previa' or state.etapa === 'salvando'">
+                    <button type="button"
+                            class="btn btn-outline-secondary gzcf-refazer"
+                            t-att-disabled="state.etapa === 'salvando'"
+                            t-on-click="refazer">
+                        <i class="fa fa-repeat me-1"/>Refazer
+                    </button>
+                    <button type="button"
+                            class="btn btn-primary gzcf-salvar"
+                            t-att-disabled="state.etapa === 'salvando'"
+                            t-on-click="salvar">
+                        <i class="fa fa-check me-1"/><t t-if="metodo">Salvar</t><t t-else="">Salvar no cadastro</t>
+                    </button>
+                </t>
+            </div>
+
+            <!-- Canvas de trabalho (nunca exibido) -->
+            <canvas t-ref="canvas" class="d-none"/>
+        </div>
+    </t>
+
+</templates>

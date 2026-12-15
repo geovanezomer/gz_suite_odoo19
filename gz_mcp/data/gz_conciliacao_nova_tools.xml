@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ferramentas da conciliacao nova (26/09/2026): existiam em Python sem
+     registro e nunca apareciam para o assistente. As de efeito definitivo
+     (conciliar em lote, lancar varias linhas, apagar importacao) exigem
+     consentimento na fase de APLICAR; planejar nao pede. -->
+<odoo>
+    <data noupdate="0">
+        <record id="tool_fila_conciliacao" model="ai.tool">
+            <field name="name">fila_conciliacao</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Mostra a fila de conciliacao do extrato por faixa de confianca da sugestao (verde, amarelo, cinza): quantas linhas em cada faixa e uma amostra. Somente leitura. Use para decidir por onde comecar a conciliar.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "journal_id": {"type": "integer", "description": "Diario bancario (opcional)."},
+                "faixa": {"type": "string", "enum": ["verde", "amarelo", "cinza"], "description": "Filtra uma faixa (opcional)."},
+                "limite": {"type": "integer", "description": "Quantas linhas na amostra."}}}</field>
+        </record>
+
+        <record id="tool_sugestoes_recalcular" model="ai.tool">
+            <field name="name">sugestoes_recalcular</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Roda de novo o arbitro de sugestoes nas linhas de extrato pendentes, depois de mudar regras ou memoria de classificacao. Atualiza so as sugestoes (conta, parceiro, confianca); nada e lancado nem conciliado.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "journal_id": {"type": "integer", "description": "Diario bancario (opcional)."},
+                "limite": {"type": "integer", "description": "Maximo de linhas nesta chamada."}}}</field>
+        </record>
+
+        <record id="tool_aceitar_verdes" model="ai.tool">
+            <field name="name">aceitar_verdes</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Aceita em lote as sugestoes de confianca alta (faixa verde) do extrato, lancando e conciliando cada linha. Duas fases: sem token devolve o plano (quais linhas, qual conta); com o token aplica. Efeito contabil definitivo: exige aprovacao na aplicacao.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "journal_id": {"type": "integer", "description": "Diario bancario."},
+                "token": {"type": "string", "description": "Token do plano. Ausente = so planeja."}}}</field>
+        </record>
+
+        <record id="tool_classificar_massa" model="ai.tool">
+            <field name="name">classificar_massa</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Classifica varias linhas do extrato de uma vez, cada uma na sua conta, lancando e conciliando. Duas fases: sem token devolve o plano; com o token aplica. Efeito contabil definitivo: exige aprovacao na aplicacao. Para uma linha so, use extrato_lancar.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "linhas": {"type": "array", "description": "Uma entrada por linha do extrato.", "items": {"type": "object", "properties": {
+                    "statement_line_id": {"type": "integer", "description": "Linha do extrato."},
+                    "account_id": {"type": "integer", "description": "Conta contabil de destino."}}}},
+                "token": {"type": "string", "description": "Token do plano. Ausente = so planeja."}}}</field>
+        </record>
+
+        <record id="tool_extratos_importados" model="ai.tool">
+            <field name="name">extratos_importados</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lista os arquivos de extrato ja importados, com periodo, quantidade de linhas e o que falta conciliar em cada. Somente leitura. Use antes de importar de novo, para nao duplicar, ou antes de desfazer uma importacao.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "journal_id": {"type": "integer", "description": "Diario bancario (opcional)."},
+                "limite": {"type": "integer", "description": "Quantas importacoes listar."}}}</field>
+        </record>
+
+        <record id="tool_importacao_desfazer" model="ai.tool">
+            <field name="name">importacao_desfazer</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Apaga as linhas de extrato de uma importacao, como se ela nao tivesse acontecido, para reimportar o arquivo certo. Duas fases: sem token mostra o que sera apagado; com o token apaga. Recusa se alguma linha ja estiver conciliada. Exige aprovacao.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "importacao_id": {"type": "integer", "description": "Importacao a desfazer (veja extratos_importados). Exigido so para planejar; com token, a importacao vem do plano."},
+                "token": {"type": "string", "description": "Token do plano. Ausente = so planeja."}}}</field>
+        </record>
+
+        <record id="tool_auto_match_rate" model="ai.tool">
+            <field name="name">auto_match_rate</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Indicador de automacao da conciliacao: quantos por cento das linhas de extrato foram resolvidas sem toque humano, mes a mes. Somente leitura. Mostra se as regras e a memoria de classificacao estao ganhando ou perdendo eficacia.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                "journal_id": {"type": "integer", "description": "Diario bancario (opcional)."},
+                "meses": {"type": "integer", "description": "Quantos meses para tras (padrao 6)."}}}</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fechamento_list" model="ir.ui.view">
+        <field name="name">gz.clinica.fechamento.list</field>
+        <field name="model">gz.clinica.fechamento</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"
+                  decoration-info="tipo == 'recesso'"
+                  decoration-muted="data_fim and data_fim &lt; context_today().strftime('%Y-%m-%d')">
+                <field name="name" placeholder="Ex.: Natal, Recesso de fim de ano"/>
+                <field name="tipo"/>
+                <field name="data_inicio"/>
+                <field name="data_fim" placeholder="Em branco = 1 dia"/>
+                <field name="dias" string="Dias"/>
+                <field name="profissional_ids" widget="many2many_tags"
+                       optional="show"
+                       placeholder="Em branco = clínica inteira"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fechamento_form" model="ir.ui.view">
+        <field name="name">gz.clinica.fechamento.form</field>
+        <field name="model">gz.clinica.fechamento</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"
+                                   placeholder="Ex.: Recesso de fim de ano"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tipo" widget="radio"/>
+                            <field name="data_inicio"/>
+                            <field name="data_fim"
+                                   placeholder="Deixe em branco para um dia só"/>
+                            <field name="dias" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="profissional_ids"
+                                   widget="many2many_tags"
+                                   placeholder="Em branco: fecha a clínica inteira"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert"
+                         invisible="not profissional_ids">
+                        Fechamento <b>parcial</b>: só os profissionais
+                        listados param. Os demais continuam com agenda
+                        aberta neste período.
+                    </div>
+                    <field name="observacoes" placeholder="Observações"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fechamento_search" model="ir.ui.view">
+        <field name="name">gz.clinica.fechamento.search</field>
+        <field name="model">gz.clinica.fechamento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="profissional_ids"/>
+                <filter name="futuros" string="A partir de hoje"
+                        domain="[('data_inicio','&gt;=',context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="recessos" string="Recessos"
+                        domain="[('tipo','=','recesso')]"/>
+                <filter name="parciais" string="Parciais"
+                        domain="[('profissional_ids','!=',False)]"
+                        help="Fecham só para alguns profissionais"/>
+                <group name="group_by">
+                    <filter name="g_tipo" string="Tipo"
+                            context="{'group_by': 'tipo'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fechamento" model="ir.actions.act_window">
+        <field name="path">clinica-fechamento</field>
+        <field name="name">Feriados e Recessos</field>
+        <field name="res_model">gz.clinica.fechamento</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_futuros': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum fechamento cadastrado
+            </p>
+            <p>
+                Dias em que a clínica não atende — feriados e o recesso de
+                fim de ano. A agenda deixa de oferecer horário, e quem
+                tentar agendar recebe o motivo.
+            </p>
+            <p>
+                Para um dia só, preencha apenas "De". Para um período,
+                preencha os dois.
+            </p>
+        </field>
+    </record>
+
+</odoo>

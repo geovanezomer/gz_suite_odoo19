@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             O BOTÃO SÓ APARECE ONDE NÃO HÁ CAMINHO NATIVO
+
+             A fatura e a cotação FORAM REMOVIDAS daqui. O Odoo já
+             assina pedido de venda pelo portal, e um segundo botão ao
+             lado criou duas telas para o mesmo ato — com o cliente sem
+             saber qual usar.
+
+             Sobra o que o nativo não alcança: contrato de trabalho
+             (duas assinaturas, empregado e empresa) e termo de
+             consentimento (documento externo, às vezes com responsável
+             legal).
+
+             `base.group_system` acompanha o grupo próprio: o
+             administrador tem os dados por ACL mas não pertence ao
+             grupo, e sem ele o botão some para quem depura.
+             ============================================================ -->
+
+        <record id="view_employee_form_gz_sign" model="ir.ui.view">
+            <field name="name">hr.employee.form.gz.sign</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_gz_sign_ver" type="object"
+                            class="oe_stat_button" icon="fa-pencil-square-o"
+                            invisible="gz_sign_count == 0"
+                            groups="gz_sign.group_gz_sign_user,base.group_system">
+                        <field name="gz_sign_count" widget="statinfo"
+                               string="Contratos"/>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

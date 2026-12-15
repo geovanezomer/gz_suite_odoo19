@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Limpeza dos contadores de rate limit.
+
+             A tabela ganha uma linha por origem que já chamou o
+             endpoint, e uma origem que sumiu não volta a ser
+             consultada: a janela é de um minuto, e o histórico de
+             bloqueios de um IP que não aparece há uma semana não
+             decide nada.
+
+             DIÁRIO e com teto por rodada dentro do método. Melhor
+             remover cinco mil por dia sempre que cinquenta mil uma vez
+             e travar de madrugada — que é quando ninguém está olhando.
+
+             noupdate="1" pelo mesmo motivo do cron das notas: cada
+             atualização do módulo devolveria o intervalo ao padrão,
+             desfazendo o que alguém tivesse ajustado na tela.
+             ============================================================ -->
+        <record id="cron_gz_rate_limit_limpar" model="ir.cron">
+            <field name="name">GZ: limpar contadores de rate limit</field>
+            <field name="model_id" ref="model_gz_mcp_rate_limit"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_limpar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

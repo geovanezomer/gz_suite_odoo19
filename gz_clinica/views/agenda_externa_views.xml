@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Agenda externa: links "Salvar na minha agenda" do paciente e nome
+     público da unidade — tarefa T7 (decisao_admin §3.9).
+
+     O bloco tem o `name` fixo `gz_clinica_agenda_externa`: a ponte
+     `gz_clinica_google` acrescenta nele a situação das credenciais do
+     Google (só existe quando o `google_calendar` está instalado). -->
+<odoo>
+    <record id="res_config_settings_view_form_gz_agenda_externa" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.agenda.externa</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='gz_clinica']" position="inside">
+                <block title="Agenda externa" name="gz_clinica_agenda_externa">
+                    <setting string="Links de agenda para o paciente" company_dependent="1"
+                             help="Botões &quot;Salvar na minha agenda&quot; (Google e .ics) no portal e nas mensagens. Só horário, unidade e endereço — nada clínico.">
+                        <field name="gz_agenda_links_paciente"/>
+                    </setting>
+                    <setting string="Nome da unidade na agenda do paciente" company_dependent="1" groups="base.group_no_one"
+                             help="Aparece no título do evento: &quot;Consulta – Convsul &lt;nome&gt;&quot;. Vazio: o nome da empresa.">
+                        <field name="gz_agenda_nome_publico" placeholder="Ex.: Unidade Centro"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

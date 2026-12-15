@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Atendimento clínico ao paciente PESSOA FÍSICA, sem retenção
+         (28/09/2026). Códigos da correlação oficial (Anexo VIII da NFS-e
+         Nacional): item 04.03 (clínicas), NBS 1.2301.21.00 (serviços de
+         clínica médica), cClassTrib 200029 / CST 200 (saúde humana, Anexo III,
+         60% de redução), cIndOp 030101 (serviço presencial sobre a pessoa).
+         noupdate: a contabilidade pode ajustar, e a atualização não desfaz. -->
+    <data noupdate="1">
+        <record id="perfil_servicos_clinicos_pf" model="l10n_br.fiscal.service.profile">
+            <field name="name">Serviços Clínicos PF (04.03.01)</field>
+            <field name="service_code">040301</field>
+            <field name="cnae">8630503</field>
+            <field name="natureza_operacao">1</field>
+            <field name="iss_retained_default" eval="False"/>
+            <field name="company_id" eval="False"/>
+            <field name="gz_classificacao_tributaria_id" ref="class_trib_200029"/>
+            <field name="gz_codigo_nbs">123012100</field>
+            <field name="gz_indicador_operacao">030101</field>
+        </record>
+    </data>
+</odoo>

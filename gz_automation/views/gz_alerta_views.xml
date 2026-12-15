@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============ Destinatários ============ -->
+        <record id="view_gz_alerta_destinatario_form" model="ir.ui.view">
+            <field name="name">gz.alerta.destinatario.form</field>
+            <field name="model">gz.alerta.destinatario</field>
+            <field name="arch" type="xml">
+                <form string="Destinatário de alertas">
+                    <sheet>
+                        <widget name="web_ribbon" title="Arquivado"
+                                bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name"
+                                       placeholder="Ex.: Grupo do Financeiro"/></h1>
+                        </div>
+                        <group>
+                            <group string="Como avisar">
+                                <field name="telefone"
+                                       placeholder="+55 48 99999-9999"/>
+                                <field name="user_id"
+                                       options="{'no_create': True}"/>
+                                <field name="email"/>
+                            </group>
+                            <group string="O que avisar">
+                                <field name="severidade_minima"/>
+                                <field name="eventos_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       placeholder="Em branco, recebe todos"/>
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                                <field name="active" invisible="1"/>
+                                <field name="sequence" invisible="1"/>
+                            </group>
+                        </group>
+                        <group string="Quando avisar">
+                            <group>
+                                <field name="hora_inicio" widget="float_time"/>
+                                <field name="hora_fim" widget="float_time"/>
+                            </group>
+                            <group>
+                                <field name="dias_uteis"/>
+                            </group>
+                        </group>
+                        <div class="text-muted">
+                            <p>
+                                A janela de horário vale para <b>Atenção</b> e
+                                <b>Informativo</b>. Alertas <b>críticos</b>
+                                são enviados sempre — prazo legal não espera
+                                o expediente.
+                            </p>
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_alerta_destinatario_list" model="ir.ui.view">
+            <field name="name">gz.alerta.destinatario.list</field>
+            <field name="model">gz.alerta.destinatario</field>
+            <field name="arch" type="xml">
+                <list string="Destinatários">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="telefone"/>
+                    <field name="user_id" optional="show"/>
+                    <field name="severidade_minima"/>
+                    <field name="hora_inicio" widget="float_time" optional="hide"/>
+                    <field name="hora_fim" widget="float_time" optional="hide"/>
+                    <field name="company_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_gz_alerta_destinatario" model="ir.actions.act_window">
+            <field name="path">automacao-alerta-destinatario</field>
+            <field name="name">Destinatários de Alertas</field>
+            <field name="res_model">gz.alerta.destinatario</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Ninguém está sendo avisado ainda
+                </p>
+                <p>
+                    Cadastre quem deve receber os alertas do financeiro.
+                    Pode ser o celular de um responsável ou um número que
+                    participe do grupo da equipe.
+                </p>
+            </field>
+        </record>
+
+        <!-- ============ Eventos ============ -->
+        <record id="view_gz_alerta_evento_list" model="ir.ui.view">
+            <field name="name">gz.alerta.evento.list</field>
+            <field name="model">gz.alerta.evento</field>
+            <field name="arch" type="xml">
+                <list string="Eventos" editable="bottom">
+                    <field name="codigo" readonly="1"/>
+                    <field name="nome"/>
+                    <field name="severidade"/>
+                    <field name="janela_silencio_horas"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_alerta_evento_form" model="ir.ui.view">
+            <field name="name">gz.alerta.evento.form</field>
+            <field name="model">gz.alerta.evento</field>
+            <field name="arch" type="xml">
+                <form string="Evento de alerta">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="codigo" readonly="1"/>
+                                <field name="nome"/>
+                                <field name="severidade"/>
+                            </group>
+                            <group>
+                                <field name="janela_silencio_horas"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <field name="descricao" readonly="1" nolabel="1"/>
+                        <div class="text-muted">
+                            <p>
+                                A <b>janela de silêncio</b> é o tempo mínimo
+                                entre dois alertas iguais. Zero significa
+                                avisar sempre — reservado para eventos
+                                pontuais como rejeição de nota.
+                            </p>
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_alerta_evento" model="ir.actions.act_window">
+            <field name="path">automacao-alerta-evento</field>
+            <field name="name">Eventos de Alerta</field>
+            <field name="res_model">gz.alerta.evento</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- ============ Histórico ============ -->
+        <record id="view_gz_alerta_list" model="ir.ui.view">
+            <field name="name">gz.alerta.list</field>
+            <field name="model">gz.alerta</field>
+            <field name="arch" type="xml">
+                <list string="Alertas emitidos" create="false"
+                      decoration-danger="severidade == 'critico'"
+                      decoration-warning="severidade == 'atencao'"
+                      decoration-muted="falhas">
+                    <field name="create_date" string="Quando"/>
+                    <field name="titulo"/>
+                    <field name="severidade" widget="badge"/>
+                    <field name="canais_enviados"/>
+                    <field name="destinatarios" optional="show"/>
+                    <field name="falhas" optional="hide"/>
+                    <field name="company_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_alerta_form" model="ir.ui.view">
+            <field name="name">gz.alerta.form</field>
+            <field name="model">gz.alerta</field>
+            <field name="arch" type="xml">
+                <form string="Alerta" create="false" edit="false">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="titulo" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="evento_id" readonly="1"/>
+                                <field name="severidade" readonly="1"/>
+                                <field name="create_date" string="Emitido em"
+                                       readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="canais_enviados" readonly="1"/>
+                                <field name="destinatarios" readonly="1"/>
+                                <field name="company_id" readonly="1"
+                                       groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                        <field name="mensagem" readonly="1" nolabel="1"/>
+                        <group string="Falhas de envio" invisible="not falhas">
+                            <field name="falhas" readonly="1" nolabel="1" colspan="2"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_alerta" model="ir.actions.act_window">
+            <field name="path">automacao-alerta</field>
+            <field name="name">Alertas Emitidos</field>
+            <field name="res_model">gz.alerta</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- ============ Menus ============ -->
+        <menuitem id="menu_gz_alertas_root"
+                  name="Alertas Financeiros"
+                  parent="account.menu_finance_configuration"
+                  sequence="95"/>
+
+        <menuitem id="menu_gz_alerta_destinatario"
+                  name="Destinatários"
+                  parent="menu_gz_alertas_root"
+                  action="action_gz_alerta_destinatario"
+                  sequence="10"/>
+
+        <menuitem id="menu_gz_alerta_evento"
+                  name="Eventos"
+                  parent="menu_gz_alertas_root"
+                  action="action_gz_alerta_evento"
+                  sequence="20"/>
+
+        <menuitem id="menu_gz_alerta_historico"
+                  name="Histórico"
+                  parent="menu_gz_alertas_root"
+                  action="action_gz_alerta"
+                  sequence="30"/>
+
+    </data>
+</odoo>

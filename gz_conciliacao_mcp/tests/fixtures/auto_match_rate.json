@@ -1,0 +1,24 @@
+{
+ "padrao": {
+  "aninhadas": {
+   "por_mes[]": [
+    "mes",
+    "resolvida_a_mao",
+    "sem_toque_humano",
+    "sugestao_ajustada",
+    "taxa",
+    "total"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "leitura",
+   "periodo_meses",
+   "por_mes",
+   "taxa_geral"
+  ]
+ }
+}

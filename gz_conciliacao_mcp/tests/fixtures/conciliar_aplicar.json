@@ -1,0 +1,36 @@
+{
+ "titulo": {
+  "aninhadas": {
+   "decisao_registrada": [
+    "corrigida",
+    "id",
+    "origem",
+    "sugestao_aceita"
+   ],
+   "memoria_registrada": [
+    "assinatura",
+    "confiavel",
+    "ocorrencias"
+   ],
+   "metodo": [
+    "explicacao",
+    "rotulo",
+    "tipo"
+   ],
+   "titulos_conciliados[]": [
+    "documento",
+    "move_line_id",
+    "quitado",
+    "saldo_restante"
+   ]
+  },
+  "chaves": [
+   "decisao_registrada",
+   "linha_extrato",
+   "memoria_registrada",
+   "metodo",
+   "sucesso",
+   "titulos_conciliados"
+  ]
+ }
+}

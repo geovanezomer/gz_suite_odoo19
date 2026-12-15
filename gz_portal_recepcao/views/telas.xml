@@ -1,0 +1,961 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As telas da Gestão de Contratos (R1 + R2), na ordem e com os textos do protótipo
+     "Gestão de Contratos" (21/10/2026). Cada valor vem pronto (e mascarado) de
+     `gz.recepcao.consulta`: o template não lê campo de registro nenhum. -->
+<odoo>
+    <!-- ── Escolha da unidade ─────────────────────────────────────────── -->
+    <template id="unidade" name="Gestão de Contratos — unidade">
+        <!-- a escolha da unidade (casca simples: `tela_ativa` = "unidade", sem menu). UIX-11: classes
+             próprias (gz-unidade-opcao*), fora do .gz-opcao que a FR14 também usava. -->
+        <t t-call="gz_portal_recepcao.layout">
+            <section class="gz-cartao-centro gz-cartao-unidade">
+                <h1>Olá<t t-if="primeiro">, <t t-out="primeiro[0]"/></t>! Em qual unidade você está hoje?</h1>
+                <p class="gz-sub">Você vê e trabalha só nos pedidos da unidade escolhida. Dá para trocar depois, no topo da tela.</p>
+                <form t-foreach="unidades" t-as="u" method="post" action="/recepcao/contratos/unidade">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="unidade" t-att-value="u['id']"/>
+                    <button type="submit" t-attf-class="gz-unidade-opcao #{'gz-unidade-opcao-on' if u['atual'] else ''}"
+                            t-att-aria-current="'true' if u['atual'] else None">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'unidade'"/></t>
+                        <span class="gz-unidade-opcao-txt">
+                            <span class="gz-unidade-opcao-nome" t-out="u['nome']"/>
+                            <span class="gz-unidade-opcao-info" t-out="u['info']"/>
+                        </span>
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'seguir'"/></t>
+                    </button>
+                </form>
+            </section>
+        </t>
+    </template>
+
+    <!-- ── O ícone da dica (lâmpada) ───────────────────────────────────── -->
+    <template id="dica" name="Gestão de Contratos — dica">
+        <!-- as mesmas variáveis de hoje (dica, dica_negrito, dica_depois, dica_extra); ícone do mockup -->
+        <!-- V3 (dono, 09/11): a dica fica recolhida num "?" (Como funciona), fechada por padrão; abre sem
+             JS (<details>) e passa na CSP. Fica no cabeçalho da tela (.gz-cab). -->
+        <details t-if="dica or dica_extra" class="gz-ajuda" data-gz-ajuda="1">
+            <summary class="gz-ajuda-botao" title="Como funciona">
+                <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                <span class="gz-ajuda-rot">Como funciona</span>
+            </summary>
+            <div class="gz-dica" role="note">
+                <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'dica'"/></t>
+                <span><b>Dica:</b> <t t-out="dica"/><b t-if="dica_negrito" t-out="dica_negrito"/><t t-if="dica_depois" t-out="dica_depois"/><t t-if="dica_extra"><br/><b t-out="dica_extra"/></t></span>
+            </div>
+        </details>
+    </template>
+
+    <template id="botao_historico" name="Gestão de Contratos — botão do histórico">
+        <!-- gancho: [data-gz-gaveta] com o fragmento; o href é a reserva sem JS (a página do histórico) -->
+        <!-- V6 (conselho V5, L1/UIX-04): `hist_curto` (fila Esperando): o rótulo curto "Notas" à vista (o
+             botão só de ícone não dizia o que era); o nome inteiro fica para o leitor de tela e no title.
+             `hist_classe`: a classe do item quando o botão mora no "Mais" (Concluídos, L3). -->
+        <a t-attf-class="#{hist_classe or 'gz-btn-mini gz-btn-contorno'}" t-attf-href="/recepcao/contratos/pedido/#{linha['id']}/historico"
+           t-att-title="'Histórico e notas' if hist_curto else None"
+           t-attf-data-gz-gaveta="/recepcao/contratos/pedido/#{linha['id']}/historico?fragmento=1">
+            <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'nota'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>
+            <t t-if="hist_curto">Notas<span class="gz-pular-leitor"> (histórico e notas de <t t-out="linha['nome']"/>)</span></t><t t-else="">Histórico e notas</t></a>
+    </template>
+
+    <!-- V6 (T2/UXA-11): a fila vazia diz o próximo passo — a próxima fila com trabalho (`proxima_fila`, as
+         MESMAS contagens do menu; controllers/filas.py) -->
+    <template id="vazio_proxima" name="Gestão de Contratos — fila vazia: a próxima fila com trabalho">
+        <t t-if="proxima_fila"><br/><a class="gz-link" t-att-href="proxima_fila['url']"><t t-out="proxima_fila['rotulo']"/> (<t t-out="proxima_fila['qtd']"/>)<t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'seguir'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t></a></t>
+    </template>
+
+    <!-- OP (dono, 25/11): uma linha da lista "Concluídos" (`linha` = `_gz_linha_resolvidos`) — a MESMA no
+         "Contrato de dependentes" (`_gz_linha_contrato`, models/op_portas.py). `pdf_url` (opcional): o
+         "Baixar" quando a linha não vem de um pedido da janela; `notas_url` vazio: sem "Notas". -->
+    <template id="linha_concluido" name="Gestão de Contratos — linha dos Concluídos">
+        <div class="gz-linha">
+            <span class="gz-pessoa">
+                <span class="gz-ini" aria-hidden="true" t-out="linha.get('iniciais')"/>
+                <span><b t-out="linha['nome']"/><small><span class="gz-cod" t-out="linha['numero']"/> · <t t-out="linha['tipo']"/></small></span>
+            </span>
+            <!-- 27/10/2026 (dono): o CPF, a UC do titular e o celular com o WhatsApp (sem texto pronto) -->
+            <div class="gz-meta gz-dados-titular">
+                <span t-if="linha.get('cpf')">CPF <t t-out="linha['cpf']"/></span>
+                <span t-if="linha.get('uc')">UC <t t-out="linha['uc']"/></span>
+                <form t-if="linha.get('celular') and linha.get('whatsapp')" method="post" target="_blank" rel="noopener"
+                      t-attf-action="/recepcao/contratos/pedido/#{linha['id']}/whatsapp" class="gz-wa-form">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="sem_texto" value="1"/>
+                    <button type="submit" class="gz-wa-link" t-attf-aria-label="Abrir o WhatsApp de #{linha['nome']}: #{linha['celular']}"><svg class="gz-ic gz-ic-sm" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg><t t-out="linha['celular']"/></button>
+                </form>
+                <span t-elif="linha.get('celular')" t-out="linha['celular']"/>
+            </div>
+            <div class="gz-meta gz-res-texto"><t t-out="linha['res']"/><small t-foreach="linha.get('lembretes') or []" t-as="txt" class="gz-lembrete-linha" t-out="txt"/></div>
+            <span class="gz-linha-sit"><span t-attf-class="gz-selo gz-selo-#{linha.get('tom') or 'neutro'}"><span class="gz-ponto" aria-hidden="true"/><t t-out="linha.get('situacao') or 'Concluído'"/></span></span>
+            <!-- V7 (dono, 10/11 10:26): nada escondido no "Mais". "Editar contrato" em destaque (botão cheio)
+                 e, na mesma linha, "Baixar contrato (PDF)" e "Histórico e notas" como botões só de ícone
+                 (44 × 44, com nome para o leitor de tela e o title) -->
+            <div class="gz-linha-acoes gz-acoes-concluidos">
+                <a t-if="linha.get('editar')" class="gz-btn" t-att-href="linha['editar']"><svg class="gz-ic gz-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Editar contrato</a>
+                <a t-if="linha['pdf']" class="gz-quadrado" t-att-href="linha.get('pdf_url') or '/recepcao/contratos/pedido/%s/contrato' % linha['id']" title="Baixar contrato (PDF)"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'baixar'"/></t><span class="gz-pular-leitor">Baixar contrato (PDF) de <t t-out="linha['nome']"/></span></a>
+                <a t-if="linha.get('notas_url', True)" class="gz-quadrado" t-attf-href="/recepcao/contratos/pedido/#{linha['id']}/historico" title="Histórico e notas"
+                   t-attf-data-gz-gaveta="/recepcao/contratos/pedido/#{linha['id']}/historico?fragmento=1"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'nota'"/></t><span class="gz-pular-leitor">Histórico e notas de <t t-out="linha['nome']"/></span></a>
+            </div>
+        </div>
+    </template>
+
+    <!-- OP (dono, 25/11): o resultado da busca por nome, CPF ou UC — UM modelo só, na busca do topo
+         (`lista`) e no "Alterar dependentes ou editar contrato" (`alterar_busca`). Contexto: `busca`
+         (`gz.recepcao.consulta._gz_buscar`), `unidade_nome`. -->
+    <template id="busca_resultados" name="Gestão de Contratos — resultado da busca (um modelo só)">
+        <section class="gz-cartao gz-secao" aria-labelledby="gz-res-tit">
+            <h2 id="gz-res-tit" class="gz-pular-leitor">Pessoas e pedidos encontrados</h2>
+            <div class="gz-resultados" aria-live="polite">
+                <p t-if="busca['tipo'] == 'curto'" class="gz-res-nota">Digite 3 letras ou mais do nome, o CPF completo ou a UC.</p>
+                <t t-elif="not busca['resultados']">
+                    <p class="gz-res-nota">Não encontramos ninguém com essa busca em <t t-out="unidade_nome"/>. Confira a grafia ou busque pelo CPF completo.</p>
+                    <!-- V6 (T2/UXA-11): a busca vazia diz o próximo passo -->
+                    <p class="gz-res-nota gz-res-proximo">Pessoa nova, sem contrato? <a class="gz-btn-mini gz-btn-contorno" href="/recepcao/contratos/contrato/novo"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'mais'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>Contrato novo</a></p>
+                </t>
+                <ul t-else="" class="gz-res-lista">
+                    <li t-foreach="busca['resultados']" t-as="r" class="gz-resultado">
+                        <div class="gz-pessoa gz-resultado-quem">
+                            <span class="gz-ini" aria-hidden="true" t-out="r.get('iniciais')"/>
+                            <span>
+                                <b t-out="r['nome']"/>
+                                <small><span class="gz-cod">CPF <t t-out="r['cpf'] or '—'"/></span> · <span class="gz-cod">UC <t t-out="r['uc'] or '—'"/></span> · <t t-out="r['papel']"/></small>
+                            </span>
+                        </div>
+                        <span t-att-class="r['classe']"><span class="gz-ponto" aria-hidden="true"/><t t-out="r['situacao']"/></span>
+                        <div class="gz-linha-acoes">
+                            <a t-if="r['pedido_id']" class="gz-btn-mini gz-btn-contorno" t-attf-href="/recepcao/contratos/pedido/#{r['pedido_id']}">Abrir pedido</a>
+                            <!-- OP (dono, 25/11): "Editar contrato" em DESTAQUE (cheio) e leva à ficha da família ("O que a
+                                 pessoa quer fazer?"); o "Ver a família" saiu (era o mesmo destino) -->
+                            <a t-if="r.get('editar')" class="gz-btn-mini gz-btn gz-editar-contrato" t-att-href="r['editar']"><svg class="gz-ic gz-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Editar contrato<span class="gz-pular-leitor"> de <t t-out="r['nome']"/></span></a>
+                            <!-- slots (UIX §5.3; contexto `r` com vinculo_id, pedido_id, editar) -->
+                            <t t-call="gz_portal_recepcao.slot_busca_contato"/>
+                            <t t-call="gz_portal_recepcao.slot_busca_gestor"/>
+                        </div>
+                    </li>
+                </ul>
+                <p t-if="busca['mais']" class="gz-sub gz-res-nota">Mostrando os primeiros 20. Refine a busca (nome completo ou CPF).</p>
+                <p class="gz-mini gz-res-nota">Mostra só associados e pedidos de <t t-out="unidade_nome"/>. Telefone e saúde não aparecem aqui.</p>
+            </div>
+        </section>
+    </template>
+
+    <!-- ── As filas (obra 0811, L2): Para conferir, Esperando o associado, Ligar, Concluídos (aba técnica
+         "resolvidos") e, no alto, o resultado da BUSCAR (o campo mora no topo da casca, L1b). Sem `aba` a
+         rota desenha o Meu dia (template `dia`). Ganchos: `<div class="gz-resultados">` (classe exata);
+         V3: a UC sempre inteira (desfeito o O1); `<a class="gz-linha" href=…>` no Para conferir (classe
+         exata, `.gz-novo` dentro, sem link aninhado); `[data-gz-gaveta]`; os forms com csrf + ato +
+         `data-gz-uma-vez`; `button[data-gz-ligar]`; `.gz-dados-titular` com `sem_texto=1`. ── -->
+
+    <template id="lista" name="Gestão de Contratos — lista">
+        <t t-call="gz_portal_recepcao.layout">
+            <div t-attf-class="gz-tela gz-tela-lista gz-tela-#{aba}">
+
+                <!-- ── o resultado da BUSCAR (o campo está no topo, L1b) ── -->
+                <t t-if="busca">
+                    <div class="gz-cab">
+                        <div>
+                            <p class="gz-sobre">Busca</p>
+                            <h1 class="gz-tit">Resultado da busca</h1>
+                            <p class="gz-sub"><t t-if="busca.get('texto')">“<t t-out="busca['texto']"/>” em </t><t t-else="">Em </t><t t-out="unidade_nome"/></p>
+                        </div>
+                    </div>
+                    <!-- OP (25/11): o MESMO resultado no "Alterar dependentes ou editar contrato" (contratos_v.py) -->
+                    <t t-call="gz_portal_recepcao.busca_resultados"/>
+                    <!-- V4 (UX-5/Q3, dono 19:04): com a busca ativa, só o resultado — a fila não aparece embaixo -->
+                    <p class="gz-res-voltar"><a class="gz-btn-mini gz-btn-contorno" t-attf-href="/recepcao/contratos?aba=#{aba}" data-gz-voltar-fila="1"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'voltar'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>Voltar para a fila</a></p>
+                </t>
+
+                <!-- V4: a fila só sem busca (fecha antes do fim do template; sem reindentar o bloco) -->
+                <t t-if="not busca">
+                <!-- ── o cabeçalho da fila ── -->
+                <div class="gz-cab">
+                    <div>
+                        <p class="gz-sobre">Fila</p>
+                        <h1 class="gz-tit" t-out="cab_titulo"/>
+                        <p class="gz-sub" t-out="cab_sub"/>
+                    </div>
+                    <div t-if="aba == 'esperando'" class="gz-cab-acoes">
+                        <a class="gz-btn" href="/recepcao/contratos/contrato/novo"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'mais'"/></t>Contrato novo</a>
+                    </div>
+                    <!-- V3: a dica é o "?" do cabeçalho; 27/10 (dono): o texto de cada aba dentro dela, em negrito (test_fr15) -->
+                    <t t-call="gz_portal_recepcao.dica">
+                        <t t-if="aba == 'conferir'" t-set="dica_extra">Já assinados, do mais urgente para o mais recente. Prazo da unidade para conferir: <t t-out="prazo"/>. Faltam fotos? Abra o pedido: peça a foto ao associado ou suba na própria ficha, confira e aprove.</t>
+                        <t t-if="aba == 'esperando'" t-set="dica_extra">Ainda não assinados. O associado assina pelo link no celular (ou no papel, aqui). Não chegou? "Reenviar o link". Algo errado? "Editar": sai um link novo e o antigo deixa de valer. Assinou, o pedido vai sozinho para "Para conferir".</t>
+                        <t t-if="aba == 'ligar'" t-set="dica_extra">Mensagens que não chegaram e pedidos atrasados. Ligue e registre o resultado.</t>
+                        <t t-if="aba == 'resolvidos'" t-set="dica_extra">Últimos 30 dias. Sem fotos aqui; só a situação e o contrato em PDF.</t>
+                    </t>
+                </div>
+                <nav t-if="filtros" class="gz-chips" aria-label="Filtrar">
+                    <a t-foreach="filtros" t-as="f" t-att-href="f['url']" t-attf-class="gz-chip #{'gz-chip-on' if f['ativo'] else ''}"
+                       t-att-aria-current="'true' if f['ativo'] else None"><t t-out="f['rotulo']"/> <span t-attf-class="gz-qtd #{'gz-qtd-quente' if f.get('quente') else ''} #{'gz-qtd-zero' if not f.get('qtd') else ''}" t-out="f.get('qtd', '')"/></a>
+                </nav>
+
+                <!-- ── Para conferir ── -->
+                <div t-if="aba == 'conferir'" class="gz-cartao gz-lista">
+                    <t t-if="linhas">
+                        <div class="gz-lin-cab" aria-hidden="true"><span>Titular</span><span>Pedido</span><span>Prazo</span><span>Situação</span></div>
+                        <a t-foreach="linhas" t-as="linha" class="gz-linha" t-attf-href="/recepcao/contratos/pedido/#{linha['id']}">
+                            <span class="gz-pessoa">
+                                <span class="gz-ini" aria-hidden="true" t-out="linha.get('iniciais')"/>
+                                <span><b t-out="linha['nome']"/><small><span t-if="linha['novo']" class="gz-novo">Novo</span><span class="gz-cod" t-out="linha['numero']"/></small></span>
+                            </span>
+                            <span class="gz-meta"><t t-out="linha['tipo']"/><small t-out="linha['deps']"/></span>
+                            <span class="gz-meta">
+                                <span t-if="linha.get('prazo_tom')" t-attf-class="gz-selo gz-selo-#{linha['prazo_tom']}" t-out="linha['prazo_tit']"/>
+                                <t t-else="" t-out="linha.get('prazo_tit') or linha['prazo']"/>
+                                <small t-if="linha.get('prazo_det')" t-out="linha['prazo_det']"/>
+                            </span>
+                            <!-- V3 (dono, 09/11): cada aviso é um SELO curto na coluna Situação; o texto inteiro
+                                 vai no `title` e para o leitor de tela (e continua na ficha) -->
+                            <span class="gz-linha-sit">
+                                <!-- V4 (UX-3): o selo curto ("Falta a conta de luz" / "Faltam 2 fotos"); a lista inteira no title e para o leitor de tela -->
+                                <span t-if="linha.get('faltam')" class="gz-selo gz-selo-alerta" data-gz-faltam="1" t-att-title="'Falta: %s' % linha['faltam']"><span class="gz-ponto" aria-hidden="true"/><span aria-hidden="true" t-out="linha.get('faltam_curto') or 'Faltam fotos'"/><span class="gz-pular-leitor">Falta: <t t-out="linha['faltam']"/></span></span>
+                                <span t-else="" class="gz-selo gz-selo-ok"><span class="gz-ponto" aria-hidden="true"/>Pronto</span>
+                                <span t-foreach="linha.get('avisos') or []" t-as="av" class="gz-selo gz-selo-alerta gz-selo-aviso" data-gz-aviso="1" t-att-title="av['texto']"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'alerta'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t><span aria-hidden="true" t-out="av['curto']"/><span class="gz-pular-leitor">Atenção: <t t-out="av['texto']"/></span></span>
+                                <span t-if="linha['mais_alertas']" class="gz-selo gz-selo-alerta gz-selo-aviso" t-attf-title="Mais #{linha['mais_alertas']} aviso(s): abra o pedido">+<t t-out="linha['mais_alertas']"/><span class="gz-pular-leitor"> aviso(s): abra o pedido</span></span>
+                                <small t-if="linha.get('lembrete')" class="gz-mini gz-linha-lembrete" t-out="linha['lembrete']"/>
+                            </span>
+                        </a>
+                    </t>
+                    <div t-elif="filtro == 'vencidos'" class="gz-vazio-cartao">Nenhum pedido vencido. Bom trabalho!</div>
+                    <div t-elif="filtro == 'fotos'" class="gz-vazio-cartao">Nenhum assinado esperando foto.</div>
+                    <div t-elif="filtro == 'prontos'" class="gz-vazio-cartao">Nenhum pedido pronto para aprovar agora.</div>
+                    <div t-else="" class="gz-vazio-cartao">Nada para conferir agora. Bom trabalho!<t t-call="gz_portal_recepcao.vazio_proxima"/></div>
+                </div>
+
+                <!-- ── Esperando o associado ── -->
+                <div t-if="aba == 'esperando'" class="gz-cartao gz-lista">
+                    <t t-if="linhas">
+                        <div class="gz-lin-cab" aria-hidden="true"><span>Titular</span><span>Como assina</span><span>Esperando há</span><span>Ações</span></div>
+                        <div t-foreach="linhas" t-as="linha" class="gz-linha">
+                            <a class="gz-pessoa" t-attf-href="/recepcao/contratos/pedido/#{linha['id']}">
+                                <span class="gz-ini" aria-hidden="true" t-out="linha.get('iniciais')"/>
+                                <span><b t-out="linha['nome']"/><small><span class="gz-cod" t-out="linha['numero']"/> · <t t-out="linha['tipo']"/></small></span>
+                            </a>
+                            <div class="gz-meta"><t t-out="linha['filtro']"/><small t-out="linha.get('canal_det') or linha['motivo']"/>
+                                <!-- item 13 (R-SEG): o número marcado como errado — o contato muda antes de reenviar.
+                                     V4 (UX-7): o motivo escrito na linha (o title não aparece no celular) -->
+                                <t t-if="linha.get('numero_errado')"><span class="gz-selo gz-selo-alerta gz-numero-errado-selo"><span class="gz-ponto" aria-hidden="true"/>Número errado</span><small class="gz-numero-errado-motivo" t-out="linha['numero_errado']"/></t></div>
+                            <div class="gz-meta gz-linha-espera">
+                                <span t-if="linha['desde']" t-attf-class="gz-badge-prazo #{'gz-badge-alerta' if linha.get('parado48') else ''}" t-out="linha['desde']"/>
+                                <small t-out="linha['lembrete']"/>
+                            </div>
+                            <!-- V6 (conselho V5, L1/UXA-06): ordem fixa — a ação principal primeiro (Anexar termo, no
+                                 papel; Atualizar contato, com o número errado; senão Reenviar o link), em contorno de
+                                 destaque (.gz-acao-principal); depois Editar, Notas e o ">" (some no celular: o nome já
+                                 é o link do pedido) -->
+                            <t t-set="principal" t-value="'papel' if linha.get('papel') else ('contato' if linha.get('contato_url') else 'reenviar')"/>
+                            <div class="gz-linha-acoes">
+                                <a t-if="linha.get('papel')" class="gz-btn-mini gz-btn-contorno gz-acao-principal" t-att-href="linha['papel']">Anexar termo assinado (foto ou PDF)</a>
+                                <a t-if="linha.get('contato_url')" t-attf-class="gz-btn-mini gz-btn-contorno #{'gz-acao-principal' if principal == 'contato' else ''}" t-att-href="linha['contato_url']">Atualizar contato</a>
+                                <form t-if="linha['reenviar']" method="post" t-attf-action="/recepcao/contratos/pedido/#{linha['id']}/reenviar" class="gz-form-linha">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                                    <button type="submit" t-attf-class="gz-btn-mini gz-btn-contorno #{'gz-acao-principal' if principal == 'reenviar' else ''}" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'enviar'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>Reenviar o link</button>
+                                </form>
+                                <a t-if="linha.get('editar')" class="gz-btn-mini gz-btn-contorno" t-att-href="linha['editar']">Editar</a>
+                                <t t-call="gz_portal_recepcao.botao_historico"><t t-set="hist_curto" t-value="True"/></t>
+                                <a class="gz-quadrado gz-abrir-pedido" t-attf-href="/recepcao/contratos/pedido/#{linha['id']}" title="Abrir o andamento"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'seguir'"/></t><span class="gz-pular-leitor">Abrir o andamento de <t t-out="linha['nome']"/></span></a>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-elif="filtro != 'todos'" class="gz-vazio-cartao">Nenhum pedido com esse filtro.</div>
+                    <div t-else="" class="gz-vazio-cartao">Ninguém esperando aqui.<t t-call="gz_portal_recepcao.vazio_proxima"/></div>
+                </div>
+
+                <!-- ── Ligar: um cartão por pessoa ── -->
+                <t t-if="aba == 'ligar'">
+                    <div t-if="not linhas" class="gz-vazio-cartao">Nenhuma ligação pendente.<t t-call="gz_portal_recepcao.vazio_proxima"/></div>
+                    <div t-else="" class="gz-grade-cartoes">
+                        <section t-foreach="linhas" t-as="linha" class="gz-cartao gz-secao gz-ligar-cartao" t-att-aria-labelledby="'gz-ligar-%d' % linha['id']">
+                            <div class="gz-pessoa">
+                                <span class="gz-ini" aria-hidden="true" t-out="linha.get('iniciais')"/>
+                                <span><b t-att-id="'gz-ligar-%d' % linha['id']" t-out="linha['nome']"/><small t-out="linha['motivo']"/></span>
+                            </div>
+                            <span t-if="linha.get('atrasado')" class="gz-selo gz-selo-perigo"><span class="gz-ponto" aria-hidden="true"/>Atrasado</span>
+                            <p class="gz-mini"><t t-if="linha['quando']"><t t-out="linha['quando']"/> · </t><t t-out="linha['numero']"/></p>
+                            <form method="post" t-attf-action="/recepcao/contratos/pedido/#{linha['id']}/telefone" class="gz-form-linha">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                <button type="submit" class="gz-btn gz-btn-laranja" data-gz-ligar="1"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'telefone'"/></t>Ligar<t t-if="linha['celular']"> · <t t-out="linha['celular']"/></t></button>
+                            </form>
+                            <!-- V4 (PRD-5): os dois resultados mais comuns direto no cartão (o MESMO POST da tela Ligar);
+                                 declinou, número errado e caixa postal ficam na tela Ligar -->
+                            <div class="gz-ligar-rapido" role="group" t-att-aria-labelledby="'gz-ligar-rapido-%d' % linha['id']">
+                                <p class="gz-mini gz-forte" t-att-id="'gz-ligar-rapido-%d' % linha['id']">Como foi a ligação?</p>
+                                <!-- V6 (conselho V5, L2/UIX-11, UXA-08): um só botão cheio no cartão (o "Ligar"); "Atendeu e
+                                     fechamos" em contorno com a cor de sucesso (cheio só na tela Ligar) -->
+                                <form t-foreach="(('fechou', 'Atendeu e fechamos', 'gz-btn-contorno gz-btn-ok-contorno', 'confere'), ('nao_atendeu', 'Não atendeu, tento amanhã', 'gz-btn-contorno', 'relogio'))" t-as="res"
+                                      method="post" t-attf-action="/recepcao/contratos/pedido/#{linha['id']}/ligacao" class="gz-form-linha">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                                    <input type="hidden" name="resultado" t-att-value="res[0]"/>
+                                    <button type="submit" t-attf-class="gz-btn-mini #{res[2]}" t-att-data-gz-resultado="res[0]" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="res[3]"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t><t t-out="res[1]"/><span class="gz-pular-leitor"> — <t t-out="linha['nome']"/></span></button>
+                                </form>
+                                <!-- o "outro resultado" é um link (o MESMO POST do "Ligar", que registra quem viu o número) -->
+                                <form method="post" t-attf-action="/recepcao/contratos/pedido/#{linha['id']}/telefone" class="gz-form-linha gz-ligar-outro">
+                                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                    <button type="submit" class="gz-link gz-link-botao">Outro resultado (declinou, número errado, caixa postal)<span class="gz-pular-leitor"> — <t t-out="linha['nome']"/></span></button>
+                                </form>
+                            </div>
+                            <div class="gz-ligar-pe">
+                                <span class="gz-mini gz-tentativas" t-out="linha['tentativas']"/>
+                                <t t-call="gz_portal_recepcao.botao_historico"/>
+                            </div>
+                        </section>
+                    </div>
+                </t>
+
+                <!-- ── Concluídos (chave técnica "resolvidos") ── -->
+                <div t-if="aba == 'resolvidos'" class="gz-cartao gz-lista">
+                    <t t-if="linhas">
+                        <div class="gz-lin-cab" aria-hidden="true"><span>Titular</span><span>Dados</span><span>Resultado</span><span>Situação</span><span>Ações</span></div>
+                        <!-- OP (25/11): a linha é um template (`linha_concluido`): a MESMA no "Contrato de dependentes" -->
+                        <t t-foreach="linhas" t-as="linha"><t t-call="gz_portal_recepcao.linha_concluido"/></t>
+                    </t>
+                    <div t-elif="filtro == 'aprovados'" class="gz-vazio-cartao">Nenhum aprovado nos últimos 30 dias.</div>
+                    <div t-elif="filtro == 'encerrados'" class="gz-vazio-cartao">Nenhum encerrado nos últimos 30 dias.</div>
+                    <div t-else="" class="gz-vazio-cartao">Nenhum pedido concluído nos últimos 30 dias.<t t-call="gz_portal_recepcao.vazio_proxima"/></div>
+                </div>
+
+                <nav t-if="url_anterior or url_proxima" class="gz-paginas" aria-label="Páginas">
+                    <a t-if="url_anterior" class="gz-btn-mini gz-btn-contorno" t-att-href="url_anterior"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'voltar'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>Anterior</a>
+                    <span>Página <t t-out="pagina"/> · <t t-out="total"/> no total</span>
+                    <a t-if="url_proxima" class="gz-btn-mini gz-btn-contorno" t-att-href="url_proxima">Próxima<t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'seguir'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t></a>
+                </nav>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- ── Conferência lado a lado (R2: checklist Confere / Não confere, UC digitada, Aprovar com a
+         versão vista, "Algo não confere…", WhatsApp, 2ª via) ─────────────────────────────── -->
+    <!-- obra 0811 · L3 — a ficha do pedido (views/telas.xml, id "pedido"; substitui o template inteiro).
+         Dois modos, pelo `conferir` que o servidor já manda (`_gz_valores_pedido`):
+           conferência (D-V5): fotos fixas à esquerda (abas, destaque), dados, checklist DO SERVIDOR com
+           Confere/Não, a UC como item Confere/Não (V3), contagem + <progress>, "Aprovar e abrir o próximo" (CD-7) só
+           com tudo conferido, "Algo não confere…" com as 5 saídas (CD-6);
+           andamento (Esperando, mockup 528-575): linha do tempo (só o que existe), "há N dias", próximo
+           lembrete e "O que fazer" (bloco_esperando).
+         Variáveis novas (controllers/ficha_v.py): `extra` (models/ficha_v.py + outros lotes),
+         `tela_ativa`, `chk_total`, `chk_feitos`, `chk_falta`. O resto é o de hoje. -->
+    <template id="pedido" name="Gestão de Contratos — pedido">
+        <t t-call="gz_portal_recepcao.layout">
+            <t t-set="extra" t-value="extra or {}"/>
+            <!-- V3 (dono, 09/11): o pedido que espera o associado (filas Esperando e Ligar) é o ANDAMENTO
+                 do mockup ("espera"): sem o visualizador de fotos e sem a dica do checklist; os uploads
+                 (FR12) ficam num cartão próprio, sem o visor. A conferência e os demais casos seguem com
+                 as fotos fixas à esquerda. -->
+            <t t-set="modo_espera" t-value="not conferir and tela_ativa in ('esperando', 'ligar')"/>
+            <t t-set="com_fotos" t-value="bool(not modo_espera and (ficha['cadastro'] or ficha['fotos'] or substituir))"/>
+            <div t-attf-class="gz-tela gz-tela-ficha #{'gz-ficha-conferir' if conferir else 'gz-ficha-andamento'} #{'gz-ficha-espera' if modo_espera else ''}">
+                <div class="gz-cab gz-cab-ficha">
+                    <div class="gz-cab-titulo">
+                        <a t-if="conferir" class="gz-voltar" href="/recepcao/contratos?aba=conferir"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Para conferir</a>
+                        <a t-else="" class="gz-voltar" href="/recepcao/contratos?aba=esperando"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Esperando o associado</a>
+                        <h1 class="gz-tit" t-out="ficha['nome']"/>
+                        <p class="gz-sub"><t t-out="ficha['numero']"/> · <t t-out="ficha['tipo']"/><t t-if="ficha['convenio']"> · <t t-out="ficha['convenio']"/></t><t t-if="ficha['assinado']"> · termo assinado em <t t-out="ficha['assinado']"/></t><t t-elif="extra.get('espera') and extra['espera'].get('enviado')"> · termo enviado em <t t-out="extra['espera']['enviado']"/></t><t t-elif="extra.get('espera')"> · <t t-out="extra['espera']['situacao']"/></t></p>
+                    </div>
+                    <div class="gz-cab-acoes">
+                        <form t-if="conferir" method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/whatsapp" class="gz-form-linha" target="_blank" rel="noopener">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <button type="submit" class="gz-btn gz-btn-contorno" aria-label="Conversar no WhatsApp" title="Abre a conversa no WhatsApp da recepção com o texto pronto. O clique fica registrado."><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>WhatsApp</button>
+                        </form>
+                        <a class="gz-btn gz-btn-contorno" t-att-href="historico_url" t-attf-data-gz-gaveta="#{historico_url}?fragmento=1"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg>Histórico e notas <span class="gz-qtd" aria-hidden="true" t-out="notas"/><span class="gz-pular-leitor">(<t t-out="notas"/>)</span></a>
+                        <t t-call="gz_portal_recepcao.slot_ficha_gestor"/>
+                    </div>
+                    <t t-if="conferir" t-call="gz_portal_recepcao.dica"/>
+                </div>
+                <!-- UI-12: o erro logo abaixo do topo -->
+                <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                <!-- conferência: até quando conferir (o prazo do pedido, na hora da unidade) -->
+                <div t-if="conferir and extra.get('prazo')" t-attf-class="gz-aviso gz-aviso-#{extra['prazo']['tom']}" data-gz-prazo="1">
+                    <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                    <span><b t-out="extra['prazo']['titulo']"/><t t-if="extra['prazo'].get('texto')"> <t t-out="extra['prazo']['texto']"/></t></span>
+                </div>
+                <!-- andamento: há quanto tempo espera, o próximo lembrete e até quando vale o link (faixa âmbar) -->
+                <div t-if="not conferir and extra.get('espera')" class="gz-aviso gz-aviso-alerta" data-gz-espera="1">
+                    <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                    <span><b t-if="extra['espera'].get('ha')">Esperando <t t-out="extra['espera']['ha']"/>.</b> <t t-out="extra['espera'].get('lembrete') or ''"/><t t-if="extra['espera'].get('validade')"><t t-if="extra['espera'].get('lembrete')">.</t> O link vale até <t t-out="extra['espera']['validade']"/>.</t><span t-if="extra['espera'].get('motivo')" class="gz-espera-motivo" t-out="extra['espera']['motivo']"/></span>
+                </div>
+                <!-- fora da conferência os avisos ficam acima das colunas (duplicidade etc.). V5 (dono, 10/11):
+                     sem a faixa "Devolvido ao associado para corrigir: …" — o detalhe já está no Andamento
+                     ("Devolvido para corrigir: …") e no Histórico e notas; aviso que repete o histórico sai. -->
+                <t t-if="not conferir">
+                    <t t-call="gz_portal_recepcao.ficha_alertas"><t t-set="alertas_lista" t-value="ficha['alertas']"/></t>
+                </t>
+
+                <!-- ── o andamento (mockup "espera"): à esquerda a linha do tempo (rola com a página); à
+                     direita os DADOS do associado ACIMA do "O que fazer". V5 (dono, 10/11): a coluna da direita
+                     fica fixa (sticky, abaixo da barra de cima) no computador e rola por dentro quando é mais
+                     alta que a janela; no celular, uma coluna só, sem sticky (ficha.css §6). ── -->
+                <div t-if="modo_espera" class="gz-espera-grade">
+                    <t t-set="dados_ao_lado" t-value="True"/>
+                    <section class="gz-dados-col gz-espera-col" aria-label="Andamento do pedido">
+                        <t t-call="gz_portal_recepcao.ficha_andamento"/>
+                        <t t-call="gz_portal_recepcao.ficha_envio_fotos"/>
+                        <t t-call="gz_portal_recepcao.ficha_termos"/>
+                        <t t-call="gz_portal_recepcao.slot_ficha_familia"/>
+                    </section>
+                    <div class="gz-espera-lado" role="group" aria-label="Dados do associado e o que fazer">
+                        <t t-call="gz_portal_recepcao.ficha_andamento_dados"/>
+                        <t t-call="gz_portal_recepcao.bloco_esperando"/>
+                    </div>
+                </div>
+
+                <div t-else="" t-attf-class="gz-conf #{'gz-conf-sem-fotos' if not com_fotos else ''}">
+                    <!-- esquerda: as fotos (fixas no computador). 2611b: a inclusão sem fotos não reserva a coluna (UI-12) -->
+                    <t t-if="com_fotos" t-call="gz_portal_recepcao.ficha_fotos"/>
+                    <!-- direita: o atrasado no topo (FR8), os avisos, os dados e o checklist -->
+                    <section class="gz-dados-col" aria-label="Dados do pedido">
+                        <t t-if="atrasado"><t t-call="gz_portal_recepcao.bloco_esperando"/></t>
+                        <t t-if="conferir">
+                            <!-- V5: sem a faixa "Devolvido ao associado…" (está no Histórico e notas) -->
+                            <!-- V8 (dono, 10/11 12:24): o passo a passo do "Falta:" foi para o "?" do cartão das fotos -->
+                            <t t-call="gz_portal_recepcao.ficha_alertas"><t t-set="alertas_lista" t-value="ficha['alertas_sem_fotos'] if ficha.get('faltam_fotos') else ficha['alertas']"/></t>
+                            <t t-call="gz_portal_recepcao.ficha_dados"/>
+                            <t t-call="gz_portal_recepcao.ficha_resolver"/>
+                            <t t-call="gz_portal_recepcao.ficha_checklist"/>
+                        </t>
+                        <t t-else="">
+                            <t t-call="gz_portal_recepcao.ficha_andamento"/>
+                            <t t-if="not atrasado" t-call="gz_portal_recepcao.bloco_esperando"/>
+                        </t>
+                        <t t-call="gz_portal_recepcao.ficha_termos"/>
+                        <t t-call="gz_portal_recepcao.slot_ficha_familia"/>
+                    </section>
+                </div>
+                <!-- "Algo não confere…" com JS (o mesmo conteúdo da página /algo, que vale sem JS) -->
+                <dialog id="gz-dlg-algo" class="gz-dialogo gz-dlg-algo" aria-labelledby="gz-dlg-algo-tit">
+                    <div class="gz-dlg-cab">
+                        <h2 id="gz-dlg-algo-tit">Algo não confere</h2>
+                        <button type="button" class="gz-quadrado" data-gz-fechar-dialogo="1" aria-label="Fechar"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                    </div>
+                    <t t-call="gz_portal_recepcao.algo_saidas"/>
+                    <div class="gz-dialogo-botoes">
+                        <button type="button" class="gz-btn gz-btn-contorno" data-gz-fechar-dialogo="1">Voltar</button>
+                    </div>
+                </dialog>
+            </div>
+        </t>
+    </template>
+
+    <!-- V6-FICHA F5 (APL-8, UXA-09): um aviso por ASSUNTO. Os avisos da ficha vêm do servidor como
+         "Assunto: detalhe" (`_gz_alertas`); o assunto que se repete (ex.: "Possível duplicidade" de dois
+         dependentes) vira UM bloco com o título e a contagem e a lista dos detalhes — no lugar do 1º deles,
+         como na tela de acompanhamento (53, "Para a conferência:"). O resto, um por linha como antes.
+         Entre avisos seguidos, 8 px (ficha.css). Contexto: `alertas_lista` (lista de textos). -->
+    <template id="ficha_alertas" name="Gestão de Contratos — ficha: os avisos (um por assunto)">
+        <t t-set="assuntos" t-value="[a.split(': ', 1)[0] for a in alertas_lista if ': ' in a]"/>
+        <div t-if="alertas_lista" class="gz-alertas-ficha">
+            <t t-foreach="alertas_lista" t-as="al">
+                <t t-set="assunto" t-value="al.split(': ', 1)[0] if ': ' in al else ''"/>
+                <t t-if="assunto and assuntos.count(assunto) &gt; 1">
+                    <t t-set="do_assunto" t-value="[a for a in alertas_lista if a.startswith(assunto + ': ')]"/>
+                    <div t-if="al == do_assunto[0]" class="gz-alerta gz-alerta-grupo" role="note"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><div class="gz-pilha-curta"><b>Atenção: <t t-out="assunto"/> (<t t-out="len(do_assunto)"/>)</b><ul class="gz-lista-simples"><li t-foreach="do_assunto" t-as="det" t-out="det[len(assunto) + 2:]"/></ul></div></div>
+                </t>
+                <p t-else="" class="gz-alerta" role="note"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Atenção: <t t-out="al"/></span></p>
+            </t>
+        </div>
+    </template>
+
+    <!-- obra 0811 · L3 — NOVO (views/telas.xml, logo depois de "pedido"): a coluna das fotos da ficha.
+         Ganchos que ficam (test_fr12.py:180/187, test_r1_tours, test_fr6 ARRASTAR, test_fr12_tours):
+         `<section class="gz-fotos"` EXATO (sem outra classe), o bloco [data-gz-substituir="1"] como
+         ÚLTIMO filho, `.gz-visor > .gz-visor-painel[data-gz-painel][hidden] > .gz-visor-giro > img[data-src]`,
+         `[data-gz-foto]` + gz-ftab-on/aria-pressed, `[data-gz-zoom="±1"]`, `[data-gz-girar]`, `.gz-marca-dagua`.
+         Novo: o visor recebe o foco (tabindex=0) — com zoom, as setas movem a foto (BF-20). -->
+    <template id="ficha_fotos" name="Gestão de Contratos — ficha: as fotos">
+        <section class="gz-fotos" aria-label="Fotos do pedido">
+            <t t-if="ficha['fotos']">
+                <div class="gz-fotos-barra">
+                    <div class="gz-ftabs" role="group" aria-label="Qual foto">
+                        <button t-foreach="ficha['fotos']" t-as="foto" type="button"
+                                t-attf-class="gz-ftab #{'gz-ftab-on' if foto_first else ''}"
+                                t-att-data-gz-foto="foto['campo']"
+                                t-att-aria-pressed="'true' if foto_first else 'false'" t-out="foto['rotulo']"/>
+                    </div>
+                    <div class="gz-zoom" role="group" aria-label="Ver a foto">
+                        <button type="button" class="gz-quadrado" data-gz-zoom="-1" aria-label="Diminuir"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                        <button type="button" class="gz-quadrado" data-gz-zoom="1" aria-label="Aumentar"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <button type="button" class="gz-quadrado" data-gz-girar="1" aria-label="Girar"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg></button>
+                    </div>
+                </div>
+                <div class="gz-visor" tabindex="0" role="group" aria-label="Foto do pedido. Com zoom, as setas do teclado movem a foto.">
+                    <div t-foreach="ficha['fotos']" t-as="foto" class="gz-visor-painel"
+                         t-att-data-gz-painel="foto['campo']" t-att-hidden="None if foto_first else 'hidden'">
+                        <iframe t-if="foto['pdf']" class="gz-visor-pdf" t-att-data-src="foto['visor']"
+                                t-att-src="foto['visor'] if foto_first else None"
+                                t-attf-title="#{foto['rotulo']} (PDF)"/>
+                        <div t-else="" class="gz-visor-giro">
+                            <img class="gz-visor-img" t-att-data-src="foto['url']"
+                                 t-att-src="foto['url'] if foto_first else None"
+                                 t-attf-alt="Foto: #{foto['rotulo']}"/>
+                        </div>
+                    </div>
+                    <span class="gz-marca-dagua" aria-hidden="true" t-out="marca_dagua"/>
+                </div>
+                <p class="gz-mini gz-fotos-nota">O item que você confere troca a foto e destaca o dado na ficha. Cada abertura fica registrada; a foto não é baixada.</p>
+            </t>
+            <div t-else="" class="gz-sem-foto">
+                <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
+                <div>
+                    <p class="gz-forte">Este pedido não tem fotos.</p>
+                    <p t-if="ficha['faltam']" class="gz-sub">Falta: <t t-out="', '.join(ficha['faltam'])"/>.</p>
+                </div>
+                    <details t-if="ficha.get('faltam_fotos')" class="gz-ajuda gz-ajuda-fotos" data-gz-ajuda="1">
+                        <summary class="gz-ajuda-botao" title="Como resolver" aria-label="Como resolver o que falta">
+                            <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                        </summary>
+                        <div class="gz-dica gz-alerta-fotos" role="note">
+                            <span><b>Falta: <t t-out="', '.join(ficha['faltam_fotos'])"/>.</b> Para concluir:
+                            <ol>
+                                <li>Se a pessoa está aqui, suba a foto nos botões "Enviar …" junto das fotos (ou "Capturar no balcão").</li>
+                                <li>Se ela não estiver, você pode solicitar a conta de luz, o documento e a selfie pelo WhatsApp e anexando aqui no cadastro manualmente.</li>
+                                <li>Se algo não confere com o sistema da USEAL ou com a fatura de energia do titular, clique em "Algo não confere…" e devolva para correção pelo titular.</li>
+                            </ol></span>
+                        </div>
+                    </details>
+            </div>
+            <div t-if="ficha['fotos'] and ficha['faltam']" class="gz-falta-linha">
+                <p class="gz-sub gz-falta">Ainda falta: <t t-out="', '.join(ficha['faltam'])"/>.</p>
+                <details t-if="ficha.get('faltam_fotos')" class="gz-ajuda gz-ajuda-fotos" data-gz-ajuda="1">
+                    <summary class="gz-ajuda-botao" title="Como resolver" aria-label="Como resolver o que falta">
+                        <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+                    </summary>
+                    <div class="gz-dica gz-alerta-fotos" role="note">
+                        <span><b>Falta: <t t-out="', '.join(ficha['faltam_fotos'])"/>.</b> Para concluir:
+                        <ol>
+                            <li>Se a pessoa está aqui, suba a foto nos botões "Enviar …" junto das fotos (ou "Capturar no balcão").</li>
+                            <li>Se ela não estiver, você pode solicitar a conta de luz, o documento e a selfie pelo WhatsApp e anexando aqui no cadastro manualmente.</li>
+                            <li>Se algo não confere com o sistema da USEAL ou com a fatura de energia do titular, clique em "Algo não confere…" e devolva para correção pelo titular.</li>
+                        </ol></span>
+                    </div>
+                </details>
+            </div>
+            <!-- V6-FICHA F4: na conferência os "Enviar …" ficam recolhidos em "Trocar ou subir foto" -->
+            <t t-if="substituir" t-call="gz_portal_recepcao.substituir_fotos"><t t-set="recolher" t-value="True"/></t>
+        </section>
+    </template>
+
+    <!-- obra 0811 · L3 — NOVOS (views/telas.xml, depois de "ficha_fotos"): o cartão de dados da
+         conferência e o celular (o mesmo nos dois modos).
+         Mockup 449-461 + PRD-12 (Celular como 6º dado, com o selo FW2) + V3 (dono, 09/11 18:18: a UC digitada INTEIRA; antes O1 "Confira na conta
+         de luz", nenhum dígito da UC). Ganchos: [data-gz-hl] nome/nasc/cpf/uc/end/deps + gz-hl-on (o "nome"
+         fica no dado "Nome": o h1 subiu para o cabeçalho, UIX §1); class="gz-deps-conferir gz-hl" EXATO na
+         inclusão (test_2611c) com o aviso "Confira com atenção…"; data-gz-wa-ficha; data-gz-selo-celular. -->
+    <template id="ficha_dados" name="Gestão de Contratos — ficha: os dados da conferência">
+        <section class="gz-cartao gz-secao gz-ficha-dados" aria-labelledby="gz-dados-tit">
+            <h2 id="gz-dados-tit" class="gz-pular-leitor">Dados do pedido</h2>
+            <dl class="gz-dados">
+                <div><dt>Nome</dt><dd><span class="gz-hl" data-gz-hl="nome" t-out="ficha['nome']"/></dd></div>
+                <div><dt>Nascimento</dt><dd><span class="gz-hl" data-gz-hl="nasc" t-out="ficha['nascimento'] or '—'"/></dd></div>
+                <div class="gz-dado-forte"><dt>CPF</dt><dd><span class="gz-hl" data-gz-hl="cpf" t-out="ficha['cpf'] or '—'"/></dd></div>
+                <div class="gz-dado-forte"><dt>UC digitada</dt><dd><span class="gz-hl" data-gz-hl="uc" t-out="ficha['uc'] or '—'"/></dd></div>
+                <div><dt>Celular</dt><dd><t t-call="gz_portal_recepcao.ficha_celular"/></dd></div>
+                <div class="gz-dados-largo"><dt>Endereço</dt><dd><span class="gz-hl" data-gz-hl="end" t-out="ficha['endereco'] or '—'"/></dd></div>
+            </dl>
+            <div class="gz-ficha-deps">
+                <h3 class="gz-rotulo-campo">Dependentes</h3>
+                <div t-att-class="'gz-deps-conferir gz-hl' if (not ficha['cadastro'] and ficha['dependentes']) else 'gz-deps'"
+                     t-att-data-gz-hl="'deps' if not ficha['cadastro'] else None">
+                    <!-- 2611b (dono, 02/11): na inclusão a conferência É dos dependentes — em destaque -->
+                    <p t-if="not ficha['cadastro'] and ficha['dependentes']" class="gz-deps-aviso" role="note">
+                        <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                        <span>Confira com atenção o nome, a idade e o CPF de cada dependente: é o que vai para o contrato e para a cooperativa.</span>
+                    </p>
+                    <div t-foreach="ficha['dependentes']" t-as="d" class="gz-dep">
+                        <span class="gz-dep-quem"><b t-out="d['nome']"/><small><t t-out="d['parentesco']"/><t t-if="d['idade']"> · <t t-out="d['idade']"/></t> · CPF <t t-out="d['cpf']"/></small></span>
+                        <span t-if="d['conferir']" class="gz-etiqueta">Conferir na recepção</span>
+                    </div>
+                    <p t-if="not ficha['dependentes']" class="gz-sub">Só o titular.</p>
+                </div>
+            </div>
+            <!-- R-SEG (item 9/13): o número marcado como errado e o "Desfazer"; o "Atualizar contato" não
+                 aparece na conferência (o slot decide) -->
+            <t t-call="gz_portal_recepcao.slot_ficha_contato"/>
+        </section>
+    </template>
+
+    <template id="ficha_celular" name="Gestão de Contratos — ficha: o celular">
+        <!-- 29/10/2026 (dono): o celular abre o WhatsApp da pessoa (sem texto pronto; clique registrado) -->
+        <form t-if="ficha.get('celular') and ficha.get('whatsapp')" method="post" target="_blank" rel="noopener"
+              t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/whatsapp" class="gz-wa-form">
+            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+            <input type="hidden" name="sem_texto" value="1"/>
+            <button type="submit" class="gz-wa-link" data-gz-wa-ficha="1" t-attf-aria-label="Abrir o WhatsApp de #{ficha['nome']}"><svg class="gz-ic gz-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg><t t-out="ficha['celular']"/></button>
+        </form>
+        <t t-else="" t-out="ficha['celular'] or '—'"/>
+        <span t-if="ficha.get('celular_selo')" class="gz-selo-celular" data-gz-selo-celular="1" t-out="ficha['celular_selo']"/>
+    </template>
+
+    <!-- obra 0811 · L3 — NOVO (views/telas.xml): "Resolver antes de aprovar" (2611a), com o visual novo.
+         Mesmos formulários, rotas e textos de hoje (test_2611a): [data-gz-resolver="1"],
+         [data-gz-resolver-tipo], /tirar/<id>, /usar_cadastro/<id> (com "conferiu" obrigatório),
+         /confirmar_troca. -->
+    <template id="ficha_resolver" name="Gestão de Contratos — ficha: resolver antes de aprovar">
+        <section t-if="ficha.get('resolver')" class="gz-cartao gz-secao gz-resolver" aria-labelledby="gz-resolver-titulo" data-gz-resolver="1">
+            <h2 id="gz-resolver-titulo" class="gz-h3">Resolver antes de aprovar</h2>
+            <div t-foreach="ficha['resolver']" t-as="it" class="gz-resolver-item" t-att-data-gz-resolver-tipo="it['tipo']">
+                <t t-if="it['tipo'] == 'linha'">
+                    <p><b t-out="it['nome']"/>: <t t-out="it['motivo'] or 'a conferir na recepção'"/>.</p>
+                    <p t-if="it['texto']" class="gz-sub" t-out="it['texto']"/>
+                    <div class="gz-resolver-botoes">
+                        <form t-if="it['pode_usar']" method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/usar_cadastro/#{it['id']}" class="gz-resolver-form">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Conferi o documento: nome, nascimento e CPF batem</label>
+                            <button type="submit" class="gz-btn gz-btn-contorno" data-gz-uma-vez="1">Usar o cadastro existente</button>
+                        </form>
+                        <a t-if="it.get('cancelar')" href="/recepcao/contratos/alterar" class="gz-btn gz-btn-contorno">Abrir "Alterar dependentes ou editar contrato"</a>
+                        <form method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/tirar/#{it['id']}" class="gz-resolver-form">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <button type="submit" class="gz-btn gz-btn-contorno" data-gz-uma-vez="1">Tirar do pedido</button>
+                        </form>
+                    </div>
+                </t>
+                <t t-elif="it['tipo'] == 'troca'">
+                    <p><b>Troca de celular a confirmar:</b> <t t-out="it['texto']"/></p>
+                    <form method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/confirmar_troca" class="gz-resolver-form">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                        <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                        <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Falei com o titular e conferi o documento com foto dele: o celular novo é dele</label>
+                        <button type="submit" class="gz-btn gz-btn-contorno" data-gz-uma-vez="1">Confirmar a troca de celular</button>
+                    </form>
+                    <p class="gz-sub">Não é dele? Use "Algo não confere…" › "O pedido não pode ser aprovado".</p>
+                </t>
+                <t t-elif="it['tipo'] == 'desistencia'">
+                    <p><b>O associado pediu para não seguir.</b> <t t-out="it['texto']"/></p>
+                </t>
+            </div>
+        </section>
+    </template>
+
+    <!-- obra 0811 · L3 — NOVO (views/telas.xml): o checklist da conferência (UIX-01: o DO SERVIDOR —
+         6 itens no cadastro, 1 na inclusão — com rádios cN sim/nao estilizados como os botões
+         Confere/Não do mockup; sem rádio não há envio sem JS nem teste).
+         V3 (dono, 09/11 18:18): o item da UC é Confere/Não como os outros (sem redigitar os 4 números) —
+         o servidor confere tudo de novo no Aprovar. Contagem "Faltam N de T" (aria-live) e <progress>
+         (sem style; o JS só muda value) vêm do servidor (`chk_*`: a volta de um erro já conta).
+         A barra do Aprovar fica fixa no pé do cartão no computador (ficha.css); "Aprovar e abrir o
+         próximo" (CD-7) só acende com tudo conferido (conferencia.js; o servidor confere de novo).
+         Ganchos: #gz-conf-form (csrf/ato/versao como hoje), <ol class="gz-checklist"> EXATO, li.gz-chk
+         [data-gz-n], button.gz-item [data-gz-item][data-gz-foto-item][data-gz-dados][aria-pressed],
+         .gz-aviso-nao[hidden], [data-gz-aprovar],
+         #gz-dlg-aprovar, [data-gz-confirmar-aprovar], [data-gz-fechar-dialogo], name=mesma_pessoa.
+         Nada vem marcado (só o que o servidor devolve em `respostas`, na volta de um erro). -->
+    <template id="ficha_checklist" name="Gestão de Contratos — ficha: o checklist da conferência">
+        <form class="gz-cartao gz-conferencia" id="gz-conf-form" method="post"
+              t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/aprovar"
+              t-att-data-gz-nome="ficha['nome']" t-att-data-gz-itens="len(ficha['checklist'])">
+            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+            <input type="hidden" name="versao" t-att-value="versao"/>
+            <div class="gz-cartao-cab">
+                <h2 id="gz-conf-tit">Conferência</h2>
+                <span id="gz-conf-falta" class="gz-contagem" data-gz-contagem="1" aria-live="polite" t-out="chk_falta"/>
+            </div>
+            <progress class="gz-prog" t-attf-max="#{chk_total}" t-attf-value="#{chk_feitos}" aria-labelledby="gz-conf-tit gz-conf-falta"/>
+            <p t-if="ficha['cadastro']" class="gz-sub gz-conf-ajuda">Clique num item: a foto e o dado a comparar ficam destacados. Nada vem marcado.</p>
+            <p t-else="" class="gz-sub gz-conf-ajuda">Confira os dependentes em destaque na ficha acima. Nada vem marcado.</p>
+            <ol class="gz-checklist">
+                <li t-foreach="ficha['checklist']" t-as="c" class="gz-chk" t-att-data-gz-n="c['n']">
+                    <span class="gz-chk-n" aria-hidden="true" t-out="c['n']"/>
+                    <button type="button" class="gz-item" t-att-data-gz-item="c['n']"
+                            t-att-data-gz-foto-item="c['foto']" t-att-data-gz-dados="c['dados']"
+                            aria-pressed="false"><span class="gz-pular-leitor"><t t-out="c['n']"/>. </span><t t-out="c['texto']"/></button>
+                    <!-- V4 (dono, 09/11 após 20:15; como antes da obra, c0735d9): a UC se confere redigitando os 4
+                         últimos números lidos na conta de luz; o servidor confere no Aprovar (sem veredito aqui) -->
+                    <div t-if="c.get('uc')" class="gz-uc">
+                        <label for="gz-uc4">Digite os 4 últimos números da UC que você lê na conta:</label>
+                        <input id="gz-uc4" name="uc4" type="text" class="gz-campo gz-campo-uc" inputmode="numeric" maxlength="4"
+                               autocomplete="off" spellcheck="false" pattern="[0-9]{4}" placeholder="0000"
+                               t-att-value="respostas.get('uc4', '')" t-att-data-gz-item-uc="c['n']"/>
+                        <span class="gz-uc-ok" aria-live="polite"/>
+                    </div>
+                    <span t-else="" class="gz-chk-botoes" role="radiogroup" t-attf-aria-label="Item #{c['n']}">
+                        <label class="gz-chk-sim"><input type="radio" t-attf-name="c#{c['n']}" value="sim"
+                               t-att-checked="respostas.get('c%s' % c['n']) == 'sim' or None"/>Confere</label>
+                        <label class="gz-chk-nao"><input type="radio" t-attf-name="c#{c['n']}" value="nao"
+                               t-att-checked="respostas.get('c%s' % c['n']) == 'nao' or None"/>Não<span class="gz-pular-leitor"> confere</span></label>
+                    </span>
+                </li>
+            </ol>
+            <!-- 2611a (OD-03): o nome mudou (casamento…) — conferido o documento, aprova -->
+            <label t-if="ficha.get('nome_diverge')" class="gz-check gz-mesma-pessoa">
+                <input type="checkbox" name="mesma_pessoa" value="1"/>
+                É a mesma pessoa (o nome mudou): conferi o documento com foto
+            </label>
+            <p class="gz-aviso-nao" role="status" hidden="hidden">Você marcou "Não confere" em algum item. Use "Algo não confere…" para resolver.</p>
+            <div class="gz-conf-botoes">
+                <!-- V6-FICHA F2: desligado (JS), o rótulo diz quanto falta ("Aprovar · faltam N de T", a contagem do
+                     servidor que o JS atualiza junto com a do cabeçalho); ficha.css troca os dois rótulos -->
+                <button type="submit" class="gz-btn gz-btn-verde" data-gz-aprovar="1"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="gz-aprovar-rot">Aprovar e abrir o próximo</span><span class="gz-aprovar-falta">Aprovar · <span data-gz-contagem="1" t-out="chk_falta"/></span></button>
+                <a class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/algo" data-gz-abrir-algo="1" aria-haspopup="dialog">Algo não confere…</a>
+                <a t-if="ficha['pode_corrigir']" class="gz-btn gz-btn-fant gz-conf-devolver" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/devolver">Devolver ao titular</a>
+            </div>
+            <dialog id="gz-dlg-aprovar" class="gz-dialogo" aria-labelledby="gz-dlg-aprovar-titulo">
+                <h2 id="gz-dlg-aprovar-titulo">Aprovar o contrato de <t t-out="ficha['nome']"/>?</h2>
+                <p t-if="ficha.get('papel')">Este associado assinou em papel e <b>não recebe mensagem</b>: depois de aprovar, ligue para ele e avise que já pode agendar. Os <t t-out="len(ficha['checklist'])"/> itens foram conferidos por você.</p>
+                <p t-else="">O associado recebe no WhatsApp a mensagem de aprovado e já pode agendar. Os <t t-out="len(ficha['checklist'])"/> itens foram conferidos por você. Depois abre o próximo da fila.</p>
+                <div class="gz-dialogo-botoes">
+                    <button type="button" class="gz-btn gz-btn-contorno" data-gz-fechar-dialogo="1">Voltar</button>
+                    <button type="button" class="gz-btn gz-btn-verde" data-gz-confirmar-aprovar="1">Aprovar e abrir o próximo</button>
+                </div>
+            </dialog>
+        </form>
+    </template>
+
+    <!-- obra 0811 · L3 — NOVO (views/telas.xml): o andamento do pedido que espera o associado (mockup
+         528-575; `tela_ativa="esperando"`). Linha do tempo de `extra['tempo']` — só o que existe no
+         servidor (dado ausente, a linha some; models/ficha_v.py); dados com Celular, E-mail, UC, Convênio
+         e Dependentes, e o slot do contato no fim do cartão (R-SEG; PRD §2.2: "Atualizar contato" aparece
+         no andamento, nunca na conferência); "O que fazer" = bloco_esperando (fica no topo da coluna quando
+         o pedido está atrasado — FR8). -->
+    <template id="ficha_andamento" name="Gestão de Contratos — ficha: o andamento (Esperando)">
+        <!-- V3: só os dois cartões (Andamento e dados); "O que fazer" é chamado pela ficha (coluna da
+             direita no andamento; no topo quando atrasado, FR8). V5: com `dados_ao_lado` (a grade do
+             Esperando), os dados vão para a coluna da direita (`ficha_andamento_dados`, chamado pela ficha). -->
+        <section class="gz-cartao gz-secao gz-ficha-tempo" aria-labelledby="gz-tempo-tit">
+            <h2 id="gz-tempo-tit">Andamento</h2>
+            <p class="gz-sub">Do pedido à assinatura.</p>
+            <ol t-if="extra.get('tempo')" class="gz-tempo">
+                <li t-foreach="extra['tempo']" t-as="ev" class="gz-tempo-item">
+                    <span t-att-class="ev['marca']" aria-hidden="true"/>
+                    <span class="gz-tempo-txt"><span class="gz-tempo-tit" t-out="ev['titulo']"/><span class="gz-mini" t-out="ev['quando']"/></span>
+                </li>
+            </ol>
+            <p t-else="" class="gz-sub">Nada registrado ainda.</p>
+        </section>
+        <t t-if="not dados_ao_lado" t-call="gz_portal_recepcao.ficha_andamento_dados"/>
+    </template>
+
+    <!-- V5 (dono, 10/11): os dados do associado do andamento (Celular, E-mail, CPF, UC, Convênio,
+         Dependentes e o slot do contato) num template próprio — na grade do Esperando ficam no alto da
+         coluna da direita, acima do "O que fazer"; nos demais andamentos, logo depois da linha do tempo. -->
+    <template id="ficha_andamento_dados" name="Gestão de Contratos — ficha: os dados do associado (andamento)">
+        <section class="gz-cartao gz-secao gz-ficha-dados" aria-labelledby="gz-dados-tit">
+            <h2 id="gz-dados-tit" class="gz-pular-leitor">Dados do pedido</h2>
+            <dl class="gz-dados">
+                <div><dt>Celular</dt><dd><t t-call="gz_portal_recepcao.ficha_celular"/></dd></div>
+                <div><dt>E-mail</dt><dd><t t-if="extra.get('email')" t-out="extra['email']"/><span t-elif="extra.get('email_sem')" class="gz-sub">Sem e-mail: <t t-out="extra['email_sem']"/></span><t t-else="">—</t></dd></div>
+                <div><dt>CPF</dt><dd t-out="ficha['cpf'] or '—'"/></div>
+                <div><dt>UC</dt><dd t-out="ficha['uc'] or '—'"/></div>
+                <div class="gz-dados-largo"><dt>Convênio</dt><dd t-out="ficha['convenio'] or '—'"/></div>
+                <div class="gz-dados-largo"><dt>Dependentes</dt><dd>
+                    <div t-if="ficha['dependentes']" class="gz-deps">
+                        <div t-foreach="ficha['dependentes']" t-as="d" class="gz-dep">
+                            <span class="gz-dep-quem"><b t-out="d['nome']"/><small><t t-out="d['parentesco']"/><t t-if="d['idade']"> · <t t-out="d['idade']"/></t> · CPF <t t-out="d['cpf']"/></small></span>
+                            <span t-if="d['conferir']" class="gz-etiqueta">Conferir na recepção</span>
+                        </div>
+                    </div>
+                    <t t-else="">Só o titular.</t>
+                </dd></div>
+            </dl>
+            <t t-call="gz_portal_recepcao.slot_ficha_contato"/>
+        </section>
+    </template>
+
+    <!-- V3 (dono, 09/11): no andamento não há visor de fotos (fotos só na conferência); os "Upload da …"
+         (FR12, cadastro antes da aprovação) ficam neste cartão, com o que já chegou e o que falta.
+         O bloco [data-gz-substituir] é o último filho da <section> (gancho de test_fr12). -->
+    <template id="ficha_envio_fotos" name="Gestão de Contratos — ficha: subir fotos (andamento)">
+        <section t-if="substituir" class="gz-cartao gz-secao gz-envio-fotos" aria-labelledby="gz-envio-tit" data-gz-envio-fotos="1">
+            <h2 id="gz-envio-tit">Fotos do pedido</h2>
+            <p class="gz-sub"><t t-if="ficha['fotos']">Recebidas: <t t-out="', '.join([f['rotulo'] for f in ficha['fotos']])"/>. </t><t t-if="ficha['faltam']">Falta: <t t-out="', '.join(ficha['faltam'])"/>. </t>As fotos aparecem para conferir depois da assinatura.</p>
+            <t t-call="gz_portal_recepcao.substituir_fotos"/>
+        </section>
+    </template>
+
+    <!-- obra 0811 · L3 — NOVO (views/telas.xml): os termos do pedido e a 2ª via, no FIM da coluna da
+         direita (UIX §5.4: o bloco "Termos" de hoje desce para o lugar dos "Contratos desta família",
+         o slot do R-FAM logo abaixo; a integração tira a duplicação quando o item 15 entrar).
+         Ganchos: "Assinado em papel" (situação do termo, test_fr9_papel), "Baixar contrato (PDF)"
+         (/pedido/<id>/contrato). -->
+    <template id="ficha_termos" name="Gestão de Contratos — ficha: os termos">
+        <section t-if="ficha.get('termos') or ficha['termo_pdf']" class="gz-cartao gz-secao gz-ficha-termos" aria-labelledby="gz-termos-tit">
+            <h2 id="gz-termos-tit">Termos deste pedido</h2>
+            <ul t-if="ficha.get('termos')" class="gz-termos-lista">
+                <li t-foreach="ficha['termos']" t-as="tm"><span class="gz-forte" t-out="tm['nome']"/><small><t t-out="tm['tipo']"/> · <t t-out="tm['situacao']"/></small></li>
+            </ul>
+            <a t-if="ficha['termo_pdf']" class="gz-btn-mini gz-btn-contorno gz-segunda-via" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/contrato"><svg class="gz-ic gz-ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Baixar contrato (PDF)</a>
+        </section>
+    </template>
+
+    <!-- FR12: abaixo das fotos (Esperando e Para conferir), os três "Upload da …" — no celular o
+         seletor oferece câmera ou arquivo; o servidor confere tipo e tamanho — e o "Capturar no
+         balcão" (câmera do balcão) como opção secundária. Trocar a foto não muda o estado do pedido,
+         não manda nada ao associado e não mexe no termo; a anterior fica no histórico. -->
+    <!-- obra 0811 · L3 — "Upload da …" da ficha (views/telas.xml, id "substituir_fotos"; substitui).
+         A marcação de hoje fica (ganchos de test_fr12/test_fr12_tours): o bloco [data-gz-substituir="1"]
+         (atributo por ÚLTIMO, antes do ">"), um formulário por foto com o oculto "campo" seguido do
+         <label class="gz-substituir-botao"> cujo texto é SÓ o rótulo, o <input type="file"> sem `capture`
+         dentro do rótulo, o "Enviar" sem JS [data-gz-sem-js], um só a[href$="/capturar"] e o alerta
+         .gz-alerta com o texto de hoje, abaixo dos botões. Com JS (conferencia.js, BF-16): a foto escolhida
+         é reduzida a 1600 px (JPEG) antes de ir; PDF vai como está. -->
+    <!-- V6-FICHA F4 (UXA-03) + Q1: com `recolher` (a coluna das fotos da conferência), os botões e o aviso
+         ficam num <details> "Trocar ou subir foto" que vem ABERTO do servidor quando falta foto
+         (`ficha['faltam']` ou o FR15) e fechado com as fotos completas; o bloco [data-gz-substituir]
+         continua o mesmo (último filho, atributo por último). No andamento (cartão "Fotos do pedido"),
+         sem recolher. O aviso fica com a classe de hoje (gancho) e o visual neutro (ficha.css). -->
+    <template id="substituir_fotos" name="Gestão de Contratos — substituir as fotos">
+        <div class="gz-substituir" data-gz-substituir="1">
+            <details t-if="recolher" class="gz-substituir-grupo"
+                     t-att-open="'open' if (ficha['faltam'] or ficha.get('faltam_fotos')) else None">
+                <summary>Trocar ou subir foto</summary>
+                <t t-call="gz_portal_recepcao.substituir_fotos_corpo"/>
+            </details>
+            <t t-else="" t-call="gz_portal_recepcao.substituir_fotos_corpo"/>
+        </div>
+    </template>
+
+    <template id="substituir_fotos_corpo" name="Gestão de Contratos — substituir as fotos (botões e aviso)">
+            <div class="gz-substituir-botoes">
+                <form t-foreach="substituir" t-as="s" method="post" enctype="multipart/form-data"
+                      t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/substituir"
+                      class="gz-substituir-form" data-gz-enviar-ao-escolher="1">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                    <input type="hidden" name="campo" t-att-value="s['campo']"/>
+                    <label class="gz-substituir-botao" t-att-data-gz-upload="s['campo']">
+                        <svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                        <span t-out="s['rotulo']"/>
+                        <input type="file" name="arquivo" class="gz-pular-leitor" t-att-accept="s['aceita']"/>
+                    </label>
+                    <button type="submit" class="gz-btn-mini gz-btn-contorno" data-gz-sem-js="1" data-gz-uma-vez="1">Enviar</button>
+                </form>
+                <a t-if="capturar" class="gz-substituir-camera" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/capturar"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Capturar no balcão (câmera)</span></a>
+            </div>
+            <p class="gz-alerta gz-alerta-balcao" role="note">Caso as imagens não estejam legíveis, você pode solicitar novas imagens. Substituí-las não reprova e não reenvia para assinatura, apenas atualiza as informações.</p>
+    </template>
+
+    <!-- O bloco "Este pedido ainda espera o associado" (FR8: no TOPO e em destaque quando atrasado,
+         com "Ligar para o titular"). -->
+    <!-- obra 0811 · L3 — "O que fazer" do pedido que espera o associado (views/telas.xml, id
+         "bloco_esperando"; substitui). Mockup 562-573, só com as ações que EXISTEM hoje:
+         Reenviar o link (o rótulo diz qual link: `extra['reenvio']`), Conversar no WhatsApp, Editar o
+         contrato (O7 do dono: o "Corrigir" do pedido NÃO assinado — dados, celular e e-mail; o termo
+         refeito vai ao contato novo), o papel só onde a FR9 já permite (CD-V3 Q8), "Algo não confere…",
+         o slot do gestor (R-FAM) e "Registrar desistência" (`/cancelamento?pedido=<id>`, o L4 preenche).
+         Na CONFERÊNCIA ele só aparece com o pedido atrasado (FR8: no topo, com "Ligar para o titular").
+         Ganchos: [data-gz-atrasado] (1º filho da .gz-dados-col quando atrasado), [data-gz-ligar-titular]
+         num form /telefone, frase "Este pedido já está atrasado. Entre em contato por telefone com o
+         associado.", "Reenviar o link", data-gz-codigo-aviso, data-gz-codigo-bloqueado + /liberar_codigo
+         (o 1º name="ato" depois dele é o do Liberar), "Algo não confere". O style="" de hoje (telas.xml:548)
+         virou classe. -->
+    <template id="bloco_esperando" name="Gestão de Contratos — ainda espera o associado">
+        <section t-attf-class="gz-cartao gz-secao gz-fazer #{'gz-cartao-atrasado' if atrasado else ''}"
+                 t-att-data-gz-atrasado="'1' if atrasado else None" aria-labelledby="gz-fazer-tit">
+            <h2 id="gz-fazer-tit" t-out="'Este pedido ainda espera o associado' if conferir else 'O que fazer'"/>
+            <p t-if="atrasado" class="gz-atrasado-frase">Este pedido já está atrasado. Entre em contato por telefone com o associado.</p>
+            <p t-else="" class="gz-sub">Escolha o caminho de acordo com o que o associado disse.</p>
+            <p t-if="ficha.get('codigo_aviso')" class="gz-sub gz-codigo-aviso" data-gz-codigo-aviso="1">Último código: <t t-out="ficha['codigo_aviso']"/></p>
+            <!-- 28/10/2026 (dono): o associado atingiu o limite de códigos — liberar na hora -->
+            <div t-if="ficha.get('codigo_bloqueado')" class="gz-alerta-fotos gz-codigo-bloqueado" role="note" data-gz-codigo-bloqueado="1">
+                <p><b>O associado atingiu o limite de códigos.</b><t t-if="ficha.get('codigo_libera')"> Sozinho, volta a valer em <t t-out="ficha['codigo_libera']"/>.</t> Se ele está pedindo ajuda agora, libere um novo código: ele toca de novo em "Assinar agora" ou "Reenviar código" na página.</p>
+                <form method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/liberar_codigo" class="gz-form-linha">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                    <button type="submit" class="gz-btn gz-btn-laranja" data-gz-uma-vez="1">Liberar novo código</button>
+                </form>
+            </div>
+            <div class="gz-fazer-acoes">
+                <form t-if="atrasado" method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/telefone" class="gz-form-linha">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <button type="submit" class="gz-btn gz-btn-laranja" data-gz-ligar-titular="1"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Ligar para o titular</button>
+                </form>
+                <t t-if="reenviar">
+                    <form method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/reenviar" class="gz-form-linha">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                        <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                        <button type="submit" t-attf-class="gz-btn #{'gz-btn-contorno' if (atrasado or extra.get('reenviar_bloqueio')) else ''}" data-gz-uma-vez="1"
+                                t-att-disabled="'disabled' if extra.get('reenviar_bloqueio') else None"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><t t-if="extra.get('reenvio') == 'documentos'">Reenviar o link das fotos</t><t t-elif="extra.get('reenvio') == 'devolvido'">Reenviar o link da correção</t><t t-else="">Reenviar o link para assinar</t></button>
+                    </form>
+                    <p t-if="extra.get('reenviar_bloqueio')" class="gz-mini" t-out="extra['reenviar_bloqueio']"/>
+                </t>
+                <t t-if="not conferir">
+                    <form method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/whatsapp" class="gz-form-linha" target="_blank" rel="noopener">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                        <button type="submit" class="gz-btn gz-btn-contorno" title="Abre a conversa no WhatsApp da recepção com o texto pronto. O clique fica registrado."><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>Conversar no WhatsApp</button>
+                    </form>
+                    <a t-if="ficha['pode_corrigir']" class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/corrigir"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Editar o contrato (gera termo novo)</a>
+                    <t t-if="extra.get('papel')">
+                        <a class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/contrato/#{ficha['id']}/termo-papel" target="_blank" rel="noopener"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Titular está aqui: imprimir</a>
+                        <a class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/contrato/#{ficha['id']}"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Anexar termo assinado em papel</a>
+                    </t>
+                    <!-- 13/11 (dono): o Plano B do pedido pelo celular — imprimir e anexar na tela do contrato -->
+                    <a t-elif="extra.get('plano_b')" class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/contrato/#{ficha['id']}"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Link não chegou? Imprimir para assinar em papel</a>
+                </t>
+                <a class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/algo" data-gz-abrir-algo="1" aria-haspopup="dialog">Algo não confere…</a>
+                <t t-if="not conferir">
+                    <hr class="gz-sep"/>
+                    <t t-call="gz_portal_recepcao.slot_espera_gestor"/>
+                    <a class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/cancelamento?pedido=#{ficha['id']}"><svg class="gz-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Registrar desistência</a>
+                    <p class="gz-mini">Fica registrada com a data e a hora em que a pessoa pediu. Registrar não encerra nada: o gestor encerra o pedido.</p>
+                </t>
+            </div>
+        </section>
+    </template>
+
+    <!-- ── A gaveta "Histórico e notas" ───────────────────────────────── -->
+    <template id="gaveta_corpo" name="Gestão de Contratos — histórico (corpo)">
+        <!-- mockup (837-852): cabeçalho, linha do tempo que rola, e a nota NO PÉ (fica à vista).
+             Ganchos: #gz-gaveta .gz-tempo, #gz-nota, .gz-nota-form, .gz-ok; autor "Nota · <nome>" vem
+             do servidor; o formulário leva ato (um clique só) e o JS (conferencia.js) troca a gaveta
+             pelo fragmento devolvido. -->
+        <div class="gz-gaveta-cab">
+            <div class="gz-gaveta-tit">
+                <h2 class="gz-gaveta-nome">Histórico e notas</h2>
+                <p class="gz-sub" t-out="historico['titulo']"/>
+                <p class="gz-mini">o mesmo histórico que o gestor vê no Odoo</p>
+            </div>
+            <t t-out="0"/>
+        </div>
+        <div class="gz-gaveta-corpo">
+            <ol class="gz-tempo">
+                <li t-foreach="historico['itens']" t-as="h" class="gz-tempo-item">
+                    <span t-att-class="h['marca']" aria-hidden="true"/>
+                    <span class="gz-tempo-txt">
+                        <span class="gz-tempo-autor" t-out="h['autor']"/>
+                        <span class="gz-tempo-o" t-out="h['texto']"/>
+                        <span class="gz-sub" t-out="h['quando']"/>
+                    </span>
+                </li>
+                <li t-if="not historico['itens']" class="gz-tempo-item gz-sub">Nada no histórico ainda.</li>
+            </ol>
+            <p t-if="historico['mais']" class="gz-sub gz-tempo-mais">E mais <t t-out="historico['mais']"/> no Odoo.</p>
+        </div>
+        <form t-if="pedido_id" class="gz-nota-form" method="post" t-attf-action="/recepcao/contratos/pedido/#{pedido_id}/nota">
+            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+            <label for="gz-nota" class="gz-rotulo-campo">Nova nota</label>
+            <textarea id="gz-nota" name="texto" rows="3" maxlength="1000" class="gz-campo"
+                      placeholder="Ex.: disse que traz a conta nova amanhã. Nada de saúde aqui." t-out="nota_texto or ''"/>
+            <p t-if="erro_nota" class="gz-erro" role="alert" t-out="erro_nota"/>
+            <p t-if="nota_salva" class="gz-ok" role="status">Nota salva no histórico do pedido.</p>
+            <button type="submit" class="gz-btn" data-gz-uma-vez="1">Salvar nota</button>
+        </form>
+    </template>
+
+    <template id="gaveta_conteudo" name="Gestão de Contratos — gaveta (fragmento)">
+        <t t-call="gz_portal_recepcao.gaveta_corpo">
+            <button type="button" class="gz-quadrado gz-fechar" data-gz-fechar-gaveta="1" aria-label="Fechar">
+                <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'fechar'"/></t>
+            </button>
+        </t>
+    </template>
+
+    <template id="gaveta_pagina" name="Gestão de Contratos — histórico (página)">
+        <!-- sem JS, o "Histórico e notas" abre esta página (o mesmo corpo da gaveta) -->
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-historico">
+                <a class="gz-voltar" href="/recepcao/contratos">
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'voltar'"/></t>
+                    Voltar ao início
+                </a>
+                <div class="gz-cartao gz-gaveta-pagina">
+                    <t t-call="gz_portal_recepcao.gaveta_corpo"/>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

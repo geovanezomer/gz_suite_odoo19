@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.DialogRegra">
+        <Dialog title.translate="Create a rule from this line" size="'lg'">
+            <div class="d-grid gap-2 o_gzc_dialog_regra">
+                <div class="row g-2 align-items-center">
+                    <label class="col-sm-4 col-form-label col-form-label-sm" for="gzc_regra_texto">When the bank text contains</label>
+                    <div class="col-sm-8">
+                        <input id="gzc_regra_texto" class="form-control form-control-sm o_gzc_regra_texto" t-att-value="state.texto"
+                               t-on-input="(ev) => this.alterar('texto', ev.target.value)"/>
+                        <div class="form-text">Suggested: fixed part of the text, numbers and dates removed.</div>
+                    </div>
+                </div>
+                <div class="row g-2 align-items-center">
+                    <label class="col-sm-4 col-form-label col-form-label-sm">and the amount is</label>
+                    <div class="col-sm-8 d-flex gap-2">
+                        <select class="form-select form-select-sm w-auto" t-on-change="(ev) => this.alterar('valorOp', ev.target.value)">
+                            <option value="qualquer" t-att-selected="state.valorOp === 'qualquer'">any</option>
+                            <option value="igual" t-att-selected="state.valorOp === 'igual'">equal to</option>
+                            <option value="entre" t-att-selected="state.valorOp === 'entre'">between</option>
+                        </select>
+                        <input t-if="state.valorOp !== 'qualquer'" class="form-control form-control-sm" inputmode="decimal" aria-label="Minimum amount"
+                               t-att-value="state.valorMin" t-on-input="(ev) => this.alterar('valorMin', ev.target.value)"/>
+                        <input t-if="state.valorOp === 'entre'" class="form-control form-control-sm" inputmode="decimal" aria-label="Maximum amount"
+                               t-att-value="state.valorMax" t-on-input="(ev) => this.alterar('valorMax', ev.target.value)"/>
+                    </div>
+                </div>
+                <div class="row g-2 align-items-center">
+                    <span class="col-sm-4 small">Account</span>
+                    <div class="col-sm-8">
+                        <label class="form-check">
+                            <input type="checkbox" class="form-check-input" t-att-checked="state.soEstaConta"
+                                   t-on-change="(ev) => this.alterar('soEstaConta', ev.target.checked)"/>
+                            <span class="form-check-label">Only this bank account</span>
+                        </label>
+                        <label t-if="documento" class="form-check">
+                            <input type="checkbox" class="form-check-input" t-att-checked="state.usarDocumento"
+                                   t-on-change="(ev) => this.alterar('usarDocumento', ev.target.checked)"/>
+                            <span class="form-check-label">Only with the tax ID <t t-esc="documento"/></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="row g-2 align-items-center">
+                    <label class="col-sm-4 col-form-label col-form-label-sm">Then post to</label>
+                    <div class="col-sm-8">
+                        <RecordSelector resModel="'account.account'" resId="state.account_id" update="(id) => this.alterar('account_id', id)" placeholder.translate="Account or category"/>
+                    </div>
+                </div>
+                <div t-if="resumoDivisao" class="small text-muted o_gzc_regra_divisao">
+                    <i class="fa fa-random me-1" aria-hidden="true"/>
+                    The rule repeats the split of this line: <t t-esc="divisao.length"/> line(s), with their percentages and cost centers.
+                </div>
+                <div class="row g-2 align-items-center">
+                    <label class="col-sm-4 col-form-label col-form-label-sm">Partner</label>
+                    <div class="col-sm-8">
+                        <RecordSelector resModel="'res.partner'" resId="state.partner_id" update="(id) => this.alterar('partner_id', id)" placeholder.translate="Optional"/>
+                    </div>
+                </div>
+                <fieldset class="row g-2">
+                    <legend class="col-sm-4 col-form-label col-form-label-sm">Mode</legend>
+                    <div class="col-sm-8">
+                        <label class="form-check">
+                            <input type="radio" class="form-check-input" name="gzc_regra_modo" t-att-checked="state.modo === 'sugerir'" t-on-change="() => this.alterar('modo', 'sugerir')"/>
+                            <span class="form-check-label">Suggest (shows as "Check")</span>
+                        </label>
+                        <label class="form-check" t-att-class="{ 'text-muted': !props.model.isGestor }">
+                            <input type="radio" class="form-check-input" name="gzc_regra_modo" t-att-disabled="!props.model.isGestor"
+                                   t-att-checked="state.modo === 'pronto'" t-on-change="() => this.alterar('modo', 'pronto')"/>
+                            <span class="form-check-label">Ready (one Enter confirms, Manager only)</span>
+                        </label>
+                        <label class="form-check" t-att-class="{ 'text-muted': !props.model.isGestor }">
+                            <input type="radio" class="form-check-input" name="gzc_regra_modo" t-att-disabled="!props.model.isGestor"
+                                   t-att-checked="state.modo === 'automatico'" t-on-change="() => this.alterar('modo', 'automatico')"/>
+                            <span class="form-check-label">Post on its own (Manager only)</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <section class="o_gzc_previa border rounded p-2" aria-live="polite">
+                    <div class="fw-medium mb-1">Preview <i t-if="state.carregando" class="fa fa-circle-o-notch fa-spin ms-1" aria-hidden="true"/></div>
+                    <div t-if="state.previaErro" class="text-danger small" role="alert" t-esc="state.previaErro"/>
+                    <t t-elif="state.previa">
+                        <div class="small">
+                            Would hit <strong t-esc="state.previa.historico ? state.previa.historico.total : 0"/> already reconciled line(s)
+                            (<span class="o_gzc_cor_ok"><t t-esc="state.previa.historico ? state.previa.historico.iguais : 0"/> equal</span>,
+                            <span class="o_gzc_cor_alerta"><t t-esc="state.previa.historico and state.previa.historico.diferentes ? state.previa.historico.diferentes.length : 0"/> different</span>)
+                            and <t t-esc="textoPendentes"/>.
+                        </div>
+                        <div t-if="state.previa.generica" class="small o_gzc_texto_aviso">
+                            <i class="fa fa-exclamation-triangle me-1" aria-hidden="true"/>This text is too generic. Add the name or the tax ID.
+                        </div>
+                        <ul t-if="state.previa.avisos and state.previa.avisos.length" class="small o_gzc_texto_aviso mb-0">
+                            <li t-foreach="state.previa.avisos" t-as="a" t-key="a_index" t-esc="a"/>
+                        </ul>
+                        <ul t-if="state.previa.conflitos and state.previa.conflitos.length" class="small o_gzc_texto_aviso mb-0">
+                            <li t-foreach="state.previa.conflitos" t-as="c" t-key="c.regra_id">Conflicts with rule "<t t-esc="c.nome"/>"</li>
+                        </ul>
+                        <ul t-if="state.previa.erros and state.previa.erros.length" class="small text-danger mb-0">
+                            <li t-foreach="state.previa.erros" t-as="e" t-key="e_index" t-esc="e"/>
+                        </ul>
+                    </t>
+                    <div t-else="" class="small text-muted">Type the text to see the preview.</div>
+                </section>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o_gzc_regra_salvar" t-att-disabled="!podeSalvar" t-on-click="salvar">
+                    <t t-if="props.aoSalvar">Save the rule and confirm this line</t>
+                    <t t-else="">Save and apply to pending lines</t>
+                    <kbd class="ms-1" aria-hidden="true">Ctrl+⏎</kbd>
+                </button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

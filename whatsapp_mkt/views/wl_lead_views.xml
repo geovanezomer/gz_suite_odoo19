@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form: somente leitura para criação — os registros só devem ser
+         criados automaticamente (sincronização com a Evolution API ou
+         webhook de entrada/saída real do grupo), nunca digitados à mão.
+         "Marcar como saiu" continua disponível para correção manual de
+         um registro JÁ existente, mas não é possível fabricar um novo. -->
+    <record id="view_wl_lead_form" model="ir.ui.view">
+        <field name="name">wl.lead.form</field>
+        <field name="model">wl.lead</field>
+        <field name="arch" type="xml">
+            <form string="Membro de Grupo" create="0">
+                <header>
+                    <button name="action_mark_exited" type="object"
+                        string="🔴 Marcar como saiu"
+                        invisible="state != 'active'"/>
+                    <button name="action_create_partner" type="object"
+                        string="👤 Criar contato CRM"
+                        invisible="partner_id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Contato">
+                            <field name="name"/>
+                            <field name="phone"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group string="Grupo">
+                            <field name="group_id"/>
+                            <field name="joined_at"/>
+                            <field name="exited_at"
+                                invisible="not exited_at"/>
+                            <field name="entry_count"/>
+                        </group>
+                    </group>
+                    <group string="UTM / Origem">
+                        <field name="utm_source"/>
+                        <field name="utm_medium"/>
+                        <field name="utm_campaign"/>
+                        <field name="referrer"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List: somente leitura para criação (mesmo motivo do form) -->
+    <record id="view_wl_lead_list" model="ir.ui.view">
+        <field name="name">wl.lead.list</field>
+        <field name="model">wl.lead</field>
+        <field name="arch" type="xml">
+            <list string="Membros de Grupo" create="0"
+                decoration-success="state == 'active'"
+                decoration-danger="state == 'exited'"
+                decoration-muted="state == 'removed'">
+                <field name="joined_at" string="Entrada"/>
+                <field name="group_id"  string="Grupo"/>
+                <field name="phone"/>
+                <field name="name"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'active'"
+                    decoration-danger="state in ('exited','removed')"/>
+                <field name="utm_source"   optional="hide" string="Origem"/>
+                <field name="utm_campaign" optional="hide" string="Campanha"/>
+                <field name="partner_id"   optional="show" string="CRM"/>
+                <button name="action_mark_exited" type="object"
+                    string="🔴" title="Marcar como saiu"
+                    invisible="state != 'active'"/>
+                <button name="action_create_partner" type="object"
+                    string="👤" title="Criar contato CRM"
+                    invisible="partner_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search -->
+    <record id="view_wl_lead_search" model="ir.ui.view">
+        <field name="name">wl.lead.search</field>
+        <field name="model">wl.lead</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="phone"/>
+                <field name="name"/>
+                <field name="group_id"/>
+                <filter name="active"  string="Ativos"  domain="[('state','=','active')]"/>
+                <filter name="exited"  string="Saídas"  domain="[('state','=','exited')]"/>
+                <filter name="removed" string="Removidos" domain="[('state','=','removed')]"/>
+                <filter name="no_crm"  string="Sem CRM"
+                    domain="[('partner_id','=',False)]"/>
+                <separator/>
+                <filter name="today" string="Entraram hoje"
+                    domain="[('joined_at','&gt;=', (context_today()).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <separator/>
+                <filter name="by_group"  string="👥 por Grupo"
+                    context="{'group_by': 'group_id'}"/>
+                <filter name="by_utm"    string="📊 por Origem"
+                    context="{'group_by': 'utm_source'}"/>
+            </search>
+        </field>
+    </record>
+</odoo>

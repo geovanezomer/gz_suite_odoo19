@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- NFS-e ao receber: só age em fatura marcada pelo pagamento, nas
+             empresas com a opção ligada. Fora da transação do pagamento. -->
+        <record id="ir_cron_gz_nfse_ao_receber" model="ir.cron">
+            <field name="name">Emissão Fiscal: NFS-e ao receber</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_nfse_ao_receber()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+        </record>
+    </data>
+</odoo>

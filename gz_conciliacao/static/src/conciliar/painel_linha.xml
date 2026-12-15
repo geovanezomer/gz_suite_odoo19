@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.PainelLinha">
+        <aside class="o_gzc_painel d-flex flex-column h-100 min-h-0" aria-label="Selected line">
+            <div t-if="props.telaCheia or props.onFechar" class="o_gzc_painel_topo d-flex align-items-center px-3 py-2 border-bottom">
+                <button type="button" class="btn btn-link px-0 o_gzc_voltar" t-on-click="props.onFechar">
+                    <i class="oi oi-chevron-left me-1" aria-hidden="true"/>Back
+                </button>
+            </div>
+
+            <div t-if="!linha" class="flex-grow-1 d-flex align-items-center justify-content-center text-muted p-4">
+                Select a line on the left.
+            </div>
+            <t t-else="">
+                <div class="o_gzc_painel_corpo flex-grow-1 overflow-auto px-3 py-3 d-flex flex-column gap-3">
+                    <!-- Header -->
+                    <header class="o_gzc_cabecalho">
+                        <div class="small text-muted">
+                            <t t-esc="dataLinha"/>
+                            <t t-if="detalhe and detalhe.linha and detalhe.linha.journal"> · <t t-esc="detalhe.linha.journal.nome"/></t>
+                            <t t-if="linha.empresa"> · <t t-esc="linha.empresa.sigla"/></t>
+                        </div>
+                        <div class="fw-bold text-break o_gzc_cabecalho_historico" t-esc="linha.historico"/>
+                        <div class="d-flex flex-wrap gap-2 align-items-baseline">
+                            <span t-if="detalhe and detalhe.linha and detalhe.linha.documento" class="small text-muted">
+                                Tax ID in the text <t t-esc="detalhe.linha.documento"/> ·
+                            </span>
+                            <span class="small" t-esc="entrada ? textoEntrada : textoSaida"/>
+                            <span class="o_gzc_num fw-bold fs-5" t-att-class="entrada ? 'o_gzc_entrada' : ''" t-esc="valorLinha"/>
+                        </div>
+                    </header>
+
+                    <div t-if="model.erroDetalhe" class="alert alert-danger mb-0" role="alert">
+                        <div t-esc="model.erroDetalhe.mensagem"/>
+                        <button type="button" class="btn btn-sm btn-secondary mt-2" t-on-click="() => model.carregarDetalhe(linha.id)">Try again</button>
+                    </div>
+                    <div t-elif="!detalhe" class="d-flex flex-column gap-2" aria-busy="true">
+                        <span class="o_gzc_osso" style="height: 2rem"/>
+                        <span class="o_gzc_osso" style="height: 4rem"/>
+                        <span class="o_gzc_osso" style="height: 2rem"/>
+                    </div>
+                    <section t-elif="modo === 'feita'" class="o_gzc_estado o_gzc_estado_feita" aria-live="polite">
+                        <div class="o_gzc_selo_grande badge fs-6 o_gzc_selo_feita">
+                            <i class="fa fa-check-circle me-1" aria-hidden="true"/>Reconciled
+                        </div>
+                        <div class="mt-2" t-esc="linha.resumo"/>
+                        <div class="small text-muted mt-1">Undoing removes the entry's matching and teaches the engine it was wrong.</div>
+                        <button type="button" class="btn btn-sm btn-link px-0 mt-1 o_gzc_abrir_lancamento" t-on-click="abrirLancamento">
+                            <i class="fa fa-external-link me-1" aria-hidden="true"/>Open the journal entry (O)
+                        </button>
+                    </section>
+                    <section t-elif="modo === 'revisar'" class="o_gzc_estado o_gzc_estado_revisar" aria-live="polite">
+                        <div class="o_gzc_selo_grande badge fs-6 o_gzc_selo_atencao">
+                            <i class="fa fa-flag me-1" aria-hidden="true"/>To review
+                        </div>
+                        <div class="mt-2" t-esc="linha.resumo"/>
+                        <div t-if="motivoRevisar" class="small mt-1 o_gzc_motivo_revisar">
+                            <span class="fw-medium me-1">Why:</span><t t-esc="motivoRevisar"/>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-link px-0 mt-1" t-on-click="abrirLancamento">
+                            <i class="fa fa-external-link me-1" aria-hidden="true"/>Open the journal entry
+                        </button>
+                    </section>
+                    <t t-else="">
+                        <!-- Tabs 1/2/3 -->
+                        <div class="o_gzc_abas_painel nav nav-tabs" role="tablist" aria-label="How to resolve this line">
+                            <t t-foreach="abas" t-as="aba" t-key="aba.codigo">
+                                <button type="button" role="tab" class="nav-link o_gzc_aba_painel"
+                                        t-attf-class="o_gzc_aba_painel_{{aba.codigo}}"
+                                        t-att-class="{ 'active': aba.codigo === model.abaPainel }"
+                                        t-att-aria-selected="aba.codigo === model.abaPainel ? 'true' : 'false'"
+                                        t-att-aria-controls="'gzc_tab_' + aba.codigo"
+                                        t-on-click="() => model.trocarAbaPainel(aba.codigo)">
+                                    <kbd class="me-1" t-esc="aba.tecla"/><t t-esc="aba.rotulo"/>
+                                </button>
+                            </t>
+                        </div>
+
+                        <!-- State -->
+                        <section class="o_gzc_estado" t-attf-class="o_gzc_estado_{{model.nivel}}" aria-live="polite">
+                            <div class="o_gzc_selo_grande badge fs-6" t-attf-class="o_gzc_selo_{{model.nivel}}">
+                                <i t-attf-class="fa {{nivel.icone}} me-1" aria-hidden="true"/><t t-esc="nivel.rotulo"/>
+                            </div>
+                            <t t-if="model.nivel === 'pronto' or model.nivel === 'confira'">
+                                <div class="mt-2 o_gzc_alvo" t-esc="descricaoAlvo"/>
+                                <ul t-if="itensAlvo.length" class="list-unstyled small text-muted mb-0 mt-1">
+                                    <li t-foreach="itensAlvo" t-as="item" t-key="item.aml_id">
+                                        <t t-esc="item.parceiro"/> · <t t-esc="item.documento"/>
+                                        <t t-if="item.vencimento"> · due <t t-esc="data(item.vencimento)"/></t>
+                                        · open <span class="o_gzc_num" t-esc="fmt(item.em_aberto)"/>
+                                    </li>
+                                </ul>
+                            </t>
+                            <div t-if="evidencias.length" class="d-flex flex-wrap gap-1 mt-2 o_gzc_chips">
+                                <t t-foreach="evidencias" t-as="ev" t-key="ev_index">
+                                    <span class="o_gzc_chip badge rounded-pill" tabindex="0"
+                                          t-attf-class="o_gzc_chip_{{ev.forca or 'media'}}" t-att-title="tituloChip(ev)">
+                                        <i t-if="ev.forca === 'contra'" class="fa fa-exclamation-triangle me-1" aria-hidden="true"/>
+                                        <t t-esc="textoChip(ev)"/>
+                                    </span>
+                                </t>
+                            </div>
+                            <div t-if="porQueNaoPronto.length and (model.nivel === 'confira' or model.nivel === 'atencao')" class="small mt-2 o_gzc_motivos">
+                                <span class="fw-medium me-1">Why it is not ready:</span>
+                                <span t-esc="porQueNaoPronto.join(' · ')"/>
+                            </div>
+                            <ul t-elif="bloqueios.length" class="small o_gzc_texto_aviso mt-2 mb-0 ps-3 o_gzc_bloqueios">
+                                <li t-foreach="bloqueios" t-as="b" t-key="b_index" t-esc="b"/>
+                            </ul>
+
+                            <!-- Attention: options, nothing pre-selected -->
+                            <div t-if="atencao" class="mt-2">
+                                <div t-if="alternativas.length" t-ref="opcoes" class="o_gzc_opcoes d-flex flex-column gap-1" role="radiogroup" aria-label="Choose one option">
+                                    <t t-foreach="alternativas" t-as="opcao" t-key="opcao_index">
+                                        <label class="form-check border rounded px-4 py-1 o_gzc_opcao" t-att-class="{ 'border-primary': model.escolhaAtencao === opcao_index }">
+                                            <input type="radio" class="form-check-input" name="gzc_opcao_atencao" t-att-data-indice="opcao_index"
+                                                   t-att-checked="model.escolhaAtencao === opcao_index"
+                                                   t-on-change="() => model.escolherOpcao(opcao_index)"/>
+                                            <span class="form-check-label d-flex flex-wrap gap-2">
+                                                <span class="flex-grow-1" t-esc="rotuloOpcao(opcao)"/>
+                                                <span t-if="difOpcao(opcao)" class="small o_gzc_texto_aviso" t-esc="difOpcao(opcao)"/>
+                                                <span t-if="opcao.valor !== undefined" class="o_gzc_num" t-esc="fmt(opcao.valor)"/>
+                                            </span>
+                                        </label>
+                                    </t>
+                                    <div class="small text-muted">Choose one (E, then ↑↓ and Space): nothing is confirmed on its own.</div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <button t-if="linhaDisputada" type="button" class="btn btn-sm btn-outline-secondary"
+                                            t-on-click="() => model.focar(linhaDisputada)">See the other line</button>
+                                    <button t-if="temDuplicata" type="button" class="btn btn-sm btn-outline-secondary o_gzc_ignorar_duplicata"
+                                            t-on-click="ignorarDuplicata">Ignore this transaction</button>
+                                </div>
+                            </div>
+
+                            <!-- Other possibilities (→ / ←) -->
+                            <div t-if="!atencao and alternativas.length" class="mt-2">
+                                <button type="button" class="btn btn-sm btn-link px-0 o_gzc_alternativas_toggle"
+                                        t-att-aria-expanded="model.alternativasAbertas ? 'true' : 'false'"
+                                        t-on-click="() => model.alternarAlternativas()">
+                                    Other possibilities (<t t-esc="alternativas.length"/>)
+                                    <i t-attf-class="fa {{model.alternativasAbertas ? 'fa-caret-down' : 'fa-caret-right'}} ms-1" aria-hidden="true"/>
+                                </button>
+                                <ul t-if="model.alternativasAbertas" class="list-unstyled mb-0 o_gzc_alternativas">
+                                    <li t-foreach="alternativas" t-as="opcao" t-key="opcao_index" class="d-flex align-items-center gap-2 py-1 border-bottom">
+                                        <span class="flex-grow-1 small" t-esc="rotuloOpcao(opcao)"/>
+                                        <span t-if="difOpcao(opcao)" class="small o_gzc_texto_aviso" t-esc="difOpcao(opcao)"/>
+                                        <span t-if="opcao.valor !== undefined" class="o_gzc_num small" t-esc="fmt(opcao.valor)"/>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => model.escolherOpcao(opcao_index)">Use</button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </section>
+
+                        <!-- Tab content -->
+                        <section t-att-id="'gzc_tab_' + model.abaPainel" role="tabpanel" class="o_gzc_conteudo_aba">
+                            <AbaCasar t-if="model.abaPainel === 'casar'" t-key="chaveAba" model="model"/>
+                            <AbaLancar t-elif="model.abaPainel === 'lancar'" t-key="chaveAba" model="model"/>
+                            <AbaTransferir t-else="" t-key="chaveAba" model="model"/>
+                        </section>
+
+                        <!-- 2611 (owner): the why of this reconciliation, kept on the chatter -->
+                        <section class="o_gzc_nota">
+                            <label for="gzc_nota" class="form-label small fw-medium mb-1">Note for the record / tracking (chatter)
+                                <span t-if="model.notaObrigatoria" class="o_gzc_texto_aviso fw-normal">· required: explain the difference</span></label>
+                            <textarea id="gzc_nota" class="form-control form-control-sm o_gzc_nota_texto" rows="2" maxlength="2000"
+                                      t-att-class="{ 'is-invalid': model.notaObrigatoria and !(model.nota or '').trim() }"
+                                      placeholder="E.g.: one Pix paid the 28 fuel invoices of September; late fee charged by the bank."
+                                      t-att-value="model.nota" t-on-input="(ev) => model.nota = ev.target.value"/>
+                            <div class="small text-muted">Saved on the chatter of the bank entry and of each document it settles when you confirm.</div>
+                        </section>
+                    </t>
+
+                    <div t-if="model.erroAcao" class="alert alert-danger mb-0 o_gzc_erro_acao" role="alert">
+                        <div class="o_gzc_erro_texto" t-esc="model.erroAcao.mensagem"/>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-secondary o_gzc_tentar" t-on-click="confirmar">Try again</button>
+                            <button t-if="model.erroAcao.detalhes" type="button" class="btn btn-sm btn-link" t-on-click="copiarDetalhes">Copy details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="o_gzc_rodape_painel d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-top">
+                    <div t-if="mostrarSoma and modo === 'normal'" class="w-100">
+                        <BarraSoma soma="model.soma" moeda="moeda"/>
+                    </div>
+                    <button type="button" class="btn btn-primary o_gzc_principal"
+                            t-att-disabled="!model.podeAcaoPrincipal"
+                            t-att-aria-busy="model.emVooAtual ? 'true' : 'false'"
+                            t-on-click="confirmar">
+                        <i t-if="model.emVooAtual" class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>
+                        <t t-esc="rotuloBotao"/>
+                        <span class="ms-2 o_gzc_kbd_principal" aria-hidden="true">⏎</span>
+                    </button>
+                    <label t-if="modo === 'normal' and model.abaPainel === 'lancar'" class="form-check small mb-0 o_gzc_criar_regra"
+                           title="When you confirm, the rule dialog opens filled from this line; the next lines like it get this posting as a suggestion">
+                        <input type="checkbox" class="form-check-input" t-att-checked="model.criarRegra"
+                               t-on-change="(ev) => model.criarRegra = ev.target.checked"/>
+                        <span class="form-check-label">Create rule (repeat on the next ones)</span>
+                    </label>
+                    <t t-if="modo === 'normal'">
+                        <button type="button" class="btn btn-link o_gzc_depois" t-on-click="() => props.onAdiar({})">Leave for later (A)</button>
+                        <button type="button" class="btn btn-link o_gzc_regra" t-on-click="props.onRegra">Create rule (R)</button>
+                    </t>
+                </footer>
+            </t>
+        </aside>
+    </t>
+
+</templates>

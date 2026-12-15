@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             CÓDIGO DE SERVIÇO → CONTA CONTÁBIL
+
+             Os prefixos abaixo saíram da LEITURA de 87 notas reais.
+             Nove códigos cobriam tudo, e o mapeamento é direto porque o
+             código descreve O QUE foi prestado, não quem prestou.
+
+             POR QUE UM `function` E NÃO `record`:
+             as contas deste plano foram criadas por script, sem XML ID —
+             então `ref="account.xxx"` não resolveria. A busca por CÓDIGO
+             contábil é o que funciona nesta base, e tolera a conta não
+             existir (base nova, plano diferente) sem quebrar a carga.
+
+             Prefixos CURTOS de propósito: '0401' cobre 040101, 040102 e
+             o que mais vier de serviço médico, sem cadastrar subitem.
+
+             `noupdate="1"`: o operador vai ajustar conforme a operação,
+             e atualizar o módulo não pode desfazer.
+             ============================================================ -->
+        <function model="gz.codigo.servico.conta" name="gz_semear_padrao"/>
+
+    </data>
+</odoo>

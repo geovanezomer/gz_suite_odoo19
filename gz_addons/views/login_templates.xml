@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="login_page_layout_gz" inherit_id="web.login_layout" name="GZ Branding - Login Footer">
+        <!-- hasclass() em vez de @class: comparar a string exata quebra
+             quando o Odoo acrescenta ou reordena uma classe no template
+             base, e o erro aparece como "elemento não encontrado" numa
+             atualização futura. -->
+        <xpath expr="//div[hasclass('text-center', 'small', 'mt-4', 'pt-3', 'border-top')]" position="replace">
+            <t t-set="gz_hide_powered" t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.hide_powered_by')"/>
+            <t t-set="gz_footer_text" t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.footer_custom_text')"/>
+            <t t-set="gz_footer_link" t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.footer_custom_link')"/>
+
+            <div class="text-center small mt-4 pt-3 border-top" t-if="not disable_footer">
+                <t t-if="not disable_database_manager">
+                    <a class="pe-2 me-1" href="/web/database/manager">Gerenciar Bancos de Dados</a>
+                </t>
+
+                <t t-if="not gz_hide_powered">
+                    <t t-if="gz_footer_text and gz_footer_link">
+                        <a t-att-href="gz_footer_link" target="_blank" rel="noopener noreferrer" t-esc="gz_footer_text"/>
+                    </t>
+                    <t t-elif="gz_footer_text">
+                        <span t-esc="gz_footer_text"/>
+                    </t>
+                    <t t-else="">
+                        <a target="_blank" href="https://www.odoo.com/powered_by?utm_source=db&amp;utm_medium=login">Powered by <span>Odoo</span></a>
+                    </t>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,31 @@
+# Tradução do GZ Interface.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: GZ Consultoria\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: gz_interface
+msgid "Drag to resize the chatter panel"
+msgstr "Arraste para ajustar a largura do painel de mensagens"
+
+#. module: gz_interface
+msgid "Drag to resize row height"
+msgstr "Arraste para ajustar a altura das linhas"
+
+#. module: gz_interface
+msgid "Drag to resize this list's height"
+msgstr "Arraste para ajustar a altura desta lista"
+
+#. module: gz_interface
+msgid "Drag down to expand the form, drag up to collapse it back"
+msgstr "Arraste para baixo para esticar o formulário; para cima, para recolher"
+
+#. module: gz_interface
+msgid "Chatter sempre à direita"
+msgstr "Chatter sempre à direita"

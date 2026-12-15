@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        A TELA DE CONFIGURAÇÃO
+
+        Views PRÓPRIAS (primary), não herança da `base.view_groups_form`.
+        Herdar acoplaria esta tela ao formulário nativo de grupos, que
+        muda entre versões e que outros módulos também herdam — e
+        `<group expand>` já foi removido no Odoo 19, então a herança
+        seria um ponto de quebra a cada upgrade.
+
+        São views sobre `res.groups`, o mesmo modelo de sempre. Não há
+        armazenamento paralelo: o que se edita aqui é o que a tela
+        nativa de usuários lê.
+    -->
+
+    <record id="view_gz_perfil_list" model="ir.ui.view">
+        <field name="name">gz.perfil.acesso.list</field>
+        <field name="model">res.groups</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Perfis de acesso">
+                <field name="name"/>
+                <field name="comment" string="O que abre"/>
+                <field name="all_users_count" string="Pessoas"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_perfil_form" model="ir.ui.view">
+        <field name="name">gz.perfil.acesso.form</field>
+        <field name="model">res.groups</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Perfil de acesso">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Perfil: ..."/></h1>
+                    </div>
+                    <group>
+                        <field name="gz_e_perfil" invisible="1"/>
+                        <field name="comment"
+                               string="O que este perfil abre"
+                               placeholder="Descreva em uma frase o que a pessoa passa a enxergar — e o que continua sem enxergar."/>
+                    </group>
+                    <notebook>
+                        <page string="Acessos incluídos" name="grupos">
+                            <!--
+                                É aqui que o perfil se configura. Tirar
+                                um grupo daqui tira de todo mundo que
+                                tem o perfil, na hora.
+                            -->
+                            <field name="implied_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </page>
+                        <page string="Pessoas com este perfil" name="usuarios">
+                            <!--
+                                `user_ids` e não `all_user_ids`: só
+                                quem recebeu o perfil explicitamente.
+                                `all_user_ids` traria também quem tem
+                                os grupos por outro caminho, e a
+                                lista deixaria de responder "quem é
+                                do RH".
+                            -->
+                            <field name="user_ids"
+                                   options="{'no_create': True}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="company_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_perfil_acesso" model="ir.actions.act_window">
+        <field name="path">perfis-perfil-acesso</field>
+        <field name="name">Perfis de acesso</field>
+        <field name="res_model">res.groups</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('gz_e_perfil', '=', True)]</field>
+        <!--
+            O contexto garante que um perfil criado por esta tela
+            nasça marcado. Sem isto ele sumiria da lista logo depois
+            de salvo — e quem criou acharia que não salvou.
+        -->
+        <field name="context">{'default_gz_e_perfil': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum perfil ainda</p>
+            <p>Perfil é um pacote de acessos por área. Uma pessoa pode
+               ter vários ao mesmo tempo — Comercial e RH, por
+               exemplo.</p>
+        </field>
+    </record>
+
+    <!--
+        As views ficam amarradas à ação. Sem isto o Odoo escolheria a
+        view de maior prioridade do modelo, que é a nativa de grupos —
+        e a tela mostraria ACLs e regras em vez de perfis.
+    -->
+    <record id="action_gz_perfil_acesso_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_gz_perfil_list"/>
+        <field name="act_window_id" ref="action_gz_perfil_acesso"/>
+    </record>
+
+    <record id="action_gz_perfil_acesso_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_gz_perfil_form"/>
+        <field name="act_window_id" ref="action_gz_perfil_acesso"/>
+    </record>
+
+    <menuitem id="menu_gz_perfil_acesso"
+              name="Perfis de acesso"
+              parent="base.menu_users"
+              action="action_gz_perfil_acesso"
+              groups="base.group_system"
+              sequence="5"/>
+
+</odoo>

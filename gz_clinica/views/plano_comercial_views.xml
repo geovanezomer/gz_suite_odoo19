@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ══ Plano comercial ══════════════════════════════════════ -->
+        <record id="view_gz_plano_comercial_form" model="ir.ui.view">
+            <field name="name">gz.clinica.plano.comercial.form</field>
+            <field name="model">gz.clinica.plano.comercial</field>
+            <field name="arch" type="xml">
+                <form string="Plano comercial">
+                    <header>
+                        <button name="action_nova_versao" type="object"
+                                string="Nova versão"
+                                groups="gz_clinica.group_configuracao,base.group_system"
+                                help="Muda a regra para as PRÓXIMAS adesões. Quem já aderiu continua na regra que aceitou."/>
+                    </header>
+                    <sheet>
+                        <div class="alert alert-warning" role="alert"
+                             groups="!gz_clinica.group_configuracao,!base.group_system">
+                            <b>Somente leitura.</b> A regra comercial
+                            (permanência, multa, trocas, prazos) só é alterada
+                            pelo administrador ou por quem ele autorizar.
+                        </div>
+                        <div class="alert alert-info" role="alert">
+                            <b>Como o plano funciona.</b> Incluir alguém a
+                            mais, pagando, é sempre livre. O que o plano
+                            limita é SUBSTITUIR quem saiu (trocas, quarentena).
+                            As regras ficam gravadas no vínculo na adesão.
+                        </div>
+                        <div class="alert alert-danger" role="alert"
+                             invisible="not vinculo_count">
+                            <b>Regras bloqueadas para edição.</b> Este plano já
+                            tem associados, e mudar a regra mudaria o contrato
+                            deles. Use "Nova versão": ela vale para as
+                            próximas adesões.
+                        </div>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="multa_modelo == 'nenhuma' or produto_taxa_id">
+                            <b>Multa sem produto.</b> Sem o produto das taxas e
+                            multa, o valor fica só no histórico — nenhuma
+                            fatura é gerada.
+                        </div>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="cobrar_taxas_em != 'recepcao' or produto_taxa_id or not (taxa_adesao or taxa_inclusao_dependente)">
+                            <b>Taxas na recepção sem produto.</b> Configure o
+                            produto das taxas para que a fatura seja gerada.
+                        </div>
+                        <!-- Q9 (pacote 0811p): aviso, não trava -->
+                        <div class="alert alert-warning" role="alert"
+                             invisible="not gz_aviso_juridico">
+                            <field name="gz_aviso_juridico" readonly="1" nolabel="1"/>
+                        </div>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="not permanencia_meses or multa_modelo != 'nenhuma'">
+                            <b>Permanência sem multa.</b> A permanência fica
+                            apenas informativa: sair antes não gera cobrança.
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="convenio_id"/>
+                                <field name="vigencia_inicio"/>
+                                <field name="vinculo_count" string="Vínculos"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                            <group string="Adesão">
+                                <field name="taxa_adesao"/>
+                                <field name="taxa_inclusao_dependente"/>
+                                <field name="cobrar_taxas_em"/>
+                                <field name="produto_taxa_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Permanência mínima">
+                                <field name="permanencia_meses"/>
+                                <field name="multa_modelo"/>
+                                <field name="multa_percentual"
+                                       invisible="multa_modelo != 'proporcional'"/>
+                                <field name="multa_valor_fixo"
+                                       invisible="multa_modelo != 'fixa'"/>
+                            </group>
+                            <group string="Dependentes">
+                                <field name="trocas_max"/>
+                                <field name="trocas_periodo_meses"/>
+                                <field name="quarentena_reinclusao_dias"/>
+                                <field name="dependentes_max"/>
+                                <field name="idade_max_dependente"/>
+                                <field name="acao_idade"
+                                       invisible="not idade_max_dependente"/>
+                            </group>
+                        </group>
+                        <group string="Limites de uso">
+                            <group>
+                                <field name="teto_incluidos_mes"/>
+                                <field name="teto_procedimento_ids"
+                                       widget="many2many_tags"
+                                       invisible="not teto_incluidos_mes"/>
+                            </group>
+                            <group>
+                                <field name="consultas_futuras_max"/>
+                                <field name="faltas_max"/>
+                                <field name="faltas_periodo_dias"
+                                       invisible="not faltas_max"/>
+                            </group>
+                        </group>
+                        <div class="alert alert-info" role="alert"
+                             invisible="not (teto_incluidos_mes or consultas_futuras_max or faltas_max)">
+                            Acima do teto, o incluído sai pelo preço particular
+                            — o atendimento não é bloqueado. Consultas futuras e
+                            faltas limitam só o portal e o app; a recepção marca
+                            normalmente, vendo o aviso no cadastro.
+                        </div>
+                        <separator string="Prazo para uso do desconto"/>
+                        <p class="text-muted">
+                            Durante o prazo a pessoa é atendida normalmente,
+                            pelo preço particular. Conta da adesão de CADA
+                            pessoa — quem entra por troca começa o seu.
+                        </p>
+                        <field name="prazo_ids">
+                            <list editable="bottom">
+                                <field name="descricao"/>
+                                <field name="dias"/>
+                                <field name="aplica_todos"/>
+                                <field name="procedimento_ids"
+                                       widget="many2many_tags"/>
+                            </list>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_plano_comercial_list" model="ir.ui.view">
+            <field name="name">gz.clinica.plano.comercial.list</field>
+            <field name="model">gz.clinica.plano.comercial</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="convenio_id"/>
+                    <field name="vigencia_inicio"/>
+                    <field name="permanencia_meses"/>
+                    <field name="trocas_max"/>
+                    <field name="vinculo_count" string="Vínculos"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ══ Assistentes ══════════════════════════════════════════ -->
+        <record id="view_gz_contrato_cancelar_wizard" model="ir.ui.view">
+            <field name="name">gz.clinica.contrato.cancelar.wizard.form</field>
+            <field name="model">gz.clinica.contrato.cancelar.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Cancelar contrato">
+                    <div class="alert alert-warning" role="alert" invisible="not reajuste_id">
+                        <field name="reajuste_aviso" nolabel="1" readonly="1"/>
+                        Quem não concordar sai sem multa.
+                    </div>
+                    <!-- S2 (O2A): "o que vai acontecer", calculado no servidor, antes do Sim/Não -->
+                    <div class="alert alert-danger" role="alert" invisible="not gz_resumo">
+                        <b>O que vai acontecer:</b>
+                        <field name="gz_resumo" nolabel="1" readonly="1"/>
+                        <div invisible="not gz_abertos">
+                            <b>Encerrado com o motivo "contrato cancelado" (nada se apaga):</b>
+                            <field name="gz_abertos" nolabel="1" readonly="1"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        Cancela o contrato da <b>família inteira</b>: os
+                        dependentes saem junto, e tudo fica no histórico de
+                        cada um. Para trocar só o responsável (falecimento,
+                        separação), use "Transferir titularidade".
+                    </div>
+                    <group>
+                        <field name="vinculo_id"/>
+                        <field name="data"/>
+                        <field name="permanencia_ate"/>
+                        <field name="meses_restantes"/>
+                        <field name="gz_pode_isentar" invisible="1"/>
+                        <field name="isentar_multa" force_save="1"
+                               invisible="not reajuste_id and not gz_pode_isentar"
+                               readonly="not gz_pode_isentar"/>
+                        <field name="multa"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="reajuste_id" invisible="1"/>
+                        <field name="motivo" colspan="2"/>
+                    </group>
+                    <field name="aceite_estado" invisible="1"/>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="aceite_estado == 'aceito'">
+                        <b>Contrato sem aceite registrado:</b> a multa por
+                        saída antecipada não é cobrada.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not multa">
+                        Saída antes da permanência mínima: a multa gera
+                        fatura em rascunho no titular — cobrança separada,
+                        nunca na conta de energia. Os dependentes saem junto.
+                    </div>
+                    <!-- D3 (O2A): perdem o convênio, continuam pacientes -->
+                    <div invisible="not consulta_linha_ids">
+                        <b>Consultas marcadas de quem perde o convênio</b> — mantenha como
+                        particular (o padrão) ou desmarque:
+                        <field name="consulta_linha_ids" nolabel="1">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="consulta_id" readonly="1" force_save="1"/>
+                                <field name="paciente_id" readonly="1"/>
+                                <field name="data_hora" readonly="1"/>
+                                <field name="escolha"/>
+                            </list>
+                        </field>
+                    </div>
+                    <footer>
+                        <button name="action_confirmar" type="object"
+                                string="Sim, prosseguir" class="btn-primary"/>
+                        <button string="Não" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- O2B (C5, D7, S6): só o gestor conclui ("Sim, prosseguir" depois de "o que vai
+             acontecer", calculado pelo servidor); a recepção prepara ("Enviar ao gestor"). -->
+        <record id="view_gz_contrato_transferir_wizard" model="ir.ui.view">
+            <field name="name">gz.clinica.contrato.transferir.wizard.form</field>
+            <field name="model">gz.clinica.contrato.transferir.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Transferir titularidade">
+                    <field name="gz_pode_transferir" invisible="1"/>
+                    <field name="pedido_id" invisible="1"/>
+                    <group>
+                        <field name="vinculo_id"/>
+                        <field name="titular_atual_id"/>
+                        <field name="novo_id" readonly="pedido_id"/>
+                        <field name="antigo_fica" widget="radio" readonly="pedido_id"/>
+                        <field name="motivo_tipo" widget="radio" readonly="pedido_id"/>
+                        <field name="prova" filename="prova_nome"
+                               invisible="pedido_id or motivo_tipo not in ('obito', 'separacao')"
+                               required="not pedido_id and motivo_tipo in ('obito', 'separacao')"/>
+                        <field name="prova_nome" invisible="1"/>
+                        <field name="termo_novo" filename="termo_novo_nome" invisible="pedido_id"
+                               required="not pedido_id"/>
+                        <field name="termo_novo_nome" invisible="1"/>
+                        <field name="motivo" colspan="2" readonly="pedido_id"
+                               required="motivo_tipo == 'outro'"/>
+                    </group>
+                    <div class="alert alert-info" role="alert" invisible="not pedido_id">
+                        A certidão ou declaração e o termo assinado pelo novo titular estão no
+                        pedido preparado pela recepção.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not resumo">
+                        <b>O que vai acontecer:</b>
+                        <field name="resumo" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="gz_pode_transferir">
+                        Transferir é do gestor. "Enviar ao gestor" deixa o pedido a conferir; o
+                        gestor confere os documentos e conclui.
+                    </div>
+                    <footer>
+                        <button name="action_confirmar" type="object"
+                                string="Sim, prosseguir" class="btn-primary"
+                                invisible="not gz_pode_transferir"/>
+                        <button name="action_enviar_gestor" type="object"
+                                string="Enviar ao gestor" class="btn-primary"
+                                invisible="gz_pode_transferir or pedido_id"/>
+                        <button string="Não" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- O2B: o pedido de transferência "a conferir" (a recepção prepara, o gestor conclui) -->
+        <record id="view_gz_transferencia_list" model="ir.ui.view">
+            <field name="name">gz.clinica.transferencia.list</field>
+            <field name="model">gz.clinica.transferencia</field>
+            <field name="arch" type="xml">
+                <list string="Transferências de titularidade" create="0" delete="0"
+                      decoration-warning="estado == 'a_conferir'">
+                    <field name="create_date" string="Preparado em"/>
+                    <field name="titular_atual_id"/>
+                    <field name="novo_titular_id"/>
+                    <field name="motivo_tipo"/>
+                    <field name="preparado_por_id"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="estado" widget="badge"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_transferencia_form" model="ir.ui.view">
+            <field name="name">gz.clinica.transferencia.form</field>
+            <field name="model">gz.clinica.transferencia</field>
+            <field name="arch" type="xml">
+                <form string="Transferência de titularidade" create="0" delete="0" edit="0">
+                    <header>
+                        <button name="action_gz_concluir" type="object" class="btn-primary"
+                                string="Concluir a transferência" invisible="estado != 'a_conferir'"
+                                groups="gz_clinica.group_gestor,base.group_system"/>
+                        <button name="action_gz_recusar" type="object" string="Recusar"
+                                invisible="estado != 'a_conferir'"
+                                groups="gz_clinica.group_gestor,base.group_system"
+                                confirm="Recusar esta transferência? Nada muda no contrato."/>
+                        <field name="estado" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="alert alert-warning" role="alert" invisible="not resumo">
+                            <b>O que vai acontecer:</b> <field name="resumo" nolabel="1"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="vinculo_id"/>
+                                <field name="novo_id"/>
+                                <field name="antigo_fica"/>
+                                <field name="motivo_tipo"/>
+                                <field name="motivo"/>
+                            </group>
+                            <group>
+                                <field name="prova" filename="prova_nome"/>
+                                <field name="prova_nome" invisible="1"/>
+                                <field name="termo_novo" filename="termo_novo_nome"/>
+                                <field name="termo_novo_nome" invisible="1"/>
+                                <field name="preparado_por_id"/>
+                                <field name="decidido_por_id" invisible="not decidido_por_id"/>
+                                <field name="decidido_em" invisible="not decidido_em"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_transferencia" model="ir.actions.act_window">
+            <field name="path">clinica-transferencias</field>
+            <field name="name">Transferências de titularidade</field>
+            <field name="res_model">gz.clinica.transferencia</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_a_conferir': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Nenhuma transferência esperando o gestor</p>
+                <p>
+                    A recepção prepara a transferência de titularidade ("Enviar ao gestor", no
+                    contrato ou no balcão) com a certidão ou declaração e o termo assinado pelo novo
+                    titular. Ela aparece aqui para o gestor conferir e concluir.
+                </p>
+                <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+            </field>
+        </record>
+
+        <record id="view_gz_transferencia_search" model="ir.ui.view">
+            <field name="name">gz.clinica.transferencia.search</field>
+            <field name="model">gz.clinica.transferencia</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="titular_atual_id"/>
+                    <field name="novo_titular_id"/>
+                    <filter name="a_conferir" string="A conferir"
+                            domain="[('estado', '=', 'a_conferir')]"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ══ Aceite do contrato: o termo impresso e assinado ═══════ -->
+        <!-- Obra 2811 (F3.1, ENG-1/ODO-3/PRD-2): o aceite por código (0 uso) e a assinatura antiga
+             pelo vínculo saíram da tela; o servidor recusa o código. Fica o termo em papel.
+             `metodo` continua no arch (o `gz_contratos_clinica` o herda), escondido e só leitura. -->
+        <record id="view_gz_aceite_wizard" model="ir.ui.view">
+            <field name="name">gz.clinica.aceite.wizard.form</field>
+            <field name="model">gz.clinica.aceite.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Registrar aceite do contrato">
+                    <div class="alert alert-info" role="alert">
+                        O aceite prova que o titular conheceu as condições do
+                        plano. Sem ele, a multa por saída antecipada não é
+                        cobrada. Anexe o termo impresso e assinado pelo titular.
+                    </div>
+                    <group>
+                        <field name="vinculo_id"/>
+                        <field name="metodo" invisible="1" readonly="1" force_save="1"/>
+                        <field name="arquivo" filename="arquivo_nome"/>
+                        <field name="arquivo_nome" invisible="1"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirmar" type="object"
+                                string="Confirmar aceite" class="btn-primary"/>
+                        <button string="Voltar" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- ══ No cadastro: planos do convênio, contrato do paciente ═ -->
+        <record id="view_partner_form_plano_comercial" model="ir.ui.view">
+            <field name="name">res.partner.form.gz.plano.comercial</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='conv_aviso']" position="after">
+                    <!-- `groups=` (FJ1, 20/10/2026): planos e histórico do contrato
+                         só no arch de quem lê esses modelos (ir.model.access.csv);
+                         para os outros a ficha não abria. -->
+                    <page string="Planos comerciais" name="conv_planos"
+                          groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,gz_clinica.group_configuracao,base.group_system">
+                        <field name="plano_comercial_ids"
+                               context="{'default_convenio_id': id}"/>
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='convenio_ids']/list/field[@name='ativo']"
+                       position="after">
+                    <field name="plano_id" optional="show"/>
+                    <field name="gz_permanencia_ate" optional="hide"/>
+                    <field name="aceite_estado" optional="show"
+                           decoration-success="aceite_estado == 'aceito'"
+                           decoration-warning="aceite_estado == 'pendente' and tipo_titularidade == 'titular'"
+                           widget="badge"/>
+                    <button name="action_gz_registrar_aceite" type="object"
+                            icon="fa-handshake-o" title="Registrar aceite do contrato"
+                            invisible="tipo_titularidade != 'titular' or aceite_estado == 'aceito' or not ativo"/>
+                    <button name="action_gz_imprimir_termo" type="object"
+                            icon="fa-print" title="Imprimir termo de adesão"
+                            invisible="tipo_titularidade != 'titular'"/>
+                    <button name="action_gz_transferir_titularidade"
+                            type="object" icon="fa-exchange"
+                            title="Transferir titularidade"
+                            invisible="tipo_titularidade != 'titular' or not ativo"/>
+                    <button name="action_gz_cancelar_contrato"
+                            type="object" icon="fa-ban"
+                            title="Cancelar contrato"
+                            invisible="tipo_titularidade != 'titular' or not ativo"/>
+                </xpath>
+                <xpath expr="//page[@name='convenio_paciente']/field[@name='convenio_ids']"
+                       position="before">
+                    <field name="gz_contrato_alerta_nivel" invisible="1"/>
+                    <div class="alert alert-info" role="alert">
+                        <b>Família.</b> Qualquer pessoa pode ser dependente,
+                        desde que o titular autorize a cobrança. Incluir a
+                        mais é livre; <b>substituir</b> quem saiu é limitado
+                        pelo plano. "Tirar do contrato" exclui a pessoa da
+                        família e fica no histórico (a janela mostra antes o
+                        que vai acontecer).
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="gz_contrato_alerta_nivel != 'danger'">
+                        <field name="gz_contrato_alerta_texto" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="gz_contrato_alerta_nivel != 'warning'">
+                        <field name="gz_contrato_alerta_texto" readonly="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="gz_contrato_alerta_nivel != 'info'">
+                        <field name="gz_contrato_alerta_texto" readonly="1"/>
+                    </div>
+                </xpath>
+                <xpath expr="//page[@name='convenio_paciente']" position="inside">
+                    <separator string="Histórico do contrato"
+                               groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+                    <field name="gz_evento_contrato_ids" readonly="1"
+                           groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system">
+                        <list>
+                            <field name="data"/>
+                            <field name="tipo"/>
+                            <field name="eh_troca"/>
+                            <field name="convenio_id"/>
+                            <field name="titular_id"/>
+                            <field name="valor"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="motivo"/>
+                            <field name="usuario_id"/>
+                        </list>
+                    </field>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        PRODUTO DE COMISSÃO — a peça que faltava para a primeira
+        liquidação rodar.
+
+        O `make_invoices` do `account_commission_oca` exige produto e
+        diário:
+
+            def make_invoices(self, journal, product, date=False, ...)
+
+        O wizard tem default para o DIÁRIO (primeiro de compra da
+        empresa) e NENHUM para o produto — campo obrigatório, em
+        branco. Na primeira liquidação o operador receberia "campo
+        obrigatório" sem saber o que preencher, e escolheria qualquer
+        produto de serviço, jogando o repasse médico na conta errada.
+
+        Aqui o produto nasce com a conta de CUSTO DOS SERVIÇOS
+        PRESTADOS. O repasse ao médico PJ é custo direto, não despesa
+        administrativa: é o que permite ver margem bruta por
+        procedimento. Misturá-lo com despesa distorce a margem para
+        cima e esconde que o custo cresce com o faturamento.
+
+        `purchase_ok` porque a liquidação gera fatura de FORNECEDOR —
+        quem recebe é o médico. `sale_ok` fica falso: ninguém vende
+        comissão ao paciente.
+    -->
+    <record id="product_comissao_medica" model="product.template">
+        <field name="name">Comissão / Repasse a Profissional</field>
+        <field name="type">service</field>
+        <field name="purchase_ok" eval="True"/>
+        <field name="sale_ok" eval="False"/>
+        <field name="list_price">0.0</field>
+        <field name="standard_price">0.0</field>
+        <field name="description_purchase">Repasse de honorários apurado pelo módulo de comissões.</field>
+    </record>
+
+</odoo>

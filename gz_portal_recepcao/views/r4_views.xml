@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R4 (FR4) no Odoo: os pedidos de desistência e cancelamento registrados pela recepção (o gestor
+     conclui no Odoo, "Cancelar contrato"), o assistente de arquivar os usuários de Conferência da
+     unidade, a chave da transição dos links por token e a rotina do relatório semanal. -->
+<odoo>
+    <record id="view_gz_recepcao_desistencia_list" model="ir.ui.view">
+        <field name="name">gz.recepcao.desistencia.list</field>
+        <field name="model">gz.recepcao.desistencia</field>
+        <field name="arch" type="xml">
+            <list string="Pedidos de cancelamento" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="data_pedido"/>
+                <field name="empresa_id"/>
+                <field name="titular_nome"/>
+                <field name="tipo"/>
+                <field name="dentro_7_dias"/>
+                <field name="canal"/>
+                <field name="usuario_nome"/>
+                <field name="retencao_resultado" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_recepcao_desistencia_form" model="ir.ui.view">
+        <field name="name">gz.recepcao.desistencia.form</field>
+        <field name="model">gz.recepcao.desistencia</field>
+        <field name="arch" type="xml">
+            <form string="Pedido de cancelamento" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="alert alert-info" role="status">
+                        Registrado pela recepção na Gestão de Contratos: <strong>nada foi cancelado</strong>.
+                        Conclua no Odoo ("Cancelar contrato" no convênio do titular), com a data do pedido;
+                        dentro dos 7 dias da assinatura, sem multa (isenção "arrependimento — 7 dias").
+                    </div>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="tipo"/>
+                            <field name="data_pedido"/>
+                            <field name="canal"/>
+                            <field name="atendeu_nome"/>
+                            <field name="usuario_nome"/>
+                        </group>
+                        <group>
+                            <field name="empresa_id"/>
+                            <field name="titular_id"/>
+                            <field name="vinculo_id"/>
+                            <field name="pedido_id"/>
+                            <field name="assinatura_em"/>
+                            <field name="adesao_em"/>
+                            <field name="prazo_7_dias"/>
+                            <field name="dentro_7_dias"/>
+                            <field name="retencao_resultado" invisible="not retencao_resultado"/>
+                            <field name="revertido_em" invisible="not retencao_resultado"/>
+                            <field name="revertido_por_id" invisible="not retencao_resultado"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_recepcao_desistencia" model="ir.actions.act_window">
+        <field name="name">Gestão de Contratos: pedidos de cancelamento</field>
+        <field name="res_model">gz.recepcao.desistencia</field>
+        <field name="path">gestao-contratos-cancelamentos</field>
+        <field name="view_mode">list,form</field>
+        <!-- obra 2811 (F5.5, OPS-5): a lista vazia explica sozinha (o seletor de empresas) -->
+        <field name="help" type="html">
+            <p>Cada pedido de desistência ou de cancelamento que a recepção registra na Gestão de
+               Contratos (data, hora, canal, quem atendeu e se está nos 7 dias da assinatura). O
+               registro não cancela nada e não muda nem se apaga: é a prova da data do pedido.</p>
+            <p>Vazio? Confira as empresas marcadas no canto superior: a lista mostra só as
+               unidades marcadas no seletor.</p>
+        </field>
+    </record>
+
+    <!-- PRD-4 (11/11/2026): em "Pendências do gestor" (gz_clinica), não em "Relacionamento" -->
+    <menuitem id="menu_gz_recepcao_desistencia" name="Gestão de Contratos: cancelamentos pedidos"
+              parent="gz_clinica.menu_pendencias_gestor" action="action_gz_recepcao_desistencia" sequence="20"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- Assistente: arquivar (ou reativar) os usuários internos de Conferência da unidade -->
+    <record id="view_gz_recepcao_arquivar_conferencia_form" model="ir.ui.view">
+        <field name="name">gz.recepcao.arquivar.conferencia.form</field>
+        <field name="model">gz.recepcao.arquivar.conferencia</field>
+        <field name="arch" type="xml">
+            <form string="Arquivar os usuários de Conferência da unidade">
+                <div class="alert alert-info" role="status">
+                    Depois que a recepção da unidade passou para a Gestão de Contratos, os usuários
+                    internos "Conferência da unidade" podem sair. <strong>Só arquiva</strong>: o usuário,
+                    a autoria no histórico e na trilha das assinaturas ficam; para desfazer, use
+                    "Reativar". Administradores, você e os responsáveis pelos pedidos do site não
+                    aparecem aqui.
+                </div>
+                <group>
+                    <field name="unidade_id" options="{'no_create': True}"/>
+                    <field name="acao" widget="radio"/>
+                    <field name="usuario_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not aviso">
+                    <field name="aviso" readonly="1" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_aplicar" type="object" string="Aplicar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_recepcao_arquivar_conferencia" model="ir.actions.act_window">
+        <field name="name">Arquivar os usuários de Conferência da unidade</field>
+        <field name="res_model">gz.recepcao.arquivar.conferencia</field>
+        <field name="path">gestao-contratos-arquivar-conferencia</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <menuitem id="menu_gz_recepcao_arquivar_conferencia" name="Arquivar a Conferência da unidade"
+              parent="menu_gz_recepcao_raiz" action="action_gz_recepcao_arquivar_conferencia"
+              sequence="3" groups="base.group_system"/>
+    <!-- V4 (conselho V3, OPS-1): a "Saída" do dependente num lugar só (só leitura), ao lado do "Exceções" -->
+    <record id="view_gz_rc_vinculo_saida" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.saida.gestao.contratos</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="mode">primary</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <form string="Saída" create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="gz_rc_sai_evento_id">
+                        Este dependente não tem saída registrada.
+                    </div>
+                    <group invisible="not gz_rc_sai_evento_id">
+                        <group string="A saída">
+                            <field name="paciente_id" readonly="1"/>
+                            <field name="titular_id" readonly="1"/>
+                            <field name="gz_rc_sai_evento_id" invisible="1"/>
+                            <field name="gz_rc_sai_em"/>
+                            <field name="gz_rc_sai_por"/>
+                            <field name="gz_rc_sai_motivo"/>
+                            <field name="gz_rc_sai_desfeita" invisible="not gz_rc_sai_desfeita"/>
+                        </group>
+                        <group string="A prova">
+                            <field name="gz_rc_sai_termo_id" invisible="not gz_rc_sai_termo_id"/>
+                            <field name="gz_rc_sai_termo_meio"/>
+                            <field name="gz_rc_sai_papel_nome" invisible="1"/>
+                            <field name="gz_rc_sai_papel" filename="gz_rc_sai_papel_nome"
+                                   invisible="not gz_rc_sai_papel"/>
+                            <field name="gz_rc_sai_desistencia_id" invisible="not gz_rc_sai_desistencia_id"/>
+                            <field name="gz_rc_sai_relatorio"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Fechar" special="cancel" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_familia_list_saida" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.familia.list.saida</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="inherit_id" ref="gz_clinica.view_gz_familia_list"/>
+        <field name="arch" type="xml">
+            <field name="ativo" position="after">
+                <button name="action_gz_rc_ver_saida" type="object" string="Saída"
+                        icon="fa-file-text-o" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="ativo or aguardando_aprovacao or tipo_titularidade != 'dependente'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_partner_form_saida" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.saida.vinculo</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_excecoes"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/button[@name='action_gz_excecao_saida']" position="after">
+                <button name="action_gz_rc_ver_saida" type="object" string="Saída"
+                        icon="fa-file-text-o" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="ativo or aguardando_aprovacao or tipo_titularidade != 'dependente'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- V4 (conselho V3, OPS-1): o cancelamento com multa feito pela recepção — o gestor confere antes de faturar -->
+    <record id="view_gz_contrato_form_multa_gestor" model="ir.ui.view">
+        <field name="name">gz.contrato.form.gestao.contratos.multa</field>
+        <field name="model">gz.contrato</field>
+        <field name="inherit_id" ref="gz_contratos.view_gz_contrato_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <!-- SEG-2 (dono, 24/11 15:34): a data do pedido declarada para trás — o gestor confirma ou não -->
+                <button name="action_gz_rc_data_confirmada" type="object" string="Data confirmada — sem multa"
+                        class="btn-primary" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="gz_rc_saida_multa_estado != 'a_conferir' or not gz_rc_saida_declarado_em"
+                        confirm="Conferiu a data declarada do pedido? A saída fica sem multa, com efeito na data declarada."/>
+                <button name="action_gz_rc_data_nao_confirmada" type="object" string="Não confirmada — cobrar a multa"
+                        groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="gz_rc_saida_multa_estado != 'a_conferir' or not gz_rc_saida_declarado_em"
+                        confirm="A data declarada não se confirmou? A multa do termo vai para a fatura (rascunho) do titular."/>
+                <button name="action_gz_rc_multa_faturar" type="object" string="Conferi: faturar a multa"
+                        class="btn-primary" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="gz_rc_saida_multa_estado != 'a_conferir' or gz_rc_saida_declarado_em"
+                        confirm="Conferiu o termo assinado? A multa congelada no termo vai para a fatura (rascunho) do titular."/>
+                <button name="action_gz_rc_multa_dispensar" type="object" string="Não cobrar a multa"
+                        groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="gz_rc_saida_multa_estado != 'a_conferir' or gz_rc_saida_declarado_em"
+                        confirm="Não cobrar a multa deste cancelamento? O convênio continua cancelado."/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Multa do cancelamento (conferência do gestor)" invisible="not gz_rc_saida_multa_estado">
+                    <group>
+                        <field name="gz_rc_saida_multa" readonly="1"/>
+                        <field name="gz_rc_saida_multa_estado" readonly="1"/>
+                        <field name="gz_rc_saida_declarado_em" readonly="1" invisible="not gz_rc_saida_declarado_em"/>
+                        <field name="gz_rc_saida_declarado_canal" readonly="1" invisible="not gz_rc_saida_declarado_em"/>
+                        <field name="gz_rc_saida_sem_confirmar_em" readonly="1" invisible="not gz_rc_saida_declarado_em"/>
+                        <field name="gz_rc_saida_print_nome" invisible="1"/>
+                        <field name="gz_rc_saida_print" readonly="1" filename="gz_rc_saida_print_nome" invisible="not gz_rc_saida_print"/>
+                    </group>
+                    <group>
+                        <field name="gz_rc_saida_multa_por_id" readonly="1" invisible="not gz_rc_saida_multa_por_id"/>
+                        <field name="gz_rc_saida_multa_em" readonly="1" invisible="not gz_rc_saida_multa_em"/>
+                        <field name="gz_rc_saida_resultado" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Onda 4 · O4B (C6/SEG-1): a conferência dos papéis anexados pela recepção (com o código da folha) -->
+    <record id="view_gz_contrato_list_papel" model="ir.ui.view">
+        <field name="name">gz.contrato.list.gestao.contratos.papel</field>
+        <field name="model">gz.contrato</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Papéis anexados" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="tipo_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="papel_por_id" string="Anexado por"/>
+                <field name="papel_em" string="Anexado em"/>
+                <field name="gz_rc_papel_codigo_estado"/>
+                <field name="gz_rc_papel_conferido_por_id" optional="show"/>
+                <field name="gz_rc_papel_conferido_em" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_contrato_search_papel" model="ir.ui.view">
+        <field name="name">gz.contrato.search.gestao.contratos.papel</field>
+        <field name="model">gz.contrato</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Papéis anexados">
+                <field name="name"/>
+                <field name="papel_por_id" string="Anexado por"/>
+                <filter name="a_conferir" string="A conferir" domain="[('gz_rc_papel_conferido_em', '=', False)]"/>
+                <filter name="sem_codigo" string="Sem código (folha antiga)" domain="[('gz_rc_papel_codigo_estado', '=', 'sem_codigo')]"/>
+                <filter name="semana" string="Últimos 7 dias" domain="[('papel_em', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="por_quem" string="Anexado por" context="{'group_by': 'papel_por_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_rc_papeis" model="ir.actions.act_window">
+        <field name="name">Gestão de Contratos: papéis anexados</field>
+        <field name="res_model">gz.contrato</field>
+        <field name="path">gestao-contratos-papeis</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('gz_rc_papel_codigo_estado', '!=', False)]</field>
+        <field name="context">{'search_default_a_conferir': 1}</field>
+        <field name="search_view_id" ref="view_gz_contrato_search_papel"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_gz_contrato_list_papel')})]"/>
+        <!-- obra 2811 (F5.5, OPS-5): a lista vazia explica sozinha (o seletor de empresas) -->
+        <field name="help" type="html">
+            <p>Os termos assinados em papel no balcão e anexados pela recepção, com o código da folha
+               conferido (ou "sem código", a folha impressa antes da atualização). Abra o termo, olhe o
+               papel (assinatura, documento, código) e use "Conferi o papel". Toda semana a unidade
+               recebe a tarefa com a lista.</p>
+            <p>Vazio? Confira as empresas marcadas no canto superior: a lista mostra só as
+               unidades marcadas no seletor.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_rc_papeis" name="Gestão de Contratos: papéis anexados"
+              parent="gz_clinica.menu_pendencias_gestor" action="action_gz_rc_papeis" sequence="22"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <record id="view_gz_contrato_form_papel_gestor" model="ir.ui.view">
+        <field name="name">gz.contrato.form.gestao.contratos.papel</field>
+        <field name="model">gz.contrato</field>
+        <field name="inherit_id" ref="gz_contratos.view_gz_contrato_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_gz_rc_papel_conferido" type="object" string="Conferi o papel"
+                        groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="not gz_rc_papel_codigo_estado or gz_rc_papel_conferido_em"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Papel anexado na Gestão de Contratos" invisible="not gz_rc_papel_codigo_estado">
+                    <group>
+                        <field name="gz_rc_papel_codigo_estado" readonly="1"/>
+                        <field name="gz_rc_papel_codigo" readonly="1" groups="gz_clinica.group_gestor,base.group_system"/>
+                    </group>
+                    <group>
+                        <field name="gz_rc_papel_conferido_por_id" readonly="1" invisible="not gz_rc_papel_conferido_em"/>
+                        <field name="gz_rc_papel_conferido_em" readonly="1" invisible="not gz_rc_papel_conferido_em"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

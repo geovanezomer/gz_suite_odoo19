@@ -1,0 +1,35 @@
+{
+ "aprender": {
+  "aninhadas": {},
+  "chaves": [
+   "criadas",
+   "ignoradas",
+   "linhas_analisadas",
+   "observacao",
+   "reforcadas",
+   "sucesso"
+  ]
+ },
+ "consultar": {
+  "aninhadas": {
+   "padroes[]": [
+    "assinatura",
+    "conta",
+    "conta_id",
+    "exemplo",
+    "id",
+    "ocorrencias",
+    "origem",
+    "parceiro",
+    "ultima_vez",
+    "valor_medio"
+   ]
+  },
+  "chaves": [
+   "observacao",
+   "padroes",
+   "sucesso",
+   "total"
+  ]
+ }
+}

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tool_autoatendimento_listar" model="ai.tool">
+        <field name="name">autoatendimento_listar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Solicitacoes do autoatendimento (associados que incluiram dependentes pela pagina do site): titular, convenio, unidade, dependentes, situacao, ha quanto tempo estao paradas, prazo e o que conferir. situacao: pendentes, atrasadas, assinatura, concluidas ou canceladas (sem isto: todas as enviadas). CPF mascarado.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "situacao": {"type": "string", "enum": ["pendentes", "atrasadas", "assinatura", "concluidas", "canceladas"]},
+                "dias": {"type": "integer", "description": "Padrao 30"},
+                "company_id": {"type": "integer", "description": "Unidade"},
+                "limite": {"type": "integer", "description": "Padrao 30, maximo 100"}
+            }
+        }</field>
+    </record>
+    <record id="tool_autoatendimento_detalhe" model="ai.tool">
+        <field name="name">autoatendimento_detalhe</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Uma solicitacao do autoatendimento por completo, com o historico (avisos, atrasos, conclusao). CPF mascarado.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {"adesao_id": {"type": "integer"}},
+            "required": ["adesao_id"]
+        }</field>
+    </record>
+    <!-- autoatendimento_concluir SAIU (28/09/2026): a aprovação é humana. -->
+    <record id="tool_autoatendimento_cancelar" model="ai.tool">
+        <field name="name">autoatendimento_cancelar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Cancela uma solicitacao do autoatendimento, com motivo (vai para o historico). Encerra a atividade. Exige consentimento.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "adesao_id": {"type": "integer"},
+                "motivo": {"type": "string"}
+            },
+            "required": ["adesao_id", "motivo"]
+        }</field>
+    </record>
+    <record id="tool_interesse_cidades" model="ai.tool">
+        <field name="name">interesse_cidades</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Demanda de cidades ainda nao atendidas: quantas pessoas pediram para ser avisadas, por cidade, da maior para a menor. com_contatos=true traz nome e WhatsApp (ate 20 por cidade).</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "dias": {"type": "integer", "description": "Padrao 365"},
+                "com_contatos": {"type": "boolean"}
+            }
+        }</field>
+    </record>
+</odoo>

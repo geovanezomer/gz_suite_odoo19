@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Oculta as abas "Customer Statement" e "Supplier Statement".
+
+         Vêm do base_accounting_kit e não são usadas na operação: o
+         extrato do cliente sai pelo Faturamento, e o do fornecedor pelo
+         painel financeiro — os dois com os filtros que a clínica de
+         fato usa.
+
+         Mantê-las custa duas abas em TODO contato, empurrando as abas
+         clínicas para fora da tela. Na ficha de paciente com convênio
+         já são doze; duas a menos é a diferença entre ler e rolar.
+
+         invisible="1" e não `position="replace"` vazio: remover a página
+         quebraria qualquer outra view que a referencie por xpath, e o
+         base_accounting_kit pode fazer isso num upgrade. Escondida, a
+         âncora continua existindo.
+
+         Vale para INDIVÍDUO e EMPRESA — a condição não olha
+         is_company. -->
+    <record id="view_partner_form_ocultar_extratos" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.ocultar.extratos</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base_accounting_kit.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='customer_statement_page']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='supplier_statement']"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

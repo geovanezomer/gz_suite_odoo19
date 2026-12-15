@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.AbaLancar">
+        <div class="o_gzc_aba_lancar d-flex flex-column gap-2">
+            <div t-if="categorias.length" class="d-flex flex-wrap align-items-center gap-1 o_gzc_categorias">
+                <span class="small text-muted me-1">Usual categories:</span>
+                <t t-foreach="categorias" t-as="cat" t-key="cat.id">
+                    <button type="button" class="btn btn-sm btn-outline-secondary o_gzc_categoria" t-on-click="() => this.usarCategoria(cat)">
+                        <t t-if="cat.codigo"><t t-esc="cat.codigo"/> </t><t t-esc="cat.nome"/>
+                    </button>
+                </t>
+            </div>
+            <div t-ref="conta" class="d-grid gap-2">
+            <t t-foreach="proposta.rateio" t-as="r" t-key="r_index">
+                <div class="o_gzc_rateio border rounded p-2 d-grid gap-2">
+                    <div class="row g-2 align-items-center">
+                        <label class="col-4 col-form-label col-form-label-sm text-muted">Post to</label>
+                        <div class="col">
+                            <RecordSelector resModel="'account.account'" resId="r.account_id || false" domain="dominioConta"
+                                            update="(id) => this.atualizar(r_index, 'account_id', id)" placeholder.translate="Account or category"/>
+                        </div>
+                        <div t-if="proposta.rateio.length > 1" class="col-3">
+                            <input type="text" inputmode="decimal" class="form-control form-control-sm text-end o_gzc_num o_gzc_rateio_valor"
+                                   aria-label="Amount" t-att-value="fmt(r.valor)" t-on-change="(ev) => this.onValor(r_index, ev)"/>
+                        </div>
+                        <div t-if="proposta.rateio.length > 1" class="col-auto">
+                            <button type="button" class="btn btn-sm btn-link text-danger" aria-label="Remove this split line" title="Remove"
+                                    t-on-click="() => model.removerRateio(r_index)"><i class="fa fa-trash"/></button>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <label class="col-4 col-form-label col-form-label-sm text-muted">Partner</label>
+                        <div class="col">
+                            <RecordSelector resModel="'res.partner'" resId="r.partner_id || false" domain="dominioEmpresa"
+                                            update="(id) => this.atualizar(r_index, 'partner_id', id)" placeholder.translate="Optional"/>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <label class="col-4 col-form-label col-form-label-sm text-muted">Product</label>
+                        <div class="col">
+                            <RecordSelector resModel="'product.product'" resId="r.product_id || false" domain="dominioEmpresa"
+                                            update="(id) => this.atualizar(r_index, 'product_id', id)" placeholder.translate="Optional"/>
+                        </div>
+                    </div>
+                    <div t-if="divergente(r)" class="o_gzc_aviso_produto d-flex align-items-start gap-2 rounded px-2 py-1 small" role="status">
+                        <i class="fa fa-exclamation-triangle mt-1" aria-hidden="true"/>
+                        <div>
+                            <span>This account is not the product's (<strong t-esc="rotuloConta(r.conta_produto)"/>): the accounting and the management report will not match, and the entry goes to review.</span>
+                            <button type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline o_gzc_usar_conta_produto" t-on-click="() => this.usarContaDoProduto(r_index)">Use the product's account</button>
+                        </div>
+                    </div>
+                    <div t-elif="r.product_id and r.conta_produto === false" class="small text-muted o_gzc_produto_sem_conta">
+                        <i class="fa fa-info-circle me-1" aria-hidden="true"/>This product has no account of its own: choose the account above.
+                    </div>
+                    <!-- 2611 (owner): the line divided among cost centers, each with its % -->
+                    <div class="row g-2 align-items-start o_gzc_analiticos">
+                        <label class="col-4 col-form-label col-form-label-sm text-muted">Cost centers (analytic)</label>
+                        <div class="col d-grid gap-1">
+                            <t t-foreach="r.analiticos or []" t-as="a" t-key="a_index">
+                                <div class="d-flex align-items-center gap-1 o_gzc_analitico">
+                                    <div class="flex-grow-1">
+                                        <RecordSelector resModel="'account.analytic.account'" resId="a.id || false" domain="dominioEmpresa"
+                                                        update="(id) => model.atualizarAnalitico(r_index, a_index, { id: id || false })"
+                                                        placeholder.translate="Cost center"/>
+                                    </div>
+                                    <div t-if="r.analiticos.length > 1" class="input-group input-group-sm o_gzc_analitico_pct" style="width: 6.5rem">
+                                        <input type="text" inputmode="decimal" class="form-control text-end o_gzc_num" aria-label="Percentage"
+                                               t-att-value="a.pct" t-on-change="(ev) => this.onPct(r_index, a_index, ev)"/>
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-link text-danger px-1" title="Remove" aria-label="Remove this cost center"
+                                            t-on-click="() => model.removerAnalitico(r_index, a_index)"><i class="fa fa-times"/></button>
+                                </div>
+                            </t>
+                            <div t-if="r.analiticos and r.analiticos.length > 1" class="small"
+                                 t-att-class="fechaAnalitico(r) ? 'text-muted' : 'o_gzc_texto_aviso fw-medium'">
+                                <t t-esc="textoAnalitico(r)"/>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-link px-0 text-start o_gzc_add_analitico"
+                                    t-on-click="() => model.adicionarAnalitico(r_index)">
+                                <i class="fa fa-plus me-1" aria-hidden="true"/>
+                                <t t-if="r.analiticos and r.analiticos.length">Split among one more cost center</t>
+                                <t t-else="">Add a cost center</t>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center">
+                        <label class="col-4 col-form-label col-form-label-sm text-muted" t-att-for="'gzc_rotulo_' + r_index">Description</label>
+                        <div class="col">
+                            <input t-att-id="'gzc_rotulo_' + r_index" type="text" class="form-control form-control-sm o_gzc_rotulo"
+                                   t-att-value="r.rotulo" t-on-change="(ev) => this.onRotulo(r_index, ev)"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-link o_gzc_dividir" t-on-click="() => model.dividir()">
+                    <i class="fa fa-plus me-1" aria-hidden="true"/>Split into one more line (S)
+                </button>
+                <button t-if="semSugestao" type="button" class="btn btn-sm btn-link" t-on-click="procurarConta">
+                    <i class="fa fa-search me-1" aria-hidden="true"/>Find a payable/receivable (F)
+                </button>
+            </div>
+        </div>
+    </t>
+
+</templates>

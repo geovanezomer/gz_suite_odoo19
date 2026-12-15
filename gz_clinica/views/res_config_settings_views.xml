@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Estende a tela de Configurações NATIVA do Odoo com um bloco
+         próprio da Clínica, usando a estrutura semântica do Odoo 19
+         (<app>/<block>/<setting>) e xpath //form position=inside.
+
+         NÃO substitui a view padrão — o /odoo/settings continua
+         funcionando; a Clínica aparece na lista de apps ao lado de
+         CRM, Vendas, etc.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="res_config_settings_view_form_gz_clinica" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.gz.clinica</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Clínica" string="Clínica"
+                     name="gz_clinica"
+                     groups="gz_clinica.group_gestor,base.group_system">
+
+                    <block title="Geral" name="gz_clinica_geral">
+                        <!-- B1 (0811r, UX-1 e UX-2): qual unidade se edita, o que é dela (o ícone de
+                             prédio do Odoo, `company_dependent="1"`) e o que vale para as cinco; e o
+                             caminho para o avançado. O avançado é só VISTA: os nós com
+                             `groups="base.group_no_one"` ficam onde sempre estiveram (as pontes usam
+                             os blocos como âncora) e o campo continua valendo fora do modo
+                             desenvolvedor. -->
+                        <div class="alert alert-info mb-0 w-100" role="status">
+                            Você está configurando a unidade
+                            <strong><field name="company_id" readonly="1" nolabel="1" class="oe_inline"
+                                           options="{'no_open': True}"/></strong>
+                            (a ativa no seletor de empresas, no canto superior direito). O que tem o
+                            ícone de prédio vale só para ela; o resto vale para as cinco unidades.
+                            <span groups="!base.group_no_one">
+                                Prazos do portal, limites, intervalos, textos e cores da TV e do totem
+                                ficam no avançado:
+                                <a role="button" class="btn btn-link p-0 align-baseline"
+                                   href="/odoo/clinica-config-settings-clinica?debug=1">Mostrar o avançado</a>
+                            </span>
+                        </div>
+                        <!-- Bloquear check-in é decisão da clínica.
+                             Desativado por padrão, e a razão está no
+                             help: urgência não pode parar por cadastro,
+                             e trava rígida é contornada por fora do
+                             sistema. Desativado, a recepção VÊ e
+                             decide. -->
+                        <!-- AUTONOMIA DO PORTAL — o que separa "o
+                             associado resolve sozinho" de "o associado
+                             liga para a recepção".
+
+                             Existia com validação desde antes desta
+                             sessão e não aparecia em tela nenhuma. A
+                             decisão de quanto tempo antes se pode
+                             cancelar é comercial, não técnica — não
+                             deveria exigir chamar o desenvolvedor. -->
+                        <setting string="O que o associado pode fazer sozinho"
+                                 company_dependent="1" groups="base.group_no_one"
+                                 help="Prazos e permissões do portal. Zero em qualquer prazo desativa a ação — o associado passa a precisar da recepção.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gz_portal_horas_cancelamento" class="col-lg-7"
+                                           string="Cancelar até (horas antes)"/>
+                                    <field name="gz_portal_horas_cancelamento"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_portal_horas_reagendamento" class="col-lg-7"
+                                           string="Reagendar até (horas antes)"/>
+                                    <field name="gz_portal_horas_reagendamento"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_portal_max_reagendamentos" class="col-lg-7"
+                                           string="Máximo de reagendamentos"/>
+                                    <field name="gz_portal_max_reagendamentos"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_portal_dias_antecedencia_min" class="col-lg-7"
+                                           string="Agendar a partir de (dias)"/>
+                                    <field name="gz_portal_dias_antecedencia_min"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_portal_dias_antecedencia_max" class="col-lg-7"
+                                           string="Agendar até (dias à frente)"/>
+                                    <field name="gz_portal_dias_antecedencia_max"/>
+                                </div>
+                                <div class="row mt16">
+                                    <field name="gz_portal_permite_editar_contato"/>
+                                    <label for="gz_portal_permite_editar_contato"
+                                           string="Pode editar o endereço (celular e e-mail só na recepção)"/>
+                                </div>
+                                <div class="row">
+                                    <field name="gz_portal_permite_foto"/>
+                                    <label for="gz_portal_permite_foto"
+                                           string="Pode trocar a foto"/>
+                                </div>
+                                <div class="row">
+                                    <field name="gz_portal_permite_convenio"/>
+                                    <label for="gz_portal_permite_convenio"
+                                           string="Pode informar o convênio"/>
+                                </div>
+                            </div>
+                        </setting>
+
+                        <!-- `gz_referral_ativo` desliga o programa de
+                             indicações INTEIRO. Era um interruptor de
+                             produto alcançável só editando o registro
+                             da empresa. -->
+                        <setting string="Programa de indicações" company_dependent="1"
+                                 help="Desligado, a seção Indicações some do portal e nenhum ponto é creditado.">
+                            <field name="gz_referral_ativo"/>
+                            <div class="content-group" groups="base.group_no_one"
+                                 invisible="not gz_referral_ativo">
+                                <div class="row mt16">
+                                    <label for="gz_referral_validade_meses" class="col-lg-7"
+                                           string="Pontos valem por (meses)"/>
+                                    <field name="gz_referral_validade_meses"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_referral_teto_mensal_resgates" class="col-lg-7"
+                                           string="Máximo de resgates por mês"/>
+                                    <field name="gz_referral_teto_mensal_resgates"/>
+                                </div>
+                                <div class="row mt16">
+                                    <label for="gz_referral_texto_portal"
+                                           string="Texto no portal"/>
+                                    <field name="gz_referral_texto_portal"
+                                           placeholder="Indique amigos e ganhe pontos..." widget="html"/>
+                                </div>
+                            </div>
+                        </setting>
+
+                        <!-- Janela de horário em vez de cerca
+                             geográfica: cerca exige permissão de
+                             localização, falha em prédio com sinal
+                             ruim, e recusaria quem estacionou a duas
+                             quadras. -->
+                        <setting string="Check-in pelo celular" company_dependent="1"
+                                 help="O associado avisa que chegou pelo portal, sem passar no balcão. A janela de horário substitui a verificação de presença que o totem faz por estar na clínica.">
+                            <field name="gz_portal_checkin_ativo"/>
+                            <div class="content-group" groups="base.group_no_one"
+                                 invisible="not gz_portal_checkin_ativo">
+                                <div class="row mt16">
+                                    <label for="gz_portal_checkin_antes_min" class="col-lg-7"
+                                           string="A partir de (min antes)"/>
+                                    <field name="gz_portal_checkin_antes_min"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_portal_checkin_depois_min" class="col-lg-7"
+                                           string="Até (min depois)"/>
+                                    <field name="gz_portal_checkin_depois_min"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Espera na sala" company_dependent="1" groups="base.group_no_one"
+                                 help="Acima do alerta a linha da fila fica amarela; acima do crítico, vermelha. Os padrões (20 e 40) vêm de pesquisa: pacientes consideram aceitável esperar de 15 a 30 minutos, e o amarelo antes do limite dá tempo de agir.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gz_espera_alerta_min" class="col-lg-6"/>
+                                    <field name="gz_espera_alerta_min"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_espera_critico_min" class="col-lg-6"/>
+                                    <field name="gz_espera_critico_min"/>
+                                </div>
+                                <div class="row">
+                                    <label for="gz_painel_por_consultorio" class="col-lg-6"/>
+                                    <field name="gz_painel_por_consultorio"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Bloquear check-in sem benefício" company_dependent="1"
+                                 help="Recusa o check-in quando o vínculo de convênio está inativo ou a carteirinha vencida. Desativado, a recepção vê o alerta em vermelho e decide — atendimento de urgência não para por cadastro.">
+                            <field name="gz_checkin_bloqueia_sem_beneficio"/>
+                        </setting>
+                        <setting string="Controle financeiro" company_dependent="1"
+                                 help="Exibe campos de valor, desconto e faturamento nos planos de tratamento, consultas e procedimentos. Desative se a clínica ainda não precisa desse controle.">
+                            <field name="gz_habilitar_financeiro"/>
+                        </setting>
+                        <!-- FL1 (20/10/2026, pacote 2010c): a chave da unidade — o dependente
+                             novo precisa do nome da mãe e do pai? Padrão desligado (pedido do
+                             dono). O autoatendimento mostra a mesma chave em Contratos.
+                             Obra 2811 (F4.4, PRD-6/PRD-B3): à mostra num lugar só, a página
+                             Contratos (onde o termo sai); aqui, só no modo desenvolvedor (o
+                             `gz_clinica` sozinho continua configurável). -->
+                        <setting string="Nome dos pais obrigatório" company_dependent="1"
+                                 groups="base.group_no_one"
+                                 help="Ligado: a recepção só inclui dependente novo com o nome da mãe e o nome do pai. Desligado: os dois campos aparecem e podem ficar em branco (no termo sai &quot;Não informado&quot;). Vale para esta unidade (a do seletor de empresas) e os convênios que ela atende.">
+                            <field name="gz_filiacao_obrigatoria"/>
+                        </setting>
+                        <setting string="Validar agenda do profissional" company_dependent="1"
+                                 help="Só permite agendar dentro da disponibilidade semanal cadastrada de cada profissional. Ative apenas DEPOIS de preencher a agenda de todos os profissionais ativos — com a validação ligada e agenda vazia, nenhum agendamento passa. As proteções contra profissional ausente, horário ocupado e consultório ocupado funcionam sempre, independente desta opção.">
+                            <field name="gz_validar_agenda_profissional"/>
+                        </setting>
+                    </block>
+
+                    <!-- 26/09/2026: as três opções existiam nas configurações,
+                         mas nenhuma tela as mostrava (test_config_completa). -->
+                    <block title="Rotina do dia" name="gz_clinica_rotina">
+                        <setting string="Falta automática" company_dependent="1"
+                                 help="Consulta agendada que passa do horário, sem check-in, vira falta sozinha depois da tolerância.">
+                            <field name="gz_falta_automatica"/>
+                            <div class="mt8" groups="base.group_no_one" invisible="not gz_falta_automatica">
+                                <label for="gz_falta_tolerancia_horas" string="Tolerância (horas)"/>
+                                <field name="gz_falta_tolerancia_horas" class="oe_inline"/>
+                            </div>
+                        </setting>
+                        <!-- Obra 2811 (F4.1, ENG-7/PRD-8): arrumação da base, decidida uma vez na
+                             implantação (ligada nas cinco); fica no modo desenvolvedor e continua
+                             valendo. -->
+                        <setting string="Arquivar quem sai do convênio" company_dependent="1"
+                                 groups="base.group_no_one"
+                                 help="Ao sair do último convênio, o paciente é arquivado (some das buscas). Volta desarquivado se retornar. O histórico clínico fica.">
+                            <field name="gz_arquivar_ao_sair"/>
+                        </setting>
+                    </block>
+                    <block title="Painel de Chamada (TV)" name="gz_clinica_painel" groups="base.group_no_one">
+                        <setting string="Logo do Painel" company_dependent="1"
+                                 help="Aparece no topo da TV da sala de espera.">
+                            <field name="gz_painel_logo" widget="image"
+                                   class="oe_avatar"
+                                   options="{'size': [120, 60]}"/>
+                        </setting>
+                        <setting string="Token de Segurança da TV" company_dependent="1"
+                                 help="URL da TV: /clinica/painel/&lt;id_filial&gt;/&lt;token&gt;. Sem o token correto a página não abre.">
+                            <field name="gz_painel_token"/>
+                            <!-- Token escrito à mão costuma ser curto e
+                                 previsível, e esvazia a proteção da
+                                 rota do painel (404 sem token, por
+                                 LGPD). -->
+                            <button name="action_gz_gerar_token_painel"
+                                    type="object" string="Gerar token"
+                                    class="btn-link"/>
+                        </setting>
+                        <setting string="Frase de Boas-vindas" company_dependent="1">
+                            <field name="gz_painel_frase"
+                                   placeholder="Ex: Cuidando de você desde 2010"/>
+                        </setting>
+                        <setting string="Vídeo do YouTube (embed)" company_dependent="1">
+                            <field name="gz_painel_youtube_url"
+                                   placeholder="https://www.youtube.com/embed/..."/>
+                        </setting>
+                        <setting string="Chamar por voz" company_dependent="1"
+                                 help="Depois do alarme, a TV fala o nome abreviado e o destino do paciente.">
+                            <field name="gz_painel_voz"/>
+                        </setting>
+                        <setting string="Frase do rodapé" company_dependent="1"
+                                 help="Texto que corre na barra de baixo da TV.">
+                            <field name="gz_painel_rodape"/>
+                        </setting>
+                        <setting string="Títulos das filas" company_dependent="1"
+                                 help="Em branco: CONSULTÓRIO MÉDICO e CONSULTÓRIO ODONTOLÓGICO.">
+                            <div class="d-flex flex-column gap-1">
+                                <field name="gz_painel_titulo_medico" placeholder="CONSULTÓRIO MÉDICO"/>
+                                <field name="gz_painel_titulo_odonto" placeholder="CONSULTÓRIO ODONTOLÓGICO"/>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <!-- Personalização (26/09/2026): campo EM BRANCO mantém a
+                         aparência de hoje. -->
+                    <block title="Cores da TV" name="gz_clinica_cores" groups="base.group_no_one">
+                        <setting string="Fundo" company_dependent="1">
+                            <field name="gz_painel_cor_fundo" widget="color"/>
+                        </setting>
+                        <setting string="Barras de título" company_dependent="1" help="Barra dos títulos das filas e da frase.">
+                            <field name="gz_painel_cor_cabecalho" widget="color"/>
+                        </setting>
+                        <setting string="Destaque (chamada)" company_dependent="1" help="A linha do paciente chamado pisca nesta cor.">
+                            <field name="gz_painel_cor_destaque" widget="color"/>
+                        </setting>
+                        <setting string="Texto" company_dependent="1">
+                            <field name="gz_painel_cor_texto" widget="color"/>
+                        </setting>
+                        <setting string="Linhas da fila" company_dependent="1" help="Em branco: branco e cinza-claro alternados.">
+                            <field name="gz_painel_cor_tabela" widget="color"/>
+                        </setting>
+                        <setting string="Texto das linhas da fila" company_dependent="1" help="Em branco: azul-escuro.">
+                            <field name="gz_painel_cor_tabela_texto" widget="color"/>
+                        </setting>
+                        <setting string="Barra do rodapé" company_dependent="1" help="Em branco: usa a cor de destaque.">
+                            <field name="gz_painel_cor_rodape" widget="color"/>
+                        </setting>
+                        <setting string="Texto do rodapé" company_dependent="1" help="Em branco: azul-escuro.">
+                            <field name="gz_painel_cor_rodape_texto" widget="color"/>
+                        </setting>
+                        <setting string="Fundo do relógio" company_dependent="1" help="Em branco: azul-escuro.">
+                            <field name="gz_painel_cor_relogio" widget="color"/>
+                        </setting>
+                    </block>
+
+                    <block title="Auto check-in (totem)" name="gz_clinica_totem" groups="base.group_no_one">
+                        <setting string="Token do totem" company_dependent="1"
+                                 help="Token PRÓPRIO do totem, diferente do da TV: o totem busca paciente por CPF, e a TV fica exposta na recepção. Em branco, vale o da TV. Depois de gerar, atualize o endereço no navegador do totem.">
+                            <field name="gz_checkin_token" password="True"/>
+                            <button name="action_gz_gerar_token_checkin" type="object"
+                                    string="Gerar token" class="btn-link"/>
+                            <div class="mt-2 small">
+                                <span class="text-muted">Endereço do totem:</span>
+                                <field name="gz_checkin_url" readonly="1" widget="CopyClipboardChar"/>
+                            </div>
+                        </setting>
+                        <setting string="Logo do totem" company_dependent="1"
+                                 help="Em branco: usa o logo do painel ou da empresa.">
+                            <field name="gz_checkin_logo" widget="image"
+                                   class="oe_avatar" options="{'size': [120, 60]}"/>
+                        </setting>
+                        <setting string="Texto da barra superior" company_dependent="1"
+                                 help="Em branco: o nome da empresa.">
+                            <field name="gz_checkin_titulo_barra"/>
+                        </setting>
+                        <setting string="Boas-vindas" company_dependent="1"
+                                 help="Título e instrução da primeira tela.">
+                            <div class="d-flex flex-column gap-1">
+                                <field name="gz_checkin_boas_vindas" placeholder="Bem-vindo"/>
+                                <field name="gz_checkin_instrucao" placeholder="Digite seu CPF para confirmar a chegada"/>
+                            </div>
+                        </setting>
+                        <setting string="Botão" company_dependent="1"
+                                 help="Texto do botão e um aviso opcional logo abaixo dele.">
+                            <div class="d-flex flex-column gap-1">
+                                <field name="gz_checkin_texto_botao" placeholder="Continuar"/>
+                                <field name="gz_checkin_texto_abaixo" placeholder="Opcional: ex. Dúvidas? Fale com a recepção."/>
+                            </div>
+                        </setting>
+                        <setting string="Cor de fundo" company_dependent="1" help="Em branco: usa o fundo da TV.">
+                            <field name="gz_checkin_cor_fundo" widget="color"/>
+                        </setting>
+                        <setting string="Cor da barra superior" company_dependent="1" help="Em branco: usa as barras de título da TV.">
+                            <field name="gz_checkin_cor_barra" widget="color"/>
+                        </setting>
+                        <setting string="Cor das teclas" company_dependent="1" help="Em branco: usa as barras de título da TV.">
+                            <field name="gz_checkin_cor_tecla" widget="color"/>
+                        </setting>
+                        <setting string="Cor do texto" company_dependent="1" help="Em branco: usa o texto da TV.">
+                            <field name="gz_checkin_cor_texto" widget="color"/>
+                        </setting>
+                        <setting string="Cor do botão" company_dependent="1" help="Em branco: usa a cor de destaque. O texto do botão fica preto ou branco sozinho, pelo contraste.">
+                            <field name="gz_painel_cor_botao" widget="color"/>
+                        </setting>
+                    </block>
+
+                    <block title="Alerta Sonoro" name="gz_clinica_som" groups="base.group_no_one">
+                        <setting string="Arquivo de Som (.WAV)" company_dependent="1"
+                                 help="Tocado quando um paciente é chamado na TV.">
+                            <field name="gz_painel_som" widget="binary"
+                                   filename="gz_painel_som_nome"/>
+                            <field name="gz_painel_som_nome" invisible="1"/>
+                        </setting>
+                    </block>
+
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action que abre as Configurações já no bloco da Clínica -->
+    <record id="action_config_settings_clinica" model="ir.actions.act_window">
+        <field name="path">clinica-config-settings-clinica</field>
+        <field name="name">Configurações da Clínica</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'gz_clinica'}</field>
+    </record>
+
+    <!-- O3T3B (onda 3, 3c, C10; decisão (c) do coordenador): a ficha EXIGE o termo para nome, CPF e
+         nascimento — parâmetro GLOBAL (`gz_clinica.identidade_exige_termo`, as cinco unidades),
+         desligado por padrão, para ligar depois de uma semana de medição dos eventos "correcao".
+         No bloco avançado (`base.group_no_one`): não soma ao orçamento de campos à mostra
+         (`test_orcamento_definicoes`). -->
+    <record id="res_config_settings_view_form_gz_identidade" model="ir.ui.view">
+        <field name="name">res.config.settings.gz.identidade.exige.termo</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='gz_filiacao_obrigatoria']/.." position="after">
+                <setting string="Nome, CPF e nascimento só pelo &quot;Editar contrato&quot; (vale para as cinco unidades)"
+                         groups="base.group_no_one"
+                         help="Desligado (padrão): a ficha do associado com contrato muda esses dados e cada mudança fica registrada no histórico do contrato. Ligado: já preenchidos, só mudam pelo termo aditivo assinado; o endereço continua livre, com registro; o gestor e o administrador continuam corrigindo pela ficha. Ligue depois de conferir, por uma semana, quem corrige pela ficha.">
+                    <field name="gz_identidade_exige_termo"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

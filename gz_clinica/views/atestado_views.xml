@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_atestado_form" model="ir.ui.view">
+        <field name="name">gz.clinica.atestado.form</field>
+        <field name="model">gz.clinica.atestado</field>
+        <field name="arch" type="xml">
+            <form string="Atestado Médico">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="paciente_id" options="{'no_create': True}"/>
+                            <field name="profissional_id"/>
+                            <field name="consulta_id"/>
+                            <field name="company_id" string="Filial"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="tipo"/>
+                            <field name="data_emissao"/>
+                            <field name="data_inicio"/>
+                            <field name="dias_afastamento"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="incluir_cid" widget="boolean_toggle"/>
+                        <field name="cid_ids" widget="many2many_tags"
+                               invisible="not incluir_cid"/>
+                    </group>
+                    <group string="Texto Personalizado (opcional)">
+                        <field name="texto" nolabel="1"
+                               placeholder="Se preenchido, substitui o texto padrão. Caso contrário, o sistema gera automaticamente a partir dos dados acima." colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_atestado_list" model="ir.ui.view">
+        <field name="name">gz.clinica.atestado.list</field>
+        <field name="model">gz.clinica.atestado</field>
+        <field name="arch" type="xml">
+            <list string="Atestados">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="tipo"/>
+                <field name="data_emissao"/>
+                <field name="dias_afastamento"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_atestado" model="ir.actions.act_window">
+        <field name="path">clinica-atestado</field>
+        <field name="name">Atestados</field>
+        <field name="res_model">gz.clinica.atestado</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum atestado emitido</p>
+            <p>O atestado é feito dentro do atendimento do paciente. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

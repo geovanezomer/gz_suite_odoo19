@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_gz_rh_folha" model="ir.sequence">
+        <field name="name">Holerite CLT</field>
+        <field name="code">gz.rh.folha</field>
+        <field name="prefix">ROL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="use_date_range" eval="True"/>
+    </record>
+</odoo>

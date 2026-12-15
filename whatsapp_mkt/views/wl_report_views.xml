@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <!-- ═══ Relatório de desempenho de campanhas ═══════════════════ -->
+    <record id="view_wl_campaign_recipient_pivot" model="ir.ui.view">
+        <field name="name">wl.campaign.recipient.pivot</field>
+        <field name="model">wl.campaign.recipient</field>
+        <field name="arch" type="xml">
+            <pivot string="Desempenho de Campanhas">
+                <field name="campaign_id" type="row" />
+                <field name="state" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_wl_campaign_recipient_graph" model="ir.ui.view">
+        <field name="name">wl.campaign.recipient.graph</field>
+        <field name="model">wl.campaign.recipient</field>
+        <field name="arch" type="xml">
+            <graph string="Resultado por Campanha" type="bar">
+                <field name="campaign_id" type="row" />
+                <field name="state" type="col" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_wl_campaign_report" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-campaign-report</field>
+        <field name="name">Relatório de Campanhas</field>
+        <field name="res_model">wl.campaign.recipient</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_wl_campaign_recipient_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_wl_campaign_recipient_pivot')}),
+        ]" />
+    </record>
+
+</odoo>

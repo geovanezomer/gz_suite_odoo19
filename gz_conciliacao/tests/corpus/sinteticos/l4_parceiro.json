@@ -1,0 +1,1488 @@
+[
+ {
+  "id": "l4_pix_so_nome_sem_padrao",
+  "descricao": "PIX só com nome: 'ORTHOPHYSIO' identifica um único parceiro com título aberto; candidato único dele com valor exato (há outro de mesmo valor de outro fornecedor) → L4 azul (sem padrão aprendido).",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "pix_so_nome",
+   "tv1_camada_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ]
+ },
+ {
+  "id": "l4_pix_so_nome_com_padrao_valido",
+  "descricao": "PIX só com nome + padrão tipo=parceiro válido (n_pos 4, n_neg 0, predominância 1,0) → L4 verde; parceiro resolvido, ≤ teto → Pronto.",
+  "tags": [
+   "L4_parceiro",
+   "pix_so_nome",
+   "padrao_parceiro",
+   "tv1_camada_pos"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 4,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102
+   }
+  ]
+ },
+ {
+  "id": "l4_padrao_n_pos_2",
+  "descricao": "Padrão de parceiro com só 2 confirmações (< 3) → não libera verde → azul.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "padrao_parceiro"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 2,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102
+   }
+  ]
+ },
+ {
+  "id": "l4_padrao_com_negativo",
+  "descricao": "Padrão de parceiro com n_pos 5 e um negativo → verde exige n_neg = 0 → azul.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "padrao_parceiro"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 5,
+    "n_neg": 1,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102
+   }
+  ]
+ },
+ {
+  "id": "l4_padrao_predominancia_menor",
+  "descricao": "Padrão de parceiro com predominância 0,8 (a mesma chave já levou a outro parceiro) → azul.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "padrao_parceiro"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 8,
+    "n_neg": 0,
+    "predominancia": 0.8,
+    "estado": "ativo",
+    "destino_partner_id": 102
+   }
+  ]
+ },
+ {
+  "id": "l4_padrao_revogado",
+  "descricao": "Padrão revogado ('Esquecer') é ignorado; o nome ainda identifica o parceiro → azul.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "padrao_parceiro"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "revogado",
+    "destino_partner_id": 102
+   }
+  ]
+ },
+ {
+  "id": "l4_padrao_sem_nome_no_texto",
+  "descricao": "O texto não traz o nome (BETAMAQ), mas a chave 'CONVENIO EMPRESARIAL BMQ' tem padrão de parceiro válido (n_pos 6) → recebível único de valor exato → verde Pronto.",
+  "tags": [
+   "L4_parceiro",
+   "padrao_parceiro"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 320000,
+    "texto": "PIX RECEBIDO CONVENIO EMPRESARIAL BMQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5203
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5203,
+    "move_id": 52030,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 320000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05203",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5204,
+    "move_id": 52040,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 320000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05204",
+    "ref": "",
+    "partner_id": 114,
+    "partner_nome": "VITALAB DIAGNOSTICOS",
+    "partner_vat": "31415926000171"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "sentido": "entrada",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "CONVENIO EMPRESARIAL BMQ",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 112
+   }
+  ]
+ },
+ {
+  "id": "l4_nome_tres_tokens_dois_presentes",
+  "descricao": "Nome com 3 tokens distintivos (LABORPRIME ANALISES CLINICAS): 2 deles no texto bastam → L4 azul.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "nome_no_texto"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -27500,
+    "texto": "PIX ENVIADO LABORPRIME ANALISES"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5205
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5205,
+    "move_id": 52050,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -27500,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05205",
+    "ref": "",
+    "partner_id": 103,
+    "partner_nome": "LABORPRIME ANALISES CLINICAS LTDA",
+    "partner_vat": "35792468000140"
+   },
+   {
+    "aml_id": 5206,
+    "move_id": 52060,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -27500,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05206",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l4_nome_tres_tokens_um_presente",
+  "descricao": "Só 1 dos 3 tokens do nome (LABORPRIME) → parceiro não identificado; dois candidatos de valor exato → L8 ambíguo, Atenção.",
+  "tags": [
+   "L4_parceiro",
+   "L8_valor",
+   "nunca_verde",
+   "nome_no_texto",
+   "ambiguo"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -27500,
+    "texto": "PIX ENVIADO LABORPRIME"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5205,
+    "move_id": 52050,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -27500,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05205",
+    "ref": "",
+    "partner_id": 103,
+    "partner_nome": "LABORPRIME ANALISES CLINICAS LTDA",
+    "partner_vat": "35792468000140"
+   },
+   {
+    "aml_id": 5206,
+    "move_id": 52060,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -27500,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05206",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l4_nome_em_dois_parceiros",
+  "descricao": "'REDEFARMA' está no nome da matriz (107) e da filial (108), ambas com títulos: o nome não identifica um único parceiro. Só o título da matriz tem o valor exato → casar azul nele (L4 com 1 proposta ou L8, mesmo resultado).",
+  "tags": [
+   "L4_parceiro",
+   "L8_valor",
+   "nunca_verde",
+   "nome_no_texto"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -54000,
+    "texto": "PIX ENVIADO REDEFARMA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5207
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5207,
+    "move_id": 52070,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -54000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05207",
+    "ref": "",
+    "partner_id": 107,
+    "partner_nome": "REDEFARMA DISTRIBUIDORA",
+    "partner_vat": "79246813000116"
+   },
+   {
+    "aml_id": 5208,
+    "move_id": 52080,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -61000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05208",
+    "ref": "",
+    "partner_id": 108,
+    "partner_nome": "REDEFARMA DISTRIBUIDORA FILIAL NORTE",
+    "partner_vat": "79246813000205"
+   }
+  ]
+ },
+ {
+  "id": "l4_nome_dois_titulos_iguais",
+  "descricao": "Nome identifica a ESTERIMED, que tem dois títulos de mesmo valor → não é 'candidato único' → ambíguo, Atenção.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "ambiguo",
+   "tv3_unica_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -33000,
+    "texto": "PIX ENVIADO ESTERIMED ESTERILIZACAO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5209,
+    "move_id": 52090,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -33000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05209",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   },
+   {
+    "aml_id": 5210,
+    "move_id": 52100,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -33000,
+    "data": "2026-09-25",
+    "vencimento": "2026-09-25",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05210",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "l4_mediana_dentro",
+  "descricao": "Padrão de parceiro válido (n_pos 6, mediana R$ 400): linha de R$ 480 ≤ 3× mediana → verde Pronto.",
+  "tags": [
+   "L4_parceiro",
+   "tv6_mediana_pos",
+   "historico_valor"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102,
+    "mediana_valor": 40000
+   }
+  ]
+ },
+ {
+  "id": "l4_mediana_exatamente_3x",
+  "descricao": "Mediana R$ 160, linha R$ 480 = 3× (não é '> 3×') → sem evidência contra → verde Pronto.",
+  "tags": [
+   "L4_parceiro",
+   "tv6_mediana_pos",
+   "historico_valor",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102,
+    "mediana_valor": 16000
+   }
+  ]
+ },
+ {
+  "id": "l4_mediana_n4_nao_se_aplica",
+  "descricao": "Mediana R$ 100 mas o padrão tem n_pos 4 (< 5): a regra dos 3× só vale com n ≥ 5 → verde Pronto.",
+  "tags": [
+   "L4_parceiro",
+   "tv6_mediana_pos",
+   "historico_valor",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 4,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102,
+    "mediana_valor": 10000
+   }
+  ]
+ },
+ {
+  "id": "l4_pessoa_fisica_nome",
+  "descricao": "Pessoa física: 'JOAO PEREIRA' (2 de 3 tokens do nome) identifica o associado; recebível único de valor exato → L4 azul.",
+  "tags": [
+   "L4_parceiro",
+   "nunca_verde",
+   "nome_no_texto",
+   "cpf"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 35000,
+    "texto": "PIX RECEBIDO JOAO PEREIRA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5105
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5105,
+    "move_id": 51050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 35000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05105",
+    "ref": "",
+    "partner_id": 120,
+    "partner_nome": "JOAO PEREIRA MARQUES",
+    "partner_vat": "12345678909"
+   },
+   {
+    "aml_id": 5211,
+    "move_id": 52110,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 35000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05211",
+    "ref": "",
+    "partner_id": 121,
+    "partner_nome": "MARIA HELENA COSTA",
+    "partner_vat": "98765432100"
+   }
+  ]
+ }
+]

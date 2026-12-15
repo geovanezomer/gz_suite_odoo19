@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Carga inicial dos códigos IBGE.
+
+             noupdate="1" porque a carga só precisa acontecer uma vez: ela
+             pula cidades que já têm código, então repetir seria trabalho
+             inútil a cada atualização do módulo.
+
+             Para rodar de novo (por exemplo, depois de cadastrar cidades
+             novas), use o botão em Configurações → Técnico → Cidades, ou
+             pelo shell:
+                 env['res.city'].gz_carregar_ibge()
+             ============================================================ -->
+        <function model="res.city" name="gz_carregar_ibge"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_prestacao_form" model="ir.ui.view">
+            <field name="name">gz.prestacao.contas.form</field>
+            <field name="model">gz.prestacao.contas</field>
+            <field name="arch" type="xml">
+                <form string="Prestação de Contas">
+                    <header>
+                        <button name="action_imprimir" type="object"
+                                string="Relatório de Despesas"
+                                class="btn-primary" icon="fa-file-pdf-o"
+                                help="Gera o PDF em paisagem, agrupado por conta contábil, com CNPJ, número da nota e chave de acesso."/>
+                        <button name="action_baixar_notas_entrada"
+                                type="object" string="Baixar Notas de Entrada"
+                                icon="fa-download"
+                                help="ZIP com as DANFEs das notas de entrada que têm esta conta analítica no período."/>
+                        <button name="action_baixar_notas_saida"
+                                type="object" string="Baixar Notas de Saída"
+                                icon="fa-download"
+                                help="ZIP com os PDFs das notas emitidas que têm esta conta analítica no período."/>
+                        <button name="action_marcar_analitica" type="object"
+                                string="Marcar Despesas"
+                                icon="fa-tags"
+                                help="Abre a marcação em lote já filtrada por esta conta analítica e período. É por aqui que se classificam as despesas que ainda não entraram no relatório."/>
+                        <button name="action_registrar_emissao"
+                                type="object" string="Registrar Emissão"
+                                class="btn-secondary"
+                                help="Guarda quando o relatório foi enviado e com que total. O PDF continua sendo gerado do estado atual — o que se registra é a marca, para saber depois se o número mudou."/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_ver_lancamentos" type="object"
+                                    class="oe_stat_button" icon="fa-list">
+                                <field name="quantidade" widget="statinfo"
+                                       string="Lançamentos"/>
+                            </button>
+                            <button name="action_ver_emissoes" type="object"
+                                    class="oe_stat_button" icon="fa-history"
+                                    invisible="not emissao_count">
+                                <field name="emissao_count" widget="statinfo"
+                                       string="Emissões"/>
+                            </button>
+                        </div>
+
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+
+                        <group>
+                            <group string="Filtro">
+                                <field name="analytic_account_id"
+                                       options="{'no_create': True}"/>
+                                <field name="tipo_periodo" widget="radio"/>
+                                <field name="mes"
+                                       invisible="tipo_periodo != 'competencia'"
+                                       required="tipo_periodo == 'competencia'"/>
+                                <field name="ano"
+                                       invisible="tipo_periodo != 'competencia'"
+                                       required="tipo_periodo == 'competencia'"/>
+                                <field name="data_de"
+                                       invisible="tipo_periodo != 'livre'"
+                                       required="tipo_periodo == 'livre'"/>
+                                <field name="data_ate"
+                                       invisible="tipo_periodo != 'livre'"
+                                       required="tipo_periodo == 'livre'"/>
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                            </group>
+                            <group string="Apuração">
+                                <field name="periodo_rotulo" readonly="1"/>
+                                <field name="total"/>
+                                <field name="sem_documento"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="gerado_em" invisible="1"/>
+                            </group>
+                        </group>
+
+                        <div class="alert alert-info" role="alert"
+                             invisible="quantidade">
+                            <b>Nenhuma despesa encontrada.</b>
+                            <p class="mb-0 mt-2">
+                                O que entra aqui é definido pela
+                                <b>distribuição analítica</b> das linhas das
+                                faturas — não pela nota fiscal. Despesa sem
+                                nota, folha e nota de serviço entram pelo
+                                mesmo caminho, desde que a linha contábil
+                                tenha a analítica marcada.
+                            </p>
+                        </div>
+
+                        <notebook>
+                            <page string="Despesas" name="despesas">
+                                <field name="resumo_html" readonly="1"
+                                       nolabel="1"/>
+                            </page>
+                            <page string="Observações" name="observacao">
+                                <field name="observacao" nolabel="1"
+                                       placeholder="Texto que entra no rodapé do relatório: um gasto atípico, um rateio combinado, uma pendência..."/>
+                            </page>
+                            <page string="Emissões" name="emissoes"
+                                  invisible="not emissao_count">
+                                <field name="emissao_ids" readonly="1">
+                                    <list>
+                                        <field name="create_date"
+                                               string="Emitido em"/>
+                                        <field name="emitido_por"/>
+                                        <field name="quantidade"/>
+                                        <field name="total"/>
+                                        <field name="currency_id"
+                                               column_invisible="1"/>
+                                    </list>
+                                </field>
+                                <div class="text-muted mt-2">
+                                    <p>
+                                        Total diferente entre emissões
+                                        significa que a marcação mudou depois
+                                        do envio — é a resposta para
+                                        "o relatório que recebi dizia outro
+                                        valor".
+                                    </p>
+                                </div>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_prestacao_list" model="ir.ui.view">
+            <field name="name">gz.prestacao.contas.list</field>
+            <field name="model">gz.prestacao.contas</field>
+            <field name="arch" type="xml">
+                <list string="Prestações de Contas">
+                    <field name="analytic_account_id"/>
+                    <field name="periodo_rotulo" string="Período"/>
+                    <field name="quantidade"/>
+                    <field name="total"/>
+                    <field name="emissao_count" string="Emissões"
+                           optional="show"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="company_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_prestacao_search" model="ir.ui.view">
+            <field name="name">gz.prestacao.contas.search</field>
+            <field name="model">gz.prestacao.contas</field>
+            <field name="arch" type="xml">
+                <search string="Prestações de Contas">
+                    <field name="analytic_account_id"/>
+                    <field name="ano"/>
+                    <separator/>
+                    <filter name="g_analitica" string="Conta analítica"
+                            context="{'group_by': 'analytic_account_id'}"/>
+                    <filter name="g_ano" string="Ano"
+                            context="{'group_by': 'ano'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_prestacao_contas" model="ir.actions.act_window">
+            <field name="path">fechamento-prestacao-contas</field>
+            <field name="name">Prestação de Contas</field>
+            <field name="res_model">gz.prestacao.contas</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_prestacao_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Criar a primeira prestação de contas
+                </p>
+                <p>
+                    Escolha a <b>conta analítica</b> da cooperativa e a
+                    competência. O relatório reúne todas as despesas
+                    marcadas com aquela analítica no período — venham de
+                    nota fiscal, de folha ou de despesa sem nota.
+                </p>
+                <p>
+                    Os dois downloads de notas usam o mesmo filtro.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_gz_prestacao_contas"
+                  name="Prestação de Contas"
+                  parent="account.account_audit_menu"
+                  action="action_gz_prestacao_contas"
+                  sequence="7"/>
+
+    </data>
+</odoo>

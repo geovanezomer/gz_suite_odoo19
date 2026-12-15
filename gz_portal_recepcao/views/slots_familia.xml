@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- obra 0811 — SLOT da família (item 15). Quem PREENCHE é o lote R-FAM; quem CHAMA é o L3. -->
+<odoo>
+    <!-- slot_ficha_familia: coluna direita da ficha/andamento: Contratos desta família (ficha, extra) -->
+    <template id="slot_ficha_familia" name="Gestão de Contratos — slot_ficha_familia">
+        <t t-if="extra and extra.get('familia')">
+            <div class="gz-tela-familia">
+                <t t-set="contratos" t-value="extra['familia']"/>
+                <t t-call="gz_portal_recepcao.familia_contratos"/>
+                <a t-if="extra['familia']['familia_url']" class="gz-link" t-att-href="extra['familia']['familia_url']">Ver a família</a>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- obra 0811 — SLOTS do gestor e do CPF (itens 16, Q5, Q4). Quem PREENCHE é o lote R-FAM; quem CHAMA
+     (t-call) é o lote da tela. Contexto: parecer UIX §5.3 / PLANO.md §5.3. Cada slot só monta um
+     ENDEREÇO (GET) das páginas da família: a porta, a unidade e a família são conferidas na rota. -->
+<odoo>
+    <!-- slot_ficha_gestor: cabeçalho da ficha e do andamento (ficha, csrf, novo_ato) -->
+    <template id="slot_ficha_gestor" name="Gestão de Contratos — slot_ficha_gestor">
+        <a t-if="ficha and ficha.get('id')" class="gz-btn gz-btn-contorno" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/gestor">Registrar para o gestor</a>
+    </template>
+    <!-- slot_espera_gestor: cartão O que fazer do andamento (ficha). PRD §2.3: o andamento já tem o
+         botão no cabeçalho (slot_ficha_gestor); aqui fica vazio para não repetir. -->
+    <template id="slot_espera_gestor" name="Gestão de Contratos — slot_espera_gestor"><t/></template>
+    <!-- slot_busca_gestor: cada resultado da busca (r). PRD §2.3: o resultado leva à ficha da família,
+         onde mora o "Registrar para o gestor"; vazio. -->
+    <template id="slot_busca_gestor" name="Gestão de Contratos — slot_busca_gestor"><t/></template>
+    <!-- slot_titular_gestor: cartão do titular no Contrato de dependentes (vinculo_id) e na saída (achado) -->
+    <template id="slot_titular_gestor" name="Gestão de Contratos — slot_titular_gestor">
+        <t t-set="gz_gestor_vinculo" t-value="vinculo_id or (achado and achado.get('vinculo') and achado['vinculo'].id)"/>
+        <a t-if="gz_gestor_vinculo" class="gz-btn-mini gz-btn-contorno" t-attf-href="/recepcao/contratos/familia/#{gz_gestor_vinculo}/gestor">Registrar para o gestor</a>
+    </template>
+    <!-- slot_gestor_link: onde hoje há "fale com o gestor" (motivo por t-set; o texto de quem chama
+         fica). O endereço: o da saída (`gestor_url`, já com o motivo e a pessoa), a família pelo vínculo
+         do titular (`contato`, `vinculo_id`, `achado`) ou o pedido (`ficha`). Nenhum: nada aparece. -->
+    <template id="slot_gestor_link" name="Gestão de Contratos — slot_gestor_link">
+        <t t-set="gz_gestor_vinculo" t-value="(contato and contato.get('vinculo_id')) or vinculo_id or (achado and achado.get('vinculo') and achado['vinculo'].id)"/>
+        <t t-set="gz_gestor_motivo" t-value="('?motivo=%s' % motivo) if motivo else ''"/>
+        <a t-if="gestor_url" class="gz-link gz-gestor-link" t-att-href="gestor_url">Registrar para o gestor</a>
+        <a t-elif="gz_gestor_vinculo" class="gz-link gz-gestor-link" t-attf-href="/recepcao/contratos/familia/#{gz_gestor_vinculo}/gestor#{gz_gestor_motivo}">Registrar para o gestor</a>
+        <a t-elif="ficha and ficha.get('id')" class="gz-link gz-gestor-link" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/gestor#{gz_gestor_motivo}">Registrar para o gestor</a>
+    </template>
+    <!-- slot_dependente_acoes: cada dependente do Editar (d; vinculo_id = o titular) — Completar CPF -->
+    <template id="slot_dependente_acoes" name="Gestão de Contratos — slot_dependente_acoes">
+        <a t-if="vinculo_id and d and d.get('vid') and not d.get('cpf')" class="gz-btn-mini gz-btn-contorno" t-attf-href="/recepcao/contratos/familia/#{vinculo_id}/cpf/#{d['vid']}">Completar CPF</a>
+    </template>
+    <!-- slot_saida_concluida: conclusão da exclusão (t = `gz.recepcao.saida._gz_ficha`) — um botão por
+         pessoa que saiu com 18 anos ou mais (BUG-11/G6) -->
+    <template id="slot_saida_concluida" name="Gestão de Contratos — slot_saida_concluida">
+        <t t-if="t and t.get('contrato_novo')">
+            <p class="gz-dica">Quem saiu pode ter o próprio contrato. O celular e o e-mail você confirma com a pessoa.</p>
+            <a t-foreach="t['contrato_novo']" t-as="n" class="gz-btn gz-btn-contorno" t-att-href="n['url']">Abrir um Contrato novo para <t t-out="n['nome']"/></a>
+        </t>
+    </template>
+</odoo>

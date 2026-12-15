@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cópia da consulta no Calendário: visível só nas filiais ativas — tarefa T7.
+
+     GLOBAL (sem grupos) e de propósito: regras de grupo se SOMAM (OU,
+     `odoo/addons/base/models/ir_rule.py:158-173`) e o calendário já dá
+     `[(1,'=',1)]` ao grupo usuário (`calendar/security/calendar_security.xml`).
+     Uma regra de grupo aqui não restringiria nada.
+
+     `calendar.event` não tem `company_id` no Odoo 19; a filial vem de
+     `gz_company_id`, gravado pelo espelho (`models/consulta_espelho.py`).
+     Evento comum (sem consulta) não é afetado.
+
+     Sem noupdate: o `-u` reescreve o domínio se ele mudar. -->
+<odoo>
+    <record id="rule_calendar_espelho_empresa" model="ir.rule">
+        <field name="name">Agenda: cópia da consulta só nas filiais ativas</field>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="domain_force">['|', ('gz_consulta_id', '=', False), ('gz_company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

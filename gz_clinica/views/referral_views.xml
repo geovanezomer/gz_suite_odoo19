@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ EVENTOS (quanto vale cada coisa) ══ -->
+    <record id="view_referral_evento_list" model="ir.ui.view">
+        <field name="name">gz.clinica.referral.evento.list</field>
+        <field name="model">gz.clinica.referral.evento</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="codigo"/>
+                <field name="pontos"/>
+                <field name="limite_por_indicador" string="Máx/indicador"/>
+                <field name="vigencia_inicio"/>
+                <field name="vigencia_fim"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+        `list` sem `form`: a lista é editável, e o modelo tem seis
+        campos. Abrir um formulário para editar "quantos pontos vale
+        cadastrar um dependente" é um clique a mais sem nada em troca.
+
+        Sem `form` no view_mode, o Odoo não gera o formulário
+        automático — que é o que despejava os campos técnicos do
+        `mail.thread` na tela do voucher.
+    -->
+    <record id="action_referral_evento" model="ir.actions.act_window">
+        <field name="path">clinica-referral-evento</field>
+        <field name="name">Pontos por Evento</field>
+        <field name="res_model">gz.clinica.referral.evento</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configure o que vale pontos</p>
+            <p>
+                Quanto o titular ganha ao cadastrar um dependente, ao
+                indicar alguém de fora, e quando o indicado é atendido.
+                Nada disso está no código — é decisão da clínica.
+            </p>
+        </field>
+    </record>
+
+    <!-- ══ RECOMPENSAS (o que os pontos compram) ══ -->
+    <record id="view_recompensa_list" model="ir.ui.view">
+        <field name="name">gz.clinica.recompensa.list</field>
+        <field name="model">gz.clinica.recompensa</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="pontos"/>
+                <field name="procedimento_id" optional="show"/>
+                <field name="validade_dias" string="Voucher (dias)"/>
+                <field name="limite_mensal" string="Máx/mês"/>
+                <field name="disponivel_portal" string="No portal"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_recompensa_form" model="ir.ui.view">
+        <field name="name">gz.clinica.recompensa.form</field>
+        <field name="model">gz.clinica.recompensa</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="imagem" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ex.: Hemograma completo"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tipo"/>
+                            <field name="pontos"/>
+                            <field name="procedimento_id"
+                                   invisible="tipo != 'procedimento'"/>
+                            <field name="desconto_percentual"
+                                   invisible="tipo != 'desconto_percentual'"/>
+                            <field name="desconto_valor"
+                                   invisible="tipo != 'desconto_valor'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="validade_dias"/>
+                            <field name="limite_mensal"/>
+                            <field name="limite_por_paciente"/>
+                            <field name="disponivel_portal"/>
+                        </group>
+                    </group>
+                    <field name="descricao"
+                           placeholder="O que está incluído e o que não está. Voucher que decepciona custa mais que o exame que ele daria."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_recompensa" model="ir.actions.act_window">
+        <field name="path">clinica-recompensa</field>
+        <field name="name">Catálogo de Recompensas</field>
+        <field name="res_model">gz.clinica.recompensa</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma recompensa cadastrada</p>
+            <p>Cadastre o que o associado pode trocar pelos pontos de indicação.</p>
+        </field>
+    </record>
+
+    <!-- ══ INDICAÇÕES ══ -->
+    <record id="view_indicacao_list" model="ir.ui.view">
+        <field name="name">gz.clinica.indicacao.list</field>
+        <field name="model">gz.clinica.indicacao</field>
+        <field name="arch" type="xml">
+            <list decoration-success="estado == 'atendida'"
+                  decoration-info="estado == 'confirmada'"
+                  decoration-muted="estado == 'cancelada'">
+                <field name="name"/>
+                <field name="indicador_id"/>
+                <field name="indicado_id"/>
+                <field name="indicado_nome" optional="hide"/>
+                <field name="tipo"/>
+                <field name="origem" optional="show"/>
+                <field name="pontos_creditados" sum="Pontos"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_confirmar" type="object"
+                        string="Confirmar" class="btn-link"
+                        invisible="estado != 'registrada'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_indicacao_form" model="ir.ui.view">
+        <field name="name">gz.clinica.indicacao.form</field>
+        <field name="model">gz.clinica.indicacao</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirmar" type="object"
+                            string="Confirmar e creditar" class="btn-primary"
+                            invisible="estado != 'registrada'"/>
+                    <button name="action_cancelar" type="object"
+                            string="Cancelar e estornar" class="btn-secondary"
+                            confirm="Os pontos creditados serão estornados. O registro permanece."
+                            invisible="estado in ('cancelada',)"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="registrada,confirmada,atendida"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Quem indicou">
+                            <field name="indicador_id"/>
+                            <field name="tipo"/>
+                            <field name="origem"/>
+                        </group>
+                        <group string="Quem foi indicado">
+                            <field name="indicado_id"/>
+                            <field name="indicado_nome"
+                                   invisible="indicado_id"/>
+                            <field name="indicado_telefone"
+                                   invisible="indicado_id"/>
+                            <field name="pontos_creditados" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="observacoes" placeholder="Observações"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_indicacao" model="ir.actions.act_window">
+        <field name="path">clinica-indicacao</field>
+        <field name="name">Indicações</field>
+        <field name="res_model">gz.clinica.indicacao</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma indicação registrada</p>
+            <p>Quando um associado indica alguém, a indicação aparece aqui até virar adesão.</p>
+        </field>
+    </record>
+
+    <!-- ══ RESGATES (vouchers a baixar) ══ -->
+    <record id="view_resgate_list" model="ir.ui.view">
+        <field name="name">gz.clinica.resgate.list</field>
+        <field name="model">gz.clinica.resgate</field>
+        <field name="arch" type="xml">
+            <!-- Mesmo motivo: voucher se resgata, não se cadastra. -->
+            <list create="0" decoration-success="estado == 'utilizado'"
+                  decoration-danger="estado == 'expirado'"
+                  decoration-muted="estado == 'cancelado'">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="recompensa_id"/>
+                <field name="pontos"/>
+                <field name="data"/>
+                <field name="valido_ate"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_utilizar" type="object"
+                        string="Baixar" class="btn-link"
+                        invisible="estado != 'disponivel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+        FORMULÁRIO DO VOUCHER.
+
+        A action declarava `view_mode="list,form"` e este formulário não
+        existia. O Odoo então gera um automático: despeja TODOS os
+        campos do modelo, inclusive os técnicos do `mail.thread` —
+        "Has Message", "Number of Actions", "Website Messages",
+        "Attachment Count".
+
+        O resultado é uma tela em que o dado que importa (o código do
+        voucher) aparece perdido entre vinte campos de infraestrutura.
+
+        Formulário automático não é padrão do Odoo: é a ausência de
+        decisão sendo renderizada.
+    -->
+    <record id="view_resgate_form" model="ir.ui.view">
+        <field name="name">gz.clinica.resgate.form</field>
+        <field name="model">gz.clinica.resgate</field>
+        <field name="arch" type="xml">
+            <!--
+                `create="0"` e `edit="0"`: o voucher NASCE do resgate,
+                nunca à mão.
+
+                Ele representa uma troca de pontos que já aconteceu —
+                `gz_resgatar()` debita o extrato, consome os créditos em
+                FIFO e gera o código. Criar um aqui daria um voucher sem
+                lastro: direito a exame sem ninguém ter gasto ponto.
+
+                O botão "Novo" estava ativo e abria um formulário todo
+                readonly. Parecia travado, e estava: era um caminho que
+                não deveria existir.
+
+                O que a recepção faz aqui é BAIXAR e CANCELAR, e os dois
+                são botões.
+            -->
+            <form string="Voucher" create="0" edit="0">
+                <header>
+                    <button name="action_utilizar" type="object"
+                            string="Baixar no atendimento" class="btn-primary"
+                            invisible="estado != 'disponivel'"/>
+                    <button name="action_cancelar" type="object"
+                            string="Cancelar" class="btn-secondary"
+                            confirm="Os pontos voltam para o paciente, com nova validade. O voucher fica registrado como cancelado."
+                            invisible="estado != 'disponivel'"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="disponivel,utilizado"/>
+                </header>
+                <sheet>
+                    <!--
+                        O CÓDIGO é o que o paciente apresenta na
+                        recepção — e a única coisa que alguém procura
+                        ao abrir esta tela. Fonte monoespaçada porque
+                        ele é ditado e conferido caractere a caractere.
+                    -->
+                    <div class="oe_title">
+                        <label for="name" string="Código do voucher"/>
+                        <h1><field name="name" readonly="1"
+                                   class="font-monospace"/></h1>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="estado != 'expirado'">
+                        <b>Voucher vencido.</b> Os pontos NÃO voltam
+                        automaticamente — se for caso de exceção, lance
+                        um crédito manual explicando o motivo.
+                    </div>
+                    <div class="alert alert-success" role="alert"
+                         invisible="estado != 'utilizado'">
+                        Baixado em <field name="utilizado_em" readonly="1"
+                                          class="oe_inline"/>.
+                    </div>
+
+                    <group>
+                        <group string="Quem e o quê">
+                            <field name="paciente_id" readonly="1"/>
+                            <field name="recompensa_id" readonly="1"/>
+                            <field name="pontos" readonly="1"
+                                   string="Custou (pontos)"/>
+                        </group>
+                        <group string="Prazo">
+                            <field name="data" readonly="1"
+                                   string="Resgatado em"/>
+                            <field name="valido_ate" readonly="1"/>
+                            <field name="consulta_id" readonly="1"
+                                   invisible="not consulta_id"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_resgate_search" model="ir.ui.view">
+        <field name="name">gz.clinica.resgate.search</field>
+        <field name="model">gz.clinica.resgate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Código"/>
+                <field name="paciente_id"/>
+                <field name="recompensa_id"/>
+                <!--
+                    "Disponível" é o filtro que a recepção usa: o
+                    paciente chega com o código e ela confere se vale.
+                -->
+                <filter name="disponivel" string="Disponíveis"
+                        domain="[('estado','=','disponivel')]"/>
+                <filter name="utilizados" string="Já utilizados"
+                        domain="[('estado','=','utilizado')]"/>
+                <filter name="vencendo" string="Vencem em 7 dias"
+                        domain="[('estado','=','disponivel'),
+                                 ('valido_ate','&lt;=',
+                                  (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <group name="group_by">
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="g_recompensa" string="Recompensa"
+                            context="{'group_by': 'recompensa_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_resgate" model="ir.actions.act_window">
+        <field name="path">clinica-resgate</field>
+        <field name="name">Vouchers</field>
+        <field name="res_model">gz.clinica.resgate</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_disponivel': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum voucher resgatado ainda
+            </p>
+            <p>
+                <b>Voucher não se cadastra: ele nasce de um resgate.</b>
+            </p>
+            <p>
+                O paciente acumula pontos indicando dependentes, troca
+                por um exame ou desconto no portal, e o sistema gera o
+                código. Ele apresenta na recepção, e alguém <b>baixa</b>
+                — é o que registra que o serviço foi prestado.
+            </p>
+            <p>
+                Para o programa funcionar, três coisas precisam estar
+                configuradas: o programa ativo na empresa, os
+                <i>Pontos por Evento</i>, e o <i>Catálogo de
+                Recompensas</i>.
+            </p>
+        </field>
+    </record>
+
+    <!-- ══ EXTRATO ══ -->
+    <record id="view_ponto_movimento_list" model="ir.ui.view">
+        <field name="name">gz.clinica.ponto.movimento.list</field>
+        <field name="model">gz.clinica.ponto.movimento</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-success="pontos &gt; 0"
+                  decoration-danger="pontos &lt; 0">
+                <field name="data"/>
+                <field name="indicador_id"/>
+                <field name="descricao"/>
+                <field name="tipo"/>
+                <field name="pontos" sum="Saldo"/>
+                <field name="valido_ate" optional="show"/>
+                <field name="saldo_restante" optional="show"/>
+                <field name="expirado" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ponto_movimento" model="ir.actions.act_window">
+        <field name="path">clinica-ponto-movimento</field>
+        <field name="name">Extrato de Pontos</field>
+        <field name="res_model">gz.clinica.ponto.movimento</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum movimento de pontos</p>
+            <p>Os pontos ganhos e trocados pelos associados aparecem aqui.</p>
+        </field>
+    </record>
+
+    <!-- ══ CONFIGURAÇÃO NA EMPRESA ══ -->
+    <record id="view_company_form_referral" model="ir.ui.view">
+        <field name="name">res.company.form.gz.referral</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Programa de Indicação" name="gz_referral">
+                    <!--
+                        A chave geral. Desligado, nada credita e o portal
+                        não mostra o programa — é a resposta operacional
+                        enquanto o jurídico não se pronuncia sobre
+                        premiar indicação numa clínica que atende
+                        convênio.
+                    -->
+                    <field name="gz_referral_ativo"/>
+                    <field name="gz_referral_validade_meses"
+                           invisible="not gz_referral_ativo"/>
+                    <field name="gz_referral_teto_mensal_resgates"
+                           invisible="not gz_referral_ativo"/>
+                    <field name="gz_referral_texto_portal"
+                           invisible="not gz_referral_ativo"
+                           placeholder="Explicação que o paciente lê no portal. Programa que ninguém entende ninguém usa." colspan="2" widget="html"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ SALDO NO PACIENTE ══ -->
+    <record id="view_partner_form_referral" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.referral</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <!-- `groups=` (FJ1, 20/10/2026): pontos e indicações só para quem
+                     lê esses modelos; para os outros a ficha não abria. -->
+                <button name="%(action_ponto_movimento)d" type="action"
+                        class="oe_stat_button" icon="fa-star"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        context="{'search_default_indicador_id': id}"
+                        invisible="not is_paciente">
+                    <field name="gz_pontos_saldo" widget="statinfo"
+                           string="Pontos"/>
+                </button>
+                <button name="%(action_indicacao)d" type="action"
+                        class="oe_stat_button" icon="fa-share-alt"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        context="{'search_default_indicador_id': id}"
+                        invisible="not is_paciente">
+                    <field name="gz_indicacao_count" widget="statinfo"
+                           string="Indicações"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

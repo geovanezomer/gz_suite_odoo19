@@ -1,0 +1,70 @@
+/* Tokens do visual teal da Convsul — a FONTE ÚNICA (UX-7, pacote B3, 12/11/2026). Tema CLARO.
+
+   Antes: copiados à mão na Gestão de Contratos (gz_portal_recepcao/static/src/css/area.css §2), no
+   caixa (gz_clinica_caixa/static/src/scss/caixa.scss) e na emissão rápida
+   (gz_emissao_rapida/static/src/css/emissao.css). Outra empresa troca a cor AQUI, numa edição só.
+
+   Quem usa:
+     - caixa: no web.assets_backend, antes do caixa.scss (o backend só recebe variáveis);
+     - emissão rápida: <link> no layout próprio, antes do emissao.css;
+     - Gestão de Contratos: ainda com o bloco no area.css, ESPELHO conferido pelo teste
+       gz_base/tests/test_b3_tokens.py (o portão estático da Gestão lê os tokens de lá). O escuro
+       está em tokens_convsul_escuro.css.
+
+   Regras: só variáveis (--cv-* cores e forma, --gz-* texto e medidas), sem color-scheme e sem
+   seletor de componente — este arquivo entra no backend e não pode mudar nada do Odoo. Valores =
+   mockup aprovado (Main.dc.html 16-18); contraste conferido no area.css (todo par de texto ≥ 4,5:1,
+   contorno e foco ≥ 3:1). Mudar um valor aqui = mudar no espelho também (o teste reprova). */
+:root {
+    /* superfícies e texto */
+    --cv-fundo: #f4f8f9;
+    --cv-superficie: #ffffff;
+    --cv-superficie-2: #eef6f7;
+    --cv-tinta: #17363a;
+    --cv-texto-2: #4f6a6e;
+    --cv-borda: #cfe0e2;
+    --cv-borda-forte: #5f8a8f;
+    --cv-acao: #1b6f78;
+    --cv-sobre-acao: #ffffff;
+    --cv-matiz: #dcefef;
+    --cv-teal: #24909c;
+    --cv-laranja: #ef8120;
+    --cv-ambar: #f49e23;
+    /* estados: sempre cor + texto */
+    --cv-ok: #1d6b3a;            --cv-ok-fundo: #e3f4ea;
+    --cv-atencao: #7a4300;       --cv-atencao-fundo: #fff1dc;
+    --cv-perigo: #b42318;        --cv-perigo-fundo: #fde8e6;
+    --cv-info: #1f4e8c;          --cv-info-fundo: #e4eef9;
+    /* fixos (iguais nos dois temas) */
+    --cv-verde-botao: #1d7a45;
+    --cv-sobre-fixo: #ffffff;
+    --cv-tinta-fixa: #17363a;
+    --cv-visor-fundo: #2b3a3c;
+    --cv-marca-dagua: rgba(255, 255, 255, .24);
+    --cv-marca-dagua-sombra: rgba(0, 0, 0, .3);
+    --cv-veu: rgba(10, 25, 28, .45);
+    --cv-sombra: 0 1px 2px rgba(23, 54, 58, .06), 0 4px 16px rgba(23, 54, 58, .06);
+    --cv-sombra-alta: 0 20px 50px rgba(0, 0, 0, .3);
+    --cv-sombra-gaveta: -12px 0 32px rgba(0, 0, 0, .18);
+    --cv-sombra-barra: 0 -8px 16px -12px rgba(23, 54, 58, .25);
+    /* forma */
+    --cv-raio-xs: 4px; --cv-raio-s: 8px; --cv-raio-m: 10px; --cv-raio-l: 12px; --cv-raio-xl: 16px;
+    --cv-raio-pilula: 999px;
+    /* texto, medida e camadas */
+    --gz-fonte: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --gz-texto: 15px;
+    --gz-texto-campo: 16px;
+    --gz-alvo: 44px;
+    --gz-alvo-mini: 36px;
+    --gz-margem: 28px;
+    --gz-espaco: 24px;
+    --gz-menu-largura: 256px; --gz-menu-recolhido: 76px;
+    --gz-topo-altura: 72px;
+    --gz-baixo-altura: 68px;
+    --gz-z-topo: 20; --gz-z-baixo: 30; --gz-z-veu: 40; --gz-z-gaveta: 45; --gz-z-dialogo: 50;
+    --gz-transicao: .15s;
+}
+/* celular (até 860 px, D-V3) */
+@media (max-width: 860px) {
+    :root { --gz-margem: 16px; --gz-espaco: 18px; }
+}

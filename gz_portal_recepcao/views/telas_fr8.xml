@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR8 (24/10/2026) / FR13 / obra 0811 (L2): o "Meu dia" — a página inicial da área (GET sem `aba`,
+     `controllers/filas.py`). Cada valor vem pronto do servidor (`models/dia.py`, `models/fr13.py`); tudo
+     funciona sem JavaScript; sem `style`. A Auditoria mudou para `telas_relatorios.xml` (REL). -->
+<odoo>
+    <!-- ── `meu_dia`: a data, a saudação (Q4) e a frase da FR13. Cada número é um link para a fila/filtro;
+         as partes com zero não vêm; no dia de envio do convênio, a frase do relatório das inclusões em
+         destaque. Às segundas, a pergunta do relatório à cooperativa (abre sozinha com JS; sem JS, aberta
+         na página). Ganchos: a section SEM section dentro (test_fr13), o `href` antes do `data-gz-dia`
+         nos links, `.gz-bv-envio[data-gz-dia="envio"] a b` e o `#gz-dlg-envio`. ── -->
+    <template id="meu_dia" name="Gestão de Contratos — Meu dia">
+        <section t-if="meu_dia" class="gz-meu-dia gz-boas-vindas" aria-labelledby="gz-dia-saudacao">
+            <p t-if="meu_dia.get('data')" class="gz-sobre" t-out="meu_dia['data']"/>
+            <h1 id="gz-dia-saudacao" class="gz-tit" t-out="meu_dia.get('saudacao') or 'Meu dia'"/>
+            <p class="gz-bv-texto"><t t-out="meu_dia['abertura']"/><t t-foreach="meu_dia['partes']" t-as="p"> <a t-att-href="p['url']" t-attf-class="gz-bv-link gz-bv-#{p['chave']}" t-att-data-gz-dia="p['chave']"><b t-out="p['texto']"/></a><t t-out="p['depois']"/></t></p>
+            <p t-if="meu_dia['envio']" class="gz-bv-envio" data-gz-dia="envio"><a t-att-href="meu_dia['envio_url']"><b t-out="meu_dia['envio']"/></a></p>
+        </section>
+        <!-- V15 (dono, 10/11 13:03: "aquele popup questionando toda segunda… se tem, mantenha"): a pergunta
+             de segunda-feira de volta (V4 a tinha tirado), ao lado do "Já enviou?" dos relatórios -->
+        <dialog t-if="meu_dia and meu_dia.get('pergunta')" id="gz-dlg-envio" class="gz-dialogo gz-dlg-envio"
+                aria-labelledby="gz-dlg-envio-titulo" open="open" data-gz-abrir-modal="1">
+            <!-- 2610n (dono): nenhum botão vem escolhido; o foco começa no título (Enter não grava) -->
+            <h2 id="gz-dlg-envio-titulo" tabindex="-1" autofocus="autofocus">Relatório à cooperativa</h2>
+            <p t-out="meu_dia['pergunta']"/>
+            <form method="post" action="/recepcao/contratos/envio_semana" class="gz-dialogo-botoes gz-envio-botoes">
+                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                <button type="submit" name="resposta" value="sim" class="gz-btn gz-btn-contorno" data-gz-envio="sim">Sim</button>
+                <button type="submit" name="resposta" value="nao" class="gz-btn gz-btn-contorno" data-gz-envio="nao">Não</button>
+                <button type="submit" name="resposta" value="nao_havia" class="gz-btn gz-btn-contorno" data-gz-envio="nao_havia">Não havia novos associados</button>
+            </form>
+        </dialog>
+    </template>
+
+    <!-- ── `dia`: o Meu dia (mockup): cabeçalho, os 4 números das filas (KPIs: nunca `data-gz-dia`),
+         "O que fazer agora" (`_gz_o_que_fazer_ordenado`: itens com link, ou com o formulário — csrf, ato e
+         `data-gz-uma-vez` — como o "Já avisei" da cooperativa), a "Semana na unidade" (a altura da barra
+         é atributo do SVG, vinda do servidor) e o "O associado quer cancelar?" (#gz-cancelar, :target). ── -->
+    <template id="dia" name="Gestão de Contratos — Meu dia (início)">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-dia">
+                <div class="gz-cab">
+                    <t t-call="gz_portal_recepcao.meu_dia"/>
+                    <div class="gz-cab-acoes">
+                        <a class="gz-btn" href="/recepcao/contratos/contrato/novo"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'mais'"/></t>Contrato novo</a>
+                        <a class="gz-link" href="#gz-cancelar">O associado quer cancelar?</a>
+                        <!-- V3b: o "?" junto das ações (uma linha só ao lado da saudação, como o mockup) -->
+                        <t t-call="gz_portal_recepcao.dica"/>
+                    </div>
+                </div>
+
+                <!-- os 4 números: cada um leva à fila (a URL vem do servidor) -->
+                <nav class="gz-kpis" aria-label="Resumo das filas">
+                    <a t-foreach="dia['kpis']" t-as="k" class="gz-kpi" t-att-href="k['url']">
+                        <span class="gz-kpi-topo">
+                            <span class="gz-kpi-l" t-out="k['rotulo']"/>
+                            <span t-attf-class="gz-kpi-icone gz-tom-#{k['tom']}"><t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="k['icone']"/></t></span>
+                        </span>
+                        <span class="gz-kpi-n" t-out="k['n']"/>
+                        <span class="gz-kpi-d" t-out="k['detalhe']"/>
+                    </a>
+                </nav>
+
+                <div class="gz-duas">
+                    <!-- "O que fazer agora" (`_gz_o_que_fazer`: as filas do L2 + o "Fez 18 sem CPF" do R-FAM) -->
+                    <section class="gz-cartao gz-secao gz-oqf" aria-labelledby="gz-oqf-tit">
+                        <h2 id="gz-oqf-tit">O que fazer agora</h2>
+                        <p class="gz-sub">Em ordem de prioridade. Toque para abrir.</p>
+                        <ul t-if="itens" class="gz-acoes">
+                            <li t-foreach="itens" t-as="it">
+                                <a t-if="it.get('url') and not it.get('form')" class="gz-acao" t-att-href="it['url']">
+                                    <span t-attf-class="gz-selo gz-selo-#{it['tom']}"><span class="gz-ponto" aria-hidden="true"/><t t-out="it['selo']"/></span>
+                                    <span class="gz-acao-t"><t t-out="it['titulo']"/><small t-if="it.get('detalhe')" t-out="it['detalhe']"/></span>
+                                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'seguir'"/><t t-set="ic_classe" t-value="'gz-acao-seta'"/></t>
+                                </a>
+                                <div t-else="" class="gz-acao">
+                                    <span t-attf-class="gz-selo gz-selo-#{it['tom']}"><span class="gz-ponto" aria-hidden="true"/><t t-out="it['selo']"/></span>
+                                    <span class="gz-acao-t" t-att-id="'gz-oqf-%d' % it_index"><a t-if="it.get('url')" t-att-href="it['url']" t-out="it['titulo']"/><t t-else="" t-out="it['titulo']"/><small t-if="it.get('detalhe')" t-out="it['detalhe']"/></span>
+                                    <form t-if="it.get('form')" method="post" t-att-action="it['form']['action']" class="gz-form-linha">
+                                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                        <input t-if="not it['form'].get('sem_ato')" type="hidden" name="ato" t-att-value="novo_ato()"/>
+                                        <input t-if="it['form'].get('volta')" type="hidden" name="volta" t-att-value="it['form']['volta']"/>
+                                        <button type="submit" class="gz-btn-mini gz-btn-contorno" data-gz-uma-vez="1"
+                                                t-att-aria-describedby="'gz-oqf-%d' % it_index" t-out="it['form']['botao']"/>
+                                    </form>
+                                </div>
+                            </li>
+                        </ul>
+                        <p t-else="" class="gz-acoes-vazio">Nada urgente agora. Bom trabalho!</p>
+                        <p t-if="itens_mais" class="gz-mini gz-acoes-mais">E mais <t t-out="itens_mais"/> nas filas: os números acima levam a cada uma.</p>
+                    </section>
+
+                    <!-- "Semana na unidade": aprovados por dia (7 dias até hoje, no dia da unidade); a altura da
+                         barra vem do servidor (atributo de SVG, não style) -->
+                    <section class="gz-cartao gz-secao gz-semana-cartao" aria-labelledby="gz-semana-tit">
+                        <h2 id="gz-semana-tit">Semana na unidade</h2>
+                        <p class="gz-sub" t-out="dia['semana_titulo']"/>
+                        <ol class="gz-semana" aria-label="Contratos aprovados por dia">
+                            <li t-foreach="dia['semana']" t-as="d" t-att-class="'gz-semana-hoje' if d['hoje'] else None">
+                                <span class="gz-semana-n" aria-hidden="true" t-out="d['n']"/>
+                                <!-- V3b (mockup): a barra tem a altura do valor (atributo height, 110 px = o maior) e o número fica logo acima dela -->
+                                <svg class="gz-semana-barra" viewBox="0 0 24 100" preserveAspectRatio="none" t-att-height="'%d' % max(round(d['altura'] * 1.1), 2)" aria-hidden="true" focusable="false"><rect x="0" y="0" width="24" height="100"/></svg>
+                                <span class="gz-semana-dia" aria-hidden="true" t-out="d['rotulo']"/>
+                                <span class="gz-pular-leitor" t-out="d['leitor']"/>
+                            </li>
+                        </ol>
+                        <p t-if="not dia['semana_total']" class="gz-mini gz-semana-vazia">Nenhum contrato aprovado nestes 7 dias.</p>
+                    </section>
+                </div>
+
+                <!-- "O associado quer cancelar?" (F6: só presencial, com o gestor). Funciona sem JS (:target). -->
+                <div id="gz-cancelar" class="gz-alvo" role="dialog" aria-modal="true" aria-labelledby="gz-cancelar-titulo">
+                    <div class="gz-alvo-caixa">
+                        <h2 id="gz-cancelar-titulo">Cancelamento é feito na unidade</h2>
+                        <p>O cancelamento é assinado na unidade, pelo titular, com um documento com foto. Explique com calma e combine o melhor horário para ele vir.</p>
+                        <p>Registre aqui a data e a hora em que a pessoa pediu: é a data que vale (dentro dos 7 dias da assinatura, sem multa). Registrar não cancela nada: quando ele vier, use <a href="/recepcao/contratos/alterar">Alterar dependentes ou editar contrato</a>.</p>
+                        <div class="gz-dialogo-botoes">
+                            <a class="gz-btn gz-btn-contorno" href="#gz-conteudo">Entendi</a>
+                            <a class="gz-btn" href="/recepcao/contratos/cancelamento">Registrar o pedido</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,27 @@
+{
+ "listar": {
+  "aninhadas": {
+   "importacoes[]": [
+    "arquivo",
+    "conciliadas",
+    "diario",
+    "empresa",
+    "id",
+    "importado_em",
+    "linhas",
+    "pendentes",
+    "periodo",
+    "por",
+    "puladas_duplicadas",
+    "saldo_no_extrato"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "importacoes"
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Ciência e XML automáticos.
+
+    Roda de hora em hora, seis horas depois de a nota chegar (carência
+    configurável em gz_mcp.ciencia_carencia_horas). Registra a ciência
+    na Receita — só NF-e; NFS-e não precisa — e baixa o XML.
+
+    NÃO lança a nota. Lançar é decisão contábil e continua manual ou
+    pela triagem. Aqui só se garante que, quando alguém for conciliar,
+    o XML — e com ele as parcelas, o NCM e o emitente — já esteja lá.
+
+    Desligar: gz_mcp.ciencia_carencia_horas = 0 desativa a ciência
+    automática mas mantém o download para NFS-e.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="cron_gz_ciencia_e_xml" model="ir.cron">
+            <field name="name">GZ NF-e: ciência e XML automáticos</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_ciencia_e_xml()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

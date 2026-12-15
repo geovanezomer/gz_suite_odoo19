@@ -1,0 +1,43 @@
+{
+ "aplicar": {
+  "aninhadas": {
+   "proximas_pendentes[]": [
+    "data",
+    "descricao",
+    "statement_line_id",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "aplicado",
+   "aviso",
+   "casada_com",
+   "consolidado",
+   "destino",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "metodo",
+   "origem",
+   "proximas_pendentes",
+   "statement_line_id",
+   "valor"
+  ]
+ },
+ "plano": {
+  "aninhadas": {},
+  "chaves": [
+   "conta_de_transito",
+   "destino",
+   "expira_em",
+   "lembrete",
+   "nada_foi_gravado",
+   "origem",
+   "plano",
+   "por_que_importa",
+   "statement_line_id",
+   "token",
+   "valor"
+  ]
+ }
+}

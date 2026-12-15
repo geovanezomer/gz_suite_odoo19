@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Os documentos fiscais reunidos num lugar só. Antes ficavam
+             espalhados: as recebidas em Fornecedores, as emitidas dentro
+             de cada fatura. -->
+        <menuitem id="menu_gz_notas_fiscais"
+                  name="Notas Fiscais"
+                  parent="account.menu_finance"
+                  sequence="6"/>
+
+        <menuitem id="menu_gz_notas_saida"
+                  name="Listar Notas de Saída"
+                  parent="menu_gz_notas_fiscais"
+                  action="action_gz_notas_saida"
+                  sequence="10"/>
+
+        <!-- "Listar Notas de Entrada" não é declarado aqui: a tela
+             pertence ao gz_importacao_mcp_notas, que é dono do modelo
+             gz.nfe.recebida. Este módulo apenas reparenta o menu de lá
+             para dentro deste container, quando aquele módulo existe na
+             base — ver hooks.py, mapa REPARENTAR. É o mesmo tratamento
+             que os menus do gz_emissao_rapida já recebiam. -->
+
+    </data>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_gz_contrato_user" model="res.groups">
+        <field name="name">Contratos: usuário</field>
+        <field name="comment">Cria contratos, gera o documento e envia para assinatura.</field>
+    </record>
+    <record id="group_gz_contrato_manager" model="res.groups">
+        <field name="name">Contratos: gerente</field>
+        <field name="comment">Mantém tipos e modelos e publica versões do texto. Concedido à mão.</field>
+        <field name="implied_ids" eval="[(4, ref('group_gz_contrato_user'))]"/>
+    </record>
+    <!-- O administrador do sistema gerencia contratos. -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_gz_contrato_manager'))]"/>
+    </record>
+</odoo>

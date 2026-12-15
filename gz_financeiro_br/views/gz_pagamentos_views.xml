@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             RELATÓRIO DE PAGAMENTOS A FORNECEDORES
+
+             O Odoo tem a lista de pagamentos, mas não uma visão de
+             relatório: com totais, agrupamento por período e por
+             fornecedor. É o que o financeiro consulta para responder
+             "quanto pagamos em julho e para quem".
+             ============================================================ -->
+        <record id="view_gz_pagamentos_fornecedor_list" model="ir.ui.view">
+            <field name="name">gz.pagamentos.fornecedor.list</field>
+            <field name="model">account.payment</field>
+            <field name="arch" type="xml">
+                <!-- Odoo 19: <tree> foi substituído por <list>. -->
+                <list string="Relatório de Pagamentos" create="false"
+                      default_order="date desc, id desc" sample="1">
+                    <field name="date" string="Data"/>
+                    <field name="name" string="Documento"/>
+                    <field name="partner_id" string="Fornecedor"/>
+                    <field name="journal_id" string="Diário"/>
+                    <field name="payment_method_line_id" string="Forma"
+                           optional="show"/>
+                    <field name="memo" string="Histórico" optional="show"/>
+                    <field name="state" string="Situação" optional="hide"
+                           widget="badge"/>
+                    <field name="amount" string="Valor" sum="Total pago"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="payment_type" column_invisible="1"/>
+                    <field name="partner_type" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_pagamentos_fornecedor_search" model="ir.ui.view">
+            <field name="name">gz.pagamentos.fornecedor.search</field>
+            <field name="model">account.payment</field>
+            <field name="arch" type="xml">
+                <search string="Pagamentos">
+                    <field name="partner_id" string="Fornecedor"/>
+                    <field name="name" string="Documento"/>
+                    <field name="memo" string="Histórico"/>
+                    <field name="journal_id"/>
+
+                    <filter name="f_mes" string="Este mês"
+                            domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().day - 1)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_30" string="Últimos 30 dias"
+                            domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_ano" string="Este ano"
+                            domain="[('date', '&gt;=', context_today().strftime('%Y-01-01'))]"/>
+                    <separator/>
+                    <filter name="f_efetivado" string="Efetivados"
+                            domain="[('state', '=', 'paid')]"/>
+                    <separator/>
+                    <!-- Odoo 19: agrupamentos vão soltos, não dentro de
+                         <group string="...">, que a RNG passou a recusar. -->
+                    <filter name="g_fornecedor" string="Fornecedor"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_mes" string="Data (mês)"
+                            context="{'group_by': 'date:month'}"/>
+                    <filter name="g_diario" string="Diário"
+                            context="{'group_by': 'journal_id'}"/>
+                    <filter name="g_forma" string="Forma de pagamento"
+                            context="{'group_by': 'payment_method_line_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_gz_pagamentos_fornecedor_pivot" model="ir.ui.view">
+            <field name="name">gz.pagamentos.fornecedor.pivot</field>
+            <field name="model">account.payment</field>
+            <field name="arch" type="xml">
+                <pivot string="Pagamentos" sample="1">
+                    <field name="partner_id" type="row"/>
+                    <field name="date" interval="month" type="col"/>
+                    <field name="amount" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="action_gz_relatorio_pagamentos" model="ir.actions.act_window">
+            <field name="path">financeiro-relatorio-pagamentos</field>
+            <field name="name">Relatórios de Pagamentos</field>
+            <field name="res_model">account.payment</field>
+            <field name="view_mode">list,pivot,graph,form</field>
+            <field name="search_view_id" ref="view_gz_pagamentos_fornecedor_search"/>
+            <field name="domain">[('partner_type', '=', 'supplier')]</field>
+            <field name="context">{
+                'search_default_g_fornecedor': 1,
+                'create': False,
+            }</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_pagamentos_fornecedor_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'pivot', 'view_id': ref('view_gz_pagamentos_fornecedor_pivot')}),
+                (0, 0, {'sequence': 30, 'view_mode': 'graph'}),
+                (0, 0, {'sequence': 40, 'view_mode': 'form'})]"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhum pagamento a fornecedor registrado
+                </p>
+                <p>
+                    Aqui ficam todos os pagamentos feitos a fornecedores,
+                    com totais por período e por fornecedor.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

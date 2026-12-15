@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Botão de contagem de mensagens e captação do consentimento na
+         ficha da consulta.
+
+         A "Confirmação WhatsApp" (`wl_confirmacao`) que ficava aqui saiu
+         no upgrade clínico (T6): a ficha e a lista mostravam dois selos de
+         confirmação. O selo único, os filtros da recepção e o botão
+         "Confirmado por telefone" estão no gz_clinica
+         (views/confirmacao_views.xml). -->
+    <record id="view_consulta_form_wa" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.wa</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <!-- Botão de stat no button_box -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_whatsapp_messages" type="object"
+                        class="oe_stat_button" icon="fa-whatsapp"
+                        groups="gz_clinica.group_recepcao">
+                    <field name="wl_message_count" widget="statinfo"
+                           string="WhatsApp"/>
+                </button>
+            </xpath>
+            <!-- Opt-in (A4): a pergunta aparece só enquanto o paciente não
+                 aceitou. Sem o consentimento a régua pula o paciente, e
+                 nenhum lembrete ou confirmação sai. Quem pergunta é a
+                 recepção — é ela que tem o paciente na frente. -->
+            <xpath expr="//field[@name='paciente_id']" position="after">
+                <field name="gz_wa_opt_in_registrado" invisible="1"/>
+                <field name="gz_wa_opt_in_paciente" widget="boolean_toggle"
+                       groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                       invisible="not paciente_id or gz_wa_opt_in_registrado or estado in ('finalizada', 'cancelada', 'falta')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Quem ainda não aceitou lembretes, na lista e no filtro: é a lista
+         de trabalho da recepção para captar o consentimento (A4).
+
+         Os dois registros ficam com o MESMO xmlid de antes (mostravam a
+         `wl_confirmacao`). Apagá-los do XML deixaria a versão antiga no
+         banco até o fim do upgrade, e ela, citando um campo que já não
+         existe, derruba a validação das views dos módulos carregados
+         depois (gz_clinica_automation) — com o mesmo `-u`, a base não sobe. -->
+    <record id="view_consulta_list_wa" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list.wa</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='estado']" position="after">
+                <field name="gz_wa_opt_in_registrado" optional="hide"
+                       string="Aceita lembretes (WhatsApp)"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_consulta_search_wa" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.search.wa</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="wa_sem_opt_in"
+                        string="Agendadas sem aceite de lembretes"
+                        domain="[('estado', '=', 'agendada'), ('gz_wa_opt_in_registrado', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FR12 (24/10/2026): o roteiro que o editor visual gravou com as marcas como texto
+         (&lt;p&gt;…) é desescapado UMA vez (a função guarda a marca). Depois da FR11. -->
+    <function model="res.company" name="_gz_rc_roteiros_desescapar"/>
+</odoo>

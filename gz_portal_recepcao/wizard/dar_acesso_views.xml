@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_recepcao_dar_acesso_form" model="ir.ui.view">
+        <field name="name">gz.recepcao.dar.acesso.form</field>
+        <field name="model">gz.recepcao.dar.acesso</field>
+        <field name="arch" type="xml">
+            <form string="Dar acesso à Gestão de Contratos">
+                <div class="alert alert-info" role="status">
+                    A recepcionista entra em <strong>/recepcao/contratos</strong> com um usuário
+                    PORTAL próprio (sem acesso ao painel do Odoo) e vê só os pedidos da unidade
+                    escolhida. Em cada unidade, a área só aparece com a chave "Gestão de Contratos
+                    ligada" (Definições › Contratos).
+                </div>
+                <group>
+                    <field name="acao" widget="radio" options="{'horizontal': true}"/>
+                    <field name="modo" widget="radio" invisible="acao == 'tirar'"/>
+                    <field name="usuario_id" invisible="acao == 'dar' and modo == 'novo'"
+                           required="acao == 'tirar' or modo == 'existente'"
+                           options="{'no_create': True}"/>
+                    <field name="nome" invisible="acao == 'tirar' or modo == 'existente'"
+                           required="acao == 'dar' and modo == 'novo'"/>
+                    <field name="email" invisible="acao == 'tirar' or modo == 'existente'"
+                           required="acao == 'dar' and modo == 'novo'"/>
+                    <field name="unidade_ids" widget="many2many_tags" invisible="acao == 'tirar'"
+                           options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_aplicar" type="object" string="Aplicar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_recepcao_dar_acesso" model="ir.actions.act_window">
+        <field name="name">Dar acesso à Gestão de Contratos</field>
+        <field name="res_model">gz.recepcao.dar.acesso</field>
+        <field name="path">gestao-contratos-dar-acesso</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <!-- Quem tem o acesso: a lista dos usuários do grupo (portal), ativos e arquivados. -->
+    <record id="action_gz_recepcao_quem_tem" model="ir.actions.act_window">
+        <field name="name">Quem tem a Gestão de Contratos</field>
+        <field name="res_model">res.users</field>
+        <field name="path">gestao-contratos-quem-tem</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('all_group_ids', 'in', [ref('group_recepcao_contratos')])]"/>
+        <field name="context">{'active_test': False}</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <menuitem id="menu_gz_recepcao_raiz" name="Gestão de Contratos (recepção)"
+              parent="base.menu_users" sequence="40" groups="base.group_system"/>
+    <menuitem id="menu_gz_recepcao_dar_acesso" name="Dar ou tirar o acesso"
+              parent="menu_gz_recepcao_raiz" action="action_gz_recepcao_dar_acesso" sequence="1"
+              groups="base.group_system"/>
+    <menuitem id="menu_gz_recepcao_quem_tem" name="Quem tem o acesso"
+              parent="menu_gz_recepcao_raiz" action="action_gz_recepcao_quem_tem" sequence="2"
+              groups="base.group_system"/>
+</odoo>

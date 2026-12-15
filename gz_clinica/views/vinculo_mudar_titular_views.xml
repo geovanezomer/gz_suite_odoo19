@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O2C (onda 2 do ciclo do contrato, 24/11/2026): "um titular só" (D10), "Mudar de titular"
+     (P2 / S8) e o dependente que vira titular (D4a atrás de configuração da empresa). A regra
+     mora no modelo (`vinculo_mudar_titular.py`); aqui só a janela, o botão e a lista. -->
+<odoo>
+    <!-- S8: a janela "o que vai acontecer" antes de "Mudar de titular" -->
+    <record id="view_gz_vinculo_mudar_titular_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.vinculo.mudar.titular.wizard.form</field>
+        <field name="model">gz.clinica.vinculo.mudar.titular.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mudar de titular">
+                <div class="alert alert-info" role="alert">
+                    Uma pessoa é dependente de um titular só. Ao confirmar, ela sai desta família
+                    e entra na do novo titular no mesmo ato, com as regras do plano de lá. A saída
+                    não gasta substituição desta família. Fica registrado nos dois lados.
+                </div>
+                <group>
+                    <field name="vinculo_id"/>
+                    <field name="pessoa_id"/>
+                    <field name="titular_atual_id"/>
+                    <field name="novo_id" options="{'no_create': True}"/>
+                    <field name="motivo"/>
+                </group>
+                <div class="alert alert-warning" role="status" invisible="not previa_texto">
+                    <field name="previa_texto" nolabel="1"/>
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not previa_erro">
+                    <field name="previa_erro" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_sim" type="object" string="Sim, prosseguir"
+                            class="btn-primary" invisible="not novo_id or previa_erro"/>
+                    <button string="Não" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- o botão no dependente ativo (aba Convênio da ficha do paciente) -->
+    <record id="view_partner_form_mudar_titular" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.mudar.titular</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_plano_comercial"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/button[@name='action_gz_cancelar_contrato']"
+                   position="after">
+                <button name="action_gz_mudar_titular" type="object" icon="fa-random"
+                        title="Mudar de titular"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                        invisible="tipo_titularidade != 'dependente' or not ativo"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- D10: a lista de trabalho do legado -->
+    <record id="view_gz_vinculo_titular_legado_list" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.titular.legado.list</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="priority">96</field>
+        <field name="arch" type="xml">
+            <list string="Dependente de mais de um titular" create="0" edit="0" delete="0">
+                <field name="paciente_id" string="Dependente"/>
+                <field name="titular_id"/>
+                <field name="convenio_id"/>
+                <field name="numero_identificacao"/>
+                <field name="data_adesao"/>
+                <field name="tipo_titularidade" column_invisible="1"/>
+                <field name="ativo" column_invisible="1"/>
+                <button name="action_gz_mudar_titular" type="object" icon="fa-random"
+                        title="Mudar de titular"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gz_titular_unico_legado" model="ir.actions.act_window">
+        <field name="name">Dependente de mais de um titular</field>
+        <field name="path">clinica-dependente-mais-de-um-titular</field>
+        <field name="res_model">gz.clinica.paciente.convenio</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_gz_vinculo_titular_legado_list"/>
+        <field name="domain">[('gz_titular_unico_legado', '=', True), ('ativo', '=', True)]</field>
+        <field name="context">{'group_by': 'paciente_id'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ninguém é dependente de mais de um titular.</p>
+            <p>Quando a regra "um titular só" entrou, as pessoas que já eram dependentes de dois
+               titulares vieram para cá. Escolha a família ("Mudar de titular") ou tire a pessoa
+               de uma delas: com um titular só, a linha sai da lista sozinha.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_config_titular_unico_legado" name="Dependente de mais de um titular"
+              parent="gz_clinica.menu_config_sec_convenios" sequence="26"
+              action="action_gz_titular_unico_legado"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- D4(a): depende de parecer jurídico — desligada nas cinco unidades. No modo
+         desenvolvedor (`base.group_no_one`): só se liga depois do parecer, por quem administra
+         (e não soma ao orçamento de campos à mostra das Definições, `test_orcamento_definicoes`). -->
+    <record id="res_config_settings_view_form_gz_saida_dependente" model="ir.ui.view">
+        <field name="name">res.config.settings.gz.saida.dependente</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='gz_filiacao_obrigatoria']/.." position="after">
+                <setting string="Dependente adulto assina a própria saída" company_dependent="1"
+                         groups="base.group_no_one"
+                         help="DEPENDE DE PARECER JURÍDICO (fica desligada até o advogado responder). Ligada: o dependente adulto que vai ter o próprio contrato, com a UC no nome dele, assina ele mesmo a saída da família; o titular é avisado, sem veto; o gestor conclui. Desligada: a saída segue o fluxo de hoje (o titular assina a exclusão).">
+                    <field name="gz_saida_dependente_pelo_proprio"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

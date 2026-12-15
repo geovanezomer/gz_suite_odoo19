@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_wl_link_tracking_list" model="ir.ui.view">
+        <field name="name">wl.link.tracking.list</field>
+        <field name="model">wl.link.tracking</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-success="click_count &gt; 0" decoration-muted="click_count == 0">
+                <field name="name" />
+                <field name="campaign_id" />
+                <field name="target_phone" />
+                <field name="click_count" sum="Total de Cliques" />
+                <field name="first_clicked_at" />
+                <field name="last_clicked_at" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wl_link_tracking_search" model="ir.ui.view">
+        <field name="name">wl.link.tracking.search</field>
+        <field name="model">wl.link.tracking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="campaign_id" />
+                <field name="target_phone" />
+                <filter name="clicked" string="Com cliques" domain="[('click_count', '&gt;', 0)]" />
+                <group name="group_by">
+                    <filter name="group_campaign" string="Campanha" context="{'group_by': 'campaign_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_wl_link_tracking" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-link-tracking</field>
+        <field name="name">Links Rastreados</field>
+        <field name="res_model">wl.link.tracking</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

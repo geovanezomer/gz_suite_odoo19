@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_recepcao_log_gestor,gz.recepcao.log gestor,model_gz_recepcao_log,gz_clinica.group_gestor,1,0,0,0
+access_gz_recepcao_log_admin,gz.recepcao.log admin,model_gz_recepcao_log,base.group_system,1,0,0,0
+access_gz_recepcao_dar_acesso_admin,gz.recepcao.dar.acesso admin,model_gz_recepcao_dar_acesso,base.group_system,1,1,1,1
+access_gz_recepcao_ato_admin,gz.recepcao.ato admin,model_gz_recepcao_ato,base.group_system,1,0,0,0
+access_gz_recepcao_correcao_gestor,gz.recepcao.correcao gestor,model_gz_recepcao_correcao,gz_clinica.group_gestor,1,0,0,0
+access_gz_recepcao_correcao_admin,gz.recepcao.correcao admin,model_gz_recepcao_correcao,base.group_system,1,0,0,0
+access_gz_recepcao_desistencia_gestor,gz.recepcao.desistencia gestor,model_gz_recepcao_desistencia,gz_clinica.group_gestor,1,1,0,0
+access_gz_recepcao_desistencia_admin,gz.recepcao.desistencia admin,model_gz_recepcao_desistencia,base.group_system,1,1,0,0
+access_gz_recepcao_arquivar_conferencia_admin,gz.recepcao.arquivar.conferencia admin,model_gz_recepcao_arquivar_conferencia,base.group_system,1,1,1,1
+access_gz_recepcao_cooperativa_gestor,gz.recepcao.cooperativa gestor,model_gz_recepcao_cooperativa,gz_clinica.group_gestor,1,0,0,0
+access_gz_recepcao_cooperativa_admin,gz.recepcao.cooperativa admin,model_gz_recepcao_cooperativa,base.group_system,1,0,0,0
+access_gz_recepcao_envio_semana_gestor,gz.recepcao.envio.semana gestor,model_gz_recepcao_envio_semana,gz_clinica.group_gestor,1,0,0,0
+access_gz_recepcao_envio_semana_admin,gz.recepcao.envio.semana admin,model_gz_recepcao_envio_semana,base.group_system,1,0,0,0
+access_gz_recepcao_exportacao_gestor,gz.recepcao.exportacao gestor,model_gz_recepcao_exportacao,gz_clinica.group_gestor,1,0,0,0
+access_gz_recepcao_exportacao_admin,gz.recepcao.exportacao admin,model_gz_recepcao_exportacao,base.group_system,1,0,0,0

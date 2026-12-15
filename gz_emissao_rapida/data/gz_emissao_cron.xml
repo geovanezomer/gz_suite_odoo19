@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Retentativa automática das notas que ficaram para trás.
+
+    Sem isto, a nota que a Focus não aceitou fica parada até alguém
+    olhar — e quem olha primeiro costuma ser o cliente, cobrando.
+
+    De 30 em 30 minutos, com carência de 15: emissão recém-tentada pode
+    estar em processamento do outro lado, e reenviar em cima geraria
+    documento duplicado.
+
+    Sem `numbercall` nem `doall`: os dois saíram do ir.cron nas versões
+    recentes do Odoo e derrubam o carregamento do módulo inteiro com
+    "Invalid field". Execução indefinida é o comportamento padrão agora.
+-->
+<odoo>
+    <record id="cron_reprocessar_pendentes" model="ir.cron">
+        <field name="name">Emissão Rápida: reenviar notas pendentes</field>
+        <field name="model_id" ref="model_gz_emissao_registro"/>
+        <field name="state">code</field>
+        <field name="code">model.gz_cron_reprocessar_pendentes()</field>
+        <field name="interval_number">30</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Grupo "Recepção Extensão"
+
+         Herda de gz_clinica.group_recepcao → ganha todas as leituras
+         de dados clínicos que a recepção já pode ler.
+
+         A escrita fica travada pelas ACLs (ir.model.access.csv):
+         só gz.clinica.consulta e mail.activity permitem create/write
+         para este grupo. Não damos nenhum acesso a account.move,
+         sale.order, crm.lead, purchase.order — esses módulos ficam
+         inacessíveis por menu E por API.
+         ═══════════════════════════════════════════════════════════════ -->
+    <record id="group_recepcao_extensao" model="res.groups">
+        <field name="name">Recepção Extensão (Chrome)</field>
+        <field name="implied_ids" eval="[(4, ref('gz_clinica.group_recepcao'))]"/>
+        <field name="comment">
+            Usuários deste grupo podem usar a extensão Chrome de recepção.
+            Herdam permissões de "Recepção" da clínica.
+            Só podem CRIAR/EDITAR/CANCELAR consultas (gz.clinica.consulta)
+            e tarefas em pacientes (mail.activity). Tudo mais é leitura.
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Regra multi-company: recepção da unidade X só vê consultas da
+         unidade X. Aplicada em gz.clinica.consulta.
+
+         O Odoo padrão já aplica filtro de company se o usuário tem
+         allowed_company_ids configurado — mas esta regra explícita
+         garante isolamento mesmo se o admin marcar todas as filiais
+         por engano na conta do usuário.
+         ═══════════════════════════════════════════════════════════════ -->
+    <record id="rule_consulta_recepcao_por_filial" model="ir.rule">
+        <field name="name">Consultas: recepção só vê própria filial</field>
+        <field name="model_id" ref="gz_clinica.model_gz_clinica_consulta"/>
+        <field name="groups" eval="[(4, ref('group_recepcao_extensao'))]"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+</odoo>

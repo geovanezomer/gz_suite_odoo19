@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cabeçalho automático com versão e data nas páginas escolhidas. -->
+    <template id="documento_cabecalho" inherit_id="website.layout" name="Versão dos documentos públicos">
+        <xpath expr="//main/t[@t-out='0']" position="before">
+            <t t-set="gz_doc_pagina" t-value="main_object if main_object and main_object._name == 'website.page' else False"/>
+            <t t-if="gz_doc_pagina and gz_doc_pagina.sudo().gz_documento_tipo()">
+                <t t-set="gz_doc_vigente" t-value="gz_doc_pagina.sudo().gz_revisao_vigente()"/>
+                <t t-set="gz_doc_futura" t-value="gz_doc_pagina.sudo().gz_revisao_futura()"/>
+                <div class="container mt-3" t-if="gz_doc_vigente or gz_doc_futura">
+                    <div class="small text-muted border-bottom pb-2">
+                        <t t-if="gz_doc_futura">
+                            <b>Versão <t t-esc="gz_doc_futura.versao"/></b>
+                            · Revisada em <t t-esc="gz_doc_futura.revisado_em.strftime('%d/%m/%Y')"/>
+                            · <b>Vale a partir de <t t-esc="gz_doc_futura.vigencia.strftime('%d/%m/%Y')"/></b>
+                            <t t-if="gz_doc_vigente">
+                                — até lá vale a
+                                <a t-attf-href="/documentos/#{gz_doc_pagina.id}/versao/#{gz_doc_vigente.versao}">versão <t t-esc="gz_doc_vigente.versao"/></a>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <b>Versão <t t-esc="gz_doc_vigente.versao"/></b>
+                            · Última revisão em <t t-esc="gz_doc_vigente.revisado_em.strftime('%d/%m/%Y')"/>
+                        </t>
+                        · <a t-attf-href="/documentos/#{gz_doc_pagina.id}/versoes">Versões anteriores</a>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="documento_versoes" name="Versões do documento">
+        <t t-call="website.layout">
+            <div class="container my-5" style="max-width: 760px;">
+                <h3 t-esc="pagina.name"/>
+                <p class="text-muted">Todas as versões publicadas, da mais recente para a mais antiga.</p>
+                <table class="table table-sm">
+                    <thead><tr><th>Versão</th><th>Revisada em</th><th>Vale a partir de</th><th>O que mudou</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="revisoes" t-as="r">
+                            <td><a t-attf-href="/documentos/#{pagina.id}/versao/#{r.versao}" t-esc="r.versao"/></td>
+                            <td t-esc="r.revisado_em.strftime('%d/%m/%Y')"/>
+                            <td t-esc="r.vigencia.strftime('%d/%m/%Y')"/>
+                            <td t-esc="r.resumo or '-'"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <a t-att-href="pagina.url">Ver a versão atual</a>
+            </div>
+        </t>
+    </template>
+
+    <template id="documento_versao" name="Versão do documento">
+        <t t-call="website.layout">
+            <div class="container mt-3">
+                <div class="alert alert-secondary small">
+                    <b><t t-esc="pagina.name"/> — versão <t t-esc="revisao.versao"/></b>,
+                    revisada em <t t-esc="revisao.revisado_em.strftime('%d/%m/%Y')"/>,
+                    vale a partir de <t t-esc="revisao.vigencia.strftime('%d/%m/%Y')"/>.
+                    <a t-att-href="pagina.url">Ver a versão atual</a> ·
+                    <a t-attf-href="/documentos/#{pagina.id}/versoes">Todas as versões</a>
+                </div>
+            </div>
+            <t t-out="revisao.conteudo"/>
+            <div class="container small text-muted my-3">Código de integridade (SHA-256): <t t-esc="revisao.codigo"/></div>
+        </t>
+    </template>
+
+    <record id="view_gz_documento_publicar_form" model="ir.ui.view">
+        <field name="name">gz.clinica.documento.publicar.form</field>
+        <field name="model">gz.clinica.documento.publicar</field>
+        <field name="arch" type="xml">
+            <form string="Publicar revisão">
+                <div class="alert alert-info" role="alert">
+                    Edite o texto no site antes (Site → Páginas). Publicar sobe a versão
+                    e guarda uma cópia do texto como prova do que valia.
+                </div>
+                <group>
+                    <field name="page_id"/>
+                    <field name="versao_atual" string="Versão atual"/>
+                    <field name="resumo" colspan="2" placeholder="Ex.: novo canal de atendimento; prazo de agendamento passou para 48 horas."/>
+                    <field name="relevante"/>
+                    <field name="vigencia" invisible="not relevante"/>
+                </group>
+                <footer>
+                    <button name="action_publicar" type="object" string="Publicar" class="btn-primary"/>
+                    <button string="Voltar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="res_config_settings_view_form_documentos" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.documentos</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='gz_clinica']" position="inside">
+                <block title="Documentos públicos" name="gz_clinica_documentos">
+                    <setting string="Termos do Programa"
+                             help="Página do site com os Termos. Edite o texto no site e publique a revisão aqui.">
+                        <field name="gz_pagina_termos_id" options="{'no_create': True}"/>
+                        <button name="action_gz_publicar_termos" type="object" string="Publicar revisão"
+                                class="btn-link" icon="oi-arrow-right" invisible="not gz_pagina_termos_id"/>
+                    </setting>
+                    <setting string="Política de Privacidade"
+                             help="Página do site com a Política de Privacidade.">
+                        <field name="gz_pagina_privacidade_id" options="{'no_create': True}"/>
+                        <button name="action_gz_publicar_privacidade" type="object" string="Publicar revisão"
+                                class="btn-link" icon="oi-arrow-right" invisible="not gz_pagina_privacidade_id"/>
+                    </setting>
+                </block>
+                <block title="Reajustes" name="gz_clinica_reajustes" groups="base.group_no_one">
+                    <!-- Obra 2811 (F4.2, ODO-5): constante da suíte (30 dias, prazo do contrato:
+                         muda com o advogado). Escondido de vez; o campo e o parâmetro ficam. -->
+                    <setting string="Aviso mínimo" invisible="1"
+                             help="Antecedência mínima de reajustes e de mudanças relevantes nos documentos.">
+                        <field name="gz_reajuste_aviso_dias" class="oe_inline"/> dias
+                    </setting>
+                    <setting string="Saída sem multa"
+                             help="Do aviso até a véspera da vigência, mais estes dias. 0 = até a véspera.">
+                        <field name="gz_reajuste_janela_extra_dias" class="oe_inline"/> dia(s) depois da vigência
+                    </setting>
+                    <setting string="Mensagem padrão do reajuste"
+                             help="Editável em cada reajuste. {nome}, {convenio}, {vigencia}, {titular_antes}, {titular_novo}, {dependente_antes}, {dependente_novo}, {limite} e {telefone} são preenchidos pelo sistema.">
+                        <field name="gz_reajuste_mensagem" class="w-100" widget="text"
+                               placeholder="Em branco: volta ao texto padrão do sistema"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             TÍTULOS — a unidade de trabalho é a account.move.line de
+             conta a pagar/receber, não a fatura. É a visão que o pessoal
+             de financeiro espera: uma linha por obrigação, com vencimento
+             e saldo, atravessando todos os documentos.
+             ============================================================ -->
+        <record id="view_gz_titulos_list" model="ir.ui.view">
+            <field name="name">gz.titulos.list</field>
+            <field name="model">account.move.line</field>
+            <field name="arch" type="xml">
+                <!-- Odoo 19: <tree> foi substituído por <list>. -->
+                <list string="Títulos" create="false" delete="false"
+                      default_order="date_maturity asc, id asc"
+                      sample="1">
+                    <header>
+                        <button name="action_gz_pagar_selecionados"
+                                type="object"
+                                string="Registrar Pagamento em Bloco"
+                                class="btn-primary"
+                                help="Cria UM pagamento conciliado com todos os títulos selecionados. É o caso do fornecedor que emite nota por entrega e cobra uma vez no mês: doze notas, um pagamento, uma linha no extrato."/>
+                    </header>
+                    <field name="move_id" string="Documento"/>
+                    <field name="partner_id" string="Parceiro"/>
+                    <field name="ref" string="Referência" optional="show"/>
+                    <field name="name" string="Parcela" optional="show"/>
+                    <field name="date" string="Emissão" optional="hide"/>
+                    <!-- O widget remaining_days mostra "Em 14 dias" / "Há 3 dias"
+                         já colorido pelo próprio Odoo, resolvendo o destaque de
+                         vencidos sem depender de expressão de decoração. -->
+                    <field name="date_maturity" string="Vencimento"
+                           widget="remaining_days"/>
+                    <field name="account_id" string="Conta" optional="hide"/>
+                    <field name="journal_id" optional="hide"/>
+                    <field name="debit" string="Débito" optional="hide" sum="Débito"/>
+                    <field name="credit" string="Crédito" optional="hide" sum="Crédito"/>
+                    <field name="amount_residual" string="Saldo em aberto"
+                           sum="Total em aberto"/>
+                    <field name="company_currency_id" column_invisible="1"/>
+                    <field name="reconciled" column_invisible="1"/>
+                    <field name="parent_state" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_titulos_search" model="ir.ui.view">
+            <field name="name">gz.titulos.search</field>
+            <field name="model">account.move.line</field>
+            <field name="arch" type="xml">
+                <search string="Títulos">
+                    <field name="partner_id"/>
+                    <field name="move_id" string="Documento"/>
+                    <field name="ref" string="Referência"/>
+                    <field name="date_maturity"/>
+
+                    <filter name="f_vencidos" string="Vencidos"
+                            domain="[('date_maturity', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_vence_hoje" string="Vence hoje"
+                            domain="[('date_maturity', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_vence_7" string="Vence em 7 dias" domain="[('date_maturity', '&gt;=', context_today().strftime('%Y-%m-%d')), ('date_maturity', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_vence_30" string="Vence em 30 dias" domain="[('date_maturity', '&gt;=', context_today().strftime('%Y-%m-%d')), ('date_maturity', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                    <separator/>
+                    <filter name="f_em_aberto" string="Em aberto"
+                            domain="[('amount_residual', '!=', 0)]"/>
+                    <filter name="f_quitados" string="Quitados"
+                            domain="[('reconciled', '=', True)]"/>
+
+                    <separator/>
+                    <!-- Odoo 19: <group> em search view não aceita o atributo
+                         "string" e espera conter <field>, não <filter>. Os
+                         agrupamentos vão soltos dentro do <search>. -->
+                    <filter name="g_parceiro" string="Parceiro" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_vencimento_mes" string="Vencimento (mês)" context="{'group_by': 'date_maturity:month'}"/>
+                    <filter name="g_vencimento_sem" string="Vencimento (semana)" context="{'group_by': 'date_maturity:week'}"/>
+                    <filter name="g_documento" string="Documento" context="{'group_by': 'move_id'}"/>
+                    <filter name="g_diario" string="Diário" context="{'group_by': 'journal_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- Gráfico e pivô reaproveitam a mesma base para análise de carteira -->
+        <record id="view_gz_titulos_pivot" model="ir.ui.view">
+            <field name="name">gz.titulos.pivot</field>
+            <field name="model">account.move.line</field>
+            <field name="arch" type="xml">
+                <pivot string="Carteira" sample="1">
+                    <field name="partner_id" type="row"/>
+                    <field name="date_maturity" interval="month" type="col"/>
+                    <field name="amount_residual" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             AÇÕES
+             ============================================================ -->
+        <!-- ============================================================
+             SEM MENU desde a 19.0.7.0.0.
+
+             Estas duas ações mostram TÍTULOS (account.move.line) com aging
+             e visão pivot — não faturas. A tela nativa de "Contas a Pagar"
+             em Fornecedores mostra account.move, que é outra coisa: uma
+             nota parcelada aparece lá como um documento e aqui como três
+             obrigações com vencimentos próprios.
+
+             Foram deixadas sem menu por decisão de simplificar a
+             navegação. Continuam alcançáveis pelas listas de Vencidos, que
+             usam a mesma view — e portanto o botão de pagamento em bloco
+             segue disponível.
+
+             Se a visão de títulos em aberto (não só vencidos) fizer falta,
+             basta um menuitem apontando para cá.
+             ============================================================ -->
+        <record id="action_gz_contas_pagar" model="ir.actions.act_window">
+            <field name="path">financeiro-contas-pagar</field>
+            <field name="name">Contas a Pagar</field>
+            <field name="res_model">account.move.line</field>
+            <field name="view_mode">list,pivot,form</field>
+            <field name="search_view_id" ref="view_gz_titulos_search"/>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_titulos_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'pivot', 'view_id': ref('view_gz_titulos_pivot')}),
+                (0, 0, {'sequence': 30, 'view_mode': 'form'})]"/>
+            <field name="domain">[
+                ('account_id.account_type', '=', 'liability_payable'),
+                ('parent_state', '=', 'posted'),
+            ]</field>
+            <field name="context">{
+                'search_default_f_em_aberto': 1,
+                'create': False,
+            }</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhum título a pagar em aberto
+                </p>
+                <p>
+                    Cada linha aqui é uma obrigação com vencimento próprio.
+                    Uma nota fiscal parcelada gera um título por duplicata.
+                </p>
+            </field>
+        </record>
+
+        <record id="action_gz_contas_receber" model="ir.actions.act_window">
+            <field name="path">financeiro-contas-receber</field>
+            <field name="name">Contas a Receber</field>
+            <field name="res_model">account.move.line</field>
+            <field name="view_mode">list,pivot,form</field>
+            <field name="search_view_id" ref="view_gz_titulos_search"/>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_titulos_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'pivot', 'view_id': ref('view_gz_titulos_pivot')}),
+                (0, 0, {'sequence': 30, 'view_mode': 'form'})]"/>
+            <field name="domain">[
+                ('account_id.account_type', '=', 'asset_receivable'),
+                ('parent_state', '=', 'posted'),
+            ]</field>
+            <field name="context">{
+                'search_default_f_em_aberto': 1,
+                'create': False,
+            }</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhum título a receber em aberto
+                </p>
+                <p>
+                    Cada linha aqui é um direito com vencimento próprio.
+                </p>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             VENCIDOS — uma ação por natureza.
+
+             A ação anterior misturava a pagar e a receber numa lista só.
+             Isso parece prático e não é: as duas têm ações opostas —
+             vencido a receber é cobrança, vencido a pagar é desembolso
+             atrasado —, e cada uma pertence ao menu de quem a resolve.
+             ============================================================ -->
+        <record id="action_gz_vencidos_pagar" model="ir.actions.act_window">
+            <field name="path">financeiro-vencidos-pagar</field>
+            <field name="name">Vencidos</field>
+            <field name="res_model">account.move.line</field>
+            <field name="view_mode">list,pivot,form</field>
+            <field name="search_view_id" ref="view_gz_titulos_search"/>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_titulos_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'pivot', 'view_id': ref('view_gz_titulos_pivot')}),
+                (0, 0, {'sequence': 30, 'view_mode': 'form'})]"/>
+            <field name="domain">[
+                ('account_id.account_type', '=', 'liability_payable'),
+                ('parent_state', '=', 'posted'),
+            ]</field>
+            <field name="context">{
+                'search_default_f_em_aberto': 1,
+                'search_default_f_vencidos': 1,
+                'search_default_g_parceiro': 1,
+                'create': False,
+            }</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhum título a pagar vencido
+                </p>
+                <p>
+                    Agrupado por fornecedor: atraso concentrado num
+                    fornecedor só costuma ser acordo mal cadastrado, não
+                    inadimplência. Sem condição de pagamento no cadastro,
+                    cada nota vence na emissão e aparece aqui sem estar
+                    realmente vencida.
+                </p>
+            </field>
+        </record>
+
+        <record id="action_gz_vencidos_receber" model="ir.actions.act_window">
+            <field name="path">financeiro-vencidos-receber</field>
+            <field name="name">Vencidos</field>
+            <field name="res_model">account.move.line</field>
+            <field name="view_mode">list,pivot,form</field>
+            <field name="search_view_id" ref="view_gz_titulos_search"/>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_titulos_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'pivot', 'view_id': ref('view_gz_titulos_pivot')}),
+                (0, 0, {'sequence': 30, 'view_mode': 'form'})]"/>
+            <field name="domain">[
+                ('account_id.account_type', '=', 'asset_receivable'),
+                ('parent_state', '=', 'posted'),
+            ]</field>
+            <field name="context">{
+                'search_default_f_em_aberto': 1,
+                'search_default_f_vencidos': 1,
+                'search_default_g_parceiro': 1,
+                'create': False,
+            }</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhum título a receber vencido
+                </p>
+                <p>
+                    Agrupado por cliente. A régua de cobrança age sobre
+                    estes títulos — exceto os que estiverem com cobrança
+                    suspensa, que ficam de fora por decisão registrada na
+                    fatura.
+                </p>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             CONCILIAÇÃO — linhas de extrato bancário
+             ============================================================ -->
+        <record id="view_gz_conciliacao_list" model="ir.ui.view">
+            <field name="name">gz.conciliacao.list</field>
+            <field name="model">account.bank.statement.line</field>
+            <field name="arch" type="xml">
+                <list string="Conciliação bancária" create="false"
+                      default_order="date desc, id desc" sample="1"
+                      decoration-muted="is_reconciled == True"
+                      decoration-bf="is_reconciled == False">
+                    <!-- Sem botão de criar nesta lista.
+                         
+                         Duas tentativas fracassadas, e vale registrar
+                         para ninguém repetir:
+                         
+                         <header> é a barra de ações em MASSA — só aparece
+                         quando há linhas selecionadas, ou seja, nunca numa
+                         lista vazia.
+                         
+                         <control><create> renomeia o botão "Novo", mas ele
+                         continua abrindo o FORMULÁRIO do modelo. Um botão
+                         "Importar Extrato" que abre formulário de linha de
+                         extrato é pior que botão nenhum.
+                         
+                         Redirecionar o "Novo" para um wizard exige
+                         JavaScript próprio. Não vale para este caso: o
+                         caminho está no menu Financeiro → Importar
+                         Extrato, no atalho do painel, e no botão do texto
+                         de tela vazia.
+                         
+                         A Prestação de Contas usa o "Novo" nativo porque
+                         lá criar registro à mão É a operação. Aqui não é:
+                         extrato vem do banco em arquivo. -->
+                    <field name="date" string="Data"/>
+                    <field name="journal_id" string="Diário" optional="show"/>
+                    <field name="payment_ref" string="Histórico"/>
+                    <field name="partner_id" string="Parceiro" optional="show"/>
+                    <field name="ref" string="Documento" optional="hide"/>
+                    <field name="amount" string="Valor" sum="Total"/>
+                    <field name="is_reconciled" string="Conciliado"
+                           widget="boolean_toggle" readonly="1"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_conciliacao_search" model="ir.ui.view">
+            <field name="name">gz.conciliacao.search</field>
+            <field name="model">account.bank.statement.line</field>
+            <field name="arch" type="xml">
+                <search string="Linhas de extrato">
+                    <field name="payment_ref" string="Histórico"/>
+                    <field name="partner_id"/>
+                    <field name="journal_id"/>
+                    <field name="amount"/>
+
+                    <filter name="f_pendentes" string="A conciliar"
+                            domain="[('is_reconciled', '=', False)]"/>
+                    <filter name="f_conciliados" string="Já conciliados"
+                            domain="[('is_reconciled', '=', True)]"/>
+                    <separator/>
+                    <filter name="f_entradas" string="Entradas"
+                            domain="[('amount', '&gt;', 0)]"/>
+                    <filter name="f_saidas" string="Saídas"
+                            domain="[('amount', '&lt;', 0)]"/>
+                    <separator/>
+                    <filter name="f_sem_parceiro" string="Sem parceiro identificado"
+                            domain="[('partner_id', '=', False)]"/>
+
+                    <separator/>
+                    <filter name="g_diario" string="Diário" context="{'group_by': 'journal_id'}"/>
+                    <filter name="g_data" string="Data (mês)" context="{'group_by': 'date:month'}"/>
+                    <filter name="g_parceiro" string="Parceiro" context="{'group_by': 'partner_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             Título do wizard de importação do kit.
+
+             O diálogo mostrava "import.bank.statement.view.action" — o
+             nome técnico da ação. Renomear a AÇÃO não resolveu, e a razão
+             é instrutiva: o título de um diálogo vem do atributo `string`
+             do <form>, e o form do kit não tem nenhum. Sem ele o Odoo cai
+             no nome da ação, que já estava gravado em pt_BR com o valor
+             técnico — e um record novo grava em en_US, que a interface em
+             português nem consulta.
+
+             Por isso são as duas coisas: o `string` do form, que é a
+             fonte real, e o nome da ação, para o caso de a interface
+             estar em inglês.
+
+             Aproveitei para traduzir o texto de instrução e o botão, que
+             estavam em inglês.
+             ============================================================ -->
+        <record id="base_accounting_kit.import_bank_statement_view_action"
+                model="ir.actions.act_window">
+            <field name="path">financeiro-import-bank-statement-view</field>
+            <field name="name">Importar Extrato</field>
+        </record>
+
+        <record id="view_import_bank_statement_gz"
+                model="ir.ui.view">
+            <field name="name">import.bank.statement.form.gz</field>
+            <field name="model">import.bank.statement</field>
+            <field name="inherit_id"
+                   ref="base_accounting_kit.import_bank_statement_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="attributes">
+                    <attribute name="string">Importar Extrato</attribute>
+                </xpath>
+                <xpath expr="//i" position="replace">
+                    <i>Aceita arquivo nos formatos OFX, CSV, XLSX ou QIF</i>
+                </xpath>
+                <!-- O diario estava INVISIVEL na tela original.
+
+                     Nao foi esquecimento do modulo de terceiros: o
+                     wizard foi desenhado para ser aberto de DENTRO de um
+                     diario, herdando o journal_id do contexto. Pelo item
+                     de menu esse contexto nao existe, o campo fica vazio
+                     e escondido, e o operador nao tem como preencher —
+                     o erro so aparece depois, falando de account.move.
+
+                     Tornar visivel e obrigatorio. O `required` sozinho
+                     nao bastaria: o Odoo nao valida campo invisivel. -->
+                <xpath expr="//field[@name='journal_id']"
+                       position="replace">
+                    <field name="journal_id"
+                           string="Diário bancário"
+                           required="1"
+                           options="{'no_create': True, 'no_open': True}"
+                           domain="[('type', '=', 'bank')]"
+                           placeholder="De qual conta é este extrato?"/>
+                </xpath>
+                <xpath expr="//button[@name='action_statement_import']"
+                       position="attributes">
+                    <attribute name="string">Importar</attribute>
+                    <attribute name="help">Lê o arquivo e cria as linhas de extrato para conciliar. Lançamentos já importados são reconhecidos e não duplicam.</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_gz_conciliacao" model="ir.actions.act_window">
+            <field name="path">financeiro-conciliacao</field>
+            <field name="name">Conciliação Bancária</field>
+            <field name="res_model">account.bank.statement.line</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_conciliacao_search"/>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_conciliacao_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'form'})]"/>
+            <field name="context">{
+                'search_default_f_pendentes': 1,
+            }</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhuma linha de extrato a conciliar
+                </p>
+                <p>
+                    <a class="btn btn-primary"
+                       href="/odoo/action-base_accounting_kit.import_bank_statement_view_action">
+                        Importar Extrato
+                    </a>
+                </p>
+                <p>
+                    Aceita OFX, CSV, XLSX e QIF. Lançamentos já importados
+                    são reconhecidos e não duplicam.
+                </p>
+                <p class="text-muted">
+                    Depois de importar, a sugestão de conciliação casa cada
+                    lançamento do extrato com o título correspondente.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

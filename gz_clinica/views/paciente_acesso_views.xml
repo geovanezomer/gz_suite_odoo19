@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tela de administração dos acessos.
+
+         Existe para uma coisa: REVOGAR. Paciente que trocou de celular,
+         suspeita de acesso indevido, cadastro encerrado — todos
+         precisam de um botão, e o botão precisa estar em algum lugar.
+
+         O token não aparece: quem o lê acessa a conta do paciente. O
+         campo tem groups="base.group_system" no modelo, e aqui nem é
+         exibido — defesa em duas camadas para um dado que não deveria
+         ser lido por ninguém. -->
+    <record id="view_paciente_acesso_list" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.acesso.list</field>
+        <field name="model">gz.clinica.paciente.acesso</field>
+        <field name="arch" type="xml">
+            <list create="false"
+                  decoration-muted="not ativo">
+                <field name="paciente_id"/>
+                <field name="dispositivo" optional="show"/>
+                <field name="ultimo_acesso"/>
+                <field name="validade"/>
+                <field name="ativo" widget="boolean_toggle"/>
+                <button name="action_gz_revogar" type="object"
+                        string="Revogar" icon="fa-ban"
+                        invisible="not ativo"
+                        confirm="O paciente precisará pedir um novo código para usar o aplicativo. Confirma?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_paciente_acesso" model="ir.actions.act_window">
+        <field name="path">clinica-paciente-acesso</field>
+        <field name="name">Acessos pelo Aplicativo</field>
+        <field name="res_model">gz.clinica.paciente.acesso</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum acesso concedido ainda
+            </p>
+            <p>
+                Os acessos aparecem aqui quando um paciente se autentica
+                pelo aplicativo. Use <b>Revogar</b> quando alguém trocar
+                de celular ou perder o aparelho.
+            </p>
+        </field>
+    </record>
+
+</odoo>

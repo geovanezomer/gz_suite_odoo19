@@ -1,0 +1,247 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* gz_conciliacao_financeiro_br
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-11 20:04+0000\n"
+"PO-Revision-Date: 2026-10-11 20:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: gz_conciliacao_financeiro_br
+#. odoo-python
+#: code:addons/gz_conciliacao_financeiro_br/models/gz_painel.py:0
+msgid "(sem histórico)"
+msgstr "(sem histórico)"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_ir_actions_act_window
+msgid "Action Window"
+msgstr "Ação de janela"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__valor_banco
+msgid "Amount on bank account"
+msgstr "Valor na conta do banco"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_account_bank_statement_line
+msgid "Bank Statement Line"
+msgstr "Linha do extrato bancário"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_gzc_importacao
+msgid "Bank statement file import"
+msgstr "Importação de arquivo de extrato"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields.selection,name:gz_conciliacao_financeiro_br.selection__gzc_revisar_transferencia__state__cancel
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__company_id
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_search
+msgid "Company"
+msgstr "Empresa"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_gz_conciliar_wizard
+msgid "Conciliar linha de extrato"
+msgstr "Conciliar linha de extrato"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__currency_id
+msgid "Currency"
+msgstr "Moeda"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__date
+msgid "Date"
+msgstr "Data"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_account_bank_statement_line__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gz_conciliar_wizard__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gz_painel_financeiro__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gz_pendencias_financeiro__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_importacao__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_migracao_legado__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__display_name
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_ir_actions_act_window__display_name
+msgid "Display Name"
+msgstr "Nome exibido"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields.selection,name:gz_conciliacao_financeiro_br.selection__gzc_revisar_transferencia__state__draft
+msgid "Draft"
+msgstr "Rascunho"
+
+#. module: gz_conciliacao_financeiro_br
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_search
+msgid "Draft statement entries"
+msgstr "Lançamentos de extrato em rascunho"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields.selection,name:gz_conciliacao_financeiro_br.selection__gzc_revisar_transferencia__tipo__extrato_rascunho
+msgid "Draft statement entry with two bank lines"
+msgstr "Lançamento de extrato em rascunho com duas linhas no banco"
+
+#. module: gz_conciliacao_financeiro_br
+#: model_terms:ir.actions.act_window,help:gz_conciliacao_financeiro_br.action_gzc_revisar_transferencia
+msgid ""
+"Group transfers posted by the old transfer wizard moved the bank account\n"
+"                directly, so the statement line moved it a second time; some statement\n"
+"                entries were left in draft with two bank lines. They are listed here for the\n"
+"                Manager to reverse and post again. Nothing is corrected automatically."
+msgstr ""
+"As transferências do grupo lançadas pelo assistente antigo movimentaram a "
+"conta do banco diretamente, e a linha do extrato a movimentou uma segunda "
+"vez; alguns lançamentos de extrato ficaram em rascunho com duas linhas no "
+"banco. Eles aparecem aqui para o Gestor estornar e lançar de novo. Nada é "
+"corrigido automaticamente."
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_account_bank_statement_line__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gz_conciliar_wizard__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gz_painel_financeiro__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gz_pendencias_financeiro__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_importacao__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_migracao_legado__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__id
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_ir_actions_act_window__id
+msgid "ID"
+msgstr "ID"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,help:gz_conciliacao_financeiro_br.field_gzc_importacao__legado_extrato_id
+msgid "Id of the gz.extrato.importado record this import was migrated from."
+msgstr ""
+"ID do registro gz.extrato.importado de onde esta importação foi migrada."
+
+#. module: gz_conciliacao_financeiro_br
+#. odoo-python
+#: code:addons/gz_conciliacao_financeiro_br/models/gz_painel.py:0
+msgid ""
+"Importadas do banco e ainda sem contrapartida. Enquanto houver linha aqui, o"
+" saldo contábil não bate com o do banco."
+msgstr ""
+"Importadas do banco e ainda sem contrapartida. Enquanto houver linha aqui, o"
+" saldo contábil não bate com o do banco."
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__journal_id
+msgid "Journal"
+msgstr "Diário"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__move_id
+msgid "Journal entry"
+msgstr "Lançamento contábil"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__tipo
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_search
+msgid "Kind"
+msgstr "Tipo"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_importacao__legado_extrato_id
+msgid "Legacy import id"
+msgstr "ID da importação legada"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__linhas_banco
+msgid "Lines on bank account"
+msgstr "Linhas na conta do banco"
+
+#. module: gz_conciliacao_financeiro_br
+#. odoo-python
+#: code:addons/gz_conciliacao_financeiro_br/models/gz_painel.py:0
+msgid "Linhas de extrato a conciliar"
+msgstr "Linhas de extrato a conciliar"
+
+#. module: gz_conciliacao_financeiro_br
+#: model_terms:ir.actions.act_window,help:gz_conciliacao_financeiro_br.action_gzc_revisar_transferencia
+msgid "No transfer to review"
+msgstr "Nenhuma transferência a revisar"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields.selection,name:gz_conciliacao_financeiro_br.selection__gzc_revisar_transferencia__tipo__transferencia_antiga
+msgid "Old group transfer (bank moved directly)"
+msgstr "Transferência antiga do grupo (banco movimentado direto)"
+
+#. module: gz_conciliacao_financeiro_br
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_search
+msgid "Old group transfers"
+msgstr "Transferências antigas do grupo"
+
+#. module: gz_conciliacao_financeiro_br
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_list
+msgid "Open entry"
+msgstr "Abrir lançamento"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_gz_painel_financeiro
+msgid "Painel financeiro"
+msgstr "Painel financeiro"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_gz_pendencias_financeiro
+msgid "Pendências do financeiro"
+msgstr "Pendências do financeiro"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields.selection,name:gz_conciliacao_financeiro_br.selection__gzc_revisar_transferencia__state__posted
+msgid "Posted"
+msgstr "Lançado"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_gzc_migracao_legado
+msgid "Reconciliation switch-over helpers"
+msgstr "Apoio à virada da conciliação"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__ref
+msgid "Reference"
+msgstr "Referência"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__statement_line_id
+msgid "Statement line"
+msgstr "Linha do extrato"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.fields,field_description:gz_conciliacao_financeiro_br.field_gzc_revisar_transferencia__state
+msgid "Status"
+msgstr "Situação"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model.constraint,message:gz_conciliacao_financeiro_br.constraint_gzc_importacao_legado_extrato_unico
+msgid "This legacy import was already migrated."
+msgstr "Esta importação legada já foi migrada."
+
+#. module: gz_conciliacao_financeiro_br
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.model,name:gz_conciliacao_financeiro_br.model_gzc_revisar_transferencia
+msgid "Transfer to review (D-9 leftover)"
+msgstr "Transferência a revisar (resíduo do D-9)"
+
+#. module: gz_conciliacao_financeiro_br
+#: model:ir.actions.act_window,name:gz_conciliacao_financeiro_br.action_gzc_revisar_transferencia
+#: model:ir.ui.menu,name:gz_conciliacao_financeiro_br.menu_gzc_revisar_transferencia
+#: model_terms:ir.ui.view,arch_db:gz_conciliacao_financeiro_br.gzc_revisar_transferencia_view_list
+msgid "Transfers to review"
+msgstr "Transferências a revisar"

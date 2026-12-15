@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gz_tracking_event_view_list" model="ir.ui.view">
+        <field name="name">gz.tracking.event.list</field>
+        <field name="model">gz.tracking.event</field>
+        <field name="arch" type="xml">
+            <list string="Eventos enviados" create="0" edit="0"
+                  decoration-danger="estado in ('erro', 'descartado')" decoration-muted="estado == 'pendente'">
+                <header>
+                    <button name="action_reenviar" type="object" string="Reenviar"
+                            groups="base.group_system"/>
+                </header>
+                <field name="create_date" string="Quando"/>
+                <field name="website_id" optional="hide"/>
+                <field name="name"/>
+                <field name="destino"/>
+                <field name="valor" optional="show"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'enviado'" decoration-danger="estado in ('erro', 'descartado')"/>
+                <field name="tentativas" optional="hide"/>
+                <field name="origem" optional="show"/>
+                <field name="event_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_tracking_event_view_form" model="ir.ui.view">
+        <field name="name">gz.tracking.event.form</field>
+        <field name="model">gz.tracking.event</field>
+        <field name="arch" type="xml">
+            <form string="Evento" create="0" edit="0">
+                <header>
+                    <button name="action_reenviar" type="object" string="Reenviar"
+                            invisible="estado not in ('erro', 'descartado')" groups="base.group_system"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="destino"/>
+                            <field name="event_id"/>
+                            <field name="origem"/>
+                        </group>
+                        <group>
+                            <field name="create_date" string="Criado em"/>
+                            <field name="enviado_em"/>
+                            <field name="tentativas"/>
+                            <field name="valor"/>
+                        </group>
+                    </group>
+                    <group string="Resposta">
+                        <field name="resposta" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Conteúdo enviado" groups="base.group_system">
+                        <field name="payload_texto" nolabel="1" colspan="2" class="font-monospace"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="gz_tracking_event_view_search" model="ir.ui.view">
+        <field name="name">gz.tracking.event.search</field>
+        <field name="model">gz.tracking.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="event_id"/>
+                <field name="origem"/>
+                <filter name="f_erro" string="Com erro" domain="[('estado', 'in', ('erro', 'descartado'))]"/>
+                <filter name="f_pendente" string="Na fila" domain="[('estado', '=', 'pendente')]"/>
+                <separator/>
+                <filter name="f_conversoes" string="Conversões"
+                        domain="[('name', 'in', ('Purchase', 'Lead', 'CompleteRegistration', 'InitiateCheckout', 'AddToCart'))]"/>
+                <filter name="f_meta" string="Meta" domain="[('destino', '=', 'meta')]"/>
+                <filter name="f_ga4" string="GA4" domain="[('destino', '=', 'ga4')]"/>
+                <separator/>
+                <!-- "today" não é período válido no Odoo 19 (só year, month e
+                     trimestres): o "Hoje" é por domínio. -->
+                <filter name="f_hoje" string="Hoje"
+                        domain="[('create_date', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_data" string="Data" date="create_date"/>
+                <group>
+                    <filter name="g_evento" string="Evento" context="{'group_by': 'name'}"/>
+                    <filter name="g_estado" string="Situação" context="{'group_by': 'estado'}"/>
+                    <filter name="g_dia" string="Dia" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_tracking_event" model="ir.actions.act_window">
+        <field name="name">Eventos de rastreamento</field>
+        <field name="path">rastreamento-eventos</field>
+        <field name="res_model">gz.tracking.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_conversoes': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum evento enviado pelo servidor ainda</p>
+            <p>Ligue o rastreamento e a API de Conversões em Configurações → Rastreamento.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_tracking_event" name="Eventos de rastreamento"
+              parent="website.menu_reporting" action="action_gz_tracking_event"
+              sequence="90" groups="website.group_website_designer"/>
+</odoo>

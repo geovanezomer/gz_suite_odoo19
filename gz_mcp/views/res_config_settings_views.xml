@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.gz_mcp</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="100"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="MCP Gateway" string="MCP Gateway" name="gz_mcp">
+
+                    <block title="Modelos de IA" name="ai_model_config">
+                        <setting title="Provedores de IA"
+                                 help="Chaves de API e modelos de cada provedor de IA.">
+                            <div class="mt16">
+                                <button name="%(gz_mcp.ai_provider_action)d"
+                                        icon="oi-arrow-right"
+                                        type="action"
+                                        string="Configurar provedores"
+                                        class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Notas de entrada" name="gz_nfe_conta">
+                        <setting id="gz_conta_padrao_nfse" company_dependent="1"
+                                 string="Conta padrão para notas de entrada"
+                                 help="Usada ao lançar uma NFS-e quando nem a memória de classificação nem o mapa de código de serviço souberem responder. Sem ela, o lançamento falha com 'Conta necessária ausente na linha contábil'. Costuma ser 'Custo de serviços prestados' — a conta certa vem da conferência, e o sistema aprende com ela.">
+                            <field name="gz_conta_padrao_nfse_id"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                        <setting id="gz_produto_padrao_nfse" company_dependent="1"
+                                 string="Produto padrão para notas de entrada"
+                                 help="O produto carrega a conta contábil E as retenções (IRRF, PIS/COFINS/CSLL, INSS, ISS). Acertar o produto acerta as duas de uma vez — e erro em retenção dói mais que erro em conta: a conta se corrige no lançamento, a retenção vira imposto pago a menor.">
+                            <field name="gz_produto_padrao_nfse_id"
+                                   options="{'no_create': True}"/>
+                        </setting>
+                    </block>
+
+                    <block title="Segurança das ferramentas" name="tool_security">
+                        <setting title="Exigir a lista de acesso das ferramentas"
+                                 help="Ligado, as ferramentas genéricas e a leitura de recursos do MCP só tocam os modelos listados em Regras de acesso das ferramentas. Operações destrutivas nascem desligadas. Desligar não é recomendado.">
+                            <field name="mcp_enforce_tool_allowlist"/>
+                            <div class="mt16">
+                                <button name="%(gz_mcp.ai_tool_access_action)d"
+                                        icon="oi-arrow-right"
+                                        type="action"
+                                        string="Configurar as regras de acesso"
+                                        class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Robôs (Telegram, WhatsApp, web)" name="bot_config">
+
+                        <!-- Webhook Secret -->
+                        <setting title="Segredo do webhook"
+                                 help="Vai no fim de toda URL de webhook dos robôs como ?secret=. É gerado ao conectar o primeiro canal. Gerar outro desconecta todos os robôs ativos.">
+                            <div class="content-group">
+                                <div class="row mt16 align-items-center">
+                                    <label string="Segredo" for="bot_webhook_secret" class="col-lg-3 o_light_label"/>
+                                    <div class="col-lg-6">
+                                        <field name="bot_webhook_secret"
+                                               widget="CopyClipboardChar"
+                                               readonly="1"
+                                               placeholder="Gerado ao conectar o primeiro robô"/>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <button name="action_generate_webhook_secret"
+                                                type="object"
+                                                string="Gerar outro"
+                                                icon="fa-refresh"
+                                                class="btn btn-secondary btn-sm"
+                                                confirm="Isso invalida os webhooks de todos os robôs. Continuar?"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+
+                        <!-- MCP API Key -->
+                        <setting title="Chave de API do MCP"
+                                 help="Usada pelo robô para chamar as ferramentas do Odoo pelo /mcp_gateway. Sem ela o robô não responde nem executa.">
+                            <div class="content-group">
+                                <div class="row mt16 align-items-center">
+                                    <label string="Chave de API" for="bot_mcp_api_key" class="col-lg-3 o_light_label"/>
+                                    <div class="col-lg-6">
+                                        <field name="bot_mcp_api_key"
+                                               widget="CopyClipboardChar"
+                                               readonly="1"
+                                               placeholder="Clique em Gerar"/>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <button name="action_generate_mcp_api_key"
+                                                type="object"
+                                                string="Gerar"
+                                                icon="fa-key"
+                                                class="btn btn-secondary btn-sm"/>
+                                    </div>
+                                </div>
+                                <div class="row mt4" invisible="not bot_mcp_api_key">
+                                    <div class="col-lg-3"/>
+                                    <div class="col-lg-9">
+                                        <span class="badge text-bg-success">
+                                            <i class="fa fa-check me-1"/>Chave de API do MCP definida
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+
+                        <!-- Bot Channels shortcut -->
+                        <setting title="Canais do robô"
+                                 help="Conecte aqui os robôs do Telegram, do WhatsApp ou da web.">
+                            <div class="mt16">
+                                <button name="%(gz_mcp.ai_bot_channel_action)d"
+                                        icon="oi-arrow-right"
+                                        type="action"
+                                        string="Gerenciar os canais do robô"
+                                        class="btn-link"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_action" model="ir.actions.act_window">
+        <field name="path">mcp-res-config-settings</field>
+        <field name="name">Ajustes do MCP</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'gz_mcp'}</field>
+    </record>
+</odoo>

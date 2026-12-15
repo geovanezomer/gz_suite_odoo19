@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- A FAIXA de personificação.
+
+     **Quem esquece que está personificando toma decisão achando que é
+     outra pessoa.** Encerra uma consulta, aprova um plano, responde um
+     chamado — tudo em nome de alguém que não sabe.
+
+     Os dois módulos de mercado que avaliei não têm isso, e é a parte
+     que mais importa no uso diário. -->
+<template id="gz_impersonate_faixa"
+          inherit_id="web.layout"
+          name="Faixa de personificação">
+    <xpath expr="//body" position="inside">
+        <t t-if="request.session.get('gz_imp_uid')">
+            <div class="gz-imp-faixa">
+                <span>
+                    <i class="fa fa-user-secret"/>
+                    Você está vendo o sistema como
+                    <b t-esc="request.env.user.display_name"/>
+                </span>
+                <a href="/gz/impersonate/sair" class="gz-imp-sair">
+                    Voltar à minha sessão
+                </a>
+            </div>
+        </t>
+    </xpath>
+</template>
+
+</odoo>

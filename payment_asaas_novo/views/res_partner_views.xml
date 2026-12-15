@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_asaas" model="ir.ui.view">
+        <field name="name">res.partner.form.asaas</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Asaas" name="asaas_group">
+                    <field name="asaas_customer_id" readonly="1"/>
+                    <field name="asaas_notification_disabled"/>
+                    <button name="action_asaas_sync_customer" type="object"
+                            string="Sincronizar com Asaas" class="btn-secondary"
+                            invisible="asaas_customer_id"/>
+                    <button name="action_asaas_update_customer" type="object"
+                            string="Atualizar dados na Asaas" class="btn-secondary"
+                            invisible="not asaas_customer_id"/>
+                    <button name="action_asaas_sync_notifications" type="object"
+                            string="Ver/Sincronizar Notificações" class="btn-secondary"
+                            invisible="not asaas_customer_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

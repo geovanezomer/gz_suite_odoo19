@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Por último: referencia ações de todos os arquivos anteriores. -->
+<odoo>
+    <menuitem id="menu_gz_contratos_root" name="Contratos" sequence="46"
+              web_icon="gz_contratos,static/description/icon.png"
+              groups="group_gz_contrato_manager,base.group_system"/>
+    <menuitem id="menu_gz_contratos_lista" name="Contratos" parent="menu_gz_contratos_root"
+              action="action_gz_contrato" sequence="10"/>
+    <menuitem id="menu_gz_contratos_config" name="Configuração" parent="menu_gz_contratos_root"
+              sequence="90" groups="group_gz_contrato_manager"/>
+    <menuitem id="menu_gz_contratos_tipos" name="Tipos de contrato" parent="menu_gz_contratos_config"
+              action="action_gz_contrato_tipo" sequence="10"/>
+    <menuitem id="menu_gz_contratos_modelos" name="Modelos" parent="menu_gz_contratos_config"
+              action="action_gz_contrato_modelo" sequence="20"/>
+    <menuitem id="menu_gz_contratos_settings" name="Configurações" parent="menu_gz_contratos_config"
+              action="action_gz_contratos_config" sequence="30" groups="base.group_system"/>
+</odoo>

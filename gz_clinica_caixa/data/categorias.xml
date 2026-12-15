@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Categorias de partida (editáveis). A conta contábil de cada uma é
+         configurada pelo financeiro, por unidade. -->
+    <data noupdate="1">
+        <record id="categoria_agua" model="gz.caixa.categoria">
+            <field name="name">Água</field><field name="tipo">saida</field>
+            <field name="icone">fa-tint</field><field name="sequence">10</field>
+        </record>
+        <record id="categoria_cafe" model="gz.caixa.categoria">
+            <field name="name">Café</field><field name="tipo">saida</field>
+            <field name="icone">fa-coffee</field><field name="sequence">20</field>
+        </record>
+        <record id="categoria_limpeza" model="gz.caixa.categoria">
+            <field name="name">Limpeza</field><field name="tipo">saida</field>
+            <field name="icone">fa-shower</field><field name="sequence">30</field>
+        </record>
+        <record id="categoria_material" model="gz.caixa.categoria">
+            <field name="name">Material de escritório</field><field name="tipo">saida</field>
+            <field name="icone">fa-paperclip</field><field name="sequence">40</field>
+        </record>
+        <record id="categoria_manutencao" model="gz.caixa.categoria">
+            <field name="name">Manutenção</field><field name="tipo">saida</field>
+            <field name="icone">fa-wrench</field><field name="sequence">50</field>
+        </record>
+        <record id="categoria_outros" model="gz.caixa.categoria">
+            <field name="name">Outros</field><field name="tipo">saida</field>
+            <field name="icone">fa-pencil</field><field name="sequence">90</field>
+        </record>
+        <record id="categoria_deposito" model="gz.caixa.categoria">
+            <field name="name">Depósito no banco</field><field name="tipo">saida</field>
+            <field name="icone">fa-university</field><field name="sequence">80</field>
+            <field name="deposito" eval="True"/>
+        </record>
+        <record id="categoria_entrada_outra" model="gz.caixa.categoria">
+            <field name="name">Outra entrada</field><field name="tipo">entrada</field>
+            <field name="icone">fa-plus</field><field name="sequence">90</field>
+        </record>
+        <record id="categoria_coparticipacao" model="gz.caixa.categoria">
+            <field name="name">Coparticipação</field><field name="tipo">entrada</field>
+            <field name="icone">fa-stethoscope</field><field name="sequence">10</field>
+            <field name="automatica" eval="True"/>
+        </record>
+        <!-- CLI-7 (pacote 0811p, 12/11/2026): o recebimento em dinheiro só é "Coparticipação" quando
+             é (o atendimento com a regra do convênio); o outro atendimento e o resto (a taxa, um
+             acerto) têm a sua. Automáticas: não viram cartão. -->
+        <record id="categoria_atendimento" model="gz.caixa.categoria">
+            <field name="name">Atendimento</field><field name="tipo">entrada</field>
+            <field name="icone">fa-user-md</field><field name="sequence">20</field>
+            <field name="automatica" eval="True"/>
+        </record>
+        <record id="categoria_recebimento" model="gz.caixa.categoria">
+            <field name="name">Recebimento</field><field name="tipo">entrada</field>
+            <field name="icone">fa-money</field><field name="sequence">30</field>
+            <field name="automatica" eval="True"/>
+        </record>
+    </data>
+</odoo>

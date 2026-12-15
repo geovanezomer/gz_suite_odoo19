@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="tool_acessos_consultar" model="ai.tool">
+            <field name="name">acessos_consultar</field>
+            <field name="description">Lista os modelos que o assistente pode ler ou alterar pelo MCP, com as operacoes, o motivo e quando a escrita expira. Consulte antes de tentar um modelo novo, para saber se e preciso pedir liberacao com acesso_liberar. Mostra tambem o que nunca pode ser liberado por ferramenta.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{"type": "object", "properties": {
+                    "filtro": {"type": "string", "description": "Parte do nome tecnico do modelo, ex.: gz.clinica ou account."}}}</field>
+        </record>
+
+        <record id="tool_acesso_liberar" model="ai.tool">
+            <field name="name">acesso_liberar</field>
+            <field name="description">Libera um modelo para o assistente (ler, criar, alterar, excluir, desvincular), com motivo obrigatorio. Deve estar como "Needs approval" nas permissoes do conector no Claude: a pessoa ve o pedido e aprova. Dados de saude, credenciais e anexos nunca sao liberados; modelos tecnicos so para leitura; escrita expira em 7 dias (maximo 30). So administrador libera.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{"type": "object", "required": ["modelo", "motivo"], "properties": {
+                    "modelo": {"type": "string", "description": "Nome tecnico do modelo, ex.: gz.clinica.reajuste."},
+                    "operacoes": {"type": "array", "items": {"type": "string"}, "description": "ler, criar, alterar, excluir ou desvincular. Padrao: ler."},
+                    "motivo": {"type": "string", "description": "Por que o acesso e necessario, em uma frase. Fica no historico."},
+                    "dias": {"type": "integer", "description": "Validade da escrita, em dias (padrao 7, maximo 30). Leitura nao expira."}}}</field>
+        </record>
+
+        <record id="tool_acesso_revogar" model="ai.tool">
+            <field name="name">acesso_revogar</field>
+            <field name="description">Revoga operacoes liberadas para um modelo (todas, se nenhuma for informada). Use ao terminar uma tarefa que precisou de escrita, para o acesso voltar ao minimo. So reduz acesso, nunca amplia. So administrador revoga.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{"type": "object", "required": ["modelo"], "properties": {
+                    "modelo": {"type": "string", "description": "Nome tecnico do modelo."},
+                    "operacoes": {"type": "array", "items": {"type": "string"}, "description": "ler, criar, alterar, excluir ou desvincular. Vazio: todas."}}}</field>
+        </record>
+
+        <record id="cron_gz_acesso_expirar" model="ir.cron">
+            <field name="name">MCP: expirar escrita liberada ao assistente</field>
+            <field name="model_id" ref="model_ai_tool_access"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_acesso_expirar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+        </record>
+    </data>
+</odoo>

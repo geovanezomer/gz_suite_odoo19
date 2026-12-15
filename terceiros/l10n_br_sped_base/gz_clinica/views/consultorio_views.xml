@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_consultorio_form" model="ir.ui.view">
+        <field name="name">gz.clinica.consultorio.form</field>
+        <field name="model">gz.clinica.consultorio</field>
+        <field name="arch" type="xml">
+            <form string="Consultório">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="tipo"/>
+                        <field name="andar"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consultorio_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consultorio.list</field>
+        <field name="model">gz.clinica.consultorio</field>
+        <field name="arch" type="xml">
+            <list string="Consultórios" editable="bottom">
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="andar"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_consultorio" model="ir.actions.act_window">
+        <field name="name">Consultórios / Salas</field>
+        <field name="res_model">gz.clinica.consultorio</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

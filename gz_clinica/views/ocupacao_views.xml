@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Agenda e ocupação (REL-14) — tarefa R3, catálogo §4.6.
+
+     Fonte: o retrato diário `gz.clinica.ocupacao.dia`, gravado pela rotina
+     de data/ocupacao_cron.xml (janela [hoje − 7, hoje + 30]; o que passou de
+     7 dias fica congelado). Só leitura, só gestor (ACL e regra por empresa
+     em security/ocupacao_rules.xml).
+
+     Padrão de tela: pivot,graph,list; lista sem criar nem editar; "Período"
+     aberto no mês; busca por Unidade e Profissional; Quantidade primeiro
+     (`display_quantity`) e nunca `id`; ocupação como MÉDIA diária (o dia sem
+     agenda fica vazio e não entra na média); favoritos compartilhados;
+     grupos de <search> sem `string`/`expand`.
+
+     Carregado DEPOIS de menus.xml: o item pendura na seção Atendimento. -->
+<odoo>
+
+    <record id="view_rel_ocupacao_search" model="ir.ui.view">
+        <field name="name">gz.clinica.ocupacao.dia.search</field>
+        <field name="model">gz.clinica.ocupacao.dia</field>
+        <field name="arch" type="xml">
+            <search string="Agenda e ocupação">
+                <field name="company_id" string="Unidade"/>
+                <field name="profissional_id"/>
+                <filter name="f_periodo" string="Período" date="data"/>
+                <separator/>
+                <filter name="f_proximos_30" string="Próximos 30 dias"
+                        domain="[('data', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('data', '&lt;=', (context_today() + datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="f_passado" string="Passado"
+                        domain="[('data', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="f_com_encaixe" string="Com encaixe"
+                        domain="[('encaixes', '&gt;', 0)]"/>
+                <filter name="f_sem_agenda" string="Consulta fora da agenda"
+                        domain="[('minutos_disponiveis', '=', 0)]"/>
+                <group>
+                    <filter name="g_unidade" string="Unidade"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="g_profissional" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter name="g_dia_semana" string="Dia da semana"
+                            context="{'group_by': 'dia_semana'}"/>
+                    <separator/>
+                    <filter name="g_semana" string="Semana"
+                            context="{'group_by': 'data:week'}"/>
+                    <filter name="g_mes" string="Mês"
+                            context="{'group_by': 'data:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_rel_ocupacao_list" model="ir.ui.view">
+        <field name="name">gz.clinica.ocupacao.dia.list</field>
+        <field name="model">gz.clinica.ocupacao.dia</field>
+        <field name="arch" type="xml">
+            <list string="Agenda e ocupação" create="0" edit="0" delete="0">
+                <field name="data"/>
+                <field name="dia_semana" optional="show"/>
+                <field name="company_id" optional="hide"/>
+                <field name="profissional_id"/>
+                <field name="horas_disponiveis" sum="Total"/>
+                <field name="horas_agendadas" sum="Total"/>
+                <field name="horas_realizadas" sum="Total" optional="show"/>
+                <field name="horas_falta" sum="Total" optional="hide"/>
+                <field name="encaixes" sum="Total" optional="show"/>
+                <!-- Dia sem agenda: a ocupação é vazia (NULL), não 0%. Sem
+                     `avg` no rodapé: a lista calcula no navegador, onde o
+                     vazio chega como 0 e a média mentiria; agrupada (ou no
+                     pivô), a média vem do banco e ignora o vazio. -->
+                <field name="ocupacao_pct"
+                       invisible="not minutos_disponiveis"/>
+                <field name="minutos_disponiveis" optional="hide"/>
+                <field name="minutos_agendados" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rel_ocupacao_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.ocupacao.dia.pivot</field>
+        <field name="model">gz.clinica.ocupacao.dia</field>
+        <field name="arch" type="xml">
+            <pivot string="Agenda e ocupação" display_quantity="1">
+                <field name="profissional_id" type="row"/>
+                <field name="data" type="col" interval="week"/>
+                <field name="horas_disponiveis" type="measure"/>
+                <field name="horas_agendadas" type="measure"/>
+                <field name="horas_realizadas" type="measure"/>
+                <field name="ocupacao_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_rel_ocupacao_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.ocupacao.dia.graph</field>
+        <field name="model">gz.clinica.ocupacao.dia</field>
+        <field name="arch" type="xml">
+            <graph string="Ocupação média diária" type="line">
+                <field name="data" type="row" interval="week"/>
+                <field name="ocupacao_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_rel_ocupacao" model="ir.actions.act_window">
+        <field name="name">Agenda e ocupação</field>
+        <field name="path">clinica-rel-ocupacao</field>
+        <field name="res_model">gz.clinica.ocupacao.dia</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_rel_ocupacao_search"/>
+        <field name="context">{'search_default_f_periodo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum dia de agenda no período</p>
+            <p>Há agenda ociosa? Quanto da agenda oferecida foi marcada e
+               quanto foi atendida, por profissional, semana a semana.</p>
+            <ul>
+                <li><b>Horas disponíveis</b> = faixas da semana − ausências −
+                    dias fechados da filial (a mesma conta da agenda,
+                    <code>gz_capacidade_minutos</code>).</li>
+                <li><b>Horas agendadas</b> = consultas do dia que não foram
+                    canceladas (a falta ocupou o horário).</li>
+                <li><b>Horas realizadas</b> = consultas finalizadas.</li>
+                <li><b>Ocupação média diária %</b> = agendadas ÷ disponíveis
+                    de cada dia; agrupada, é a média dos dias. Dia sem agenda
+                    não entra na média; com encaixe, passa de 100%.</li>
+                <li><b>Contagem</b> = dias com agenda (ou com consulta).</li>
+            </ul>
+            <p>Retrato diário: os próximos 30 dias e os últimos 7 se
+               atualizam toda madrugada; o que passou disso fica congelado.</p>
+        </field>
+    </record>
+
+    <record id="action_rel_ocupacao_pivot_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_rel_ocupacao_pivot"/>
+        <field name="act_window_id" ref="action_rel_ocupacao"/>
+    </record>
+    <record id="action_rel_ocupacao_graph_view" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_rel_ocupacao_graph"/>
+        <field name="act_window_id" ref="action_rel_ocupacao"/>
+    </record>
+    <record id="action_rel_ocupacao_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_rel_ocupacao_list"/>
+        <field name="act_window_id" ref="action_rel_ocupacao"/>
+    </record>
+
+    <!-- Favoritos compartilhados (user_ids vazio = todos). -->
+    <record id="filtro_ocupacao_dia_semana" model="ir.filters">
+        <field name="name">Ocupação por dia da semana</field>
+        <field name="model_id">gz.clinica.ocupacao.dia</field>
+        <field name="action_id" ref="action_rel_ocupacao"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('minutos_disponiveis', '&gt;', 0)]</field>
+        <field name="context">{'pivot_row_groupby': ['profissional_id'], 'pivot_column_groupby': ['dia_semana'], 'pivot_measures': ['ocupacao_pct', 'horas_disponiveis', '__count']}</field>
+    </record>
+    <record id="filtro_ocupacao_unidade" model="ir.filters">
+        <field name="name">Ocupação por unidade, semana a semana</field>
+        <field name="model_id">gz.clinica.ocupacao.dia</field>
+        <field name="action_id" ref="action_rel_ocupacao"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[]</field>
+        <field name="context">{'pivot_row_groupby': ['company_id'], 'pivot_column_groupby': ['data:week'], 'pivot_measures': ['ocupacao_pct', 'horas_disponiveis', 'horas_agendadas']}</field>
+    </record>
+    <record id="filtro_ocupacao_encaixes" model="ir.filters">
+        <field name="name">Encaixes e faltas por profissional, mês a mês</field>
+        <field name="model_id">gz.clinica.ocupacao.dia</field>
+        <field name="action_id" ref="action_rel_ocupacao"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[]</field>
+        <field name="context">{'pivot_row_groupby': ['profissional_id'], 'pivot_column_groupby': ['data:month'], 'pivot_measures': ['encaixes', 'horas_falta', 'horas_realizadas']}</field>
+    </record>
+
+    <!-- Menu (§3.7): grupos explícitos — sem eles o item herdaria só a
+         visibilidade de "Relatórios", que também abre para o financeiro. -->
+    <menuitem id="menu_rel_ocupacao" name="Agenda e ocupação"
+              parent="menu_rel_sec_atendimento" sequence="25"
+              action="action_rel_ocupacao"
+              groups="group_gestor,base.group_system"/>
+</odoo>

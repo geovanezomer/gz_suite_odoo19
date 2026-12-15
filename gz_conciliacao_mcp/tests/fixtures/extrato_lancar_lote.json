@@ -1,0 +1,39 @@
+{
+ "aplicar": {
+  "aninhadas": {},
+  "chaves": [
+   "aplicado",
+   "classificadas",
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "impedidas"
+  ]
+ },
+ "plano": {
+  "aninhadas": {
+   "amostra[]": [
+    "data",
+    "descricao",
+    "statement_line_id",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "afetadas",
+   "amostra",
+   "consolidado",
+   "conta",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "expira_em",
+   "nada_foi_gravado",
+   "plano",
+   "revisao_obrigatoria",
+   "token",
+   "valor_total"
+  ]
+ }
+}

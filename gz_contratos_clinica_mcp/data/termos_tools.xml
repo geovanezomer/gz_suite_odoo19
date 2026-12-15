@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- TERMOS do convenio (26/09/2026): ler, criar rascunho, publicar.
+         Usam as MESMAS acoes da tela. So publicar exige consentimento:
+         e o unico passo que muda o que as familias recebem.
+
+         Moram nesta ponte desde o upgrade clinico (A4, 12/10/2026, D17),
+         com os MESMOS xmlids que tinham no gz_mcp_clinica. O registro nao
+         e recriado: o consentimento (ai.consent.tool_id) e o historico
+         (ai.tool.log.tool_id) apontam para ele com ondelete cascade.
+
+         A funcao abaixo vem ANTES dos registros: adota o xmlid que ainda
+         estiver no gz_mcp_clinica, para o record abaixo atualizar o
+         registro existente em vez de criar outro. -->
+    <function model="ai.tool" name="_gzt_adotar_ferramentas_termos"/>
+
+    <record id="tool_termos_ler" model="ai.tool">
+        <field name="name">termos_ler</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Textos dos termos do convenio (adesao, inclusao, exclusao, cancelamento): modelo configurado, envio automatico, versao em uso (texto HTML e anexos editaveis), campos {{ }} usados e rascunhos pendentes.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "termo": {"type": "string", "enum": ["adesao", "inclusao", "exclusao", "cancelamento"], "description": "Sem isto, os quatro"},
+                "incluir_texto": {"type": "boolean", "description": "Padrao true. false traz so o resumo"}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_termo_nova_versao" model="ai.tool">
+        <field name="name">termo_nova_versao</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Cria um RASCUNHO do termo com o texto alterado, a partir da versao em uso (mesma acao 'Nova versao' da tela: copia texto e anexos). Com versao_id de um rascunho, edita esse rascunho. Confere os campos {{ }} antes de salvar e devolve a diferenca. Nada muda para as familias ate termo_publicar.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "termo": {"type": "string", "enum": ["adesao", "inclusao", "exclusao", "cancelamento"]},
+                "versao_id": {"type": "integer", "description": "Rascunho a editar (em vez de criar outro)"},
+                "corpo_html": {"type": "string", "description": "Texto principal completo, em HTML"},
+                "anexos": {"type": "array", "description": "Anexos de texto a trocar", "items": {"type": "object", "properties": {"titulo": {"type": "string"}, "corpo_html": {"type": "string"}}, "required": ["titulo", "corpo_html"]}}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_termo_publicar" model="ai.tool">
+        <field name="name">termo_publicar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Publica um rascunho de termo (mesma acao 'Publicar' da tela): os NOVOS termos passam a sair com este texto; os ja enviados continuam com o deles. Exige consentimento.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {"versao_id": {"type": "integer"}},
+            "required": ["versao_id"]
+        }</field>
+    </record>
+</odoo>

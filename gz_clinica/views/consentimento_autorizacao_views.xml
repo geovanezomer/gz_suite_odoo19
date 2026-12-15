@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        ONDE CADA TELA ENTRA, E POR QUÊ.
+
+        Os dois modelos aparecem em TRÊS lugares, porque são consultados
+        a partir de três perguntas diferentes:
+
+        1. MENU PRÓPRIO — "o que está pendente?"
+           A recepção precisa ver todas as autorizações aguardando
+           resposta do convênio, sem passar por paciente nenhum. É uma
+           fila de trabalho.
+
+        2. BOTÃO NO PACIENTE — "este paciente tem termo assinado?"
+           É a pergunta que se faz ANTES do procedimento, e quem
+           pergunta está com o cadastro aberto.
+
+        3. BOTÃO NA CONSULTA — "preciso registrar agora"
+           Durante o atendimento, com o contexto já preenchido.
+
+        Uma tela só obrigaria a navegar até o lugar errado em dois dos
+        três casos.
+    -->
+
+    <!-- ============================================================
+         CONSENTIMENTO
+         ============================================================ -->
+
+    <record id="view_consentimento_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consentimento.list</field>
+        <field name="model">gz.clinica.consentimento</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="estado == 'expirado'"
+                  decoration-muted="estado == 'revogado'"
+                  decoration-success="estado == 'assinado'">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="descricao" string="Procedimento"/>
+                <field name="procedimento_id" optional="hide"/>
+                <field name="data_assinatura"/>
+                <field name="valido_ate" optional="show"/>
+                <field name="exige_responsavel" string="Menor/Incapaz"
+                       optional="show"/>
+                <field name="responsavel_nome" optional="hide"/>
+                <field name="estado" widget="badge"/>
+                <field name="gz_assinatura_estado" widget="badge"
+                       optional="show"
+                       invisible="gz_assinatura_estado == 'indisponivel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_consentimento_form" model="ir.ui.view">
+        <field name="name">gz.clinica.consentimento.form</field>
+        <field name="model">gz.clinica.consentimento</field>
+        <field name="arch" type="xml">
+            <form string="Termo de consentimento">
+                <header>
+                    <!-- Assinatura eletrônica: só aparece com o gz_sign
+                         instalado (o computed devolve 'indisponivel'
+                         quando não está). A clínica NÃO depende dele. -->
+                    <button name="action_gz_assinar" type="object"
+                            string="Assinar eletronicamente"
+                            class="btn-primary"
+                            invisible="estado != 'rascunho' or gz_assinatura_estado in ('indisponivel', 'enviado', 'assinado')"/>
+                    <button name="action_assinar" type="object"
+                            string="Marcar como assinado" class="btn-secondary"
+                            invisible="estado != 'rascunho'"/>
+                    <button name="action_revogar" type="object"
+                            string="Revogar" class="btn-secondary"
+                            confirm="O paciente retirou o consentimento? O registro é preservado — fica claro que houve consentimento e que foi retirado."
+                            invisible="estado != 'assinado'"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="rascunho,assinado"/>
+                    <field name="gz_assinatura_estado" widget="badge"
+                           invisible="gz_assinatura_estado in ('indisponivel', 'nenhum')"
+                           decoration-success="gz_assinatura_estado == 'assinado'"
+                           decoration-warning="gz_assinatura_estado == 'enviado'"
+                           decoration-danger="gz_assinatura_estado == 'recusado'"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not exige_responsavel or responsavel_nome">
+                        <b>Este paciente exige responsável legal.</b><br/>
+                        Termo que não identifica quem assinou nem por que
+                        podia assinar não protege ninguém — e é no caso de
+                        menor que o termo mais importa.
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="estado != 'expirado'">
+                        <b>Termo vencido.</b> Não cobre procedimento novo.
+                        Colha um termo atualizado antes de prosseguir.
+                    </div>
+                    <group>
+                        <group string="Paciente e procedimento">
+                            <field name="paciente_id"/>
+                            <field name="consulta_id"/>
+                            <field name="procedimento_id"/>
+                        </group>
+                        <group string="Vigência">
+                            <field name="data_assinatura"/>
+                            <field name="valido_ate"
+                                   placeholder="Em branco: só este procedimento"/>
+                            <field name="exige_responsavel"/>
+                        </group>
+                    </group>
+                    <group string="O que foi consentido">
+                        <field name="descricao" nolabel="1" colspan="2"
+                               placeholder="Descreva o procedimento e os riscos informados. Termo genérico protege menos que termo específico."/>
+                    </group>
+                    <group string="Responsável legal"
+                           invisible="not exige_responsavel">
+                        <group>
+                            <field name="responsavel_nome"
+                                   required="exige_responsavel and estado == 'assinado'"/>
+                            <field name="responsavel_documento"/>
+                        </group>
+                        <group>
+                            <field name="responsavel_parentesco"
+                                   required="exige_responsavel and estado == 'assinado'"/>
+                        </group>
+                    </group>
+                    <group string="Documento">
+                        <field name="arquivo" filename="arquivo_nome"
+                               widget="binary"/>
+                        <field name="arquivo_nome" invisible="1"/>
+                    </group>
+                    <field name="observacoes" placeholder="Observações"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consentimento_search" model="ir.ui.view">
+        <field name="name">gz.clinica.consentimento.search</field>
+        <field name="model">gz.clinica.consentimento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id"/>
+                <field name="descricao"/>
+                <filter name="assinados" string="Assinados"
+                        domain="[('estado','=','assinado')]"/>
+                <filter name="rascunho" string="Aguardando assinatura"
+                        domain="[('estado','=','rascunho')]"/>
+                <filter name="expirados" string="Vencidos"
+                        domain="[('estado','=','expirado')]"/>
+                <separator/>
+                <filter name="menores" string="Exigem responsável"
+                        domain="[('exige_responsavel','=',True)]"/>
+                <filter name="sem_documento" string="Sem documento anexado"
+                        domain="[('arquivo','=',False)]"
+                        help="Consentimento sem documento é afirmação sem prova"/>
+                <!--
+                    `expand` foi REMOVIDO do <group> na v19: o RelaxNG
+                    recusa e a instalacao aborta com
+                    "Invalid attribute expand for element group".
+                -->
+                <group name="group_by">
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="g_proc" string="Procedimento"
+                            context="{'group_by': 'procedimento_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_consentimento" model="ir.actions.act_window">
+        <field name="path">clinica-consentimento</field>
+        <field name="name">Termos de Consentimento</field>
+        <field name="res_model">gz.clinica.consentimento</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum termo registrado
+            </p>
+            <p>
+                Procedimento sem termo assinado é exposição jurídica. Com
+                menor de idade o consentimento não é do paciente, é de
+                quem responde por ele.
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         PRÉ-AUTORIZAÇÃO
+         ============================================================ -->
+
+    <record id="view_pre_autorizacao_list" model="ir.ui.view">
+        <field name="name">gz.clinica.pre.autorizacao.list</field>
+        <field name="model">gz.clinica.pre.autorizacao</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="estado in ('negado','expirado')"
+                  decoration-warning="estado == 'parcial'"
+                  decoration-success="estado == 'autorizado'"
+                  decoration-info="estado == 'solicitado'">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="convenio_id"/>
+                <field name="procedimento_id" optional="show"/>
+                <field name="data_solicitacao"/>
+                <field name="data_resposta" optional="show"/>
+                <field name="validade" optional="show"/>
+                <field name="valor_solicitado" sum="Solicitado"
+                       optional="show"/>
+                <field name="valor_autorizado" sum="Autorizado"
+                       optional="show"/>
+                <field name="numero_autorizacao"/>
+                <field name="estado" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pre_autorizacao_form" model="ir.ui.view">
+        <field name="name">gz.clinica.pre.autorizacao.form</field>
+        <field name="model">gz.clinica.pre.autorizacao</field>
+        <field name="arch" type="xml">
+            <form string="Pré-autorização">
+                <header>
+                    <button name="action_solicitar" type="object"
+                            string="Solicitar ao convênio" class="btn-primary"
+                            invisible="estado != 'rascunho'"/>
+                    <button name="action_autorizar" type="object"
+                            string="Autorizado" class="btn-primary"
+                            invisible="estado != 'solicitado'"/>
+                    <button name="action_negar" type="object"
+                            string="Negado" class="btn-secondary"
+                            invisible="estado != 'solicitado'"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="rascunho,solicitado,autorizado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="estado != 'expirado'">
+                        <b>Autorização vencida.</b> Procedimento realizado
+                        depois da validade fica sem o desconto do convênio
+                        — solicite nova senha antes de agendar.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="estado != 'parcial'">
+                        <b>Autorizado parcialmente.</b> A diferença não
+                        será paga pelo convênio. Combine com o paciente
+                        antes do procedimento, não depois.
+                    </div>
+                    <group>
+                        <group string="Paciente e convênio">
+                            <field name="paciente_id"/>
+                            <field name="convenio_id"/>
+                            <field name="carteirinha"/>
+                            <field name="consulta_id"/>
+                        </group>
+                        <group string="Procedimento">
+                            <field name="procedimento_id"/>
+                            <field name="profissional_id"/>
+                            <field name="valor_solicitado"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Justificativa clínica">
+                        <field name="descricao" nolabel="1" colspan="2"
+                               placeholder="O que fundamenta a solicitação. É o que o convênio analisa."/>
+                    </group>
+                    <group string="Resposta do convênio"
+                           invisible="estado == 'rascunho'">
+                        <group>
+                            <field name="numero_autorizacao"
+                                   required="estado in ('autorizado','parcial')"
+                                   placeholder="É este número que a fatura leva"/>
+                            <field name="valor_autorizado"/>
+                        </group>
+                        <group>
+                            <field name="data_resposta"/>
+                            <field name="validade"
+                                   placeholder="Senha vencida não paga"/>
+                        </group>
+                        <field name="motivo_negativa" colspan="2"
+                               invisible="estado != 'negado'"
+                               required="estado == 'negado'"
+                               placeholder="O motivo é o que permite recorrer, e evita solicitar de novo pelo mesmo caminho."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pre_autorizacao_search" model="ir.ui.view">
+        <field name="name">gz.clinica.pre.autorizacao.search</field>
+        <field name="model">gz.clinica.pre.autorizacao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id"/>
+                <field name="convenio_id"/>
+                <field name="numero_autorizacao"/>
+                <!--
+                    "Aguardando resposta" é o filtro padrão da tela: é a
+                    fila de trabalho da recepção, e o que deixa o
+                    atendimento sem o desconto quando ninguém cobra.
+                -->
+                <filter name="aguardando" string="Aguardando resposta"
+                        domain="[('estado','=','solicitado')]"/>
+                <filter name="autorizadas" string="Autorizadas"
+                        domain="[('estado','in',('autorizado','parcial'))]"/>
+                <filter name="negadas" string="Negadas"
+                        domain="[('estado','=','negado')]"/>
+                <filter name="vencidas" string="Vencidas"
+                        domain="[('estado','=','expirado')]"/>
+                <separator/>
+                <filter name="parciais" string="Autorizadas parcialmente"
+                        domain="[('estado','=','parcial')]"
+                        help="A diferença não será paga — combine com o paciente"/>
+                <filter name="vencendo" string="Vencem em 7 dias"
+                        domain="[('estado','in',('autorizado','parcial')),
+                                 ('validade','&lt;=',
+                                  (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <!--
+                    `expand` foi REMOVIDO do <group> na v19: o RelaxNG
+                    recusa e a instalacao aborta com
+                    "Invalid attribute expand for element group".
+                -->
+                <group name="group_by">
+                    <filter name="g_conv" string="Convênio"
+                            context="{'group_by': 'convenio_id'}"/>
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="g_prof" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pre_autorizacao" model="ir.actions.act_window">
+        <field name="path">clinica-pre-autorizacao</field>
+        <field name="name">Autorizações de Convênio</field>
+        <field name="res_model">gz.clinica.pre.autorizacao</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_aguardando': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma autorização solicitada
+            </p>
+            <p>
+                Procedimento feito sem senha fica sem o desconto do
+                convênio — e a descoberta vem semanas depois, no retorno
+                da remessa. Registrar a
+                solicitação transforma isso em pendência acompanhada.
+            </p>
+            <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+        </field>
+    </record>
+
+</odoo>

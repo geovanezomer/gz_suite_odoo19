@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ============================================================
+         Isolamento multiempresa.
+
+         Até a 19.0.2.0.0 nenhum dos dois modelos tinha company_id, e
+         _dispatch_for_lead varria todas as regras ativas da base. Numa
+         instalação com matriz e filiais, um lead da filial disparava a
+         regra da matriz: o e-mail saía com o template errado, o WhatsApp
+         saía pelo número errado e o log ficava registrado na empresa
+         errada.
+
+         A regra abaixo usa o padrão do Odoo: registro sem empresa é
+         visível para todos. Isso preserva o comportamento das regras
+         criadas antes de o campo existir, que ficam com company_id
+         vazio na migração — a alternativa, atribuir todas à empresa
+         principal, mudaria silenciosamente o comportamento de bases já
+         em produção.
+         ============================================================ -->
+
+    <record id="rule_gz_crm_automation_company" model="ir.rule">
+        <field name="name">Automação de CRM: multiempresa</field>
+        <field name="model_id" ref="model_gz_crm_automation"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">
+            ['|', ('company_id', '=', False),
+                  ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+
+    <record id="rule_gz_crm_automation_log_company" model="ir.rule">
+        <field name="name">Log de automação de CRM: multiempresa</field>
+        <field name="model_id" ref="model_gz_crm_automation_log"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">
+            ['|', ('company_id', '=', False),
+                  ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+
+</odoo>

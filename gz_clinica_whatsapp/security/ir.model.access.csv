@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rule_gestor,gz.clinica.whatsapp.rule gestor,model_gz_clinica_whatsapp_rule,gz_clinica.group_gestor,1,1,1,1
+access_rule_recepcao,gz.clinica.whatsapp.rule recepção,model_gz_clinica_whatsapp_rule,gz_clinica.group_recepcao,1,0,0,0
+access_message_gestor,gz.clinica.whatsapp.message gestor,model_gz_clinica_whatsapp_message,gz_clinica.group_gestor,1,1,1,1
+access_message_recepcao,gz.clinica.whatsapp.message recepção,model_gz_clinica_whatsapp_message,gz_clinica.group_recepcao,1,0,0,0
+access_message_medico,gz.clinica.whatsapp.message médico,model_gz_clinica_whatsapp_message,gz_clinica.group_medico,1,0,0,0
+access_gz_contato_whatsapp_wizard_recepcao,gz.clinica.contato.whatsapp.wizard recepção,model_gz_clinica_contato_whatsapp_wizard,gz_clinica.group_recepcao,1,1,1,1
+access_gz_contato_whatsapp_wizard_gestor,gz.clinica.contato.whatsapp.wizard gestor,model_gz_clinica_contato_whatsapp_wizard,gz_clinica.group_gestor,1,1,1,1

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             SAÍDA — NFS-e emitidas pela empresa
+
+             A tela de ENTRADA (gz.nfe.recebida) vivia aqui até a
+             19.0.5.0.0. Foi para o gz_importacao_mcp_notas, que é dono do
+             modelo: manter a view num módulo e o modelo em outro obrigava
+             este módulo — uma camada de apresentação de 341 linhas — a
+             depender da stack de IA inteira (odoo_mcp_manager, pydantic,
+             mcp, jinja2) só para renomear menus.
+
+             O menu daquela tela é reparentado para "Notas Fiscais" pelo
+             hook deste módulo, quando os dois estão instalados. Ver
+             hooks.py, mapa REPARENTAR.
+
+             Esta tela é uma visão das faturas de cliente com nota
+             autorizada, não um repositório novo — o que aparece aqui é
+             sempre o estado real do documento.
+             ============================================================ -->
+
+        <record id="view_gz_notas_saida_list" model="ir.ui.view">
+            <field name="name">gz.notas.saida.list</field>
+            <field name="model">account.move</field>
+            <field name="arch" type="xml">
+                <list string="Notas de Saída" create="false" sample="1"
+                      default_order="invoice_date desc, id desc">
+                    <header>
+                        <button name="action_baixar_zip_fiscal" type="object"
+                                string="Baixar ZIP" class="btn-primary"
+                                help="Empacota XML e PDF das notas selecionadas"/>
+                    </header>
+                    <field name="invoice_date" string="Emissão"/>
+                    <field name="l10n_br_fiscal_number" string="Nº NFS-e"/>
+                    <field name="name" string="Fatura"/>
+                    <field name="partner_id" string="Cliente"/>
+                    <field name="amount_total" string="Valor" sum="Total"/>
+                    <field name="l10n_br_fiscal_state" string="Situação Fiscal"
+                           widget="badge"
+                           decoration-success="l10n_br_fiscal_state == 'authorized'"
+                           decoration-warning="l10n_br_fiscal_state == 'pending'"
+                           decoration-danger="l10n_br_fiscal_state in ('error', 'cancelled')"/>
+                    <field name="l10n_br_fiscal_verification_code"
+                           string="Cód. Verificação" optional="hide"/>
+                    <field name="payment_state" string="Pagamento"
+                           widget="badge" optional="show"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="l10n_br_fiscal_xml_id" column_invisible="1"/>
+                    <field name="l10n_br_fiscal_pdf_id" column_invisible="1"/>
+                    <button name="action_baixar_xml_fiscal" type="object"
+                            string="XML" icon="fa-file-code-o"
+                            invisible="not l10n_br_fiscal_xml_id"/>
+                    <button name="action_baixar_pdf_fiscal" type="object"
+                            string="PDF" icon="fa-file-pdf-o"
+                            invisible="not l10n_br_fiscal_pdf_id"/>
+                    <button name="action_baixar_zip_fiscal" type="object"
+                            string="ZIP" icon="fa-file-archive-o"
+                            invisible="not l10n_br_fiscal_xml_id and not l10n_br_fiscal_pdf_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_notas_saida_search" model="ir.ui.view">
+            <field name="name">gz.notas.saida.search</field>
+            <field name="model">account.move</field>
+            <field name="arch" type="xml">
+                <search string="Notas de Saída">
+                    <field name="partner_id" string="Cliente"/>
+                    <field name="l10n_br_fiscal_number" string="Nº NFS-e"/>
+                    <field name="name" string="Fatura"/>
+                    <field name="invoice_date"/>
+
+                    <filter name="f_autorizadas" string="Autorizadas"
+                            domain="[('l10n_br_fiscal_state', '=', 'authorized')]"/>
+                    <filter name="f_pendentes" string="Em processamento"
+                            domain="[('l10n_br_fiscal_state', '=', 'pending')]"/>
+                    <filter name="f_erro" string="Com erro"
+                            domain="[('l10n_br_fiscal_state', '=', 'error')]"/>
+                    <filter name="f_canceladas" string="Canceladas"
+                            domain="[('l10n_br_fiscal_state', '=', 'cancelled')]"/>
+                    <separator/>
+                    <filter name="f_sem_xml" string="Sem XML anexado"
+                            domain="[('l10n_br_fiscal_xml_id', '=', False),
+                                     ('l10n_br_fiscal_state', '=', 'authorized')]"/>
+                    <separator/>
+                    <filter name="f_30" string="Últimos 30 dias"
+                            domain="[('invoice_date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_mes" string="Este mês"
+                            domain="[('invoice_date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().day - 1)).strftime('%Y-%m-%d'))]"/>
+                    <separator/>
+                    <filter name="g_cliente" string="Cliente"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_mes" string="Emissão (mês)"
+                            context="{'group_by': 'invoice_date:month'}"/>
+                    <filter name="g_situacao" string="Situação Fiscal"
+                            context="{'group_by': 'l10n_br_fiscal_state'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_notas_saida" model="ir.actions.act_window">
+            <field name="path">financeiro-notas-saida</field>
+            <field name="name">Notas de Saída</field>
+            <field name="res_model">account.move</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_notas_saida_search"/>
+            <field name="domain">[
+                ('move_type', 'in', ['out_invoice', 'out_refund']),
+                ('l10n_br_fiscal_state', '!=', 'not_sent'),
+            ]</field>
+            <field name="context">{'search_default_f_90': 1, 'create': False}</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'view_mode': 'list', 'view_id': ref('view_gz_notas_saida_list')}),
+                (0, 0, {'sequence': 20, 'view_mode': 'form'})]"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhuma NFS-e emitida
+                </p>
+                <p>
+                    As notas de serviço emitidas aparecem aqui, com XML e PDF
+                    disponíveis para download individual ou em lote.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

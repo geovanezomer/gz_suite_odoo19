@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        GRUPOS DE VISIBILIDADE
+
+        Um por menu raiz que hoje está sem dono. Existem por um motivo
+        específico: se o perfil for direto no `groups=` do menu, o mapa
+        menu→perfil fica cravado em XML e mudar quem vê o quê volta a
+        exigir deploy.
+
+        Com o grupo técnico no menu e o perfil implicando o grupo
+        técnico, a configuração vira marcar caixa na tela.
+
+        NÃO concedem ACL nenhum. Só dizem "este menu aparece para
+        quem tem isto".
+
+        `implied_by_ids` com `base.group_system`: sem isto o
+        administrador perderia os menus, porque visibilidade de menu é
+        verificada contra grupo e `group_system` não contorna isso. O
+        padrão é do próprio Odoo 19 — `account.group_validate_bank_account`
+        faz igual.
+    -->
+
+    <!-- Qualquer FUNÇÃO da clínica também dá a visibilidade (26/09/2026).
+         O assistente de perfis da clínica marca só a função; sem isto a
+         recepcionista configurada por ele não via nem o ícone da Clínica. -->
+    <record id="group_ver_clinica" model="res.groups">
+        <field name="name">Ver menu: Clínica</field>
+        <field name="comment">Técnico. Não conceda à mão — use um
+            perfil de acesso.</field>
+        <field name="implied_by_ids" eval="[
+            Command.link(ref('base.group_system')),
+            Command.link(ref('gz_clinica.group_recepcao')),
+            Command.link(ref('gz_clinica.group_enfermagem')),
+            Command.link(ref('gz_clinica.group_medico')),
+            Command.link(ref('gz_clinica.group_dentista')),
+            Command.link(ref('gz_clinica.group_gestor')),
+            Command.link(ref('gz_clinica.group_configuracao')),
+        ]"/>
+    </record>
+
+    <record id="group_ver_documentos" model="res.groups">
+        <field name="name">Ver menu: Documentos</field>
+        <field name="comment">Técnico. Não conceda à mão — use um
+            perfil de acesso.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <!-- Vendas e Contratos (03/10/2026): o CRM exige o grupo de vendedor,
+         e o menu Vendas aparecia para TODO vendedor — quem só deve ver o
+         CRM (o perfil Marketing) via Vendas junto. E o menu Contratos só
+         aparecia para o GERENTE de contratos, que também mexe na
+         configuração. -->
+    <record id="group_ver_vendas" model="res.groups">
+        <field name="name">Ver menu: Vendas</field>
+        <field name="comment">Técnico. Não conceda à mão — use um
+            perfil de acesso.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <record id="group_ver_contratos" model="res.groups">
+        <field name="name">Ver menu: Contratos</field>
+        <field name="comment">Técnico. Não conceda à mão — use um
+            perfil de acesso.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <record id="group_ver_crm" model="res.groups">
+        <field name="name">Ver menu: CRM</field>
+        <field name="comment">Técnico. Não conceda à mão — use um
+            perfil de acesso.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <record id="group_ver_whatsmkt" model="res.groups">
+        <field name="name">Ver menu: Whats MKT</field>
+        <field name="comment">Técnico. Não conceda à mão — use um
+            perfil de acesso.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+    <!--
+        MCP Gateway não ganha perfil: é ferramenta de administração.
+        O grupo existe para o menu deixar de ser `base.group_user`,
+        que é o mesmo que estar aberto.
+    -->
+    <record id="group_ver_mcp" model="res.groups">
+        <field name="name">Ver menu: MCP Gateway</field>
+        <field name="comment">Técnico. Administração da integração.</field>
+        <field name="implied_by_ids" eval="[Command.link(ref('base.group_system'))]"/>
+    </record>
+
+</odoo>

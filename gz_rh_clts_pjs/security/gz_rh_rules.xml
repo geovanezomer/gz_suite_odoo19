@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Regras multiempresa nos cinco modelos do RH.
+
+    `company_id` armazenado NÃO isola sozinho. Sem estas regras, o RH de
+    Içara lê a ocorrência (incluindo CID — dado sensível de saúde, LGPD
+    art. 11) de Forquilhinha. hr.employee tem regra nativa; os modelos
+    abaixo não.
+
+    `company_ids` é a lista de empresas do usuário logado — funciona com
+    multiempresa habilitado. `global=True` significaria que ninguém vê
+    nada sem regra permissiva: usamos `global=False` (padrão) para que
+    um administrador sem empresa atribuída continue vendo tudo.
+-->
+<odoo>
+    <data noupdate="1">
+
+        <record id="rule_gz_ocorrencia_company" model="ir.rule">
+            <field name="name">Ocorrência: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_ocorrencia"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_ponto_batida_company" model="ir.rule">
+            <field name="name">Batida: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_ponto_batida"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_ponto_dia_company" model="ir.rule">
+            <field name="name">Dia apurado: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_ponto_dia"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_ponto_fechamento_company" model="ir.rule">
+            <field name="name">Fechamento do ponto: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_ponto_fechamento"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_repasse_company" model="ir.rule">
+            <field name="name">Repasse: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_repasse"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_aso_company" model="ir.rule">
+            <field name="name">ASO: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_aso"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_ferias_company" model="ir.rule">
+            <field name="name">Férias: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_ferias"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_vacina_company" model="ir.rule">
+            <field name="name">Vacina: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_vacina"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_folha_company" model="ir.rule">
+            <field name="name">Folha CLT: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_folha"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    
+        <record id="rule_gz_folha_acrescimo_company" model="ir.rule">
+            <field name="name">Folha acréscimo: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_folha_acrescimo"/>
+            <field name="domain_force">[('folha_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_folha_desconto_company" model="ir.rule">
+            <field name="name">Folha desconto: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_rh_folha_desconto"/>
+            <field name="domain_force">[('folha_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_repasse_acrescimo_company" model="ir.rule">
+            <field name="name">Repasse acréscimo: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_repasse_acrescimo"/>
+            <field name="domain_force">[('repasse_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_repasse_desconto_company" model="ir.rule">
+            <field name="name">Repasse desconto: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_repasse_desconto"/>
+            <field name="domain_force">[('repasse_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- CORREÇÃO 11/09/2026: estava DEPOIS do </data>.
+             XML válido, upgrade sem erro, e o Odoo IGNORA
+             em silêncio. -->
+
+        <!-- AUDITORIA MULTIEMPRESA 09/09/2026.
+
+             Três modelos estavam sem regra de empresa: os dois do
+             holerite (criados hoje) e o movimento de banco de horas.
+             Sem regra, o Odoo NÃO isola — quem tem acesso à FOR via
+             os holerites da MFU, com salário e conta bancária de
+             gente de outra empresa.
+
+             Não dava erro nem aviso: a lista simplesmente mostrava
+             mais linhas do que devia, e ninguém que só conhece a
+             própria empresa saberia que aquilo está a mais. -->
+
+        <record id="rule_gz_holerite_company" model="ir.rule">
+            <field name="name">Holerite: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_holerite_importado"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- A rubrica não tem `company_id` próprio — de propósito,
+             porque duplicar o dado é convidar à divergência. A regra
+             vai pelo PAI, que é onde a empresa vive. -->
+        <record id="rule_gz_holerite_rubrica_company" model="ir.rule">
+            <field name="name">Rubrica do holerite: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_holerite_rubrica"/>
+            <field name="domain_force">[('holerite_id.company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_gz_banco_horas_company" model="ir.rule">
+            <field name="name">Banco de horas: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_banco_horas_mov"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+    </data>
+</odoo>

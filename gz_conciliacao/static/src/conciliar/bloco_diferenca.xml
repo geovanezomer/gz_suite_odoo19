@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- 2611 (owner): the decision at a glance — the amount and its direction, the suggested
+         account as one card, the other ways as small chips; the details go to tooltips. -->
+    <t t-name="gz_conciliacao.BlocoDiferenca">
+        <fieldset class="o_gzc_diferenca o_gzc_dif2 rounded px-3 py-2" t-ref="bloco" role="radiogroup" aria-labelledby="gzc_dif_titulo">
+            <legend id="gzc_dif_titulo" class="o_gzc_dif_titulo float-none w-auto mb-2 d-flex align-items-center gap-2">
+                <span>Difference of <strong class="o_gzc_num" t-esc="falta"/></span>
+                <span class="badge rounded-pill o_gzc_dif_sentido" t-esc="sentido"/>
+                <i class="fa fa-info-circle text-muted o_gzc_dif_ajuda" role="img" aria-label="Where the accounts come from"
+                   title="Accounts from Settings › Accounting › Bank Reconciliation › Difference accounts."/>
+            </legend>
+            <div t-if="material" class="o_gzc_dif_alerta small mb-2" role="note">
+                <i class="fa fa-lock me-1" aria-hidden="true"/>
+                <t t-if="model.isGestor">Above the company tolerance: explain it in the note below.</t>
+                <t t-else="">Above the company tolerance: only a Manager can post it to an account.</t>
+            </div>
+
+            <label t-if="sugerida" class="o_gzc_dif_card d-flex align-items-center gap-3 rounded px-3 py-2 mb-2"
+                   t-att-class="{ 'o_gzc_dif_ativa': marcada(sugerida), 'o_gzc_dif_bloq': bloqueada(sugerida) }">
+                <input type="radio" class="form-check-input o_gzc_dif_opcao m-0" name="gzc_dif"
+                       t-att-checked="marcada(sugerida)" t-att-disabled="bloqueada(sugerida)"
+                       t-att-data-modo="sugerida.modo" t-on-change="() => this.escolher(sugerida)"/>
+                <i t-attf-class="fa {{icone(sugerida)}} fa-fw o_gzc_dif_icone" aria-hidden="true"/>
+                <span class="flex-grow-1 lh-sm">
+                    <span class="fw-medium" t-esc="nome(sugerida)"/>
+                    <span class="badge rounded-pill o_gzc_dif_sugerida ms-1">suggested</span>
+                    <span class="d-block small text-muted" t-esc="conta(sugerida)"/>
+                </span>
+            </label>
+
+            <div class="d-flex flex-wrap align-items-center gap-2 o_gzc_dif_chips">
+                <span t-if="sugerida" class="small text-muted me-1">or</span>
+                <t t-foreach="outras" t-as="opcao" t-key="opcao.chave">
+                    <label class="o_gzc_dif_chip d-inline-flex align-items-center gap-1 rounded-pill px-2 py-1 small"
+                           t-att-class="{ 'o_gzc_dif_ativa': marcada(opcao), 'o_gzc_dif_bloq': bloqueada(opcao) }"
+                           t-att-title="opcao.rotulo">
+                        <input type="radio" class="form-check-input o_gzc_dif_opcao m-0" name="gzc_dif"
+                               t-att-checked="marcada(opcao)" t-att-disabled="bloqueada(opcao)"
+                               t-att-data-modo="opcao.modo" t-on-change="() => this.escolher(opcao)"/>
+                        <i t-attf-class="fa {{icone(opcao)}}" aria-hidden="true"/>
+                        <span t-esc="nome(opcao)"/>
+                    </label>
+                </t>
+                <label class="o_gzc_dif_chip d-inline-flex align-items-center gap-1 rounded-pill px-2 py-1 small"
+                       t-att-class="{ 'o_gzc_dif_ativa': state.outra, 'o_gzc_dif_bloq': material and !model.isGestor }">
+                    <input type="radio" class="form-check-input o_gzc_dif_outra m-0" name="gzc_dif"
+                           t-att-checked="state.outra" t-att-disabled="material and !model.isGestor"
+                           t-on-change="escolherOutra"/>
+                    <i class="fa fa-pencil" aria-hidden="true"/>
+                    <span>Other account</span>
+                </label>
+            </div>
+            <div t-if="state.outra" class="mt-2 o_gzc_dif_conta">
+                <RecordSelector resModel="'account.account'" resId="proposta.diferenca.account_id || false"
+                                domain="dominioConta" update.bind="onOutraConta" placeholder.translate="Choose the account…"/>
+            </div>
+        </fieldset>
+    </t>
+
+</templates>

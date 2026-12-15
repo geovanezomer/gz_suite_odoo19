@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_codigo_servico_list" model="ir.ui.view">
+            <field name="name">gz.codigo.servico.conta.list</field>
+            <field name="model">gz.codigo.servico.conta</field>
+            <field name="arch" type="xml">
+                <list string="Codigo de servico" editable="bottom"
+                      decoration-muted="not active">
+                    <field name="tipo"/>
+                    <field name="codigo"/>
+                    <field name="descricao"/>
+                    <field name="account_id"/>
+                    <field name="company_id" optional="hide"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_codigo_servico_search" model="ir.ui.view">
+            <field name="name">gz.codigo.servico.conta.search</field>
+            <field name="model">gz.codigo.servico.conta</field>
+            <field name="arch" type="xml">
+                <search string="Codigo de servico">
+                    <field name="codigo"/>
+                    <field name="descricao"/>
+                    <field name="account_id"/>
+                    <filter name="f_ativos" string="Ativos"
+                            domain="[('active', '=', True)]"/>
+                    <filter name="f_arquivados" string="Arquivados"
+                            domain="[('active', '=', False)]"/>
+                    <!-- SEM <group expand=...> nem <group string=...>:
+                         os dois foram removidos do <group> dentro de
+                         <search> na v19, e o validador ABORTA a
+                         instalação com uma mensagem que não diz qual
+                         arquivo é — só uma linha do <arch>, que não
+                         corresponde à linha do código.
+
+                         Foi exatamente o que segurou este módulo por
+                         quatro tentativas de upgrade. O filtro de
+                         agrupamento continua funcionando solto. -->
+                    <filter name="g_conta" string="Conta"
+                            context="{'group_by': 'account_id'}"/>
+                    <separator/>
+                    <!-- A tela guarda os dois vocabulários — NCM para
+                         produto, código do ISS para serviço. O filtro
+                         separa quando o operador está pensando em um só.
+
+                         Aqui na SEARCH, não na list: <filter> e
+                         <separator> não são válidos dentro de <list>,
+                         e o Odoo aborta a instalação com "A lista
+                         secundária só pode ter um dos marcadores
+                         field, button, control, groupby, widget,
+                         header". -->
+                    <filter name="f_servico" string="Serviços (NFS-e)"
+                            domain="[('tipo', '=', 'servico')]"/>
+                    <filter name="f_produto" string="Produtos (NF-e)"
+                            domain="[('tipo', '=', 'produto')]"/>
+                    <separator/>
+                    <filter name="g_tipo" string="Natureza"
+                            context="{'group_by': 'tipo'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_codigo_servico" model="ir.actions.act_window">
+            <field name="path">mcp-codigo-servico</field>
+            <field name="name">Memória de Produtos e Serviços</field>
+            <field name="res_model">gz.codigo.servico.conta</field>
+            <field name="view_mode">list</field>
+            <field name="search_view_id" ref="view_gz_codigo_servico_search"/>
+            <field name="context">{'search_default_f_ativos': 1}</field>
+        </record>
+
+        <!-- Sequência 91: logo depois de "Memória de Conciliação" (90).
+
+             As três memórias ficam juntas e em ordem de especificidade:
+             conciliação (o que casa com o extrato), produtos e serviços
+             (a regra que você declara), classificação habitual (o que o
+             sistema observou sozinho).
+
+             Comentário FORA da tag: dentro de <menuitem> ele quebra o
+             XML, porque o parser está lendo atributos e encontra "<". -->
+        <menuitem id="menu_gz_codigo_servico"
+                  name="Memória de Produtos e Serviços"
+                  parent="account.menu_finance_configuration"
+                  action="action_gz_codigo_servico"
+                  sequence="91"/>
+
+    </data>
+</odoo>

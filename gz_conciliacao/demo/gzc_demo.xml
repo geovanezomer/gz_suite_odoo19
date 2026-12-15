@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo only (decisao_admin §5 T22): a fictitious company with the generic chart,
+         ~60 bank transactions covering every state of the Reconcile screen and the
+         matching invoices and bills. Built by gzc.demo._gzc_carregar_demo (models/gzc_demo.py). -->
+    <data noupdate="1">
+        <!-- The administrator reconciles the demo as Manager (sees "To review" and the policy). -->
+        <record id="base.user_admin" model="res.users">
+            <field name="group_ids" eval="[Command.link(ref('gz_conciliacao.group_gzc_gestor'))]"/>
+        </record>
+
+        <function model="gzc.demo" name="_gzc_carregar_demo"/>
+    </data>
+</odoo>

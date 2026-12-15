@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- noupdate="1": o operador ajusta severidade e janela de
+             silêncio conforme a operação dele. Reaplicar o padrão a cada
+             atualização desfaria a configuração sem avisar. -->
+
+        <record id="evento_contas_pagar_hoje" model="gz.alerta.evento">
+            <field name="codigo">contas_pagar_hoje</field>
+            <field name="nome">Contas a pagar vencendo hoje</field>
+            <field name="descricao">Emitido uma vez por dia, quando há títulos de fornecedor com vencimento na data. É o alerta que evita o juro por esquecimento.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">20</field>
+        </record>
+
+        <record id="evento_contas_pagar_vencidas" model="gz.alerta.evento">
+            <field name="codigo">contas_pagar_vencidas</field>
+            <field name="nome">Contas a pagar em atraso</field>
+            <field name="descricao">Títulos de fornecedor já vencidos. A assinatura inclui quantidade e valor: o alerta se repete quando a situação piora, não quando o cron roda.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">24</field>
+        </record>
+
+        <record id="evento_extrato_parado" model="gz.alerta.evento">
+            <field name="codigo">extrato_parado</field>
+            <field name="nome">Extrato sem conciliar há mais de 7 dias</field>
+            <field name="descricao">Movimento bancário parado. Quanto mais tempo passa, mais difícil lembrar do que se trata.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">48</field>
+        </record>
+
+        <record id="evento_faturamento_parado" model="gz.alerta.evento">
+            <field name="codigo">faturamento_parado</field>
+            <field name="nome">Faturas de cliente paradas em rascunho</field>
+            <field name="descricao">Fatura pronta e não lançada não vira título, não entra na cobrança e não aparece no fluxo de caixa.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">48</field>
+        </record>
+
+        <record id="evento_resumo_diario" model="gz.alerta.evento">
+            <field name="codigo">resumo_diario</field>
+            <field name="nome">Resumo financeiro diário</field>
+            <field name="descricao">A posição do dia numa mensagem. Emitido mesmo quando não há nada de errado — "tudo em ordem" também é informação que alguém precisa ter às oito da manhã.</field>
+            <field name="severidade">informativo</field>
+            <field name="janela_silencio_horas">20</field>
+        </record>
+
+        <record id="evento_alcada_excedida" model="gz.alerta.evento">
+            <field name="codigo">alcada_excedida</field>
+            <field name="nome">Operação acima da alçada</field>
+            <field name="descricao">Alguém tentou movimentar valor acima do próprio limite pelo assistente. A operação foi recusada por inteiro.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">0</field>
+        </record>
+
+        <record id="evento_anomalia_grave" model="gz.alerta.evento">
+            <field name="codigo">anomalia_grave</field>
+            <field name="nome">Anomalia grave em documento fiscal</field>
+            <field name="descricao">Possível duplicidade ou valor muito fora do padrão do fornecedor, detectado no lançamento.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">0</field>
+        </record>
+
+        <record id="evento_emissao_rejeitada" model="gz.alerta.evento">
+            <field name="codigo">emissao_rejeitada</field>
+            <field name="nome">Emissão de nota rejeitada</field>
+            <field name="descricao">A administração tributária recusou a nota. Sem ação, o serviço fica prestado e não faturado.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">0</field>
+        </record>
+
+
+        <record id="evento_cancelada_apos_lancamento" model="gz.alerta.evento">
+            <field name="codigo">cancelada_apos_lancamento</field>
+            <field name="nome">NF-e cancelada depois de lançada</field>
+            <field name="descricao">O fornecedor cancelou uma nota que já virou fatura no sistema. A fatura continua com vencimento programado e o documento fiscal não existe mais na Receita. Crítico: pagar contra nota cancelada é desembolso sem documento, e o crédito aproveitado é glosável.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">12</field>
+        </record>
+
+        <!-- ════════════════════════════════════════════════════════════
+             DOCUMENTOS
+
+             Três eventos e não um, porque o DESTINATÁRIO difere por
+             natureza: documento de funcionário interessa ao RH e à
+             administração; de contato, só à administração.
+
+             A separação por código é o que permite isso — cada evento
+             tem sua lista de destinatários em gz.alerta.destinatario.
+             ════════════════════════════════════════════════════════════ -->
+
+        <record id="evento_documento_funcionario_vencido"
+                model="gz.alerta.evento">
+            <field name="codigo">documento_funcionario_vencido</field>
+            <field name="nome">Funcionário com documento obrigatório vencido</field>
+            <field name="descricao">Documentação vencida de quem está EM ATIVIDADE. ASO vencido de CLT trabalhando é autuação na fiscalização, não no fechamento — por isso é crítico e ignora horário comercial. Ex-funcionário não entra: documento vencido de quem saiu é histórico, e cobrá-lo ensinaria a ignorar o alerta.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">24</field>
+        </record>
+
+        <record id="evento_documento_funcionario_vencendo"
+                model="gz.alerta.evento">
+            <field name="codigo">documento_funcionario_vencendo</field>
+            <field name="nome">Documento de funcionário vencendo em 30 dias</field>
+            <field name="descricao">Aviso de renovação. Trinta dias é prazo para marcar exame e receber o laudo sem a pessoa ficar irregular no intervalo. Janela longa de silêncio porque a informação não muda de um dia para o outro.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">168</field>
+        </record>
+
+        <record id="evento_documento_contato_vencido"
+                model="gz.alerta.evento">
+            <field name="codigo">documento_contato_vencido</field>
+            <field name="nome">Contato com documento vencido</field>
+            <field name="descricao">Pendência de cadastro: comprovante de residência, carteirinha de convênio, termo de consentimento. Importa e não é urgente — vai como atenção, com silêncio de uma semana para não virar ruído diário.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">168</field>
+        </record>
+
+    </data>
+</odoo>

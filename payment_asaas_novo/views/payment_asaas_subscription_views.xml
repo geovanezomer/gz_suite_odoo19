@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_asaas_subscription_list" model="ir.ui.view">
+        <field name="name">payment.asaas.subscription.list</field>
+        <field name="model">payment.asaas.subscription</field>
+        <field name="arch" type="xml">
+            <list string="Assinaturas Asaas">
+                <field name="create_date"/>
+                <field name="asaas_id"/>
+                <field name="partner_id"/>
+                <field name="description"/>
+                <field name="billing_type"/>
+                <field name="cycle"/>
+                <field name="value"/>
+                <field name="next_due_date"/>
+                <field name="charge_count"/>
+                <field name="status" decoration-success="status == 'ACTIVE'"
+                       decoration-danger="status in ('EXPIRED','INACTIVE')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payment_asaas_subscription_form" model="ir.ui.view">
+        <field name="name">payment.asaas.subscription.form</field>
+        <field name="model">payment.asaas.subscription</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_in_asaas" type="object" string="Criar na Asaas"
+                            class="btn-primary" invisible="asaas_id"/>
+                    <button name="action_update_in_asaas" type="object"
+                            string="Salvar Alterações na Asaas" class="btn-primary"
+                            invisible="not asaas_id"/>
+                    <button name="action_refresh" type="object" string="Buscar da Asaas"
+                            class="btn-secondary" invisible="not asaas_id"/>
+                    <button name="action_generate_booklet" type="object" string="Gerar Carnê"
+                            invisible="not asaas_id"/>
+                    <button name="action_open_update_card_wizard" type="object"
+                            string="Trocar Cartão" class="btn-secondary"
+                            invisible="not asaas_id or billing_type != 'CREDIT_CARD'"/>
+                    <button name="action_cancel" type="object" string="Cancelar Assinatura"
+                            class="btn-warning" confirm="Confirma o cancelamento desta assinatura?"
+                            invisible="status == 'INACTIVE'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="ACTIVE,EXPIRED,INACTIVE"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-list" type="object"
+                                name="action_view_charges">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="charge_count"/></span>
+                                <span class="o_stat_text">Cobranças</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="provider_id"/>
+                            <field name="asaas_id" readonly="1"/>
+                            <field name="partner_id" readonly="asaas_id != False"/>
+                            <field name="customer_asaas_id" readonly="1"/>
+                            <field name="description"/>
+                        </group>
+                        <group>
+                            <field name="billing_type" readonly="asaas_id != False"/>
+                            <field name="cycle" readonly="asaas_id != False"/>
+                            <field name="value"/>
+                            <field name="next_due_date"/>
+                            <field name="end_date"/>
+                            <field name="max_payments"/>
+                            <field name="update_pending_payments" invisible="not asaas_id"/>
+                        </group>
+                    </group>
+                    <group string="Multa / Juros / Desconto">
+                        <group>
+                            <field name="fine_value"/>
+                            <field name="interest_value"/>
+                        </group>
+                        <group>
+                            <field name="discount_value"/>
+                            <field name="discount_due_days"/>
+                        </group>
+                    </group>
+                    <group string="Nota Fiscal Automática" invisible="not asaas_id">
+                        <group>
+                            <field name="invoice_effective_date_period"/>
+                            <field name="invoice_days_before_due_date"
+                                   invisible="invoice_effective_date_period != 'BEFORE_PAYMENT_DUE_DATE'"/>
+                            <field name="invoice_received_only"
+                                   invisible="invoice_effective_date_period != 'ON_NEXT_MONTH'"/>
+                        </group>
+                        <group>
+                            <field name="invoice_municipal_service_id"/>
+                            <field name="invoice_municipal_service_code"/>
+                            <field name="invoice_settings_active" readonly="1"/>
+                        </group>
+                    </group>
+                    <label for="invoice_service_description" string="Descrição do serviço na nota"
+                           class="fw-bold d-block mt-2" invisible="not asaas_id"/>
+                    <field name="invoice_service_description" nolabel="1" invisible="not asaas_id"/>
+                    <div class="mt8" invisible="not asaas_id">
+                        <button name="action_save_invoice_settings" type="object"
+                                string="Salvar Emissão Automática" class="btn-primary"/>
+                        <button name="action_remove_invoice_settings" type="object"
+                                string="Desativar Emissão Automática" class="btn-secondary"
+                                invisible="not invoice_settings_active"/>
+                    </div>
+                    <group string="Origem">
+                        <field name="invoice_id" readonly="1"/>
+                        <field name="sale_order_id" readonly="1"/>
+                    </group>
+                    <group string="Debug">
+                        <field name="raw_response" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payment_asaas_subscription" model="ir.actions.act_window">
+        <field name="path">asaas-payment-asaas-subscription</field>
+        <field name="name">Assinaturas Asaas</field>
+        <field name="res_model">payment.asaas.subscription</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

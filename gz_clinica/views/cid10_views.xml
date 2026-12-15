@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cid10_list" model="ir.ui.view">
+        <field name="name">gz.clinica.cid10.list</field>
+        <field name="model">gz.clinica.cid10</field>
+        <field name="arch" type="xml">
+            <list string="CID-10" editable="bottom">
+                <field name="codigo"/>
+                <field name="descricao"/>
+                <field name="capitulo"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cid10_search" model="ir.ui.view">
+        <field name="name">gz.clinica.cid10.search</field>
+        <field name="model">gz.clinica.cid10</field>
+        <field name="arch" type="xml">
+            <search string="Buscar CID-10">
+                <field name="codigo"/>
+                <field name="descricao"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cid10" model="ir.actions.act_window">
+        <field name="path">clinica-cid10</field>
+        <field name="name">CID-10</field>
+        <field name="res_model">gz.clinica.cid10</field>
+        <!--
+            `list` sem `form`: a lista é editável e o modelo tem poucos
+            campos. Sem `form` no view_mode, o Odoo não gera o
+            formulário automático.
+
+            O automático não é inofensivo: em modelo com `mail.thread`
+            ele despeja "Has Message", "Number of Actions", "Website
+            Messages" na tela — foi o que aconteceu com o voucher.
+            Aqui não haveria esse efeito, mas a regra vale igual.
+        -->
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum código CID-10 cadastrado</p>
+            <p>Importe a tabela CID-10 (botão Importar) para o profissional escolher o diagnóstico.</p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quem assina pela empresa: a empresa do contrato (19/10/2026, entrega 1910a).
+
+     1. Na aba "Certificado Digital" do cadastro da empresa (do gz_sign), o grupo "Quem assina
+        pela empresa": representante, cargo e o canal do encarregado (o telefone do cadastro).
+     2. "As cinco empresas": lista de res.company aberta por "Conferir as empresas" em
+        Definições › Contratos — certificado só leitura; telefone, representante e cargo
+        editáveis em linha. Só o administrador (a ação e os campos são de base.group_system). -->
+<odoo>
+    <record id="view_company_form_gz_contratos_quem_assina" model="ir.ui.view">
+        <field name="name">res.company.form.gz.contratos.quem.assina</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="gz_sign.view_company_form_gz_certificado"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='gz_cert_principal']" position="after">
+                <group string="Quem assina pela empresa" name="gz_contratos_quem_assina">
+                    <div class="text-muted small" colspan="2">
+                        Nos contratos que exigem a assinatura da empresa, entra como Contratada
+                        o representante abaixo — em branco, a própria empresa. Os termos da
+                        clínica não pedem: neles, a empresa autentica o documento com o selo
+                        digital deste certificado.
+                    </div>
+                    <field name="gz_contratos_representante_id"
+                           placeholder="Em branco: a própria empresa"/>
+                    <field name="gz_contratos_representante_cargo"
+                           placeholder="Ex.: Sócio-administrador"/>
+                    <field name="gz_contratos_encarregado_canal" readonly="1"/>
+                    <div class="text-muted small" colspan="2">
+                        O canal do encarregado de dados citado nos contratos é o telefone do
+                        cadastro desta empresa (sem telefone, o e-mail).
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_company_list_gz_contratos_quem_assina" model="ir.ui.view">
+        <field name="name">res.company.list.gz.contratos.quem.assina</field>
+        <field name="model">res.company</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="As cinco empresas" editable="bottom" create="0" delete="0">
+                <!-- FE2 (E1-B3): no celular os nomes "CONVSUL CONVENIOS…" se cortavam iguais; a
+                     cidade vem antes e distingue as unidades. -->
+                <field name="city" string="Cidade" readonly="1"/>
+                <field name="name" readonly="1"/>
+                <field name="vat" readonly="1" optional="hide"/>
+                <field name="gz_cert_valido" string="Sela os documentos" readonly="1"/>
+                <field name="gz_cert_estado" string="Certificado" widget="badge" readonly="1"
+                       decoration-success="gz_cert_estado == 'valido'"
+                       decoration-danger="gz_cert_estado in ('nenhum', 'invalido', 'vencido')"/>
+                <!-- FE3 (Ce2-B1): o "Válido até" de um certificado recusado não aparece como se
+                     valesse; o motivo da recusa fica ao lado. -->
+                <field name="gz_cert_validade" readonly="1"
+                       invisible="gz_cert_estado not in ('valido', 'vencido')"/>
+                <field name="gz_cert_mensagem" readonly="1" optional="show"/>
+                <field name="gz_cert_titular" readonly="1" optional="hide"/>
+                <field name="gz_cert_conferencia" readonly="1" optional="hide"/>
+                <field name="phone" string="Telefone do cadastro"/>
+                <field name="email" optional="hide"/>
+                <field name="gz_contratos_encarregado_canal" string="Canal do encarregado"
+                       readonly="1"/>
+                <field name="gz_contratos_representante_id"
+                       placeholder="Em branco: a própria empresa"/>
+                <field name="gz_contratos_representante_cargo"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gz_contratos_empresas" model="ir.actions.act_window">
+        <field name="name">As cinco empresas</field>
+        <!-- 27/10/2026: sem `path`, a URL mostrava o nome técnico (test_urls_legiveis) -->
+        <field name="path">contratos-empresas</field>
+        <field name="res_model">res.company</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_company_list_gz_contratos_quem_assina"/>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+        <field name="help" type="html">
+            <p>Cada empresa assina com o próprio certificado digital.</p>
+        </field>
+    </record>
+</odoo>

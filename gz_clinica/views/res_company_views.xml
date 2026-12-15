@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Adiciona o campo "Código da Filial" ao formulário nativo
+         de Empresas. Aparece logo depois do CNPJ/nome, no bloco
+         de identificação básica. -->
+    <record id="view_company_form_gz_clinica" model="ir.ui.view">
+        <field name="name">res.company.form.gz.clinica</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="codigo_filial"
+                       placeholder="Ex: COC, CRI, TUB"
+                       help="Sigla curta desta unidade. Será usada como prefixo em todos os documentos gerados: CON/COC/2026/0001, ATE/COC/2026/0001, etc."/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

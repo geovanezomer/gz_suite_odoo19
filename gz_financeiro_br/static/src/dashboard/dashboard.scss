@@ -1,0 +1,199 @@
+// =====================================================================
+// GZ | Fluxo de Caixa Projetado — estilos exclusivos deste painel
+// Tokens e componentes comuns vivem em common/gz_fluxo_base.scss
+// =====================================================================
+
+.o_gz_fluxo--projetado {
+
+    // ---- barras semanais ------------------------------------------------
+    .gz-barras {
+        display: flex;
+        gap: 14px;
+        height: 210px;
+    }
+
+    .gz-barras__eixo {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-bottom: 22px;
+        color: var(--gz-texto-tenue);
+        font-family: var(--gz-num);
+        font-variant-numeric: tabular-nums;
+        font-size: 10.5px;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .gz-barras__area {
+        display: flex;
+        flex: 1;
+        gap: 6px;
+        align-items: flex-end;
+        border-left: 1px solid var(--gz-borda);
+        border-bottom: 1px solid var(--gz-borda);
+        padding: 0 4px;
+    }
+
+    .gz-barras__grupo {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+    }
+
+    .gz-barras__par {
+        display: flex;
+        flex: 1;
+        gap: 3px;
+        align-items: flex-end;
+        width: 100%;
+        max-width: 64px;
+        padding-bottom: 1px;
+    }
+
+    .gz-barra {
+        flex: 1;
+        min-height: 2px;
+        border-radius: 3px 3px 0 0;
+        transition: filter 0.15s ease;
+
+        &:hover { filter: brightness(0.88); }
+        &--entrada { background: var(--gz-entrada); }
+        &--saida   { background: var(--gz-saida); }
+    }
+
+    .gz-barras__rotulo {
+        padding-top: 7px;
+        color: var(--gz-texto-tenue);
+        font-size: 11px;
+    }
+
+    // ---- linhas de total da tabela semanal --------------------------------
+    .gz-linha--total td { font-weight: 600; }
+
+    .gz-linha--total-entrada td {
+        background: var(--gz-entrada-fundo);
+        color: var(--gz-entrada);
+    }
+
+    .gz-linha--total-saida td {
+        background: var(--gz-saida-fundo);
+        color: var(--gz-saida);
+    }
+
+    .gz-linha--liquido td {
+        border-top: 1px solid var(--gz-borda-suave);
+        font-weight: 600;
+    }
+
+    // ---- marcadores da curva ----------------------------------------------
+    .gz-curva__area { fill: url(#gzGradienteSaldo); }
+
+    .gz-curva__hoje {
+        stroke: var(--gz-texto-tenue);
+        stroke-width: 1;
+        stroke-dasharray: 2 4;
+    }
+
+    .gz-curva__marcador {
+        fill: var(--gz-superficie);
+        stroke: var(--gz-linha);
+        stroke-width: 2;
+    }
+
+    .gz-curva__etiqueta-hoje {
+        position: absolute;
+        top: 2px;
+        left: 78px;
+        transform: translateX(-50%);
+        color: var(--gz-texto-tenue);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    // ---- proximos vencimentos ---------------------------------------------
+    .gz-vencimentos {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .gz-vencimento {
+        display: grid;
+        grid-template-columns: 130px 1fr 160px 150px;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border-bottom: 1px solid var(--gz-borda-suave);
+        cursor: pointer;
+        transition: background 0.12s ease;
+
+        &:last-child { border-bottom: 0; }
+        &:hover { background: var(--gz-superficie-alta); }
+
+        &:focus-visible {
+            outline: 2px solid var(--gz-linha);
+            outline-offset: -2px;
+        }
+    }
+
+    .gz-vencimento__data {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--gz-texto-fraco);
+        font-family: var(--gz-num);
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+    }
+
+    .gz-tag-atraso {
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: var(--gz-saida-fundo);
+        border: 1px solid var(--gz-saida-borda);
+        color: var(--gz-saida);
+        font-size: 9.5px;
+        font-style: normal;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .gz-vencimento__parceiro {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .gz-vencimento__doc {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--gz-texto-tenue);
+        font-family: var(--gz-num);
+        font-size: 12px;
+    }
+
+    .gz-vencimento__valor {
+        font-family: var(--gz-num);
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    @media (max-width: 900px) {
+        .gz-vencimento {
+            grid-template-columns: 1fr auto;
+            row-gap: 4px;
+        }
+
+        .gz-vencimento__doc { display: none; }
+    }
+}

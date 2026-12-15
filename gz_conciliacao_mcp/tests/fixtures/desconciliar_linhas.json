@@ -1,0 +1,79 @@
+{
+ "aplicar": {
+  "aninhadas": {
+   "linhas[]": [
+    "amount_residual",
+    "conta",
+    "credito",
+    "data",
+    "debito",
+    "descricao",
+    "diario",
+    "full_reconcile_id",
+    "id",
+    "move_name",
+    "parceiro",
+    "partner_id",
+    "reconciled"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "gravado",
+   "linhas",
+   "linhas_desconciliadas",
+   "observacao"
+  ]
+ },
+ "plano": {
+  "aninhadas": {
+   "linhas[]": [
+    "amount_residual",
+    "conta",
+    "credito",
+    "data",
+    "debito",
+    "descricao",
+    "diario",
+    "full_reconcile_id",
+    "id",
+    "move_name",
+    "parceiro",
+    "partner_id",
+    "reconciled"
+   ],
+   "linhas_extras[]": [
+    "amount_residual",
+    "conta",
+    "credito",
+    "data",
+    "debito",
+    "descricao",
+    "diario",
+    "full_reconcile_id",
+    "id",
+    "move_name",
+    "parceiro",
+    "partner_id",
+    "reconciled"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "gravado",
+   "informadas",
+   "linhas",
+   "linhas_extras",
+   "orientacao",
+   "plano",
+   "seriam_afetadas",
+   "token"
+  ]
+ }
+}

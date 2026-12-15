@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A tela da recepção (OWL). -->
+    <record id="action_caixa_recepcao" model="ir.actions.client">
+        <field name="name">Caixa da Recepção</field>
+        <field name="tag">gz_caixa_recepcao</field>
+        <field name="target">main</field>
+    </record>
+    <menuitem id="menu_caixa_recepcao" name="Caixa" parent="gz_clinica.menu_recepcao"
+              action="action_caixa_recepcao" sequence="40"
+              groups="gz_clinica_caixa.group_caixa_recepcao"/>
+
+    <!-- Caixas das unidades (consulta do gestor e do financeiro). -->
+    <record id="gz_caixa_dia_view_list" model="ir.ui.view">
+        <field name="name">gz.caixa.dia.list</field>
+        <field name="model">gz.caixa.dia</field>
+        <field name="arch" type="xml">
+            <list string="Caixas" create="0" decoration-danger="contabil_pendente"
+                  decoration-info="estado == 'aberto'">
+                <field name="data"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="abertura_contado" string="Abertura"/>
+                <field name="total_entradas" sum="Total"/>
+                <field name="total_saidas" sum="Total"/>
+                <field name="fechamento_contado" string="Fechamento"/>
+                <field name="fechamento_diferenca" string="Diferença"/>
+                <field name="fechado_por" optional="show"/>
+                <field name="estado" widget="badge" decoration-success="estado == 'fechado'"
+                       decoration-info="estado == 'aberto'"/>
+                <field name="contabil_pendente" string="Contabilização pendente" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_caixa_dia_view_form" model="ir.ui.view">
+        <field name="name">gz.caixa.dia.form</field>
+        <field name="model">gz.caixa.dia</field>
+        <field name="arch" type="xml">
+            <form string="Caixa" create="0">
+                <header>
+                    <button name="action_contabilizar" type="object" string="Contabilizar de novo"
+                            class="btn-primary" invisible="not contabil_pendente"
+                            groups="account.group_account_user"/>
+                    <button name="%(gz_clinica_caixa.report_caixa_dia)d" type="action"
+                            string="Prestação de contas" invisible="estado == 'aberto'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Abertura">
+                            <field name="saldo_anterior"/>
+                            <field name="abertura_contado"/>
+                            <field name="implantacao" invisible="not implantacao"/>
+                            <field name="abertura_diferenca" invisible="not abertura_diferenca"/>
+                            <field name="abertura_motivo" invisible="not abertura_motivo" colspan="2"/>
+                            <field name="aberto_por"/>
+                        </group>
+                        <group string="Fechamento">
+                            <field name="saldo_esperado"/>
+                            <field name="fechamento_contado"/>
+                            <field name="fechamento_diferenca" invisible="not fechamento_diferenca"/>
+                            <field name="fechamento_motivo" invisible="not fechamento_motivo" colspan="2"/>
+                            <field name="fechado_por"/>
+                            <field name="move_id" invisible="not move_id"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not contabil_pendente">
+                        Contabilização pendente: <field name="contabil_motivo" nolabel="1" class="d-inline"/>
+                        Configure a conta e clique em "Contabilizar de novo".
+                    </div>
+                    <field name="movimento_ids" readonly="move_id">
+                        <list editable="bottom" create="0" delete="0"
+                              decoration-success="tipo == 'entrada'" decoration-danger="tipo == 'saida'">
+                            <field name="create_date" string="Hora" widget="datetime" readonly="1"/>
+                            <field name="tipo" readonly="1"/>
+                            <field name="categoria_id" options="{'no_create': True}"/>
+                            <field name="descricao" readonly="1"/>
+                            <field name="usuario_id" readonly="1"/>
+                            <field name="valor" readonly="1" sum="Total"/>
+                            <field name="automatico" readonly="1" optional="hide"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="gz_caixa_dia_view_search" model="ir.ui.view">
+        <field name="name">gz.caixa.dia.search</field>
+        <field name="model">gz.caixa.dia</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id" string="Unidade"/>
+                <!-- Período (relatórios, T10): o filtro de data nativo, aberto
+                     no mês pela ação. -->
+                <filter name="f_periodo" string="Período" date="data"/>
+                <separator/>
+                <filter name="f_pendente" string="Contabilização pendente" domain="[('contabil_pendente', '=', True)]"/>
+                <filter name="f_abertos" string="Abertos" domain="[('estado', '=', 'aberto')]"/>
+                <filter name="f_diferenca" string="Com diferença"
+                        domain="['|', ('fechamento_diferenca', '!=', 0), ('abertura_diferenca', '!=', 0)]"/>
+                <group>
+                    <filter name="g_unidade" string="Unidade" context="{'group_by': 'company_id'}"/>
+                    <filter name="g_situacao" string="Situação" context="{'group_by': 'estado'}"/>
+                    <filter name="g_mes" string="Mês" context="{'group_by': 'data:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Relatório REL-11 (upgrade clínico, T10): abre no pivô unidade × mês.
+         O pivô e o gráfico ficam em caixa_relatorios_views.xml. -->
+    <record id="action_caixa_conferencia" model="ir.actions.act_window">
+        <field name="name">Caixas das unidades</field>
+        <field name="path">clinica-caixas-unidades</field>
+        <field name="res_model">gz.caixa.dia</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="gz_caixa_dia_view_search"/>
+        <field name="context">{'search_default_f_periodo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum caixa no período</p>
+            <p>Quanto entrou e saiu do caixa de cada unidade, mês a mês, e a
+               diferença contada no fechamento (o que faltou ou sobrou na
+               gaveta). A lista mostra dia a dia, com a contabilização
+               pendente em vermelho.</p>
+        </field>
+    </record>
+    <!-- Em Relatórios › Financeiro, e não mais em Recepção: o pai Recepção
+         só aparece para recepção, gestor e administrador, e o contador
+         (`account.group_account_user`) nunca via o item — submenu só aparece
+         com o pai visível (`ir_ui_menu._visible_menu_ids`). A seção
+         Financeiro já lista o financeiro. -->
+    <menuitem id="menu_caixa_conferencia" name="Caixas das unidades" parent="gz_clinica.menu_rel_sec_financeiro"
+              action="action_caixa_conferencia" sequence="20"
+              groups="gz_clinica.group_gestor,base.group_system,account.group_account_user"/>
+
+    <!-- Categorias. -->
+    <record id="gz_caixa_categoria_view_list" model="ir.ui.view">
+        <field name="name">gz.caixa.categoria.list</field>
+        <field name="model">gz.caixa.categoria</field>
+        <field name="arch" type="xml">
+            <list string="Categorias do caixa" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="icone" string="Ícone"/>
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="account_id" string="Conta contábil (desta unidade)"
+                       groups="account.group_account_user"/>
+                <field name="automatica" readonly="1" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_caixa_categoria" model="ir.actions.act_window">
+        <field name="name">Categorias do caixa</field>
+        <field name="res_model">gz.caixa.categoria</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <!-- Na seção Financeiro das Configurações (upgrade clínico, 12/10/2026). -->
+    <menuitem id="menu_caixa_categoria" name="Categorias do caixa" parent="gz_clinica.menu_config_sec_financeiro"
+              action="action_caixa_categoria" sequence="80" groups="gz_clinica.group_gestor,account.group_account_user"/>
+
+    <!-- Configurações da Clínica. -->
+    <record id="res_config_settings_view_form_caixa" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz_caixa</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_clinica_rotina']" position="after">
+                <block title="Caixa da recepção" name="gz_clinica_caixa">
+                    <setting string="Diário do dinheiro" company_dependent="1"
+                             help="O diário de caixa onde a recepção recebe em dinheiro, nesta unidade. As coparticipações recebidas nele entram sozinhas no livro caixa.">
+                        <field name="gz_caixa_journal_id" options="{'no_create': True}"/>
+                    </setting>
+                    <setting string="Fundo de troco" company_dependent="1"
+                             help="Valor que fica sempre na gaveta. No fechamento, o sistema pode sugerir depositar o que passar dele.">
+                        <field name="gz_caixa_fundo_troco"/>
+                        <div class="mt-1">
+                            <field name="gz_caixa_sugerir_recolher" class="oe_inline"/>
+                            <label for="gz_caixa_sugerir_recolher" string="Sugerir depositar o que passar do fundo (com banco configurado)"/>
+                        </div>
+                    </setting>
+                    <setting string="Banco para depósito (opcional)" company_dependent="1"
+                             help="Em branco, a recepção nunca deposita: o dinheiro gira na gaveta (repasses, água, café) e o saldo passa para o dia seguinte. Configurado, aparece a saída &quot;Depósito no banco&quot;.">
+                        <field name="gz_caixa_deposito_journal_id" options="{'no_create': True}"/>
+                    </setting>
+                    <setting string="Contas da contabilização" company_dependent="1" groups="account.group_account_user,base.group_no_one"
+                             help="Ao fechar o dia, o sistema contabiliza sozinho. Conta padrão para a categoria sem conta própria, a da quebra de caixa (diferenças) e a da implantação (o dinheiro que já estava na gaveta no primeiro dia; em branco, lucros acumulados).">
+                        <div class="d-flex flex-column gap-1">
+                            <field name="gz_caixa_conta_despesa_id" placeholder="Conta padrão de despesas"
+                                   options="{'no_create': True}"/>
+                            <field name="gz_caixa_conta_quebra_id" placeholder="Conta de quebra de caixa"
+                                   options="{'no_create': True}"/>
+                            <field name="gz_caixa_conta_implantacao_id"
+                                   placeholder="Implantação (saldo de partida do 1º dia)"
+                                   options="{'no_create': True}"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- B1 (0811r, UX-4): as colunas deste módulo em "As cinco unidades lado a lado" (gz_clinica). -->
+    <record id="view_company_list_gz_caixa_unidades" model="ir.ui.view">
+        <field name="name">res.company.list.gz.caixa.unidades</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="gz_clinica.view_company_list_gz_clinica_unidades"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="gz_caixa_journal_id" string="Diário do dinheiro" readonly="1"/>
+                <field name="gz_caixa_fundo_troco" string="Fundo de troco" readonly="1" optional="hide"/>
+                <field name="gz_caixa_deposito_journal_id" string="Banco para depósito" readonly="1"
+                       optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

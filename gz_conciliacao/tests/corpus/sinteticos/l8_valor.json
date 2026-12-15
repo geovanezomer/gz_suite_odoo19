@@ -1,0 +1,442 @@
+[
+ {
+  "id": "l8_um_candidato",
+  "descricao": "'PIX ENVIADO' genérico e um único candidato de valor exato → azul 'só o valor bate'.",
+  "tags": [
+   "L8_valor",
+   "nunca_verde",
+   "eng_pix_generico",
+   "tv1_camada_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -21000,
+    "texto": "PIX ENVIADO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5601
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5601,
+    "move_id": 56010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -21000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05601",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   },
+   {
+    "aml_id": 5602,
+    "move_id": 56020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -21500,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05602",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "l8_dois_candidatos",
+  "descricao": "Dois títulos de R$ 210 de fornecedores diferentes e texto sem documento/nome → ambíguo, Atenção.",
+  "tags": [
+   "L8_valor",
+   "nunca_verde",
+   "ambiguo",
+   "eng_dois_titulos_fornecedores_diferentes"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -21000,
+    "texto": "PIX ENVIADO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5601,
+    "move_id": 56010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -21000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05601",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   },
+   {
+    "aml_id": 5603,
+    "move_id": 56030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -21000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05603",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "l8_pix_generico_sem_candidato",
+  "descricao": "'PIX ENVIADO' sem candidato, sem padrão (chave genérica) → nenhuma.",
+  "tags": [
+   "L8_valor",
+   "nada",
+   "eng_pix_generico"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -21000,
+    "texto": "PIX ENVIADO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  }
+ },
+ {
+  "id": "l8_valor_diferente",
+  "descricao": "Candidato de R$ 210,50 para linha de R$ 210,00 sem parceiro: L6 exige parceiro, L8 exige valor exato → nenhuma.",
+  "tags": [
+   "L8_valor",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -21000,
+    "texto": "PIX ENVIADO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5604,
+    "move_id": 56040,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -21050,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05604",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l8_deposito_entrada",
+  "descricao": "Depósito em dinheiro de R$ 150 e um único recebível de R$ 150 → azul.",
+  "tags": [
+   "L8_valor",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 15000,
+    "texto": "DEPOSITO DINHEIRO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5605
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5605,
+    "move_id": 56050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 15000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05605",
+    "ref": "",
+    "partner_id": 121,
+    "partner_nome": "MARIA HELENA COSTA",
+    "partner_vat": "98765432100"
+   }
+  ]
+ },
+ {
+  "id": "l8_pagamento_em_transito",
+  "descricao": "Recebimento já registrado como pagamento (conta de recebimentos pendentes, tipo 'pagamento') de valor exato, texto genérico → azul.",
+  "tags": [
+   "L8_valor",
+   "nunca_verde",
+   "pagamento"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 80000,
+    "texto": "TED RECEBIDA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5606
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5606,
+    "move_id": 56060,
+    "company_id": 1,
+    "account_id": 1102,
+    "tipo": "pagamento",
+    "residual": 80000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_current",
+    "nome_move": "PBNK1/2026/00031",
+    "ref": ""
+   }
+  ]
+ }
+]

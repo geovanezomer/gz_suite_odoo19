@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Decisão do dono D1 (15/10/2026): a secretária de cada unidade tem um usuário mínimo
+         (gz_clinica_adesao.group_conferencia) com UM menu raiz: Autoatendimento › Pedidos da
+         unidade. A fila é a das unidades marcadas nela (regras por empresa sobre as Empresas
+         permitidas; desde a decisão A4 de 17/10/2026 pode ser mais de uma, para cobrir as férias
+         de outra — o seletor de empresas filtra). Usa as mesmas telas da recepção (lista,
+         formulário, busca), que escondem dela o que ela não lê (termos do módulo de contratos,
+         CRM, vínculo, IP). O menu da recepção (Clínica › Relacionamento › Autoatendimento) fica
+         como está. -->
+    <!-- Obra 2811 (UX-4/UX-5): a ÚNICA lista de pedidos do site no backend, para a conferência, o
+         gestor e o administrador (a recepção usa o balcão). "Autoatendimento" e "Pedidos da
+         unidade" viraram "Pedidos do site". -->
+    <record id="action_conferencia" model="ir.actions.act_window">
+        <field name="name">Pedidos do site</field>
+        <field name="path">autoatendimento-unidade</field>
+        <field name="res_model">gz.clinica.adesao</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('estado', 'not in', ('identificando', 'identificada'))]</field>
+        <field name="context">{'search_default_f_pendente': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum pedido para conferir</p>
+            <p>Os pré-cadastros e os pedidos de inclusão de dependentes desta unidade aparecem
+               aqui quando o associado envia. Abra o pedido, confira os dados, os documentos e o
+               termo, e clique em Aprovar — ou peça documento, recuse ou encerre com o motivo.</p>
+            <p>Lista vazia? Confira as unidades marcadas no seletor de empresas (canto superior
+               direito): marque as cinco para ver os pedidos de todas.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_conferencia_root" name="Pedidos do site" sequence="45"
+              web_icon="gz_clinica_adesao,static/description/icon.png"
+              groups="gz_clinica_adesao.group_conferencia,gz_clinica.group_gestor,base.group_system"/>
+    <menuitem id="menu_conferencia_pedidos" name="Pedidos do site"
+              parent="menu_conferencia_root" action="action_conferencia" sequence="10"/>
+
+    <!-- A2 (auditoria funcional de 17/10/2026): quem está em "Conferir na recepção" barra o
+         Aprovar; "Tirar do pedido" deixa o resto seguir (a mensagem de aprovação avisa a família
+         de quem ficou de fora). Na mesma tela da recepção e da secretária: o método confere que
+         quem clica pode alterar o pedido antes de gravar. -->
+    <record id="gz_clinica_adesao_view_form_conferencia_linhas" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.form.conferencia.linhas</field>
+        <field name="model">gz.clinica.adesao</field>
+        <field name="inherit_id" ref="gz_clinica_adesao_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='dependente_ids']/list/field[@name='motivo']" position="after">
+                <button name="action_gz_tirar_do_pedido" type="object" string="Tirar do pedido"
+                        icon="fa-user-times" class="btn-link text-danger"
+                        invisible="situacao not in ('novo', 'conferencia') or parent.estado not in ('aguardando_assinatura', 'pendente')"
+                        confirm="Tirar esta pessoa do pedido? O resto segue para a aprovação e, ao aprovar, a família é avisada de que ela ficou de fora. Para incluí-la depois, a recepção resolve com a família."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

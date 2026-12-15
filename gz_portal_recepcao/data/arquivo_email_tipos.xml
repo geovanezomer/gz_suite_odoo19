@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 19/11/2026 (dono): os termos do sistema antigo (FR14) também vão para o e-mail de arquivo
+         dos contratos, com o PDF (o arquivo é do gz_contratos_clinica). Marcados UMA vez: depois,
+         a escolha é do dono, em Contratos › Tipos de contrato. -->
+    <function model="gz.contrato.tipo" name="_gz_arquivo_marcar_padrao"
+              eval="[['gz_portal_recepcao.tipo_termo_exclusao_antigo',
+                      'gz_portal_recepcao.tipo_termo_cancelamento_antigo'], 'recepcao_antigo']"/>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A2 (decisão do dono, 21/10/2026): a sessão da Gestão de Contratos fecha depois de N minutos sem
+     uso — padrão 120 (PRD-6/Q12, 11/11/2026; era 30) —, SÓ para quem tem o grupo (o parâmetro global do Odoo,
+     `sessions.max_inactivity_seconds`, não muda: valeria para associados e equipe). noupdate: o
+     valor que o dono puser em Definições não volta ao padrão num -u. -->
+<odoo noupdate="1">
+    <record id="parametro_inatividade" model="ir.config_parameter">
+        <field name="key">gz_portal_recepcao.inatividade_minutos</field>
+        <field name="value">120</field>
+    </record>
+</odoo>

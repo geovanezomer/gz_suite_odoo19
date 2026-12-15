@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Paciente primeiro na caixa de botões (26/09/2026).
+         Os botões clínicos eram acrescentados ao FIM da caixa, e num
+         paciente ficavam escondidos no "Mais" enquanto os comerciais
+         (Oportunidades, Vendas, Faturado, Reuniões) ocupavam a linha
+         principal. A ordem é aplicada em ResPartner._get_view. Como todos já são
+         invisíveis para quem não é paciente, a ordem dos demais contatos
+         não muda. Prioridade alta: roda depois de todas as heranças que
+         acrescentam botões — e fica em arquivo PRÓPRIO, carregado por
+         último, porque o botão do Prontuário nasce em outro arquivo. WhatsApp e Documentos valem para qualquer
+         contato e ficam onde estão. -->
+    <record id="view_partner_form_paciente_botoes_primeiro" model="ir.ui.view">
+        <field name="name">res.partner.form.paciente.botoes.primeiro</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <!-- Só CRIA o botão Agendamentos; a ORDEM de todos os botões do
+                 paciente é feita em ResPartner._get_view (paciente.py). -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <!-- `groups=`: só para quem lê a consulta (FJ1, 20/10/2026). -->
+                <button name="action_ver_agendamentos" type="object"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        class="oe_stat_button" icon="fa-calendar-check-o"
+                        invisible="not is_paciente or is_company">
+                    <field name="gz_agendamento_count" widget="statinfo"
+                           string="Agendamentos"/>
+                </button>
+            </xpath>
+            <!-- "Reuniões" é o calendário genérico do Odoo; para o paciente
+                 quem responde é "Agendamentos" (26/09/2026). -->
+            <xpath expr="//div[@name='button_box']/button[@name='schedule_meeting']" position="attributes">
+                <attribute name="invisible">is_paciente</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Lista dos agendamentos futuros, com as ações de remarcação. -->
+    <record id="view_consulta_list_agendamentos" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list.agendamentos</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Agendamentos" default_order="data_hora" create="false">
+                <field name="data_hora" string="Data/Horário"/>
+                <field name="profissional_id" string="Profissional"/>
+                <field name="consultorio_id" string="Consultório" optional="show"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company" optional="show"/>
+                <field name="estado" widget="badge" optional="hide"/>
+                <button name="%(action_reagendar_wizard)d" type="action"
+                        string="Reagendar" icon="fa-refresh" class="btn-link"
+                        context="{'default_consulta_id': id}"/>
+                <button name="%(action_cancelar_consulta_wizard)d" type="action"
+                        string="Cancelar" icon="fa-times" class="btn-link text-danger"
+                        context="{'active_id': id}"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Ações REGISTRADAS dos botões do paciente (26/09/2026). Antes os
+         botões devolviam ações "soltas" em Python, e a URL mostrava o nome
+         técnico (/odoo/contacts/3/gz.clinica.exame/5). Registradas, com
+         `path`, a URL fica /odoo/contacts/3/paciente-exames/5 — e o F5
+         continua funcionando: o Odoo acha a ação pelo caminho e o
+         paciente pelo active_id da própria URL. -->
+    <record id="action_paciente_consultas" model="ir.actions.act_window">
+        <field name="path">paciente-consultas</field>
+        <field name="name">Consultas</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('paciente_id', '=', active_id)]</field>
+        <field name="context">{'default_paciente_id': active_id}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('gz_clinica.view_consulta_list_paciente')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('gz_clinica.view_consulta_form_paciente')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma consulta deste paciente</p>
+            <p>O histórico de atendimentos do paciente aparece aqui. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- No F5 o "de hoje em diante" é a meia-noite LOCAL convertida para
+         UTC pelo cliente (`.to_utc()`, py_js: fuso do navegador); antes era
+         um 03:00 UTC fixo. O clique no botão usa o fuso exato da clínica
+         (`_gz_dominio_agendamentos`). -->
+    <record id="action_paciente_agendamentos" model="ir.actions.act_window">
+        <field name="path">paciente-agendamentos</field>
+        <field name="name">Agendamentos</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('paciente_id', '=', active_id), ('estado', '=', 'agendada'), ('data_hora', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc())]</field>
+        <field name="context">{'default_paciente_id': active_id}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('gz_clinica.view_consulta_list_agendamentos')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('gz_clinica.view_consulta_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum agendamento futuro</p>
+            <p>Marque uma consulta pela agenda para este paciente. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_paciente_exames" model="ir.actions.act_window">
+        <field name="path">paciente-exames</field>
+        <field name="name">Exames</field>
+        <field name="res_model">gz.clinica.exame</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('paciente_id', '=', active_id)]</field>
+        <field name="context">{'default_paciente_id': active_id}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum exame deste paciente</p>
+            <p>Os pedidos de exame feitos nos atendimentos aparecem aqui. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_paciente_prescricoes" model="ir.actions.act_window">
+        <field name="path">paciente-prescricoes</field>
+        <field name="name">Prescrições</field>
+        <field name="res_model">gz.clinica.prescricao</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('paciente_id', '=', active_id)]</field>
+        <field name="context">{'default_paciente_id': active_id}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma prescrição deste paciente</p>
+            <p>As prescrições feitas nos atendimentos aparecem aqui. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

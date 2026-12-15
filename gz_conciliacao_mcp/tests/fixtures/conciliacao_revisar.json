@@ -1,0 +1,43 @@
+{
+ "revisar": {
+  "aninhadas": {
+   "achados[]": [
+    "acao",
+    "data",
+    "descricao",
+    "gravidade",
+    "hipotese",
+    "tipo",
+    "titulo",
+    "valor"
+   ],
+   "extrato": [
+    "banco",
+    "conta",
+    "periodo",
+    "saldo_final",
+    "transacoes"
+   ],
+   "saldos": [
+    "banco",
+    "contabil",
+    "data_referencia",
+    "diferenca",
+    "fecha"
+   ]
+  },
+  "chaves": [
+   "achados",
+   "consolidado",
+   "diario",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "extrato",
+   "observacao",
+   "resumo",
+   "saldos",
+   "sucesso"
+  ]
+ }
+}

@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Relatórios do caixa (tarefa T10, REL-11): caixas das unidades e
+     movimentos do caixa, em Relatórios › Financeiro.
+
+     DEPOIS de caixa_views.xml: usa a ação, a lista e a busca de lá.
+     Quem vê: gestor, administrador e o financeiro
+     (`account.group_account_user`, o contador).
+
+     Monetário com moeda `related` não gravada (`currency_id` vem da
+     empresa): o pivô pede a moeda (`array_agg_distinct`) e a soma
+     convertida (`sum_currency`) — o ORM resolve o `related` por junção
+     (`_field_to_sql`). O teste `test_caixa_relatorios` emula o cliente. -->
+<odoo>
+    <!-- ── Caixas das unidades: unidade × mês ── -->
+    <record id="gz_caixa_dia_view_pivot" model="ir.ui.view">
+        <field name="name">gz.caixa.dia.pivot</field>
+        <field name="model">gz.caixa.dia</field>
+        <field name="arch" type="xml">
+            <pivot string="Caixas das unidades" display_quantity="1">
+                <field name="company_id" type="row"/>
+                <field name="data" type="col" interval="month"/>
+                <field name="total_entradas" type="measure"/>
+                <field name="total_saidas" type="measure"/>
+                <field name="fechamento_diferenca" type="measure" string="Diferença"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="gz_caixa_dia_view_graph" model="ir.ui.view">
+        <field name="name">gz.caixa.dia.graph</field>
+        <field name="model">gz.caixa.dia</field>
+        <field name="arch" type="xml">
+            <graph string="Caixas das unidades" type="bar">
+                <field name="data" type="row" interval="month"/>
+                <field name="company_id" type="col"/>
+                <field name="total_entradas" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_caixa_conferencia_pivot_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="gz_caixa_dia_view_pivot"/>
+        <field name="act_window_id" ref="action_caixa_conferencia"/>
+    </record>
+    <record id="action_caixa_conferencia_graph_view" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="gz_caixa_dia_view_graph"/>
+        <field name="act_window_id" ref="action_caixa_conferencia"/>
+    </record>
+    <record id="action_caixa_conferencia_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="gz_caixa_dia_view_list"/>
+        <field name="act_window_id" ref="action_caixa_conferencia"/>
+    </record>
+    <record id="action_caixa_conferencia_form_view" model="ir.actions.act_window.view">
+        <field name="sequence">4</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="gz_caixa_dia_view_form"/>
+        <field name="act_window_id" ref="action_caixa_conferencia"/>
+    </record>
+
+    <!-- ── Movimentos do caixa: categoria × mês ── -->
+    <record id="gz_caixa_movimento_view_search_rel" model="ir.ui.view">
+        <field name="name">gz.caixa.movimento.relatorio.search</field>
+        <field name="model">gz.caixa.movimento</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Movimentos do caixa">
+                <field name="company_id" string="Unidade"/>
+                <field name="categoria_id"/>
+                <field name="descricao"/>
+                <field name="usuario_id"/>
+                <!-- O movimento não tem data própria: vale a hora em que foi
+                     lançado (o caixa é do dia; lança-se no próprio dia). -->
+                <filter name="f_periodo" string="Período" date="create_date"/>
+                <separator/>
+                <filter name="f_entradas" string="Entradas"
+                        domain="[('tipo', '=', 'entrada')]"/>
+                <filter name="f_saidas" string="Saídas"
+                        domain="[('tipo', '=', 'saida')]"/>
+                <separator/>
+                <filter name="f_automaticos" string="Automáticos (recebimentos)"
+                        domain="[('automatico', '=', True)]"/>
+                <filter name="f_manuais" string="Lançados à mão"
+                        domain="[('automatico', '=', False)]"/>
+                <group>
+                    <filter name="g_categoria" string="Categoria"
+                            context="{'group_by': 'categoria_id'}"/>
+                    <filter name="g_tipo" string="Entrada ou saída"
+                            context="{'group_by': 'tipo'}"/>
+                    <filter name="g_unidade" string="Unidade"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="g_usuario" string="Quem lançou"
+                            context="{'group_by': 'usuario_id'}"/>
+                    <filter name="g_mes" string="Mês"
+                            context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="gz_caixa_movimento_view_list_rel" model="ir.ui.view">
+        <field name="name">gz.caixa.movimento.relatorio.list</field>
+        <field name="model">gz.caixa.movimento</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Movimentos do caixa" create="0" edit="0"
+                  decoration-success="tipo == 'entrada'" decoration-danger="tipo == 'saida'">
+                <field name="create_date" string="Lançado em"/>
+                <field name="dia_id" string="Caixa"/>
+                <field name="company_id" optional="hide"/>
+                <field name="tipo"/>
+                <field name="categoria_id"/>
+                <field name="descricao"/>
+                <field name="usuario_id" optional="show"/>
+                <field name="valor" sum="Total"/>
+                <field name="automatico" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_caixa_movimento_view_pivot" model="ir.ui.view">
+        <field name="name">gz.caixa.movimento.pivot</field>
+        <field name="model">gz.caixa.movimento</field>
+        <field name="arch" type="xml">
+            <pivot string="Movimentos do caixa" display_quantity="1">
+                <field name="categoria_id" type="row"/>
+                <field name="create_date" type="col" interval="month"/>
+                <field name="valor" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="gz_caixa_movimento_view_graph" model="ir.ui.view">
+        <field name="name">gz.caixa.movimento.graph</field>
+        <field name="model">gz.caixa.movimento</field>
+        <field name="arch" type="xml">
+            <graph string="Movimentos do caixa" type="bar" stacked="1">
+                <field name="create_date" type="row" interval="month"/>
+                <field name="categoria_id" type="col"/>
+                <field name="valor" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_caixa_movimentos_rel" model="ir.actions.act_window">
+        <field name="name">Movimentos do caixa</field>
+        <field name="path">clinica-caixa-movimentos</field>
+        <field name="res_model">gz.caixa.movimento</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="gz_caixa_movimento_view_search_rel"/>
+        <field name="context">{'search_default_f_periodo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum movimento no período</p>
+            <p>Para onde foi e de onde veio o dinheiro do caixa, por
+               categoria e mês. Cada categoria é de entrada ou de saída: a
+               soma de uma categoria é o total daquela entrada (ou saída).
+               "Automáticos" são os recebimentos em dinheiro lançados pela
+               recepção.</p>
+        </field>
+    </record>
+
+    <record id="action_caixa_movimentos_rel_pivot_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="gz_caixa_movimento_view_pivot"/>
+        <field name="act_window_id" ref="action_caixa_movimentos_rel"/>
+    </record>
+    <record id="action_caixa_movimentos_rel_graph_view" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="gz_caixa_movimento_view_graph"/>
+        <field name="act_window_id" ref="action_caixa_movimentos_rel"/>
+    </record>
+    <record id="action_caixa_movimentos_rel_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="gz_caixa_movimento_view_list_rel"/>
+        <field name="act_window_id" ref="action_caixa_movimentos_rel"/>
+    </record>
+
+    <menuitem id="menu_caixa_movimentos_rel" name="Movimentos do caixa"
+              parent="gz_clinica.menu_rel_sec_financeiro" sequence="25"
+              action="action_caixa_movimentos_rel"
+              groups="gz_clinica.group_gestor,base.group_system,account.group_account_user"/>
+
+    <!-- ── Favoritos compartilhados (user_ids vazio = todos) ── -->
+    <record id="filtro_caixas_diferenca_unidade" model="ir.filters">
+        <field name="name">Diferenças de caixa por unidade, mês a mês</field>
+        <field name="model_id">gz.caixa.dia</field>
+        <field name="action_id" ref="action_caixa_conferencia"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '=', 'fechado')]</field>
+        <field name="context">{'pivot_row_groupby': ['company_id'], 'pivot_column_groupby': ['data:month'], 'pivot_measures': ['__count', 'fechamento_diferenca']}</field>
+    </record>
+    <record id="filtro_caixas_pendentes" model="ir.filters">
+        <field name="name">Caixas com contabilização pendente</field>
+        <field name="model_id">gz.caixa.dia</field>
+        <field name="action_id" ref="action_caixa_conferencia"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('contabil_pendente', '=', True)]</field>
+        <field name="context">{'pivot_row_groupby': ['company_id'], 'pivot_column_groupby': ['data:month'], 'pivot_measures': ['__count', 'total_entradas', 'total_saidas']}</field>
+    </record>
+
+    <record id="filtro_movimentos_saidas_categoria" model="ir.filters">
+        <field name="name">Saídas por categoria e unidade</field>
+        <field name="model_id">gz.caixa.movimento</field>
+        <field name="action_id" ref="action_caixa_movimentos_rel"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('tipo', '=', 'saida')]</field>
+        <field name="context">{'pivot_row_groupby': ['categoria_id'], 'pivot_column_groupby': ['company_id'], 'pivot_measures': ['__count', 'valor']}</field>
+    </record>
+    <record id="filtro_movimentos_quem_lancou" model="ir.filters">
+        <field name="name">Lançamentos à mão por quem lançou</field>
+        <field name="model_id">gz.caixa.movimento</field>
+        <field name="action_id" ref="action_caixa_movimentos_rel"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('automatico', '=', False)]</field>
+        <field name="context">{'pivot_row_groupby': ['usuario_id'], 'pivot_column_groupby': ['tipo'], 'pivot_measures': ['__count', 'valor']}</field>
+    </record>
+</odoo>

@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_whatsapp_send_message_user,access.whatsapp.send.message.user,model_whatsapp_send_message,base.group_user,1,1,1,1
+access_selection_message_user,access.selection.message.user,model_selection_message,base.group_user,1,1,1,1
+access_message_mail_composer,access.message.mail.composer,model_message_mail_composer,base.group_user,1,1,1,1
+access_gz_tipo_documento_user,access.gz.tipo.documento.user,model_gz_tipo_documento,base.group_user,1,0,0,0
+access_gz_tipo_documento_manager,access.gz.tipo.documento.manager,model_gz_tipo_documento,base.group_partner_manager,1,1,1,1
+access_gz_cnpj_confirmacao,gz.cnpj.confirmacao,model_gz_cnpj_confirmacao,base.group_user,1,1,1,1
+access_gz_cnpj_confirmacao_linha,gz.cnpj.confirmacao.linha,model_gz_cnpj_confirmacao_linha,base.group_user,1,1,1,1
+access_gz_impersonate_log_user,gz.impersonate.log.user,model_gz_impersonate_log,gz_addons.group_gz_impersonate,1,1,0,0
+access_gz_impersonate_log_admin,gz.impersonate.log.admin,model_gz_impersonate_log,base.group_system,1,1,0,0

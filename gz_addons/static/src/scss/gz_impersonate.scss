@@ -1,0 +1,36 @@
+// Faixa de personificação.
+//
+// Fixa no topo e sempre visível: o objetivo é INCOMODAR um pouco.
+// Faixa discreta seria esquecida, que é exatamente o risco.
+.gz-imp-faixa {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.35rem 1rem;
+    background: #7a2518;
+    color: #fff;
+    font-size: 0.85rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+
+    // Empurra o conteúdo do Odoo para baixo, senão a faixa cobre o
+    // menu superior e o usuário não consegue navegar.
+    + * { margin-top: 2rem; }
+
+    .gz-imp-sair {
+        color: #fff;
+        text-decoration: underline;
+        white-space: nowrap;
+
+        &:hover { color: #ffd9d0; }
+    }
+}
+
+body:has(.gz-imp-faixa) {
+    padding-top: 2rem;
+}

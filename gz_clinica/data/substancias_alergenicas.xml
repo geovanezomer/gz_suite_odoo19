@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        TABELA INICIAL DE SUBSTÂNCIAS ALERGÊNICAS.
+
+        Sem ela, os campos `anam_alergia_*` da triagem não têm com o que
+        cruzar — o alerta existe e nunca dispara. Era o único passo que
+        bloqueava a operação.
+
+        ## O que esta lista é
+
+        Nomes de princípios ativos e marcas comuns no Brasil, agrupados
+        pelos QUATRO grupos que a triagem já pergunta. É informação de
+        bula, pública.
+
+        ## O que esta lista NÃO é
+
+        **Não é exaustiva, e não pretende ser.** Marca nova aparece toda
+        semana, e formulação combinada (amoxicilina + clavulanato) tem
+        dezenas de nomes comerciais.
+
+        Por isso a tabela é EDITÁVEL: a clínica conhece o próprio
+        receituário melhor que qualquer lista embutida, e deixar isso no
+        código exigiria deploy para acompanhar.
+
+        `noupdate="1"`: atualizar o módulo NÃO sobrescreve o que foi
+        ajustado à mão. Reverter a decisão de alguém sobre alergia num
+        upgrade seria grave.
+
+        ## REVISAR COM O RESPONSÁVEL TÉCNICO
+
+        Antes de operar, alguém com formação farmacêutica deve conferir
+        e completar esta lista com o que a clínica prescreve de fato. O
+        alerta COMPLEMENTA a avaliação clínica; não a substitui, e a
+        ausência de alerta não atesta segurança.
+    -->
+    <data noupdate="1">
+
+        <!-- ══ PENICILINAS E DERIVADOS ══
+             O grupo com maior prevalência de alergia relatada. -->
+
+        <record id="subst_amoxicilina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Amoxicilina</field>
+            <field name="grupo">penicilina</field>
+            <field name="termos">amoxicilina
+amoxil
+novocilin
+amoxetin
+clavulin
+sinot clav
+amoxicilina clavulanato</field>
+        </record>
+
+        <record id="subst_ampicilina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Ampicilina</field>
+            <field name="grupo">penicilina</field>
+            <field name="termos">ampicilina
+binotal
+amplacilina
+unasyn
+sulbactam ampicilina</field>
+        </record>
+
+        <record id="subst_benzilpenicilina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Benzilpenicilina</field>
+            <field name="grupo">penicilina</field>
+            <field name="termos">benzilpenicilina
+penicilina
+benzetacil
+despacilina
+wycillin
+penicilina benzatina
+penicilina cristalina
+penicilina procaina</field>
+        </record>
+
+        <record id="subst_cefalosporina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Cefalosporinas (reação cruzada)</field>
+            <field name="grupo">penicilina</field>
+            <field name="termos">cefalexina
+keflex
+cefalotina
+cefazolina
+cefaclor
+ceclor
+cefuroxima
+ceftriaxona
+rocefin
+cefepima
+cefadroxila</field>
+        </record>
+
+        <!-- ══ DIPIRONA E ANTI-INFLAMATÓRIOS ══
+             Reação cruzada entre AINEs é comum: quem reage a um pode
+             reagir a outro do grupo. -->
+
+        <record id="subst_dipirona" model="gz.clinica.substancia.alergenica">
+            <field name="name">Dipirona (metamizol)</field>
+            <field name="grupo">aine</field>
+            <field name="termos">dipirona
+metamizol
+novalgina
+anador
+magnopyrol
+neosaldina
+dorflex
+lisador
+buscopan composto</field>
+        </record>
+
+        <record id="subst_aas" model="gz.clinica.substancia.alergenica">
+            <field name="name">Ácido acetilsalicílico</field>
+            <field name="grupo">aine</field>
+            <field name="termos">acido acetilsalicilico
+aas
+aspirina
+melhoral
+doril
+somalgin
+salicilato</field>
+        </record>
+
+        <record id="subst_ibuprofeno" model="gz.clinica.substancia.alergenica">
+            <field name="name">Ibuprofeno</field>
+            <field name="grupo">aine</field>
+            <field name="termos">ibuprofeno
+alivium
+advil
+motrin
+buscofem
+ibupril</field>
+        </record>
+
+        <record id="subst_diclofenaco" model="gz.clinica.substancia.alergenica">
+            <field name="name">Diclofenaco</field>
+            <field name="grupo">aine</field>
+            <field name="termos">diclofenaco
+voltaren
+cataflam
+biofenac
+deltaflogin</field>
+        </record>
+
+        <record id="subst_nimesulida" model="gz.clinica.substancia.alergenica">
+            <field name="name">Nimesulida</field>
+            <field name="grupo">aine</field>
+            <field name="termos">nimesulida
+nisulid
+scaflam
+nimesubal</field>
+        </record>
+
+        <record id="subst_cetoprofeno" model="gz.clinica.substancia.alergenica">
+            <field name="name">Cetoprofeno e correlatos</field>
+            <field name="grupo">aine</field>
+            <field name="termos">cetoprofeno
+profenid
+naproxeno
+flanax
+piroxicam
+feldene
+meloxicam
+movatec
+tenoxicam
+celecoxibe
+etoricoxibe
+arcoxia
+indometacina</field>
+        </record>
+
+        <!-- ══ ANESTÉSICOS LOCAIS ══
+             Crítico em odontologia. As amidas (lidocaína, mepivacaína,
+             articaína) e os ésteres (benzocaína, procaína) têm perfis
+             de reação distintos — mantidos separados de propósito. -->
+
+        <record id="subst_lidocaina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Lidocaína (amida)</field>
+            <field name="grupo">anestesico</field>
+            <field name="termos">lidocaina
+xylocaina
+xylestesin
+lidostesim
+alphacaine
+dermomax</field>
+        </record>
+
+        <record id="subst_mepivacaina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Mepivacaína (amida)</field>
+            <field name="grupo">anestesico</field>
+            <field name="termos">mepivacaina
+mepisv
+scandicaine
+carbocaine
+mepiadre</field>
+        </record>
+
+        <record id="subst_articaina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Articaína (amida)</field>
+            <field name="grupo">anestesico</field>
+            <field name="termos">articaina
+articaine
+septanest
+articaine 4</field>
+        </record>
+
+        <record id="subst_bupivacaina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Bupivacaína e prilocaína (amidas)</field>
+            <field name="grupo">anestesico</field>
+            <field name="termos">bupivacaina
+neocaina
+prilocaina
+citanest
+prilonest
+ropivacaina</field>
+        </record>
+
+        <record id="subst_benzocaina" model="gz.clinica.substancia.alergenica">
+            <field name="name">Benzocaína e procaína (ésteres)</field>
+            <field name="grupo">anestesico</field>
+            <field name="termos">benzocaina
+benzotop
+procaina
+tetracaina
+novocaina
+anestesico topico</field>
+        </record>
+
+        <!-- ══ LÁTEX ══
+             Não é medicamento: é material. Entra aqui porque a triagem
+             pergunta, e porque o alerta serve para o PROCEDIMENTO —
+             luva, dique de borracha, elástico ortodôntico. -->
+
+        <record id="subst_latex" model="gz.clinica.substancia.alergenica">
+            <field name="name">Látex (borracha natural)</field>
+            <field name="grupo">latex</field>
+            <field name="termos">latex
+borracha natural
+luva de latex
+dique de borracha
+elastico ortodontico
+garrote</field>
+        </record>
+
+    </data>
+</odoo>

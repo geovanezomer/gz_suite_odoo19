@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Âncoras conferidas contra base_accounting_kit em 08/08/2026:
+         <header>, <sheet>, <group>, div[@name='button_box'],
+         div[hasclass('oe_title')] e field[@name='state'] existem em
+         account_recurring_invoice_view_form; print_letter existe nas views
+         de form e list de followup.line.
+
+         A conferência foi acrescentada depois de o gz_cobranca_br falhar na
+         carga por herdar account.view_invoice_tree com âncora em
+         payment_state — campo que não está naquela list. Escrever xpath
+         lendo o módulo pai não basta: é preciso confirmar o elemento. -->
+    <data>
+
+        <record id="view_recurring_invoice_form_gz" model="ir.ui.view">
+            <field name="name">account.recurring.invoice.form.gz</field>
+            <field name="model">account.recurring.invoice</field>
+            <field name="inherit_id"
+                   ref="base_accounting_kit.account_recurring_invoice_view_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//header/field[@name='state']" position="before">
+                    <button name="action_suspender" type="object"
+                            string="Suspender"
+                            invisible="state != 'running' or gz_suspenso"/>
+                    <button name="action_retomar" type="object"
+                            string="Retomar"
+                            class="btn-primary"
+                            invisible="not gz_suspenso"/>
+                    <button name="action_reajustar" type="object"
+                            string="Reajustar"
+                            invisible="not gz_reajuste_indice or state != 'running'"/>
+                </xpath>
+
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button class="oe_stat_button" type="object"
+                            name="action_view_reajustes" icon="fa-line-chart"
+                            invisible="not gz_reajuste_count">
+                        <field name="gz_reajuste_count" widget="statinfo"
+                               string="Reajustes"/>
+                    </button>
+                </xpath>
+
+                <!-- hasclass(): @class exige a string exata e quebra se o
+                     kit acrescentar uma classe ao div. -->
+                <xpath expr="//div[hasclass('oe_title')]" position="before">
+                    <widget name="web_ribbon" title="Suspenso"
+                            bg_color="text-bg-warning"
+                            invisible="not gz_suspenso"/>
+                    <widget name="web_ribbon" title="Reajuste vencido"
+                            bg_color="text-bg-danger"
+                            invisible="not gz_reajuste_pendente or gz_suspenso"/>
+                </xpath>
+
+                <xpath expr="//group" position="after">
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not gz_suspenso">
+                        <b>Faturamento suspenso.</b>
+                        <field name="gz_suspenso_motivo" readonly="1"
+                               nolabel="1" class="d-inline"/>
+                        <span invisible="not gz_suspenso_ate">
+                            — retoma em
+                            <field name="gz_suspenso_ate" readonly="1"
+                                   nolabel="1" class="d-inline"/>.
+                        </span>
+                        <span invisible="gz_suspenso_ate">
+                            — sem data de retomada; será preciso retomar
+                            à mão.
+                        </span>
+                    </div>
+
+                    <group>
+                        <group string="Faturamento">
+                            <field name="gz_dia_faturamento"
+                                   readonly="state == 'done'"
+                                   placeholder="Ex.: 5"/>
+                            <field name="gz_suspenso" invisible="1"/>
+                        </group>
+                        <group string="Reajuste">
+                            <field name="gz_reajuste_indice"/>
+                            <field name="gz_reajuste_percentual_fixo"
+                                   invisible="gz_reajuste_indice != 'fixo'"/>
+                            <field name="gz_reajuste_meses"
+                                   invisible="not gz_reajuste_indice"/>
+                            <!-- Só aparece enquanto NÃO houve reajuste
+                                 aplicado: depois disso quem manda é o
+                                 `gz_ultimo_reajuste`, e dois campos de
+                                 data lado a lado confundiriam. -->
+                            <field name="gz_data_base_reajuste"
+                                   invisible="gz_ultimo_reajuste"/>
+                            <field name="gz_ultimo_reajuste" readonly="1"
+                                   invisible="not gz_ultimo_reajuste"/>
+                            <field name="gz_proximo_reajuste" readonly="1"
+                                   invisible="not gz_reajuste_indice"/>
+                            <field name="gz_reajuste_pendente" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted"
+                         invisible="not gz_reajuste_indice">
+                        O sistema avisa quando o aniversário chega, mas não
+                        aplica sozinho: o acumulado do índice é publicado
+                        pela FGV e pelo IBGE, e um número desatualizado
+                        gravado aqui viraria cobrança indevida.
+                    </div>
+                </xpath>
+
+                <xpath expr="//sheet" position="inside">
+                    <notebook invisible="not gz_reajuste_count">
+                        <page string="Histórico de reajustes"
+                              name="gz_reajustes">
+                            <field name="gz_reajuste_ids" readonly="1">
+                                <list>
+                                    <field name="data"/>
+                                    <field name="indice"/>
+                                    <field name="percentual"/>
+                                    <field name="valor_anterior"/>
+                                    <field name="valor_novo"/>
+                                    <field name="observacao"/>
+                                    <field name="aplicado_por"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_recurring_invoice_list_gz" model="ir.ui.view">
+            <field name="name">account.recurring.invoice.list.gz</field>
+            <field name="model">account.recurring.invoice</field>
+            <field name="inherit_id"
+                   ref="base_accounting_kit.account_recurring_invoice_view_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='state']" position="before">
+                    <field name="gz_dia_faturamento" optional="show"/>
+                    <field name="gz_proximo_reajuste" optional="show"/>
+                    <field name="gz_reajuste_pendente" optional="hide"
+                           widget="boolean_toggle"/>
+                    <field name="gz_suspenso" optional="show"
+                           widget="boolean_toggle"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_recurring_invoice_search_gz" model="ir.ui.view">
+            <field name="name">account.recurring.invoice.search.gz</field>
+            <field name="model">account.recurring.invoice</field>
+            <field name="inherit_id"
+                   ref="base_accounting_kit.account_recurring_invoice_view_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside">
+                    <filter name="f_gz_reajuste_pendente"
+                            string="Reajuste vencido"
+                            domain="[('gz_reajuste_pendente', '=', True)]"/>
+                    <filter name="f_gz_suspenso" string="Suspensos"
+                            domain="[('gz_suspenso', '=', True)]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- `view_mode` só com `list`, e é decisão.
+
+             O módulo não define formulário para `gz.contrato.reajuste`,
+             e pedir `form` numa action sem view correspondente faz o
+             Odoo montar uma tela genérica com todos os campos soltos —
+             pior que não ter tela.
+
+             E não precisa: o modelo é HISTÓRICO. Sete campos, todos
+             preenchidos pelo `action_aplicar_reajuste`, nenhum editável
+             pelo operador. A pergunta que ele responde — "quanto e
+             quando reajustou" — cabe na lista, e uma linha por reajuste
+             é o formato certo para comparar anos.
+
+             Se um dia houver reajuste lançado à mão, aí sim o
+             formulário faz sentido: acrescentar a view e devolver
+             `form` ao `view_mode`. -->
+        <record id="action_gz_contrato_reajustes" model="ir.actions.act_window">
+            <field name="path">financeiro-contrato-reajustes</field>
+            <field name="name">Reajustes do contrato</field>
+            <field name="res_model">gz.contrato.reajuste</field>
+            <field name="view_mode">list</field>
+        </record>
+
+    </data>
+</odoo>

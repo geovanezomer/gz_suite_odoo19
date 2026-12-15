@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    O assistente de cancelamento.
+
+    Mostra o que vai acontecer ANTES de acontecer. Cancelar atendimento
+    mexe em pagamento e em fatura, e um clique que desfaz lançamento sem
+    dizer o que desfez é como se perde a confiança no sistema.
+-->
+<odoo>
+
+    <record id="view_gz_emissao_cancelar_wizard" model="ir.ui.view">
+        <field name="name">gz.emissao.cancelar.wizard.form</field>
+        <field name="model">gz.emissao.cancelar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancelar atendimento">
+                <group>
+                    <field name="registro_id"/>
+                    <field name="fora_do_prazo" invisible="1"/>
+                    <field name="nota_autorizada" invisible="1"/>
+                </group>
+
+                <div class="alert alert-warning" role="alert"
+                     invisible="not nota_autorizada">
+                    <strong>Este atendimento tem nota fiscal autorizada.</strong>
+                    O financeiro será desfeito, mas a NFS-e continua
+                    válida na prefeitura e precisa ser cancelada por lá,
+                    dentro do prazo do município. Cancelar aqui não
+                    cancela a nota.
+                </div>
+
+                <group string="O que será feito">
+                    <field name="resumo" nolabel="1" colspan="2"
+                           widget="text" readonly="1"/>
+                </group>
+
+                <group>
+                    <field name="motivo" colspan="2"
+                           placeholder="Descreva o que aconteceu — quem conferir isto daqui a meses precisa entender sem ligar para ninguém"/>
+                </group>
+
+                <footer>
+                    <button name="action_confirmar" type="object"
+                            string="Confirmar cancelamento"
+                            class="btn-danger"/>
+                    <button special="cancel" string="Voltar"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_emissao_cancelar" model="ir.actions.act_window">
+        <field name="path">emissao-cancelar</field>
+        <field name="name">Cancelar atendimento</field>
+        <field name="res_model">gz.emissao.cancelar.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_gz_emissao_registro"/>
+        <field name="binding_view_types">form,list</field>
+    </record>
+
+</odoo>

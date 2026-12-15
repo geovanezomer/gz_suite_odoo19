@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gzc_padrao_view_list" model="ir.ui.view">
+        <field name="name">gzc.padrao.list</field>
+        <field name="model">gzc.padrao</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="estado == 'revogado'">
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="sentido"/>
+                <field name="tipo"/>
+                <field name="tipo_chave"/>
+                <field name="chave"/>
+                <field name="destino_account_id"/>
+                <field name="destino_partner_id"/>
+                <field name="n_pos"/>
+                <field name="n_neg"/>
+                <field name="predominancia" widget="percentage" optional="show"/>
+                <field name="ultima_vez" optional="show"/>
+                <field name="estado" widget="badge" decoration-success="estado == 'ativo'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gzc_padrao_view_form" model="ir.ui.view">
+        <field name="name">gzc.padrao.form</field>
+        <field name="model">gzc.padrao</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="sentido"/>
+                            <field name="tipo"/>
+                            <field name="tipo_chave"/>
+                            <field name="chave"/>
+                        </group>
+                        <group>
+                            <field name="destino_account_id"/>
+                            <field name="destino_partner_id"/>
+                            <field name="destino_product_id"/>
+                            <field name="n_pos"/>
+                            <field name="n_neg"/>
+                            <field name="predominancia" widget="percentage"/>
+                            <field name="mediana_valor"/>
+                            <field name="ultimo_negativo_em"/>
+                            <field name="ultima_vez"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Events" name="eventos">
+                            <field name="evento_ids">
+                                <list>
+                                    <field name="create_date" string="Date"/>
+                                    <field name="tipo"/>
+                                    <field name="origem"/>
+                                    <field name="statement_line_id"/>
+                                    <field name="decisao_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="gzc_padrao_view_search" model="ir.ui.view">
+        <field name="name">gzc.padrao.search</field>
+        <field name="model">gzc.padrao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="chave"/>
+                <field name="destino_account_id"/>
+                <field name="destino_partner_id"/>
+                <filter name="filtro_ativos" string="Active" domain="[('estado', '=', 'ativo')]"/>
+                <filter name="filtro_revogados" string="Forgotten" domain="[('estado', '=', 'revogado')]"/>
+                <group>
+                    <filter name="agrupar_tipo" string="Type" context="{'group_by': 'tipo'}"/>
+                    <filter name="agrupar_sentido" string="Direction" context="{'group_by': 'sentido'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gzc_padrao" model="ir.actions.act_window">
+        <field name="name">Learned patterns</field>
+        <field name="res_model">gzc.padrao</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">gzc-padroes</field>
+        <field name="context">{'search_default_filtro_ativos': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Nothing learned yet</p>
+            <p>Patterns are learned from your reconciliations: after three consistent confirmations a key (document, partner or text) starts suggesting its usual account or partner.</p>
+        </field>
+    </record>
+</odoo>

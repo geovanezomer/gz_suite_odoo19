@@ -1,0 +1,19 @@
+.o_mcp_dashboard {
+    overflow: auto;
+
+    // Cartao clicavel: o cursor e a unica pista de que o numero leva
+    // a algum lugar. Sem isso o usuario nao descobre a navegacao.
+    .o_mcp_card {
+        cursor: pointer;
+        transition: box-shadow .12s ease-in-out;
+
+        &:hover {
+            box-shadow: 0 .125rem .5rem rgba(0, 0, 0, .12);
+        }
+    }
+
+    .display-6 {
+        font-weight: 500;
+        line-height: 1.2;
+    }
+}

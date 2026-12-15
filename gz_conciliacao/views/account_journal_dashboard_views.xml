@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accounting dashboard: one "Reconcile (N)" button per bank/cash journal that opens the
+         Reconcile screen filtered on the journal (decisao_admin §5 T12, U1).
+         `dashboard.number_to_reconcile` comes from account.journal._fill_bank_cash_dashboard_data. -->
+    <record id="account_journal_dashboard_kanban_view_gzc" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.kanban.inherit.gz_conciliacao</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='bank_cash_buttons']" position="inside">
+                <button type="object" name="action_gzc_conciliar" class="btn btn-primary o_gzc_dashboard_conciliar"
+                        groups="gz_conciliacao.group_gzc_operador">
+                    <span>Reconcile</span>
+                    <t t-if="dashboard.number_to_reconcile"> (<t t-out="dashboard.number_to_reconcile"/>)</t>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

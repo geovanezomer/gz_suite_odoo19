@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_contrato_form_clinica" model="ir.ui.view">
+        <field name="name">gz.contrato.form.clinica</field>
+        <field name="model">gz.contrato</field>
+        <field name="inherit_id" ref="gz_contratos.view_gz_contrato_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="before">
+                <!-- 03/10/2026: termo de convênio criado À MÃO pelo menu
+                     Contratos. O caminho do dia a dia é a ficha do paciente
+                     titular: o cadastro manda, e o termo nasce sozinho. -->
+                <div class="alert alert-warning mb-3" role="alert"
+                     invisible="vinculo_id or efeito not in ('adesao', 'inclusao', 'exclusao', 'cancelamento')">
+                    <strong>Termos de convênio nascem sozinhos pela ficha do paciente titular</strong>
+                    (aba Convênio): acrescentar ou inativar um dependente, ativar ou cancelar o titular
+                    gera o termo certo, já preenchido e enviado para assinatura.
+                    Use este menu só para casos excepcionais, como refazer um termo que saiu errado.
+                </div>
+                <group string="Convênio" name="gz_clinica" invisible="not vinculo_id">
+                    <group>
+                        <field name="vinculo_id" readonly="1"/>
+                        <field name="envio_erro" readonly="1" invisible="not envio_erro"/>
+                    </group>
+                    <group>
+                        <field name="dependente_vinculo_ids" widget="many2many_tags" readonly="1"
+                               invisible="not dependente_vinculo_ids"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

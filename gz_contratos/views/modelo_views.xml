@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_contrato_modelo_form" model="ir.ui.view">
+        <field name="name">gz.contrato.modelo.form</field>
+        <field name="model">gz.contrato.modelo</field>
+        <field name="arch" type="xml">
+            <form string="Modelo de contrato">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="tipo_id"/>
+                        <field name="versao_atual_id"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <field name="versao_ids" context="{'default_modelo_id': id}">
+                        <list>
+                            <field name="numero"/>
+                            <field name="estado" widget="badge"
+                                   decoration-success="estado == 'publicada'"/>
+                            <field name="publicada_em"/>
+                            <field name="contrato_count"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gz_contrato_modelo_list" model="ir.ui.view">
+        <field name="name">gz.contrato.modelo.list</field>
+        <field name="model">gz.contrato.modelo</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="tipo_id"/>
+                <field name="versao_atual_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gz_contrato_versao_form" model="ir.ui.view">
+        <field name="name">gz.contrato.modelo.versao.form</field>
+        <field name="model">gz.contrato.modelo.versao</field>
+        <field name="arch" type="xml">
+            <form string="Versão do modelo">
+                <header>
+                    <button name="action_publicar" type="object" string="Publicar"
+                            class="btn-primary" invisible="estado != 'rascunho'"/>
+                    <button name="action_nova_versao" type="object" string="Nova versão"
+                            invisible="estado != 'publicada'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="estado != 'rascunho'">
+                        Escreva o texto com os campos entre chaves duplas, como
+                        {{ contratante.nome }} ou {{ empresa.cnpj }}. Campo que não existir
+                        BLOQUEIA a geração do contrato, com a lista do que falta.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="estado != 'publicada'">
+                        Versão publicada não muda: os contratos emitidos apontam para ela.
+                        Para alterar o texto, crie uma nova versão.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="modelo_id"/>
+                            <field name="numero"/>
+                        </group>
+                        <group>
+                            <field name="publicada_em"/>
+                            <field name="contrato_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Texto do contrato" name="texto">
+                            <field name="corpo" readonly="estado == 'publicada'"/>
+                        </page>
+                        <page string="Anexos" name="anexos">
+                            <field name="anexo_ids" readonly="estado == 'publicada'">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="titulo"/>
+                                    <field name="gerador"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="titulo"/>
+                                        <field name="gerador"/>
+                                    </group>
+                                    <field name="corpo" invisible="gerador != 'texto'"/>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_gz_contrato_modelo" model="ir.actions.act_window">
+        <field name="path">contratos-contrato-modelo</field>
+        <field name="name">Modelos de contrato</field>
+        <field name="res_model">gz.contrato.modelo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_contrato_form" model="ir.ui.view">
+        <field name="name">gz.contrato.form</field>
+        <field name="model">gz.contrato</field>
+        <field name="arch" type="xml">
+            <form string="Contrato">
+                <header>
+                    <button name="action_gerar_documento" type="object" string="Gerar documento"
+                            class="btn-primary" invisible="estado != 'rascunho'"/>
+                    <button name="action_criar_pedido_assinatura" type="object"
+                            string="Criar contrato para assinatura" class="btn-primary"
+                            invisible="estado != 'gerado'"/>
+                    <button name="action_gerar_documento" type="object" string="Gerar de novo"
+                            invisible="estado != 'gerado'"/>
+                    <button name="action_ver_pedido" type="object" string="Ver assinatura"
+                            invisible="not request_id"/>
+                    <button name="action_reexecutar_efeito" type="object" string="Aplicar efeito de novo"
+                            invisible="efeito_estado != 'falhou'"/>
+                    <button name="action_cancelar" type="object" string="Cancelar"
+                            invisible="estado in ('assinado', 'cancelado', 'recusado')"
+                            confirm="Cancelar este contrato? Se já estiver em assinatura, o pedido também é cancelado."/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="rascunho,gerado,em_assinatura,assinado"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="efeito_estado != 'falhou'">
+                        <b>Contrato assinado, mas o efeito não foi aplicado:</b>
+                        <field name="efeito_mensagem" readonly="1" nolabel="1"/>
+                        Corrija o motivo e use "Aplicar efeito de novo".
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="estado != 'rascunho'">
+                        Confira as partes e gere o documento. Campo sem valor ou testemunha
+                        faltando impedem a geração, com a explicação.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tipo_id" readonly="estado not in ('rascunho', 'gerado')"/>
+                            <field name="versao_id" readonly="estado not in ('rascunho', 'gerado')"/>
+                            <field name="company_id" readonly="estado not in ('rascunho', 'gerado')"/>
+                            <field name="data_documento" readonly="estado not in ('rascunho', 'gerado')"/>
+                        </group>
+                        <group>
+                            <field name="ordem"/>
+                            <field name="exigir_testemunhas"/>
+                            <field name="efeito"/>
+                            <field name="efeito_estado" invisible="efeito == 'nenhum'"/>
+                            <field name="request_id" invisible="not request_id"/>
+                            <field name="data_assinatura" invisible="not data_assinatura"/>
+                            <!-- FR9: a assinatura em papel (offline), com o termo anexado -->
+                            <field name="assinatura_meio" invisible="assinatura_meio != 'papel'"/>
+                            <field name="papel_documento" filename="papel_nome"
+                                   invisible="assinatura_meio != 'papel'"/>
+                            <field name="papel_nome" invisible="1"/>
+                            <field name="papel_por_id" invisible="assinatura_meio != 'papel'"/>
+                            <field name="papel_em" invisible="assinatura_meio != 'papel'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Partes" name="partes">
+                            <field name="parte_ids" readonly="estado not in ('rascunho', 'gerado')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="papel"/>
+                                    <field name="partner_id"/>
+                                    <field name="nome"/>
+                                    <field name="documento"/>
+                                    <field name="email"/>
+                                    <field name="telefone"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documento" name="documento" invisible="not pdf">
+                            <group>
+                                <field name="pdf" filename="pdf_nome"/>
+                                <field name="pdf_nome" invisible="1"/>
+                            </group>
+                            <field name="corpo_renderizado"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_gz_contrato_list" model="ir.ui.view">
+        <field name="name">gz.contrato.list</field>
+        <field name="model">gz.contrato</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="efeito_estado == 'falhou'" decoration-muted="estado in ('cancelado', 'recusado')">
+                <field name="name"/>
+                <field name="tipo_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="data_documento"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'assinado'"
+                       decoration-info="estado == 'em_assinatura'"/>
+                <field name="efeito_estado" optional="show"/>
+                <field name="data_assinatura" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gz_contrato_search" model="ir.ui.view">
+        <field name="name">gz.contrato.search</field>
+        <field name="model">gz.contrato</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="parte_ids" string="Parte"/>
+                <field name="tipo_id"/>
+                <filter name="em_assinatura" string="Em assinatura" domain="[('estado', '=', 'em_assinatura')]"/>
+                <filter name="assinados" string="Assinados" domain="[('estado', '=', 'assinado')]"/>
+                <filter name="efeito_falhou" string="Efeito pendente" domain="[('efeito_estado', '=', 'falhou')]"/>
+                <filter name="por_tipo" string="Tipo" context="{'group_by': 'tipo_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_gz_contrato" model="ir.actions.act_window">
+        <field name="path">contratos-contrato</field>
+        <field name="name">Contratos</field>
+        <field name="res_model">gz.contrato</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crie o primeiro contrato</p>
+            <p>Escolha o tipo, confira as partes, gere o documento e crie o pedido de assinatura.</p>
+            <p>Lista vazia? Confira as empresas marcadas no seletor (canto superior direito):
+               marque as cinco unidades para ver tudo.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_profissional_form" model="ir.ui.view">
+        <field name="name">gz.clinica.profissional.form</field>
+        <field name="model">gz.clinica.profissional</field>
+        <field name="arch" type="xml">
+            <form string="Profissional">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_consultas" type="object"
+                                class="oe_stat_button" icon="fa-stethoscope">
+                            <field name="consulta_count" widget="statinfo" string="Consultas"/>
+                        </button>
+                    </div>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nome do Profissional"/>
+                        <h1><field name="name" placeholder="Nome completo"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="tipo"/>
+                            <field name="especialidade_id"
+                                   domain="[('tipo', '=', tipo == 'dentista' and 'odontologica' or 'medica')]"/>
+                            <field name="registro_conselho"/>
+                            <field name="consultorio_id"/>
+                        </group>
+                        <group>
+                            <field name="phone"/>
+                            <field name="email"/>
+                            <field name="valor_consulta"/>
+                            <field name="user_id"/>
+                            <field name="ativo_profissional"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Disponibilidade" name="disponibilidade">
+                            <field name="disponibilidade_ids">
+                                <list editable="bottom">
+                                    <field name="dia_semana"/>
+                                    <field name="hora_inicio" widget="float_time"/>
+                                    <field name="hora_fim" widget="float_time"/>
+                                    <field name="consultorio_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_profissional_list" model="ir.ui.view">
+        <field name="name">gz.clinica.profissional.list</field>
+        <field name="model">gz.clinica.profissional</field>
+        <field name="arch" type="xml">
+            <list string="Profissionais">
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="especialidade_id"/>
+                <field name="registro_conselho"/>
+                <field name="consultorio_id"/>
+                <field name="ativo_profissional" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_profissional_search" model="ir.ui.view">
+        <field name="name">gz.clinica.profissional.search</field>
+        <field name="model">gz.clinica.profissional</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Profissionais">
+                <field name="name"/>
+                <field name="registro_conselho"/>
+                <filter string="Médicos" name="medicos" domain="[('tipo', '=', 'medico')]"/>
+                <filter string="Dentistas" name="dentistas" domain="[('tipo', '=', 'dentista')]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Tipo" name="group_tipo" context="{'group_by': 'tipo'}"/>
+                    <filter string="Especialidade" name="group_esp" context="{'group_by': 'especialidade_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_profissional" model="ir.actions.act_window">
+        <field name="name">Profissionais</field>
+        <field name="res_model">gz.clinica.profissional</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Cadastre seu primeiro profissional
+            </p>
+        </field>
+    </record>
+
+    <record id="action_medico" model="ir.actions.act_window">
+        <field name="name">Médicos</field>
+        <field name="res_model">gz.clinica.profissional</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tipo', '=', 'medico')]</field>
+        <field name="context">{'default_tipo': 'medico'}</field>
+    </record>
+
+    <record id="action_dentista" model="ir.actions.act_window">
+        <field name="name">Dentistas</field>
+        <field name="res_model">gz.clinica.profissional</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tipo', '=', 'dentista')]</field>
+        <field name="context">{'default_tipo': 'dentista'}</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- Item direto em CRM → Configuração → Automações -->
+  <menuitem
+    id="gz_crm_automation_menu"
+    name="Automações"
+    parent="crm.crm_menu_config"
+    action="gz_crm_automation_action"
+    sequence="50"/>
+
+  <!-- Histórico como item separado -->
+  <menuitem
+    id="gz_crm_automation_log_menu"
+    name="Histórico de automações"
+    parent="crm.crm_menu_config"
+    action="gz_crm_automation_log_action"
+    sequence="51"/>
+
+  <!-- Réguas: em Configurações, não sob CRM.
+       Elas atravessam domínios — consulta, fatura, lead —, então
+       pendurar sob CRM sugeriria um escopo que não têm. -->
+  <menuitem
+    id="gz_regua_menu_root"
+    name="Automações"
+    sequence="95"/>
+
+  <menuitem
+    id="gz_regua_menu"
+    name="Réguas"
+    parent="gz_regua_menu_root"
+    action="action_gz_regua"
+    sequence="10"/>
+
+  <menuitem
+    id="gz_regua_envio_menu"
+    name="Envios"
+    parent="gz_regua_menu_root"
+    action="action_gz_regua_envio"
+    sequence="20"/>
+
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.CartaoQualidade">
+        <div t-if="visivel" class="o_gzc_qualidade d-flex flex-wrap align-items-center gap-2 px-3 pt-1 small" role="status" aria-label="Reconciliation quality, last 30 days">
+            <span class="fw-medium"><i class="fa fa-line-chart me-1" aria-hidden="true"/>Quality (30 days)</span>
+            <t t-foreach="itens" t-as="item" t-key="item.codigo">
+                <span t-attf-class="o_gzc_qualidade_{{item.codigo}} text-nowrap">
+                    <span class="text-muted" t-esc="item.rotulo"/> <strong class="o_gzc_num" t-esc="item.valor"/>
+                </span>
+            </t>
+            <span t-if="disjuntorLigado" class="badge o_gzc_selo_atencao o_gzc_qualidade_disjuntor">
+                <i class="fa fa-pause me-1" aria-hidden="true"/>Batch paused
+            </span>
+            <button type="button" class="btn btn-link btn-sm p-0" t-on-click="props.onDetalhes">Details</button>
+        </div>
+    </t>
+
+</templates>

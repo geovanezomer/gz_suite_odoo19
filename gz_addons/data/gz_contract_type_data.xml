@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         CLT e PJ como DADOS, não como campo novo.
+
+         O hr.contract.type nativo já é a tabela certa: seu campo em
+         hr.version se chama contract_type_id e o rótulo em português já
+         vem traduzido como "Tipo do contrato".
+
+         Não usamos o structure_type_id ("Pay Category"), que era o
+         candidato natural pela tela. Ele existe para dizer ao motor de
+         folha qual ESTRUTURA DE CÁLCULO aplicar — ocupá-lo com natureza
+         de vínculo funcionaria hoje e cobraria caro no dia em que um
+         módulo de folha brasileiro procurasse ali a estrutura.
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="contract_type_clt" model="hr.contract.type">
+        <field name="name">CLT</field>
+        <field name="sequence">1</field>
+        <field name="country_id" ref="base.br"/>
+    </record>
+
+    <record id="contract_type_pj" model="hr.contract.type">
+        <field name="name">PJ</field>
+        <field name="sequence">2</field>
+        <field name="country_id" ref="base.br"/>
+    </record>
+
+    <!-- Os quatro tipos que vêm de fábrica (Permanent, Temporary,
+         Interim, Seasonal) não descrevem nada daqui e poluiriam o
+         seletor.
+
+         A primeira versão deste arquivo tentava arquivá-los com
+         active=False. Não funciona: hr.contract.type NÃO TEM o campo
+         active — só name, code, sequence e country_id. Verificado no
+         fonte do hr 19.0 depois de a instalação em base limpa falhar
+         com "Invalid field 'active' in 'hr.contract.type'".
+
+         O que existe é country_id, com domínio que filtra pelos países
+         das empresas ativas. Amarrando CLT e PJ ao Brasil, o seletor
+         mostra os nossos; os genéricos sem país continuam visíveis, mas
+         a sequence os empurra para o fim da lista.
+
+         Não os apagamos: são dados do módulo hr, e remover registro de
+         terceiro volta no próximo upgrade dele. -->
+    <function model="hr.contract.type" name="write">
+        <value model="hr.contract.type" search="[
+            ('id', 'in', [
+                ref('hr.contract_type_permanent'),
+                ref('hr.contract_type_temporary'),
+                ref('hr.contract_type_interim'),
+                ref('hr.contract_type_seasonal'),
+            ])]"/>
+        <value eval="{'sequence': 900}"/>
+    </function>
+
+</odoo>

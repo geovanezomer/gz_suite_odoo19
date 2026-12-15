@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloco "Repasse ao profissional" nas configurações — tarefa T9 (§3.9).
+
+     Avisos, não recusas (Q4/Q8): "recebido" sem o faturamento da clínica
+     ligado nunca libera nada — a tela recomenda "executado"; e o módulo
+     antigo de comissão instalado junto é o caminho do pagamento em dobro. -->
+<odoo>
+    <record id="res_config_settings_view_form_gz_repasse" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.repasse</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='gz_clinica']" position="inside">
+                <block title="Repasse ao profissional" name="gz_clinica_repasse">
+                    <setting string="Quando liberar o repasse" company_dependent="1"
+                             help="Padrão da unidade. Cada profissional pode ter o seu, na aba Repasse da ficha. Sem regra cadastrada, o repasse é R$ 0,00.">
+                        <field name="gz_repasse_momento" widget="radio"/>
+                        <div class="alert alert-warning mt-2 mb-0" role="alert"
+                             invisible="gz_repasse_momento != 'recebido' or gz_habilitar_financeiro">
+                            O faturamento da clínica está desligado nesta unidade: no
+                            "recebido", só o que não tem nada a receber é liberado. Ligue o
+                            controle financeiro ou use "executado".
+                        </div>
+                        <div class="alert alert-danger mt-2 mb-0" role="alert"
+                             invisible="not gz_repasse_comissao_instalada">
+                            O módulo antigo de comissão (gz_clinica_comissao) ainda está
+                            instalado. Dois cálculos sobre o mesmo atendimento levam a pagar
+                            em dobro: desinstale-o.
+                        </div>
+                        <field name="gz_repasse_comissao_instalada" invisible="1"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- B1 (0811r, UX-4): as colunas deste módulo em "As cinco unidades lado a lado" (gz_clinica). -->
+    <record id="view_company_list_gz_repasse_unidades" model="ir.ui.view">
+        <field name="name">res.company.list.gz.repasse.unidades</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="gz_clinica.view_company_list_gz_clinica_unidades"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="gz_repasse_momento" string="Repasse liberado quando" readonly="1"
+                       optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

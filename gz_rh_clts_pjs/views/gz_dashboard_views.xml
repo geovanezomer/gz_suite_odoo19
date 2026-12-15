@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dashboard gerencial do RH — o que precisa de atenção HOJE.
+
+    Não é um Kanban bonito com dragdrop: é uma tela com quatro blocos
+    que mostram o que está pendente, vencido ou aberto. A recepção
+    abre uma vez por dia e sabe o que resolver.
+
+    Implementado como quatro actions com domínio, agrupadas num menu
+    pai. Cada uma mostra a lista filtrada do modelo que importa.
+    Alternativa era uma view HTML com API, mas essa não teria filtros
+    do Odoo e custaria 10x mais para manter.
+-->
+<odoo>
+
+    <!-- ASO vencido ou vencendo -->
+    <record id="action_gz_dashboard_aso" model="ir.actions.act_window">
+        <field name="path">rh-dashboard-aso</field>
+        <field name="name">ASOs que precisam de atenção</field>
+        <field name="res_model">gz.rh.aso</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('situacao', 'in', ['vencido', 'atencao'])]</field>
+        <field name="context">{'search_default_g_funcionario': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum ASO vencido ou próximo do vencimento.
+            </p>
+        </field>
+    </record>
+
+    <!-- Férias vencidas ou sem gozo -->
+    <record id="action_gz_dashboard_ferias" model="ir.actions.act_window">
+        <field name="path">rh-dashboard-ferias</field>
+        <field name="name">Férias que precisam de atenção</field>
+        <field name="res_model">gz.rh.ferias</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['vencida', 'programada'])]</field>
+        <field name="context">{'search_default_g_funcionario': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Todas as férias estão em dia.
+            </p>
+        </field>
+    </record>
+
+    <!-- Pontos abertos (não fechados) -->
+    <record id="action_gz_dashboard_ponto" model="ir.actions.act_window">
+        <field name="path">rh-dashboard-ponto</field>
+        <field name="name">Pontos abertos</field>
+        <field name="res_model">gz.ponto.fechamento</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'aberto')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Todos os pontos estão fechados.
+            </p>
+        </field>
+    </record>
+
+    <!-- Repasses pendentes de fatura -->
+    <record id="action_gz_dashboard_repasse" model="ir.actions.act_window">
+        <field name="path">rh-dashboard-repasse</field>
+        <field name="name">Repasses pendentes</field>
+        <field name="res_model">gz.repasse</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['rascunho', 'apurado'])]</field>
+        <field name="context">{'search_default_g_competencia': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Todos os repasses estão faturados.
+            </p>
+        </field>
+    </record>
+
+</odoo>

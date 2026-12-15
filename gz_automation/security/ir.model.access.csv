@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_crm_automation_user,gz.crm.automation.user,model_gz_crm_automation,sales_team.group_sale_salesman,1,0,0,0
+access_gz_crm_automation_manager,gz.crm.automation.manager,model_gz_crm_automation,sales_team.group_sale_manager,1,1,1,1
+access_gz_crm_automation_log_user,gz.crm.automation.log.user,model_gz_crm_automation_log,sales_team.group_sale_salesman,1,0,0,0
+access_gz_crm_automation_log_manager,gz.crm.automation.log.manager,model_gz_crm_automation_log,sales_team.group_sale_manager,1,1,1,1
+access_gz_crm_automation_test,gz.crm.automation.test,model_gz_crm_automation_test,sales_team.group_sale_manager,1,1,1,1
+access_gz_alerta_user,gz.alerta.user,model_gz_alerta,account.group_account_invoice,1,0,0,0
+access_gz_alerta_manager,gz.alerta.manager,model_gz_alerta,account.group_account_user,1,1,1,1
+access_gz_alerta_evento_user,gz.alerta.evento.user,model_gz_alerta_evento,base.group_user,1,0,0,0
+access_gz_alerta_evento_manager,gz.alerta.evento.manager,model_gz_alerta_evento,account.group_account_user,1,1,1,1
+access_gz_alerta_destinatario_user,gz.alerta.destinatario.user,model_gz_alerta_destinatario,account.group_account_invoice,1,0,0,0
+access_gz_alerta_destinatario_manager,gz.alerta.destinatario.manager,model_gz_alerta_destinatario,account.group_account_user,1,1,1,1
+access_gz_regua_user,gz.regua user,model_gz_regua,base.group_user,1,0,0,0
+access_gz_regua_manager,gz.regua manager,model_gz_regua,base.group_system,1,1,1,1
+access_gz_regua_envio_user,gz.regua.envio user,model_gz_regua_envio,base.group_user,1,0,0,0
+access_gz_regua_envio_manager,gz.regua.envio manager,model_gz_regua_envio,base.group_system,1,1,1,1

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.DialogAtalhos">
+        <Dialog title.translate="Keyboard shortcuts" size="'md'">
+            <table class="table table-sm mb-0 o_gzc_atalhos">
+                <tbody>
+                    <tr t-foreach="atalhos" t-as="atalho" t-key="atalho_index">
+                        <td class="text-nowrap">
+                            <t t-foreach="atalho.teclas" t-as="tecla" t-key="tecla_index">
+                                <kbd class="me-1" t-esc="tecla"/>
+                            </t>
+                        </td>
+                        <td t-esc="atalho.acao"/>
+                    </tr>
+                </tbody>
+            </table>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

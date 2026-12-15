@@ -1,0 +1,123 @@
+// Painel por perfil da clínica (upgrade clínico, tarefa R1).
+// Cores pelas variáveis do Bootstrap do próprio Odoo (seguem o tema escuro),
+// com valor de reserva para não depender de nenhuma variável SCSS.
+
+.o_gz_painel_clinica {
+    padding: 16px 20px;
+    background-color: var(--bs-body-bg, #fff);
+
+    .o_gz_painel_topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        margin-bottom: 16px;
+    }
+
+    .o_gz_painel_titulo {
+        flex: 1 1 auto;
+    }
+
+    .o_gz_painel_mes_rotulo {
+        min-width: 11rem;
+        opacity: 1;
+    }
+
+    .o_gz_painel_cartoes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+        transition: opacity 0.15s;
+
+        &.o_gz_painel_carregando {
+            opacity: 0.55;
+        }
+    }
+
+    .o_gz_painel_cartao {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 118px;
+        padding: 12px 14px;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-left: 5px solid var(--bs-border-color, #dee2e6);
+        border-radius: 6px;
+        background-color: var(--bs-tertiary-bg, #f8f9fa);
+
+        &.o_gz_painel_clicavel {
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+                outline: none;
+            }
+        }
+
+        &.o_gz_painel_sem_verde {
+            border-left-color: var(--bs-success, #198754);
+            .o_gz_painel_semaforo { background-color: var(--bs-success, #198754); }
+        }
+        &.o_gz_painel_sem_amarelo {
+            border-left-color: var(--bs-warning, #ffc107);
+            .o_gz_painel_semaforo { background-color: var(--bs-warning, #ffc107); }
+        }
+        &.o_gz_painel_sem_vermelho {
+            border-left-color: var(--bs-danger, #dc3545);
+            .o_gz_painel_semaforo { background-color: var(--bs-danger, #dc3545); }
+        }
+    }
+
+    .o_gz_painel_cartao_cab {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+    }
+
+    .o_gz_painel_cartao_titulo {
+        flex: 1 1 auto;
+    }
+
+    .o_gz_painel_semaforo {
+        flex: 0 0 auto;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .o_gz_painel_formula {
+        cursor: help;
+    }
+
+    .o_gz_painel_valor {
+        font-size: 1.6rem;
+        font-weight: 600;
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .o_gz_painel_comparacao {
+        font-size: 0.85rem;
+    }
+
+    .o_gz_painel_acoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 20px;
+        padding-top: 12px;
+        border-top: 1px solid var(--bs-border-color, #dee2e6);
+    }
+
+    .o_gz_painel_acoes_titulo {
+        font-weight: 600;
+        margin-right: 4px;
+    }
+
+    .o_gz_painel_acao strong {
+        margin-right: 4px;
+    }
+}

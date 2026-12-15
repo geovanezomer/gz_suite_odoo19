@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_gz_duplicados" model="ir.ui.view">
+        <field name="name">res.config.settings.form.gz.duplicados</field>
+        <field name="model">res.config.settings</field>
+        <!-- base_setup, não base.
+             O bloco pwa_settings é definido pelo base_setup — não existe
+             no formulário genérico do base. Herdando de base, o xpath
+             era aplicado a TODA view derivada de res.config.settings,
+             inclusive as de outros apps que não carregam estes campos:
+             daí o "gz_dup_ativo field is undefined" no cliente, com o
+             campo existindo normalmente no registry do servidor.
+
+             As outras duas views de settings deste módulo (branding e
+             eventos) já herdavam de base_setup e nunca apresentaram o
+             problema — a divergência era o sintoma. -->
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pwa_settings']" position="after">
+                <block title="Contatos duplicados" id="gz_dup_settings">
+
+                    <setting id="gz_dup_ativo_setting"
+                             help="Compara CPF/CNPJ, e-mail, telefone e nome de forma normalizada — ignora pontuação, acentos, maiúsculas e o formato do telefone. '(48) 3433-4433' e '+55 48 3433 4433' são reconhecidos como o mesmo número.">
+                        <field name="gz_dup_ativo"/>
+                        <div class="content-group mt16" invisible="not gz_dup_ativo">
+
+                            <div class="row mb8">
+                                <label for="gz_dup_modo" class="col-lg-4 o_light_label"/>
+                                <field name="gz_dup_modo" class="col-lg-6"/>
+                            </div>
+
+                            <div class="row mb8">
+                                <span class="col-lg-4 o_light_label o_form_label">Verificar por</span>
+                                <div class="col-lg-8">
+                                    <field name="gz_dup_por_doc" class="me-1"/>
+                                    <label for="gz_dup_por_doc" class="me-4"/>
+                                    <field name="gz_dup_por_email" class="me-1"/>
+                                    <label for="gz_dup_por_email" class="me-4"/>
+                                    <field name="gz_dup_por_fone" class="me-1"/>
+                                    <label for="gz_dup_por_fone"/>
+                                </div>
+                            </div>
+                            <field name="gz_dup_chaves" invisible="1"/>
+
+                            <div class="row mb8">
+                                <div class="col-lg-12">
+                                    <field name="gz_dup_incluir_arquivados" class="me-1"/>
+                                    <label for="gz_dup_incluir_arquivados"/>
+                                </div>
+                            </div>
+                            <div class="row mb8">
+                                <div class="col-lg-12">
+                                    <field name="gz_dup_ignorar_filhos" class="me-1"/>
+                                    <label for="gz_dup_ignorar_filhos"/>
+                                </div>
+                            </div>
+                            <div class="row mb8">
+                                <div class="col-lg-12">
+                                    <field name="gz_dup_por_empresa" class="me-1"/>
+                                    <label for="gz_dup_por_empresa"/>
+                                </div>
+                            </div>
+
+                            <div class="mt16">
+                                <button name="action_gz_listar_duplicados"
+                                        type="object"
+                                        string="Auditar base existente"
+                                        icon="fa-search"
+                                        class="btn-link"/>
+                                <div class="text-muted small">
+                                    O bloqueio impede duplicidades novas. Use a
+                                    auditoria para localizar e mesclar as que já
+                                    estão cadastradas.
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

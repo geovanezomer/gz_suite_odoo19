@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E-mail do link de assinatura.
+     22/09/2026: o gz_sign nunca enviava e-mail; o token existe em claro
+     UMA vez (guardado só como hash), então o link chega pelo contexto no
+     instante em que nasce. auto_delete: depois de enviado, o corpo com o
+     link não fica guardado na base.
+     23/09/2026: cabeçalho e rodapé PRÓPRIOS — o layout de notificação do
+     Odoo escrevia "Sua Signatário / gz.sign.signer,3" no topo. E
+     noupdate="0": o texto é nosso e precisa chegar a produção no -u (a
+     pré-migração 19.0.2.3.0 libera o registro criado como noupdate). -->
+<odoo>
+    <data noupdate="0">
+        <record id="mail_template_gz_sign_link" model="mail.template">
+            <field name="name">Assinatura: link para o signatário</field>
+            <field name="model_id" ref="model_gz_sign_signer"/>
+            <field name="subject">{{ 'Lembrete: ' if ctx.get('gz_sign_lembrete') else '' }}Documento para assinar: {{ object.request_id.assunto or object.request_id.name }}</field>
+            <field name="email_from">{{ (object.request_id.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <!-- use_default_to vem LIGADO no Odoo 19: mandava para o
+                 CONTATO vinculado ao signatário (partner_id), ignorando o
+                 e-mail informado — o do Geovane foi para noreplay@. -->
+            <field name="use_default_to" eval="False"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_layout_xmlid">gz_base.layout_email_associado</field>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Documento para assinar</p>
+    <p style="margin:0 0 18px 0;font-size:24px;line-height:31px;font-weight:700;color:#1d1d1f;">Olá, <t t-out="object.nome or ''"/>. Falta só a sua assinatura.</p>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;"><t t-out="object.request_id.company_id.name or ''"/> enviou para você: <strong><t t-out="object.request_id.assunto or object.request_id.name"/></strong>.</p>
+    <div t-if="object.request_id.mensagem" style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;"><t t-out="object.request_id.mensagem"/></div>
+    <p t-if="ctx.get('gz_sign_lembrete')" style="margin:0 0 18px 0;background-color:#fff4e5;border-radius:12px;padding:12px 16px;font-size:14px;line-height:21px;color:#1d1d1f;"><strong>Lembrete:</strong> este documento ainda aguarda a sua assinatura. Use o botão abaixo: o link anterior deixou de valer.</p>
+    <p t-if="ctx.get('gz_sign_reenvio') and not ctx.get('gz_sign_lembrete')" style="margin:0 0 18px 0;background-color:#fff4e5;border-radius:12px;padding:12px 16px;font-size:14px;line-height:21px;color:#1d1d1f;">Este e-mail <strong>substitui o anterior</strong>: o link enviado antes não vale mais.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 22px 0;"><tr><td style="background-color:#f28c28;border-radius:980px;">
+        <a t-att-href="ctx.get('gz_sign_link')" style="display:inline-block;padding:14px 30px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">Ler e assinar o documento</a>
+    </td></tr></table>
+    <p t-if="object.request_id.validade" style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6e6e73;">O link vale até <t t-out="object.request_id.validade.strftime('%d/%m/%Y')"/>.</p>
+    <p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6e6e73;">Este link é pessoal. Se você não esperava este documento, ignore esta mensagem.</p>
+</div>
+            </field>
+        </record>
+
+        <!-- CONCLUSÃO (23/09/2026): quando TODOS assinam, cada signatário
+             recebe a cópia final assinada — é a prova dele. Um e-mail por
+             pessoa, no endereço informado, sem expor o dos outros. -->
+        <record id="mail_template_gz_sign_concluido" model="mail.template">
+            <field name="name">Assinatura: documento concluído</field>
+            <field name="model_id" ref="model_gz_sign_request"/>
+            <field name="subject">Assinatura concluída: {{ object.assunto or object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_layout_xmlid">gz_base.layout_email_associado</field>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Assinatura concluída</p>
+    <p style="margin:0 0 18px 0;font-size:24px;line-height:31px;font-weight:700;color:#1d1d1f;">Olá, <t t-out="ctx.get('gz_sign_nome') or ''"/>. Tudo assinado.</p>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;">O documento <strong><t t-out="object.assunto or object.name"/></strong> foi assinado por todos. A cópia final, com as assinaturas e a trilha de auditoria, segue <strong>anexa</strong>: guarde-a.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:6px 0 18px 0;font-size:14px;line-height:21px;">
+        <tr t-foreach="object.signatario_ids" t-as="s">
+            <td style="padding:6px 12px 6px 0;color:#1d1d1f;border-top:1px solid #e5e5ea;"><t t-out="s.nome"/></td>
+            <td style="padding:6px 0;color:#6e6e73;border-top:1px solid #e5e5ea;text-align:right;">assinou em <t t-out="s.data_assinatura and object.gz_hora_local(s.data_assinatura, segundos=False) or '-'"/></td>
+        </tr>
+    </table>
+    <p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6e6e73;">Código de integridade do documento (SHA-256):<br/><span style="font-family:Menlo,Consolas,monospace;font-size:11px;word-break:break-all;" t-out="object.documento_hash or ''"/></p>
+</div>
+            </field>
+        </record>
+
+        <!-- CÓDIGO DE CONFIRMAÇÃO (23/09/2026): enviado ao clicar em
+             Assinar. Prova que quem assina controla o e-mail. -->
+        <record id="mail_template_gz_sign_codigo" model="mail.template">
+            <field name="name">Assinatura: código de confirmação</field>
+            <field name="model_id" ref="model_gz_sign_signer"/>
+            <!-- FW2 (22/10/2026): o assunto NÃO leva o código (aparece na notificação do celular,
+                 na lista da caixa de entrada e em quem olha a tela); o corpo leva o código, a
+                 validade e o "não compartilhe". -->
+            <field name="subject">{{ ctx.get('gz_sign_assunto') or 'Seu código de acesso Convsul' }}</field>
+            <field name="email_from">{{ (object.request_id.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_layout_xmlid">gz_base.layout_email_associado</field>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Código de confirmação</p>
+    <p style="margin:0 0 18px 0;font-size:24px;line-height:31px;font-weight:700;color:#1d1d1f;">Olá, <t t-out="object.nome or ''"/>. Este é o seu código.</p>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;">Para assinar <strong><t t-out="object.request_id.assunto or object.request_id.name"/></strong>, digite:</p>
+    <p style="margin:8px 0 22px 0;font-size:40px;line-height:44px;letter-spacing:10px;font-weight:700;color:#1d1d1f;"><t t-out="ctx.get('gz_sign_codigo')"/></p>
+    <p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6e6e73;">Ele vale por <t t-out="ctx.get('gz_sign_minutos') or 10"/> minutos. <strong>Não compartilhe este código com ninguém</strong> — nem com quem disser que é da equipe. Se você não pediu este código, ignore esta mensagem: sem ele, ninguém assina em seu nome.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_gz_sign_cancelado" model="mail.template">
+            <field name="name">Assinatura: documento cancelado</field>
+            <field name="model_id" ref="model_gz_sign_signer"/>
+            <field name="subject">Documento cancelado: {{ object.request_id.assunto or object.request_id.name }}</field>
+            <field name="email_from">{{ (object.request_id.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_layout_xmlid">gz_base.layout_email_associado</field>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Documento cancelado</p>
+    <p style="margin:0 0 18px 0;font-size:24px;line-height:31px;font-weight:700;color:#1d1d1f;">Olá, <t t-out="object.nome or ''"/>. Não é preciso fazer nada.</p>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;"><t t-out="object.request_id.company_id.name or ''"/> cancelou o documento <strong><t t-out="object.request_id.assunto or object.request_id.name"/></strong>, que aguardava a sua assinatura.</p>
+    <p t-if="object.request_id.motivo_cancelamento" style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;"><strong>Motivo:</strong> <t t-out="object.request_id.motivo_cancelamento"/></p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

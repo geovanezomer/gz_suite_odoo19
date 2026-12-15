@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Origem do lead: aba na oportunidade. -->
+    <record id="crm_lead_view_form_gz_tracking" model="ir.ui.view">
+        <field name="name">crm.lead.form.gz_tracking</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Origem" name="gz_trk_origem">
+                    <group>
+                        <group string="Como chegou">
+                            <field name="gz_trk_primeiro_toque"/>
+                            <field name="gz_trk_ultimo_toque"/>
+                            <field name="gz_trk_landing"/>
+                            <field name="gz_trk_referrer"/>
+                        </group>
+                        <group string="Anúncio">
+                            <field name="gz_trk_utm_content"/>
+                            <field name="gz_trk_utm_term"/>
+                            <field name="gz_trk_fbclid"/>
+                            <field name="gz_trk_gclid"/>
+                            <field name="gz_trk_meta_lead_id"/>
+                        </group>
+                        <group string="Site">
+                            <field name="gz_trk_website_id"/>
+                            <field name="gz_trk_consentimento"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

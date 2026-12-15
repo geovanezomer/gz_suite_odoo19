@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================= Acoes ================= -->
+
+    <record id="action_gz_fluxo_dashboard" model="ir.actions.client">
+        <field name="name">Fluxo de Caixa Projetado</field>
+        <field name="tag">gz_financeiro_br.dashboard</field>
+    </record>
+
+    <record id="action_gz_fluxo_direto" model="ir.actions.client">
+        <field name="name">Fluxo de Caixa - Metodo Direto</field>
+        <field name="tag">gz_financeiro_br.fluxo_direto</field>
+    </record>
+
+    <!--
+      ================= Menus =================
+      Ancorados em account.menu_finance, dentro do app Faturamento.
+
+      Até a 19.0.3.0.0 havia DOIS conjuntos: um app raiz próprio ("Fluxo
+      de Caixa" no seletor de aplicativos) e este espelho. A intenção era
+      dar acesso direto a quem vive no fluxo de caixa sem passar pela
+      contabilidade.
+
+      Na prática o resultado foi duplicação visível: as mesmas duas telas
+      em dois lugares, com o agravante de "Contas sem linha da DFC"
+      existir só no app raiz — quem usasse o caminho da contabilidade não
+      encontrava a tela onde se resolve a classificação pendente, que é
+      justamente o pré-requisito da DFC funcionar.
+
+      Um lugar só, e é dentro do Faturamento: é lá que estão as contas,
+      os lançamentos e os títulos que estes painéis leem.
+
+      account.menu_finance existe em toda instalação com contabilidade.
+      Submenus mudam de xmlid entre versões e derrubariam a instalação;
+      este não muda.
+    -->
+    <menuitem id="menu_gz_fluxo_em_account_root"
+              name="Cash Flow"
+              parent="account.menu_finance"
+              sequence="8"/>
+
+    <!-- O xmlid identifica O QUE o menu é (fluxo projetado), não o
+         módulo que o hospeda. A substituição em massa da consolidação
+         o renomeou para menu_gz_financeiro_br_em_account porque o nome
+         continha "gz_fluxo_projetado" — restaurado ao nome semântico. -->
+    <menuitem id="menu_gz_fluxo_projetado_em_account"
+              name="Projected Cash Flow"
+              parent="menu_gz_fluxo_em_account_root"
+              action="action_gz_fluxo_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_gz_fluxo_direto_em_account"
+              name="Direct Method Cash Flow"
+              parent="menu_gz_fluxo_em_account_root"
+              action="action_gz_fluxo_direto"
+              sequence="20"/>
+
+</odoo>

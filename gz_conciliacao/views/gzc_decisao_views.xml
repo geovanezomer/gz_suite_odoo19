@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Audit trail of decisions: read-only (immutable model). -->
+    <record id="gzc_decisao_view_list" model="ir.ui.view">
+        <field name="name">gzc.decisao.list</field>
+        <field name="model">gzc.decisao</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="revisar" decoration-muted="resultado == 'desfeita'">
+                <field name="create_date" string="Date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="journal_id"/>
+                <field name="statement_line_id"/>
+                <field name="acao"/>
+                <field name="resultado"/>
+                <field name="canal"/>
+                <field name="faixa" optional="hide"/>
+                <field name="exibicao" optional="show"/>
+                <field name="regra_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="valor" sum="Total"/>
+                <field name="diferenca" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="revisar" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gzc_decisao_view_form" model="ir.ui.view">
+        <field name="name">gzc.decisao.form</field>
+        <field name="model">gzc.decisao</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="statement_line_id"/>
+                            <field name="journal_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="acao"/>
+                            <field name="resultado"/>
+                            <field name="canal"/>
+                            <field name="user_id"/>
+                            <field name="create_date" string="Date"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="valor"/>
+                            <field name="diferenca"/>
+                            <field name="diferenca_account_id"/>
+                            <field name="faixa"/>
+                            <field name="exibicao"/>
+                            <field name="regra_id"/>
+                            <field name="lote_id"/>
+                            <field name="decisao_desfeita_id"/>
+                            <field name="versao_motor"/>
+                        </group>
+                    </group>
+                    <group string="Review">
+                        <field name="revisar"/>
+                        <field name="motivo_revisar"/>
+                        <field name="revisado_por_id"/>
+                        <field name="revisado_em"/>
+                        <field name="justificativa"/>
+                    </group>
+                    <notebook>
+                        <page string="Matched items" name="itens">
+                            <field name="aml_ids"/>
+                        </page>
+                        <page string="Journal entries" name="moves">
+                            <field name="move_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="gzc_decisao_view_search" model="ir.ui.view">
+        <field name="name">gzc.decisao.search</field>
+        <field name="model">gzc.decisao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="statement_line_id"/>
+                <field name="journal_id"/>
+                <field name="user_id"/>
+                <field name="regra_id"/>
+                <filter name="filtro_revisar" string="To review" domain="[('revisar', '=', True)]"/>
+                <filter name="filtro_desfeitas" string="Undo records" domain="[('resultado', '=', 'desfeita')]"/>
+                <separator/>
+                <filter name="filtro_data" string="Date" date="create_date"/>
+                <group>
+                    <filter name="agrupar_canal" string="Channel" context="{'group_by': 'canal'}"/>
+                    <filter name="agrupar_resultado" string="Outcome" context="{'group_by': 'resultado'}"/>
+                    <filter name="agrupar_usuario" string="User" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gzc_decisao" model="ir.actions.act_window">
+        <field name="name">Reconciliation decisions</field>
+        <field name="res_model">gzc.decisao</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">gzc-decisoes</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No reconciliation decision yet</p>
+            <p>Every reconciliation done in the Reconcile screen, in batch, automatically or through the assistant is recorded here and cannot be changed.</p>
+        </field>
+    </record>
+
+    <!-- T13: quality panel (pivot/graph over the immutable decisions). -->
+    <record id="gzc_decisao_view_pivot" model="ir.ui.view">
+        <field name="name">gzc.decisao.pivot</field>
+        <field name="model">gzc.decisao</field>
+        <field name="arch" type="xml">
+            <pivot string="Reconciliation quality" sample="1">
+                <field name="create_date" interval="month" type="row"/>
+                <field name="faixa" type="col"/>
+                <field name="resultado" type="col"/>
+                <field name="valor" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="gzc_decisao_view_graph" model="ir.ui.view">
+        <field name="name">gzc.decisao.graph</field>
+        <field name="model">gzc.decisao</field>
+        <field name="arch" type="xml">
+            <graph string="Reconciliation quality" type="bar" stacked="1" sample="1">
+                <field name="create_date" interval="month"/>
+                <field name="canal"/>
+            </graph>
+        </field>
+    </record>
+</odoo>

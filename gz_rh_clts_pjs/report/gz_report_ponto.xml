@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Relatório do ponto mensal — o que a contabilidade recebe.
+
+    Formato: um bloco por funcionário com tabela de dias e resumo.
+    Quando chamado com vários fechamentos, gera uma página por um.
+    Serve para PDF (imprimir) e para conferência na tela.
+-->
+<odoo>
+
+    <record id="action_report_ponto" model="ir.actions.report">
+        <field name="name">Relatório do Ponto</field>
+        <field name="model">gz.ponto.fechamento</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_rh_clts_pjs.report_ponto</field>
+        <field name="report_file">gz_rh_clts_pjs.report_ponto</field>
+        <field name="print_report_name">'Ponto_%s_%s' % (object.employee_id.name.replace(' ', '_'), object.competencia.strftime('%m_%Y'))</field>
+        <field name="binding_model_id" ref="model_gz_ponto_fechamento"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <template id="report_ponto">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:11px;">
+
+                        <h3 style="margin-bottom:4px;">
+                            Espelho de Ponto Eletrônico
+                        </h3>
+                        <table style="width:60%; margin-bottom:12px;">
+                            <tr>
+                                <td style="width:35%;"><b>Funcionário</b></td>
+                                <td><t t-esc="o.employee_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Empresa</b></td>
+                                <td><t t-esc="o.company_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>Competência</b></td>
+                                <td><t t-esc="o.competencia" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                            <tr>
+                                <td><b>CPF</b></td>
+                                <td><t t-esc="o.employee_id.gz_cpf or ''"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="table table-sm table-bordered"
+                               style="font-size:10px;">
+                            <thead>
+                                <tr>
+                                    <th>Dia</th>
+                                    <th>Batidas</th>
+                                    <th>Previsto</th>
+                                    <th>Trabalhado</th>
+                                    <th>Noturnas</th>
+                                    <th>Saldo</th>
+                                    <th>Situação</th>
+                                    <th>Abonado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.dia_ids.sorted('data')" t-as="d">
+                                    <tr t-att-style="'background:#ffe0e0;' if d.situacao == 'falta' else ('background:#e0ffe0;' if d.situacao == 'extra' else ('background:#fff0c0;' if d.situacao == 'impar' else ''))">
+                                        <td>
+                                            <t t-esc="d.data" t-options="{'widget': 'date'}"/>
+                                        </td>
+                                        <td>
+                                            <t t-foreach="d.batida_ids.sorted('hora')" t-as="b">
+                                                <t t-esc="'%d:%02d' % (int(b.hora), round((b.hora % 1) * 60))"/>
+                                                <t t-if="not b_last">, </t>
+                                            </t>
+                                        </td>
+                                        <td><t t-esc="'%d:%02d' % (int(d.horas_previstas), round((d.horas_previstas % 1) * 60))"/></td>
+                                        <td><t t-esc="'%d:%02d' % (int(d.horas_trabalhadas), round((d.horas_trabalhadas % 1) * 60))"/></td>
+                                        <td><t t-esc="'%d:%02d' % (int(d.horas_noturnas), round((d.horas_noturnas % 1) * 60))"/></td>
+                                        <td><t t-esc="('-' if d.saldo &lt; 0 else '') + '%d:%02d' % (int(abs(d.saldo)), round((abs(d.saldo) % 1) * 60))"/></td>
+                                        <td><t t-esc="dict(d._fields['situacao'].selection).get(d.situacao, '')"/></td>
+                                        <td><t t-if="d.abonado">Sim</t></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <table style="width:55%; margin-top:12px; font-size:11px;">
+                            <tr><td style="width:60%;"><b>Horas previstas</b></td>
+                                <td><t t-esc="'%d:%02d' % (int(o.horas_previstas), round((o.horas_previstas % 1) * 60))"/></td></tr>
+                            <tr><td><b>Horas trabalhadas</b></td>
+                                <td><t t-esc="'%d:%02d' % (int(o.horas_trabalhadas), round((o.horas_trabalhadas % 1) * 60))"/></td></tr>
+                            <tr><td><b>Extras 50% (dia útil)</b></td>
+                                <td><t t-esc="'%d:%02d' % (int(o.horas_extras_50), round((o.horas_extras_50 % 1) * 60))"/></td></tr>
+                            <tr><td><b>Extras 100% (dom/feriado)</b></td>
+                                <td><t t-esc="'%d:%02d' % (int(o.horas_extras_100), round((o.horas_extras_100 % 1) * 60))"/></td></tr>
+                            <tr><td><b>Adicional noturno</b></td>
+                                <td><t t-esc="'%d:%02d' % (int(o.horas_noturnas), round((o.horas_noturnas % 1) * 60))"/></td></tr>
+                            <tr><td><b>Faltas e atrasos</b></td>
+                                <td><t t-esc="'%d:%02d' % (int(o.horas_faltantes), round((o.horas_faltantes % 1) * 60))"/></td></tr>
+                            <tr><td><b>Dias de falta</b></td>
+                                <td><t t-esc="o.dias_falta"/></td></tr>
+                            <tr><td><b>Saldo do banco (mês)</b></td>
+                                <td><t t-esc="('-' if o.saldo_banco &lt; 0 else '') + '%d:%02d' % (int(abs(o.saldo_banco)), round((abs(o.saldo_banco) % 1) * 60))"/></td></tr>
+                            <tr><td><b>Saldo acumulado</b></td>
+                                <td><t t-esc="('-' if o.saldo_acumulado &lt; 0 else '') + '%d:%02d' % (int(abs(o.saldo_acumulado)), round((abs(o.saldo_acumulado) % 1) * 60))"/></td></tr>
+                        </table>
+
+                        <p style="margin-top:40px; font-size:9px; color:#888;">
+                            Situação: <b t-esc="dict(o._fields['state'].selection).get(o.state, '')"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

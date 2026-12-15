@@ -1,0 +1,363 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* gz_conciliacao_mcp
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-11 20:04+0000\n"
+"PO-Revision-Date: 2026-10-11 20:04+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "%(feitas)s line(s) posted, %(puladas)s skipped."
+msgstr "%(feitas)s linha(s) lançada(s), %(puladas)s pulada(s)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "%(feitas)s line(s) reconciled, %(puladas)s skipped."
+msgstr "%(feitas)s linha(s) conciliada(s), %(puladas)s pulada(s)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"%(ok)s posted, %(nao)s skipped (listed with the reason): the batch is NOT "
+"complete."
+msgstr ""
+"%(ok)s lançada(s), %(nao)s pulada(s) (listadas com o motivo): o lote NÃO "
+"está completo."
+
+#. module: gz_conciliacao_mcp
+#: model:ir.model,name:gz_conciliacao_mcp.model_ai_tool
+msgid "AI Tool"
+msgstr "Ferramenta de IA"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Accept %(n)s Ready line(s)"
+msgstr "Aceitar %(n)s linha(s) Pronta(s)"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Bank journal not identified from the file account (%(conta)s). Inform "
+"journal_id. Available: %(lista)s"
+msgstr ""
+"Diário bancário não identificado pela conta do arquivo (%(conta)s). Informe "
+"journal_id. Disponíveis: %(lista)s"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Delete %(n)s line(s) of import %(arq)s"
+msgstr "Apagar %(n)s linha(s) da importação %(arq)s"
+
+#. module: gz_conciliacao_mcp
+#: model:ir.model.fields,field_description:gz_conciliacao_mcp.field_ai_tool__display_name
+msgid "Display Name"
+msgstr "Nome exibido"
+
+#. module: gz_conciliacao_mcp
+#: model:ir.model.fields,field_description:gz_conciliacao_mcp.field_ai_tool__id
+msgid "ID"
+msgstr "ID"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Import not found (or already undone). See extratos_importados."
+msgstr ""
+"Importação não encontrada (ou já desfeita). Consulte extratos_importados."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Import the statement (ofx_importar) and reconcile it."
+msgstr "Importe o extrato (ofx_importar) e concilie."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "In the statement, not in the system"
+msgstr "No extrato, não no sistema"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Inform 'conta' (code) or 'linhas' for a split, and call again to get the "
+"token."
+msgstr ""
+"Informe 'conta' (código) ou 'linhas' para dividir, e chame de novo para "
+"obter o token."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Inform 'padrao' or 'statement_line_id'."
+msgstr "Informe 'padrao' ou 'statement_line_id'."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Inform importacao_id (see extratos_importados)."
+msgstr "Informe importacao_id (veja extratos_importados)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Inform statement_line_id and move_line_id (or move_line_ids)."
+msgstr "Informe statement_line_id e move_line_id (ou move_line_ids)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Inform statement_line_id."
+msgstr "Informe statement_line_id."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Inform the reason (motivo)."
+msgstr "Informe o motivo (motivo)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Learned patterns (gzc.padrao), not rules. They rank suggestions; reconciling"
+" still needs a confirmation."
+msgstr ""
+"Padrões aprendidos (gzc.padrao), não regras. Eles ordenam as sugestões; "
+"conciliar ainda exige confirmação."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Learning rebuild queued (runs in the background over 12 months of "
+"decisions). Nothing was changed in the accounting."
+msgstr ""
+"Reconstrução do aprendizado agendada (roda em segundo plano sobre 12 meses "
+"de decisões). Nada foi alterado na contabilidade."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"NOTHING was reconciled: the line stays in 'For later' with reason and date."
+msgstr "NADA foi conciliado: a linha fica em 'Para depois' com motivo e data."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "No Ready (green) line to accept."
+msgstr "Nenhuma linha Pronta (verde) para aceitar."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "No planned line could be confirmed. Nothing was posted."
+msgstr "Nenhuma linha planejada pôde ser confirmada. Nada foi lançado."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "No proposal from the engine: see 'candidatos'."
+msgstr "O motor não fez proposta: veja 'candidatos'."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Open the reconciliation screen balance report."
+msgstr "Abra o relatório de saldo da tela de conciliação."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Posting from the bank statement: %s"
+msgstr "Lançamento a partir do extrato: %s"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Reconciliation of bank line \"%s\""
+msgstr "Conciliação da linha do extrato \"%s\""
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Replaced by the 'To review' tab of the reconciliation screen (Manager): "
+"every corrected Ready suggestion goes there."
+msgstr ""
+"Substituído pela aba 'A revisar' da tela de conciliação (Gestor): toda "
+"sugestão Pronto corrigida vai para lá."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Review. To import, call ofx_importar with the same file (and journal_id)."
+msgstr ""
+"Revise. Para importar, chame ofx_importar com o mesmo arquivo (e "
+"journal_id)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Rule created (outcome: suggest). Follow it for a few weeks."
+msgstr "Regra criada (destino: sugerir). Acompanhe-a por algumas semanas."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Statement %(banco)s × ledger %(contabil)s on %(data)s: difference %(dif)s; "
+"%(n)s finding(s)."
+msgstr ""
+"Extrato %(banco)s × contabilidade %(contabil)s em %(data)s: diferença "
+"%(dif)s; %(n)s achado(s)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Suggested account: %s. Confirm before applying."
+msgstr "Conta sugerida: %s. Confirme antes de aplicar."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "The bank line no longer exists. Plan again."
+msgstr "A linha do extrato não existe mais. Planeje de novo."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"The counterpart replaces the suspense line inside the statement entry: no "
+"new journal entry."
+msgstr ""
+"A contrapartida substitui a linha transitória dentro do lançamento do "
+"extrato: nenhum lançamento novo."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"The line '%s' has nothing pending (already reconciled or locked period)."
+msgstr ""
+"A linha '%s' não tem nada pendente (já conciliada ou em período bloqueado)."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"The lines sent are not the planned ones. Plan again with the list to post."
+msgstr ""
+"As linhas enviadas não são as planejadas. Planeje de novo com a lista a "
+"lançar."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "The plan has no account. Inform 'conta' and plan again."
+msgstr "O plano não tem conta. Informe 'conta' e planeje de novo."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"The rule will SUGGEST this account for future lines matching '%s'. Check the"
+" preview first."
+msgstr ""
+"A regra vai SUGERIR esta conta para as próximas linhas que corresponderem a "
+"'%s'. Confira a prévia antes."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "This import has reconciled lines. Undo those reconciliations first."
+msgstr ""
+"Esta importação tem linhas conciliadas. Desfaça essas conciliações primeiro."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "This review changes nothing."
+msgstr "Esta revisão não altera nada."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "This token belongs to another import. Plan again."
+msgstr "Este token é de outra importação. Planeje de novo."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "Use conciliar_aplicar with the chosen move_line_id."
+msgstr "Use conciliar_aplicar com o move_line_id escolhido."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"Use fila_conciliacao / conciliar_sugerir: suggestions are being calculated "
+"in the background."
+msgstr ""
+"Use fila_conciliacao / conciliar_sugerir: as sugestões estão sendo "
+"calculadas em segundo plano."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "plan without account"
+msgstr "plano sem conta"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "post bank line %s"
+msgstr "lançar linha do extrato %s"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid "rule '%s'"
+msgstr "regra '%s'"
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"sem_toque_humano = suggestion accepted as proposed (one click, batch or "
+"automatic). The trend across months matters more than one month."
+msgstr ""
+"sem_toque_humano = sugestão aceita como proposta (um clique, lote ou "
+"automática). A tendência ao longo dos meses importa mais que um mês só."
+
+#. module: gz_conciliacao_mcp
+#. odoo-python
+#: code:addons/gz_conciliacao_mcp/models/ai_tool_conciliacao.py:0
+msgid ""
+"taxa = decisions accepted in one click (%). See "
+"precisao_verde/precisao_confira for how often Ready/Check suggestions were "
+"right."
+msgstr ""
+"taxa = decisões aceitas com um clique (%). Veja "
+"precisao_verde/precisao_confira para saber quantas vezes as sugestões "
+"Pronto/Confira acertaram."

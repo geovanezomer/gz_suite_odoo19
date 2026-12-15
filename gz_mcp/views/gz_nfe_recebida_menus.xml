@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem id="menu_gz_nfe_recebidas"
+                  name="NF-e Recebidas"
+                  parent="account.menu_finance_payables"
+                  action="action_gz_nfe_recebida"
+                  sequence="7"/>
+
+        <!-- A sincronização também tem menu próprio, além do botão na lista
+             e do cron. Motivo: o cron nasce desativado, e sem um caminho
+             visível o usuário testava a conexão, via a contagem de notas
+             disponíveis na Receita e concluía que a importação tinha
+             falhado — quando na verdade nunca fora disparada.
+
+             Nasce aqui, sob Fornecedores, porque é este módulo que é dono
+             da tela. Quando o gz_financeiro_br está instalado, o hook dele
+             move o item para "Notas Fiscais" — que é onde o operador
+             procura, já que é lá que ele está quando pensa em buscar nota
+             nova. Ver REPARENTAR em gz_financeiro_br/hooks.py. -->
+        <menuitem id="menu_gz_nfe_sincronizar"
+                  name="Sincronizar NF-e Recebidas"
+                  parent="account.menu_finance_payables"
+                  action="action_gz_nfe_sincronizar"
+                  sequence="8"/>
+
+    </data>
+</odoo>

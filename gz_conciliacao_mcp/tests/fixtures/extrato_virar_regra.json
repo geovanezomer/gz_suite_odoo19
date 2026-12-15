@@ -1,0 +1,30 @@
+{
+ "aplicar": {
+  "aninhadas": {},
+  "chaves": [
+   "aplicado",
+   "aviso",
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "nome",
+   "padrao",
+   "reconcile_model_id"
+  ]
+ },
+ "plano": {
+  "aninhadas": {},
+  "chaves": [
+   "aviso",
+   "conta",
+   "expira_em",
+   "nada_foi_gravado",
+   "nome",
+   "ocorrencias_no_historico",
+   "padrao",
+   "plano",
+   "token"
+  ]
+ }
+}

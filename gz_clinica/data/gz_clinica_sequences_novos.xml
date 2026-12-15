@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_gz_clinica_consentimento" model="ir.sequence">
+            <field name="name">Termo de consentimento</field>
+            <field name="code">gz.clinica.consentimento</field>
+            <field name="prefix">TC/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_gz_clinica_pre_autorizacao" model="ir.sequence">
+            <field name="name">Pré-autorização de convênio</field>
+            <field name="code">gz.clinica.pre.autorizacao</field>
+            <field name="prefix">AUT/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_gz_clinica_lista_espera" model="ir.sequence">
+            <field name="name">Lista de espera</field>
+            <field name="code">gz.clinica.lista.espera</field>
+            <field name="prefix">ESP/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

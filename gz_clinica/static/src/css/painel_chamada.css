@@ -1,0 +1,248 @@
+/* Cores configuráveis (26/09/2026): cada var() traz o valor de antes como
+   padrão — sem configuração, a TV fica idêntica. */
+/* Painel de Chamada — GZ Clínica v2 */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--gz-cor-fundo, #0b1f33);
+    color: var(--gz-cor-texto, #eef3f8);
+}
+
+/* ── Layout principal: 2 colunas + rodapé fixo ── */
+.gz-painel {
+    display: grid;
+    grid-template-columns: 58% 42%;
+    height: calc(100vh - 7vh);   /* deixa espaço pro rodapé */
+    overflow: hidden;
+}
+
+/* ══ COLUNA ESQUERDA ══ */
+.gz-coluna-esquerda {
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    overflow: hidden;
+}
+
+/* Vídeo ocupa ~55% da coluna esquerda quando há logo abaixo */
+.gz-video {
+    flex: 1.2;
+    position: relative;
+    overflow: hidden;
+}
+
+.gz-video iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+/* Área do logo/imagem — abaixo do vídeo */
+.gz-logo-area {
+    background: var(--gz-cor-cabecalho, #123049);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2vh;
+    padding: 2vh;
+    border-top: 3px solid var(--gz-cor-destaque, #7fd8c9);
+}
+
+.gz-logo-area-bottom {
+    flex: 0.8;    /* ~40% quando há vídeo */
+}
+
+.gz-logo-area-full {
+    flex: 1;      /* tela cheia quando não há vídeo */
+}
+
+.gz-logo-img {
+    max-height: 14vh;
+    max-width: 90%;
+    object-fit: contain;
+}
+
+.gz-logo-frase {
+    font-size: 2.2vh;
+    font-weight: 600;
+    color: var(--gz-cor-texto, #eef3f8);
+    text-align: center;
+    opacity: 0.9;
+}
+
+/* ══ COLUNA DIREITA — Fila ══ */
+.gz-coluna-direita {
+    display: flex;
+    flex-direction: column;
+    background: var(--gz-cor-tabela, #ffffff);
+    color: var(--gz-cor-tabela-texto, #0b1f33);
+    overflow: hidden;
+    border-left: 4px solid var(--gz-cor-destaque, #7fd8c9);
+}
+
+.gz-fila-titulo {
+    background: var(--gz-cor-cabecalho, #123049);
+    color: #fff;
+    text-align: center;
+    font-size: 2.4vh;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    padding: 1.4vh;
+}
+
+.gz-tabela-cabecalho {
+    display: flex;
+    background: #e8edf2;
+    padding: 1.2vh 1.5vw;
+    font-size: 1.6vh;
+    font-weight: 700;
+    color: #123049;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 2px solid #d5dce3;
+}
+
+.gz-tabela-corpo {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.gz-linha {
+    display: flex;
+    align-items: center;
+    padding: 1.6vh 1.5vw;
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
+    background: var(--gz-cor-tabela, #f7f9fb);
+}
+
+.gz-linha:nth-child(even) { background: var(--gz-cor-tabela, #ffffff); }
+
+/* ══ Linha do paciente sendo CHAMADO — destaque forte ══
+   Cor diferenciada + animação de pulso que alterna entre
+   cor de destaque e branco, chamando atenção na TV. */
+.gz-linha-chamada {
+    background: var(--gz-cor-destaque, #7fd8c9) !important;
+    color: #1a202c !important;
+    font-weight: 900 !important;
+    font-size: 2.6vh !important;
+    animation: gz-chamada-pulse 1.2s ease-in-out infinite;
+    border-left: 6px solid #e53e3e;
+}
+
+@keyframes gz-chamada-pulse {
+    0%, 100% {
+        background: var(--gz-cor-destaque, #7fd8c9) !important;
+        transform: scale(1);
+    }
+    50% {
+        background: #ffffff !important;
+        color: var(--gz-cor-destaque, #7fd8c9) !important;
+        transform: scale(1.02);
+    }
+}
+
+/* Retrocompatibilidade — se alguém usar gz-linha-atual */
+.gz-linha-atual {
+    background: var(--gz-cor-destaque, #7fd8c9) !important;
+    animation: gz-chamada-pulse 1.2s ease-in-out infinite;
+    border-left: 6px solid #e53e3e;
+}
+
+/* ══ Badge Preferencial — texto discreto em itálico ══ */
+.gz-badge-pref {
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.8vh;
+    color: #f6ad55;
+    margin-left: 10px;
+    letter-spacing: 0.3px;
+}
+
+/* Na linha em chamada (fundo alternando), cor mais forte */
+.gz-linha-chamada .gz-badge-pref {
+    color: #c05621;
+    font-weight: 600;
+}
+
+.gz-col-paciente {
+    flex: 1.4;
+    font-size: 2.2vh;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gz-col-seq {
+    flex: 0 0 auto;
+    width: 3.5vw;
+    font-size: 2vh;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0.75;
+}
+
+.gz-col-etapa {
+    flex: 1;
+    font-size: 1.8vh;
+    font-weight: 700;
+    text-align: right;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ══ RODAPÉ ══ */
+.gz-footer {
+    display: flex;
+    align-items: center;
+    background: var(--gz-cor-rodape, var(--gz-cor-destaque, #7fd8c9));
+    color: var(--gz-cor-rodape-texto, #0b1f33);
+    height: 7vh;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+}
+
+.gz-footer-marquee {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.gz-footer-marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    font-size: 2.4vh;
+    font-weight: 700;
+    animation: gz-scroll 24s linear infinite;
+}
+
+@keyframes gz-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+}
+
+.gz-footer-relogio {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 3.2vh;
+    font-weight: 700;
+    background: var(--gz-cor-relogio, #0b1f33);
+    color: #fff;
+    padding: 0 2.5vw;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    min-width: 9vw;
+    justify-content: center;
+}

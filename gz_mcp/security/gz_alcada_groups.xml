@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Quem recebe as tarefas de aprovação quando alguém excede a
+             alçada e não tem aprovador direto configurado.
+
+             Grupo separado, e não account.group_account_manager, porque
+             aprovar pagamento e fechar balanço são responsabilidades
+             distintas: quem decide se um pagamento sai não é
+             necessariamente quem responde pela contabilidade.
+             ============================================================ -->
+        <!-- Sem category_id: o campo foi removido de res.groups no
+             Odoo 19, substituído por privilege_id (modelo
+             res.groups.privilege). Omitir é seguro — o grupo aparece na
+             lista geral de grupos, que é onde ele é atribuído. -->
+        <record id="group_gz_aprovacao_financeira" model="res.groups">
+            <field name="name">Aprovação financeira</field>
+            <field name="comment">Recebe as solicitações de aprovação de operações que excedem a alçada de quem as iniciou. Membros sem alçada própria definida podem aprovar qualquer valor.</field>
+        </record>
+
+    </data>
+</odoo>

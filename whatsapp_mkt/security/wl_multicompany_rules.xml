@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Regras multi-empresa padrão do Odoo: cada usuário só enxerga os
+         registros das empresas às quais tem acesso (via
+         res.users.company_ids), igual qualquer outro app nativo. -->
+
+    <record id="rule_wl_campaign_multicompany" model="ir.rule">
+        <field name="name">Whats MKT: Campanha — multi-empresa</field>
+        <field name="model_id" ref="model_wl_campaign" />
+        <field name="domain_force">
+            ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+
+    <record id="rule_wl_group_multicompany" model="ir.rule">
+        <field name="name">Whats MKT: Grupo — multi-empresa</field>
+        <field name="model_id" ref="model_wl_group" />
+        <field name="domain_force">
+            ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+
+    <record id="rule_wl_group_pool_multicompany" model="ir.rule">
+        <field name="name">Whats MKT: Funil de Distribuição — multi-empresa</field>
+        <field name="model_id" ref="model_wl_group_pool" />
+        <field name="domain_force">
+            ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+
+    <record id="rule_wl_sequence_multicompany" model="ir.rule">
+        <field name="name">Whats MKT: Sequência — multi-empresa</field>
+        <field name="model_id" ref="model_wl_sequence" />
+        <field name="domain_force">
+            ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+</odoo>

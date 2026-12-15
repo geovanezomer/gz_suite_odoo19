@@ -1,0 +1,53 @@
+{
+ "analisar": {
+  "aninhadas": {
+   "conta": [
+    "agencia",
+    "banco",
+    "moeda",
+    "numero"
+   ],
+   "diario": [
+    "aviso",
+    "casado_por",
+    "encontrado",
+    "id",
+    "nome"
+   ],
+   "periodo": [
+    "fim",
+    "inicio"
+   ],
+   "totais": [
+    "creditos",
+    "debitos",
+    "liquido",
+    "quantidade"
+   ],
+   "transacoes[]": [
+    "contraparte",
+    "data",
+    "descricao",
+    "documento",
+    "id_unico",
+    "memo",
+    "natureza",
+    "tipo",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "alertas",
+   "conta",
+   "diario",
+   "duplicadas",
+   "periodo",
+   "proximo_passo",
+   "saldo_final_extrato",
+   "totais",
+   "transacoes",
+   "transacoes_duplicadas",
+   "transacoes_novas"
+  ]
+ }
+}

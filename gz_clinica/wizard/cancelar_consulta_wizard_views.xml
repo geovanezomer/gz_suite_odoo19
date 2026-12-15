@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Assistente de cancelamento: tela fina sobre `gz_cancelar`.
+         Motivo estruturado (vai para o relatório), "quem" preenchido pelo
+         motivo (só se escolhe no "Outro") e o canal por onde chegou. -->
+    <record id="view_cancelar_consulta_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.cancelar.consulta.wizard.form</field>
+        <field name="model">gz.clinica.cancelar.consulta.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancelar Consulta">
+                <div class="alert alert-warning" role="alert">
+                    O cancelamento libera o horário e fica registrado no
+                    histórico do paciente. Consulta com atendimento
+                    iniciado não se cancela: registre o desfecho
+                    finalizando o atendimento.
+                </div>
+                <group>
+                    <field name="consulta_id" readonly="1"/>
+                    <field name="paciente_nome"/>
+                    <field name="motivo" widget="radio" colspan="2"/>
+                    <field name="quem" widget="radio"
+                           options="{'horizontal': true}"
+                           readonly="motivo != 'outro'"
+                           required="motivo == 'outro'"/>
+                    <field name="canal"/>
+                    <field name="observacao" colspan="2"
+                           required="motivo == 'outro'"
+                           placeholder="Detalhe se necessário..."/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object"
+                            string="Confirmar Cancelamento"
+                            class="btn-danger"/>
+                    <button string="Voltar" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cancelar_consulta_wizard" model="ir.actions.act_window">
+        <field name="path">clinica-cancelar-consulta-wizard</field>
+        <field name="name">Cancelar Consulta</field>
+        <field name="res_model">gz.clinica.cancelar.consulta.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

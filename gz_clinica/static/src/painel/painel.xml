@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Painel por perfil da clínica (upgrade clínico, tarefa R1). -->
+<templates xml:space="preserve">
+
+    <t t-name="gz_clinica.Painel">
+        <div class="o_gz_painel_clinica h-100 overflow-auto">
+            <div class="o_gz_painel_topo">
+                <div class="o_gz_painel_titulo">
+                    <h2 class="mb-0">Painel</h2>
+                    <div t-if="state.dados and state.dados.perfil" class="text-muted small">
+                        <t t-esc="state.dados.rotulos[state.dados.perfil]"/>
+                        · <t t-esc="state.dados.empresas.join(', ')"/>
+                        · <t t-esc="state.dados.periodo.rotulo"/>
+                    </div>
+                </div>
+                <div t-if="state.dados and state.dados.perfis.length > 1"
+                     class="btn-group o_gz_painel_abas" role="tablist">
+                    <t t-foreach="state.dados.perfis" t-as="perfil" t-key="perfil">
+                        <button type="button" role="tab"
+                                class="btn btn-sm"
+                                t-att-class="perfil === state.dados.perfil ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-aria-selected="perfil === state.dados.perfil ? 'true' : 'false'"
+                                t-on-click="() => this.trocarPerfil(perfil)"
+                                t-esc="state.dados.rotulos[perfil]"/>
+                    </t>
+                </div>
+                <div t-if="mostraMes" class="o_gz_painel_mes btn-group">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            title="Mês anterior" aria-label="Mês anterior"
+                            t-on-click="() => this.mudarMes(-1)">
+                        <i class="fa fa-chevron-left"/>
+                    </button>
+                    <span class="btn btn-sm disabled o_gz_painel_mes_rotulo"
+                          t-esc="state.dados.periodo.rotulo"/>
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            title="Próximo mês" aria-label="Próximo mês"
+                            t-att-disabled="!podeAvancar"
+                            t-on-click="() => this.mudarMes(1)">
+                        <i class="fa fa-chevron-right"/>
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="state.erro" class="alert alert-danger" role="alert" t-esc="state.erro"/>
+            <div t-elif="!state.dados" class="text-muted p-3">Carregando…</div>
+            <div t-elif="!state.dados.perfil" class="alert alert-info" role="status">
+                Seu usuário não tem perfil de painel (gestão, recepção ou
+                profissional com cadastro de funcionário).
+            </div>
+            <t t-else="">
+                <div class="o_gz_painel_cartoes" t-att-class="state.carregando ? 'o_gz_painel_carregando' : ''">
+                    <t t-foreach="state.dados.cartoes" t-as="cartao" t-key="cartao.codigo">
+                        <div class="o_gz_painel_cartao"
+                             t-att-class="classeCartao(cartao)"
+                             t-att-data-codigo="cartao.codigo"
+                             t-att-role="cartao.acao ? 'button' : null"
+                             t-att-tabindex="cartao.acao ? '0' : null"
+                             t-on-click="() => this.abrir(cartao)"
+                             t-on-keydown="(ev) => this.teclaAbrir(ev, cartao)">
+                            <div class="o_gz_painel_cartao_cab">
+                                <span t-if="cartao.semaforo" class="o_gz_painel_semaforo"
+                                      t-att-title="rotuloSemaforo(cartao)"
+                                      t-att-aria-label="rotuloSemaforo(cartao)"/>
+                                <span class="o_gz_painel_cartao_titulo" t-esc="cartao.titulo"/>
+                                <span t-if="cartao.escopo === 'grupo'"
+                                      class="badge rounded-pill text-bg-light">Grupo</span>
+                                <i class="fa fa-info-circle text-muted o_gz_painel_formula"
+                                   t-att-data-tooltip="cartao.formula"
+                                   t-att-title="cartao.formula"
+                                   aria-label="Como é calculado"/>
+                            </div>
+                            <div class="o_gz_painel_valor" t-esc="valorCartao(cartao)"/>
+                            <div t-if="temComparacao(cartao)" class="o_gz_painel_comparacao"
+                                 t-att-class="cartao.comparacao >= 0 ? 'text-success' : 'text-danger'"
+                                 t-esc="comparacaoTexto(cartao)"/>
+                        </div>
+                    </t>
+                </div>
+                <div t-if="state.dados.acoes.length" class="o_gz_painel_acoes">
+                    <span class="o_gz_painel_acoes_titulo">Precisa de ação</span>
+                    <t t-foreach="state.dados.acoes" t-as="item" t-key="item.codigo">
+                        <button type="button" class="btn btn-sm btn-outline-warning o_gz_painel_acao"
+                                t-att-data-codigo="item.codigo"
+                                t-on-click="() => this.abrir(item)">
+                            <strong t-esc="item.quantidade"/>
+                            <span t-esc="item.titulo"/>
+                        </button>
+                    </t>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

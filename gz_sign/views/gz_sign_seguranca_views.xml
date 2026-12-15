@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Veracidade da assinatura (23/09/2026): opções de confirmação por
+     código, verificação pública e certificado digital da empresa. -->
+<odoo>
+    <data>
+        <record id="view_gz_sign_request_form_seguranca" model="ir.ui.view">
+            <field name="name">gz.sign.request.form.seguranca</field>
+            <field name="model">gz.sign.request</field>
+            <field name="inherit_id" ref="gz_sign.view_gz_sign_request_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='validade']" position="after">
+                    <!-- Canais e código: Configurações da Assinatura
+                         (24/09/2026). O pedido só mostra o que guardou. -->
+                    <field name="exigir_codigo" readonly="1"
+                           invisible="state == 'rascunho'"/>
+                </xpath>
+                <xpath expr="//field[@name='documento_hash']" position="after">
+                    <field name="codigo_verificacao" invisible="not codigo_verificacao"/>
+                    <field name="documento_assinado_hash" invisible="not documento_assinado_hash"/>
+                    <field name="selado" invisible="state != 'assinado'"/>
+                    <!-- 20/11/2026: o carimbo do tempo lido do PDF selado. -->
+                    <field name="carimbo_tempo_em" invisible="not carimbo_tempo_em"/>
+                    <field name="carimbo_tempo_servidor" invisible="not carimbo_tempo_servidor"/>
+                </xpath>
+                <xpath expr="//field[@name='signatario_ids']/list/field[@name='state']" position="after">
+                    <field name="codigo_confirmado" optional="show"/>
+                    <!-- 06/10/2026: o número que recebeu o código. -->
+                    <field name="confirmado_telefone" optional="show"/>
+                    <field name="confirmado_email" optional="hide"/>
+                    <!-- FM1 (21/10/2026): assinou com a identidade confirmada no início. -->
+                    <field name="autenticacao_previa_em" optional="hide"/>
+                    <field name="autenticacao_previa_destino" optional="hide"/>
+                    <field name="documento_aberto" optional="hide"/>
+                    <field name="user_agent" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Aba do certificado. Prioridade alta: aplicada por ÚLTIMO, fica
+             depois da aba Focus sem depender do módulo fiscal. -->
+        <record id="view_company_form_gz_certificado" model="ir.ui.view">
+            <field name="name">res.company.form.gz.certificado</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form"/>
+            <field name="priority">99</field>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <!-- Restrição DENTRO da view: no Odoo 19, view herdada não
+                         aceita grupos no registro ("Inherited view cannot
+                         have 'groups' defined on the record") — isso
+                         derrubou o -u de 24/09/2026. -->
+                    <page string="Certificado Digital" name="gz_certificado_digital"
+                          groups="base.group_system">
+                        <div class="alert alert-info" role="alert">
+                            O certificado e-CNPJ A1 da empresa sela os documentos
+                            assinados: o leitor de PDF passa a mostrar "assinado
+                            digitalmente", e qualquer alteração invalida o selo.
+                            Cada empresa sela só com o próprio certificado — nos termos
+                            da clínica, a empresa do convênio.
+                        </div>
+                        <!-- 19/10/2026: sem certificado válido, os documentos DESTA empresa
+                             saem sem selo (nunca com o de outra) — e a tela diz. -->
+                        <field name="gz_cert_valido" invisible="1"/>
+                        <div class="alert alert-danger" role="alert" invisible="gz_cert_valido">
+                            Sem certificado válido: os documentos assinados desta empresa
+                            saem sem o selo digital. Envie o certificado desta empresa e use
+                            "Validar certificado".
+                        </div>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="gz_pyhanko">
+                            A biblioteca de assinatura de PDF (pyHanko) não está
+                            instalada no servidor. O certificado pode ser enviado e
+                            validado, mas os documentos saem sem selo até a
+                            instalação.
+                        </div>
+                        <group name="gz_cert_principal">
+                            <group string="Certificado">
+                                <field name="gz_cert_arquivo" filename="gz_cert_nome_arquivo"/>
+                                <field name="gz_cert_nome_arquivo" invisible="1"/>
+                                <field name="gz_cert_senha" password="True"/>
+                                <button name="action_gz_validar_certificado" type="object"
+                                        string="Validar certificado" class="btn-primary" colspan="2"/>
+                            </group>
+                            <group string="Situação">
+                                <field name="gz_cert_estado" widget="badge"
+                                       decoration-success="gz_cert_estado == 'valido'"
+                                       decoration-danger="gz_cert_estado in ('invalido', 'vencido')"/>
+                                <field name="gz_cert_titular"/>
+                                <field name="gz_cert_validade"/>
+                                <!-- FE2 (E1-5): o CNPJ lido do certificado e se confere. -->
+                                <field name="gz_cert_cnpj" invisible="not gz_cert_cnpj"/>
+                                <field name="gz_cert_conferencia" invisible="not gz_cert_conferencia"/>
+                                <field name="gz_cert_mensagem"/>
+                                <field name="gz_cert_vencimento_avisado_em"
+                                       invisible="not gz_cert_vencimento_avisado_em"/>
+                                <field name="gz_pyhanko" invisible="1"/>
+                            </group>
+                        </group>
+                        <!-- 20/11/2026 (dono): o FreeTSA como primeira opção; "Outro servidor"
+                             guarda o endereço livre de antes (gz_tsa_url). -->
+                        <group string="Carimbo do tempo" name="gz_tsa">
+                            <field name="gz_tsa_servico" widget="radio"/>
+                            <field name="gz_tsa_url" placeholder="https://..."
+                                   invisible="gz_tsa_servico != 'outro'"
+                                   required="gz_tsa_servico == 'outro'"/>
+                            <div class="text-muted small" colspan="2">
+                                Um terceiro independente atesta a data do selo. Se o servidor
+                                não responder, o documento sai selado sem o carimbo, com uma nota
+                                no pedido — a assinatura nunca espera por ele.
+                            </div>
+                            <button name="action_gz_testar_carimbo" type="object"
+                                    string="Testar carimbo do tempo" class="btn-secondary"
+                                    colspan="2" invisible="gz_tsa_servico == 'nenhum'"/>
+                            <field name="gz_tsa_mensagem" invisible="not gz_tsa_mensagem"/>
+                        </group>
+                        <group string="Papel timbrado do comprovante">
+                            <field name="gz_sign_timbrado" filename="gz_sign_timbrado_nome"/>
+                            <field name="gz_sign_timbrado_nome" invisible="1"/>
+                            <div class="text-muted small" colspan="2">
+                                PDF de uma página (A4). Usado quando o modelo do
+                                comprovante, nas Configurações da Assinatura, é
+                                "Papel timbrado em PDF".
+                            </div>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

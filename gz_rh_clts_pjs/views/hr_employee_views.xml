@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_employee_br_form" model="ir.ui.view">
+        <field name="name">hr.employee.form.br</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Esconde a aba nativa "Folha de Pagamento". -->
+            <!-- CAMPOS DUPLICADOS ESCONDIDOS (08/09/2026)
+
+                 O formulário mostrava a mesma informação em dois
+                 lugares, e dois lugares é pior que um errado: ninguém
+                 sabe qual vale, e os dois divergem com o tempo.
+
+                 `children` ("Filhos dependentes", aba Pessoal) some
+                 porque a folha usa DOIS números distintos, na aba
+                 Dados Trabalhistas: dependente de IR (que pode ser
+                 cônjuge ou pai, não só filho) e dependente de
+                 salário-família (filho até 14 anos ou inválido). Um
+                 campo genérico de "filhos" ao lado desses dois só
+                 convida ao preenchimento errado.
+
+                 `bank_account_ids` ("Contas bancárias", aba Pessoal)
+                 some porque os dados que a folha usa são os da aba
+                 Remuneração — banco, agência, conta e PIX. São eles
+                 que vão para a narração da fatura de pagamento. -->
+            <xpath expr="//field[@name='children']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- As "Contas bancárias" nativas não são UM campo: são um
+                 rótulo e dois blocos que se alternam conforme o
+                 funcionário tenha uma ou várias contas. Esconder só o
+                 `field` deixaria o rótulo órfão na tela.
+
+                 Os três alvos foram CONTADOS no fonte do Odoo 19
+                 (addons/hr/views/hr_employee_views.xml): uma ocorrência
+                 cada. `bank_account_ids` sozinho aparece três vezes, e
+                 um xpath por nome pegaria a primeira — que já nasce
+                 invisível, e a tela não mudaria. -->
+            <xpath expr="//label[@for='bank_account_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@invisible='not has_multiple_bank_accounts']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@invisible='has_multiple_bank_accounts']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//page[@name='payroll_information']" position="attributes">
+                <attribute name="groups"/>
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Esconde "Empresa (PJ)" da aba Trabalho — movido
+                 para Remuneração, só PJ. -->
+            <xpath expr="//field[@name='gz_pj_partner_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+
+                <!-- ABA DADOS TRABALHISTAS — só CLT -->
+                <page string="Dados Trabalhistas" name="gz_rh_br"
+                      groups="hr.group_hr_user"
+                      invisible="gz_vinculo == 'pj'">
+                    <group>
+                        <group string="Documentos">
+                            <field name="gz_pis" placeholder="000.00000.00-0"/>
+                            <field name="gz_ctps"/>
+                            <field name="gz_ctps_uf" placeholder="SC"/>
+                            <field name="gz_categoria_esocial"/>
+                            <field name="gz_cbo" placeholder="0000-00"/>
+                        </group>
+                        <group string="Dependentes">
+                            <field name="gz_dependentes_ir"/>
+                            <field name="gz_dependentes_sf"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Adicionais">
+                            <field name="gz_insalubridade"/>
+                            <field name="gz_periculosidade"/>
+                        </group>
+
+                    </group>
+                    <div class="text-muted"
+                         invisible="gz_insalubridade == '0'">
+                        A insalubridade incide sobre o <b>salário
+                        mínimo</b>, não sobre o salário do funcionário.
+                    </div>
+                </page>
+
+                <!-- ABA REMUNERAÇÃO — CLT e PJ -->
+                <page string="Remuneração" name="gz_remuneracao">
+
+                    <!-- Contrato — todos os vínculos -->
+                    <group>
+                        <group string="Contrato">
+                            <field name="gz_currency_id" invisible="1"/>
+                            <field name="contract_type_id" string="Tipo de contrato"/>
+                            <field name="gz_pj_partner_id"
+                                   string="Empresa (PJ)"
+                                   groups="hr.group_hr_user"
+                                   invisible="gz_vinculo != 'pj'"/>
+                            <field name="gz_pj_contrato_inicio"
+                                   groups="hr.group_hr_user"
+                                   invisible="gz_vinculo != 'pj'"/>
+                            <field name="gz_pj_contrato_fim"
+                                   groups="hr.group_hr_user"
+                                   invisible="gz_vinculo != 'pj'"/>
+                            <!-- UMA data de admissão só (08/09/2026).
+                                 "Admissão" e "Início" eram a mesma
+                                 coisa: `gz_data_admissao` é computada
+                                 de `contract_date_start` e digitável
+                                 quando não há contrato registrado —
+                                 caso de 22 dos 23 CLT hoje. Dois
+                                 campos para um dado convidam à
+                                 divergência, e ninguém sabe qual vale.
+                                 O "Início" saiu; a geração de férias
+                                 foi redirecionada para o que ficou. -->
+                            <field name="gz_data_admissao"
+                                   string="Admissão"
+                                   groups="hr.group_hr_user"
+                                   invisible="gz_vinculo == 'pj'"/>
+                            <field name="contract_date_end" string="Fim"
+                                   placeholder="Indeterminado"
+                                   groups="hr.group_hr_manager"
+                                   invisible="gz_vinculo == 'pj'"/>
+                            <field name="employee_type" string="Tipo de funcionário"
+                                   invisible="gz_vinculo == 'pj'"/>
+                            <!-- Domínio e banco de horas são do mundo
+                                 CLT: o código é do sistema da folha, e
+                                 o banco de horas é do art. 59. PJ não
+                                 tem nem um nem outro. -->
+                            <field name="gz_codigo_dominio"
+                                   groups="hr.group_hr_user"
+                                   invisible="gz_vinculo == 'pj'"/>
+                            <!-- Banco de horas é art. 59 da CLT — não
+                                 existe para PJ. -->
+                            <field name="gz_acordo_banco"
+                                   invisible="gz_vinculo == 'pj'"
+                                   groups="hr.group_hr_user"/>
+                            <field name="gz_acordo_banco_data"
+                                   groups="hr.group_hr_user"
+                                   invisible="gz_acordo_banco == 'nenhum' or gz_vinculo == 'pj'"/>
+                        </group>
+                        <group string="Jornada">
+                            <field name="resource_calendar_id" string="Horário de trabalho"/>
+                        </group>
+                    </group>
+
+                    <!-- Benefícios — todos os vínculos -->
+                    <group>
+                        <group string="Benefícios">
+                            <field name="gz_vale_transporte"/>
+                            <field name="gz_vt_valor"
+                                   invisible="not gz_vale_transporte"/>
+                            <field name="gz_vale_refeicao"/>
+                            <field name="gz_vr_valor"
+                                   invisible="not gz_vale_refeicao"/>
+                            <field name="gz_vr_desconto"
+                                   invisible="not gz_vale_refeicao"/>
+                            <field name="gz_valor_extra"/>
+                        </group>
+                    </group>
+
+                    <!-- CLT: salário -->
+                    <group groups="hr.group_hr_user"
+                           invisible="gz_vinculo == 'pj'">
+                        <group string="Salário">
+                            <field name="wage" string="Salário bruto"/>
+                        </group>
+                    </group>
+
+                    <!-- PJ: modelo de repasse -->
+                    <group groups="hr.group_hr_user"
+                           invisible="gz_vinculo != 'pj'">
+                        <group string="Modelo de remuneração">
+                            <field name="gz_modelo_repasse"/>
+                            <field name="gz_valor_mensal"
+                                   invisible="gz_modelo_repasse not in ('mensal', 'mensal_beneficio')"/>
+                            <field name="gz_valor_beneficio"
+                                   invisible="gz_modelo_repasse != 'mensal_beneficio'"/>
+                            <field name="gz_descricao_beneficio"
+                                   invisible="gz_modelo_repasse != 'mensal_beneficio'"
+                                   placeholder="Aluguel de veículo"/>
+                            <field name="gz_valor_consulta"
+                                   invisible="gz_modelo_repasse not in ('fixo', 'fixo_variavel')"/>
+                            <field name="gz_valor_turno"
+                                   invisible="gz_modelo_repasse != 'fixo_variavel'"/>
+                        </group>
+                        <group string="Fatura"
+                               invisible="not gz_modelo_repasse">
+                            <field name="gz_agente_repasse_id"
+                                   options="{'no_create': True}"
+                                   string="Recebe o repasse como"/>
+                            <field name="gz_produto_repasse_id"
+                                   options="{'no_create_edit': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- Dados bancários — todos os vínculos -->
+                    <group>
+                        <group string="Dados bancários">
+                            <field name="gz_banco_nome" placeholder="Santander"/>
+                            <field name="gz_banco_codigo" placeholder="033"/>
+                            <field name="gz_agencia" placeholder="1234"/>
+                            <field name="gz_conta" placeholder="12345-6"/>
+                            <field name="gz_pix" placeholder="CPF, e-mail, telefone ou chave"/>
+                        </group>
+                    </group>
+
+                    <button name="action_gz_ver_custo" type="object"
+                            class="oe_stat_button" icon="fa-money"
+                            groups="hr.group_hr_user"
+                            invisible="gz_vinculo != 'pj'">
+                        <field name="gz_custo_12m" widget="statinfo"
+                               string="Custo 12m"/>
+                    </button>
+                    <button name="action_gz_ver_repasses" type="object"
+                            string="Ver repasses" class="btn-link"
+                            groups="hr.group_hr_user"
+                            invisible="gz_repasse_count == 0 or gz_vinculo != 'pj'"/>
+                    <field name="gz_repasse_count" invisible="1"/>
+                </page>
+
+            </xpath>
+        </field>
+    </record>
+
+    <!-- CARGOS E SALÁRIOS -->
+    <record id="view_gz_cargos_salarios_list" model="ir.ui.view">
+        <field name="name">hr.employee.cargos.salarios</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <list string="Cargos e salários" create="false" edit="false">
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_title" string="Cargo"/>
+                <!-- Empresa PJ ao lado do vínculo: quem olha esta
+                     lista quer saber quem é PJ E por qual empresa
+                     fatura. `optional="hide"` porque a coluna só
+                     interessa a quem cuida de repasse — o resto da
+                     equipe liga no seletor quando precisa. -->
+                <field name="gz_pj_partner_id" string="Empresa PJ"
+                       optional="hide"/>
+                <field name="gz_vinculo" widget="badge"
+                       decoration-info="gz_vinculo == 'clt'"
+                       decoration-warning="gz_vinculo == 'pj'"/>
+                <field name="wage" sum="Folha CLT" widget="monetary"
+                       groups="hr.group_hr_manager"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="resource_calendar_id" string="Jornada"
+                       optional="show"/>
+                <field name="contract_date_start" string="Admissão"
+                       optional="show" groups="hr.group_hr_manager"/>
+                <field name="gz_pis" optional="hide"/>
+                <field name="gz_categoria_esocial" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gz_cargos_salarios" model="ir.actions.act_window">
+        <field name="path">rh-cargos-salarios</field>
+        <field name="name">Cargos e Salários</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_gz_cargos_salarios_list"/>
+        <field name="context">{'search_default_group_company': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum funcionário cadastrado.
+            </p>
+        </field>
+    </record>
+
+</odoo>

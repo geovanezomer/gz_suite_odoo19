@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- O associado vê as SUAS notificações e as dos dependentes.
+
+             Sem esta regra, `perm_read` para group_portal daria acesso
+             à tabela inteira — e notificação carrega nome de exame e
+             motivo de fatura vencida. É a regra que separa "o portal
+             pode ler" de "o portal pode ler tudo".
+
+             a família (`gz_dependente_ids`, derivada do registro do convênio) é o vínculo que a clínica já usa para
+             dependente, e é o mesmo domínio de `_gz_dominio_consultas`.
+             Duas definições de "minha família" divergiriam. -->
+        <record id="rule_notificacao_portal" model="ir.rule">
+            <field name="name">Notificação: só a do associado e dependentes</field>
+            <field name="model_id" ref="model_gz_clinica_notificacao"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">
+                ['|',
+                 ('paciente_id', '=', user.partner_id.id),
+                 ('paciente_id', 'in', user.partner_id.gz_dependente_ids.ids)]
+            </field>
+        </record>
+
+        <!-- Interno vê o da própria empresa. Multiunidade: recepção de
+             Morro da Fumaça não precisa ver aviso de Içara. -->
+        <record id="rule_notificacao_empresa" model="ir.rule">
+            <field name="name">Notificação: multiempresa</field>
+            <field name="model_id" ref="model_gz_clinica_notificacao"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

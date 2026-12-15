@@ -1,0 +1,27 @@
+{
+ "aplicar": {
+  "aninhadas": {},
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "linhas_apagadas",
+   "sucesso"
+  ]
+ },
+ "plano": {
+  "aninhadas": {},
+  "chaves": [
+   "afetados",
+   "arquivo",
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "nada_foi_gravado",
+   "plano",
+   "token"
+  ]
+ }
+}

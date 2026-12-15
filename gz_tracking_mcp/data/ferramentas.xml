@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rastreamento do site pelo MCP. Os tokens nunca voltam na leitura;
+         configurar exige consentimento (liga o rastreamento e grava tokens). -->
+    <record id="tool_rastreamento_ler" model="ai.tool">
+        <field name="name">rastreamento_ler</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Configuracao do rastreamento de marketing de cada site (Meta Pixel e API de Conversoes, Google Tag Manager, GA4, Microsoft Clarity, consentimento, eventos), os avisos de configuracao e a saude do envio pelo servidor (24 h e 7 dias). Tokens aparecem so como configurado/vazio.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {"website_id": {"type": "integer", "description": "Sem isto, todos os sites"}}
+        }</field>
+    </record>
+
+    <record id="tool_rastreamento_configurar" model="ai.tool">
+        <field name="name">rastreamento_configurar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Configura o rastreamento de um site. valores: dicionario campo: valor. Campos: gz_trk_ativo, gz_trk_meta_pixel_id, gz_trk_meta_token, gz_trk_meta_test_code, gz_trk_meta_api_versao, gz_trk_meta_correspondencia, gz_trk_meta_pageview_servidor, gz_trk_gtm_id, gz_trk_ga4_id, gz_trk_ga4_api_secret, google_analytics_key (GA4 sem GTM), gz_trk_clarity_id, gz_trk_exigir_consentimento, gz_trk_ignorar_internos, gz_trk_depuracao, gz_trk_contato, gz_trk_agendar_seletor, gz_trk_engajamento, gz_trk_abandono_segundos, gz_trk_inscricao_lead, cookies_bar. Confere o formato de cada ID e devolve os avisos. Exige consentimento.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "website_id": {"type": "integer"},
+                "valores": {"type": "object", "description": "campo: valor"}
+            },
+            "required": ["valores"]
+        }</field>
+    </record>
+
+    <record id="tool_rastreamento_testar" model="ai.tool">
+        <field name="name">rastreamento_testar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Envia UM evento de teste a API de Conversoes do Meta, na hora, e devolve a resposta. Exige o codigo de teste configurado (o evento vai para a aba Testar eventos, nao para os relatorios).</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {"website_id": {"type": "integer"}}
+        }</field>
+    </record>
+
+    <record id="tool_rastreamento_eventos" model="ai.tool">
+        <field name="name">rastreamento_eventos</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Eventos enviados pelo servidor (Meta e GA4) num periodo: quantidade por evento e situacao, valor total, e os ultimos erros com a resposta do Meta. Para diagnosticar "as conversoes estao chegando?".</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "website_id": {"type": "integer"},
+                "dias": {"type": "integer", "description": "Padrao 1, maximo 60"},
+                "evento": {"type": "string", "description": "Ex.: Purchase, Lead"},
+                "limite": {"type": "integer", "description": "Erros listados, padrao 10"}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_rastreamento_reenviar" model="ai.tool">
+        <field name="name">rastreamento_reenviar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Devolve a fila os eventos com erro de um site, para novo envio (use depois de corrigir a causa, por exemplo um token vencido).</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {"website_id": {"type": "integer"}}
+        }</field>
+    </record>
+
+    <record id="tool_rastreamento_crm" model="ai.tool">
+        <field name="name">rastreamento_crm</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Conversoes do CRM de volta ao Meta (Conversion Leads): quando um lead chega num estagio escolhido, o Meta e avisado e otimiza para quem avanca no funil. Sem 'definir', le a configuracao e as regras por estagio (com quantos foram enviados em 30 dias). Com 'definir': ativo, sem_origem (leads que nao vieram do site), site_padrao_id, nome_crm e regras [{estagio (nome ou id), evento, enviar_valor, ativo}]. Exige consentimento.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "definir": {"type": "object", "description": "Opcional. ativo, sem_origem, site_padrao_id, nome_crm, regras: [{estagio, evento, enviar_valor, ativo}]"}
+            }
+        }</field>
+    </record>
+</odoo>

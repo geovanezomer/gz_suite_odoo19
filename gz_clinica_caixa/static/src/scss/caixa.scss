@@ -1,0 +1,112 @@
+// Caixa da Recepção: legível de longe, operável sem treinamento.
+//
+// Visual único (pacote 0811n, decisão do dono 11/11): o padrão da Gestão de Contratos — teal e
+// Montserrat — por VARIÁVEIS CSS. Os VALORES vêm da fonte única (UX-7, pacote B3, 12/11/2026):
+// gz_base/static/src/css/tokens_convsul.css, que o manifesto põe no web.assets_backend ANTES deste
+// arquivo. Outra empresa troca a cor lá, numa edição só. Incremental, sem redesenho: campo com
+// 16 px, alvo de 44 px.
+
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("/gz_clinica_caixa/static/src/fonts/montserrat-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 600; font-display: swap;
+    src: url("/gz_clinica_caixa/static/src/fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("/gz_clinica_caixa/static/src/fonts/montserrat-latin-700-normal.woff2") format("woff2"); }
+
+.o_gz_caixa {
+    // os tokens (--cv-*, --gz-*) vêm do :root, da fonte única do gz_base (tema claro)
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    overflow-y: auto;
+    height: 100%;
+    font-family: var(--gz-fonte);
+    color: var(--cv-tinta);
+
+    // os botões do Bootstrap no teal da Gestão (só dentro do caixa)
+    .btn-primary {
+        --bs-btn-bg: var(--cv-acao); --bs-btn-border-color: var(--cv-acao); --bs-btn-color: var(--cv-sobre-acao);
+        --bs-btn-hover-bg: var(--cv-tinta); --bs-btn-hover-border-color: var(--cv-tinta);
+        --bs-btn-active-bg: var(--cv-tinta); --bs-btn-disabled-bg: var(--cv-acao);
+        --bs-btn-disabled-border-color: var(--cv-acao);
+    }
+    .btn-outline-primary {
+        --bs-btn-color: var(--cv-acao); --bs-btn-border-color: var(--cv-acao);
+        --bs-btn-hover-bg: var(--cv-acao); --bs-btn-hover-border-color: var(--cv-acao);
+    }
+    .btn-success {
+        --bs-btn-bg: var(--cv-verde-botao); --bs-btn-border-color: var(--cv-verde-botao);
+        --bs-btn-hover-bg: var(--cv-ok); --bs-btn-hover-border-color: var(--cv-ok);
+        --bs-btn-disabled-bg: var(--cv-verde-botao);
+    }
+    .btn { min-height: var(--gz-alvo); }
+    .form-control { font-size: var(--gz-texto-campo); min-height: var(--gz-alvo); }
+    .form-control-lg { font-size: 1.25rem; }
+    .form-control:focus { border-color: var(--cv-acao); box-shadow: 0 0 0 .2rem var(--cv-matiz); }
+
+    .gz-cx-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .gz-cx-titulo { font-size: 1.5rem; font-weight: 700; }
+    .gz-cx-centro { text-align: center; padding: 1rem 0; }
+    .gz-cx-saldo-rotulo { color: var(--cv-texto-2); font-size: 1rem; }
+    .gz-cx-saldo { font-size: 3rem; font-weight: 700; line-height: 1.1; margin: .25rem 0 1.25rem; }
+    .gz-cx-botoes { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+    .gz-cx-botao { min-width: 11rem; padding: .9rem 1.2rem; font-size: 1.15rem; }
+
+    .gz-cx-instrucao {
+        background: var(--cv-superficie-2); border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-m);
+        padding: .9rem 1.1rem; margin-bottom: 1rem; text-align: left;
+        ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+        li { margin-bottom: .25rem; }
+    }
+    .gz-cx-instrucao-titulo { font-weight: 700; color: var(--cv-acao); }
+
+    .gz-cx-livro {
+        border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-m); margin-top: 1.25rem;
+        background: var(--cv-superficie);
+    }
+    .gz-cx-linha {
+        display: grid; grid-template-columns: 3.2rem 2rem 1fr auto auto; align-items: center;
+        gap: .5rem; padding: .6rem .9rem; border-bottom: 1px solid var(--cv-borda);
+    }
+    .gz-cx-estornado { opacity: .5; text-decoration: line-through; }
+    .gz-cx-hora { color: var(--cv-texto-2); font-variant-numeric: tabular-nums; }
+    .gz-cx-icone { font-size: 1.2rem; text-align: center; color: var(--cv-acao); }
+    .gz-cx-valor { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .gz-cx-desfazer { min-height: var(--gz-alvo); padding: .5rem .75rem; }
+    .gz-cx-resumo {
+        padding: .8rem .9rem; background: var(--cv-fundo);
+        border-radius: 0 0 var(--cv-raio-m) var(--cv-raio-m);
+    }
+
+    .gz-cx-fundo {
+        position: fixed; inset: 0; background: var(--cv-veu); z-index: 1050;
+        display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 4vh 1rem;
+    }
+    .gz-cx-janela {
+        background: var(--cv-superficie); border-radius: var(--cv-raio-l); padding: 1.25rem 1.4rem;
+        width: 100%; max-width: 560px;
+    }
+    .gz-cx-eco { margin-top: .4rem; font-weight: 600; color: var(--cv-acao); }
+    .gz-cx-eco-erro { color: var(--cv-perigo); }
+    .gz-cx-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+    .gz-cx-cartao {
+        display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .8rem .4rem;
+        min-height: var(--gz-alvo);
+        border: 2px solid var(--cv-borda); border-radius: var(--cv-raio-m); background: var(--cv-superficie);
+        font-weight: 600; color: var(--cv-tinta);
+        &:focus-visible { outline: 3px solid var(--cv-acao); outline-offset: 2px; }
+    }
+    @media (hover: hover) {
+        .gz-cx-cartao:hover { border-color: var(--cv-acao); }
+    }
+    .gz-cx-cartao-ativo { border-color: var(--cv-acao); background: var(--cv-matiz); }
+    .gz-cx-cartao-icone { font-size: 1.6rem; color: var(--cv-acao); }
+    .gz-cx-acoes { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.25rem; }
+
+    @media (max-width: 576px) {
+        .gz-cx-saldo { font-size: 2.3rem; }
+        .gz-cx-botao { min-width: 100%; }
+        .gz-cx-linha { grid-template-columns: 2.8rem 1.6rem 1fr auto; }
+        .gz-cx-linha .gz-cx-desfazer { grid-column: 3 / 5; justify-self: end; }
+    }
+}

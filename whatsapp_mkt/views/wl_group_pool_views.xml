@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_wl_group_pool_form" model="ir.ui.view">
+        <field name="name">wl.group.pool.form</field>
+        <field name="model">wl.group.pool</field>
+        <field name="arch" type="xml">
+            <form string="Funil de Distribuição de Grupos">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-users" type="object"
+                            name="action_view_groups">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="group_count" />
+                                </span>
+                                <span class="o_stat_text">Grupos</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-user" type="object"
+                            name="action_view_groups">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="total_members" />
+                                </span>
+                                <span class="o_stat_text">Membros no total</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nome do funil" />
+                        </h1>
+                        <field name="company_id" groups="base.group_multi_company" />
+                    </div>
+
+                    <group>
+                        <group string="Identificação">
+                            <field name="slug" />
+                            <field name="event_id" />
+                            <field name="active" />
+                        </group>
+                        <group string="Regra de Transbordo">
+                            <field name="group_name_pattern" />
+                            <field name="max_size_per_group" />
+                            <field name="overflow_margin" />
+                        </group>
+                    </group>
+
+                    <group string="Estado Atual">
+                        <field name="current_group_id" readonly="1" />
+                    </group>
+
+                    <label for="fallback_url" string="URL de contingência" class="fw-bold d-block mt-2" />
+                    <field name="fallback_url" nolabel="1"
+                        placeholder="https://... (usado se a Evolution API estiver fora do ar)" />
+
+                    <div class="alert alert-info mt16" role="alert">
+                        URL pública de entrada:
+                        <strong>/wl/funil/<field name="slug" nolabel="1" readonly="1" class="d-inline" />/entrar</strong>
+                        — aponte o redirecionamento do seu formulário (Site ou Evento) para
+                        este endereço, com <code>?phone=NUMERO&amp;name=NOME</code> na URL.
+                    </div>
+
+                    <notebook>
+                        <page string="Grupos do Funil" name="groups">
+                            <field name="pool_group_ids">
+                                <list>
+                                    <field name="name" />
+                                    <field name="member_count" />
+                                    <field name="max_size" />
+                                    <field name="state" widget="badge" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wl_group_pool_list" model="ir.ui.view">
+        <field name="name">wl.group.pool.list</field>
+        <field name="model">wl.group.pool</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="slug" />
+                <field name="group_count" />
+                <field name="total_members" />
+                <field name="current_group_id" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wl_group_pool" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-group-pool</field>
+        <field name="name">Funis de Distribuição</field>
+        <field name="res_model">wl.group.pool</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crie seu primeiro funil de distribuição
+            </p>
+            <p>
+                Um funil é uma família de grupos que cresce sozinha —
+                quando o grupo atual enche, o próximo é criado
+                automaticamente e passa a receber as próximas pessoas.
+            </p>
+        </field>
+    </record>
+</odoo>

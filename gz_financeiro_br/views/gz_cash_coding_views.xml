@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CLASSIFICAR EM MASSA — a grade.
+
+    Trinta linhas de uma vez, cada uma com a conta editável na própria
+    linha. Para o que NÃO TEM DOCUMENTO: tarifa, IOF, pedágio,
+    estacionamento, compra pequena sem nota.
+
+    É uma VISÃO ALTERNATIVA das mesmas linhas, não uma fila separada. A
+    linha continua em "Conciliar Extratos" e pode ser resolvida lá —
+    quem prefere o wizard não perde nada, e quem prefere a grade
+    resolve trinta sem abrir tela nenhuma.
+-->
+<odoo>
+
+    <record id="view_gz_cash_coding_list" model="ir.ui.view">
+        <field name="name">gz.cash.coding.list</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Classificar em massa"
+                  editable="bottom" create="false" delete="false"
+                  default_order="gz_contraparte, date">
+                <header>
+                    <button name="action_gz_cc_preencher_da_sugestao"
+                            type="object"
+                            string="Preencher pelas sugestões"
+                            class="btn-secondary"/>
+                    <button name="action_gz_cc_lancar" type="object"
+                            string="Lançar as classificadas"
+                            class="btn-primary"/>
+                </header>
+
+                <!-- Leitura: o que o banco disse. -->
+                <field name="date" readonly="1"/>
+                <field name="journal_id" readonly="1" optional="show"/>
+                <field name="gz_contraparte" readonly="1"
+                       string="Contraparte"/>
+                <field name="payment_ref" readonly="1"
+                       string="Histórico" optional="show"/>
+                <field name="amount" readonly="1" sum="Total"
+                       decoration-success="amount &gt; 0"
+                       decoration-danger="amount &lt; 0"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+                <field name="is_reconciled" column_invisible="1"/>
+
+                <!-- Escrita: o que o operador decide. -->
+                <field name="gz_cc_account_id"
+                       string="Classificar em"
+                       options="{'no_create': True}"/>
+                <!-- Analítica OPCIONAL: preenche quando faz sentido
+                     separar (despesa pessoal do sócio, uma unidade),
+                     deixa vazio quando não. Oculta por padrão para não
+                     poluir a grade de quem não usa. -->
+                <field name="gz_cc_analytic_id"
+                       string="Centro de custo"
+                       options="{'no_create': True}"
+                       optional="show"/>
+                <field name="gz_cc_partner_id"
+                       string="Contraparte"
+                       options="{'no_create_edit': True}"
+                       optional="hide"/>
+
+                <!-- A sugestão do arbitrador, para conferência. -->
+                <field name="gz_sugestao_razao" readonly="1"
+                       string="Sugestão" optional="hide"/>
+                <field name="gz_sugestao_account_id" column_invisible="1"/>
+                <field name="gz_sugestao_partner_id" column_invisible="1"/>
+                <field name="gz_sugestao_acao" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_cash_coding_search" model="ir.ui.view">
+        <field name="name">gz.cash.coding.search</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <search string="Classificar em massa">
+                <field name="gz_contraparte" string="Contraparte"/>
+                <field name="payment_ref" string="Histórico"/>
+                <field name="journal_id"/>
+                <field name="amount" string="Valor"
+                       filter_domain="['|', ('amount', '=', self), ('amount', '=', -self)]"/>
+                <separator/>
+                <filter name="f_por_classificar" string="Por classificar"
+                        domain="[('gz_cc_account_id', '=', False)]"/>
+                <filter name="f_classificadas" string="Já preenchidas"
+                        domain="[('gz_cc_account_id', '!=', False)]"/>
+                <separator/>
+                <filter name="g_contraparte" string="Contraparte"
+                        context="{'group_by': 'gz_contraparte'}"/>
+                <filter name="g_diario" string="Diário"
+                        context="{'group_by': 'journal_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_cash_coding" model="ir.actions.act_window">
+        <field name="path">financeiro-cash-coding</field>
+        <field name="name">Classificar em Massa</field>
+        <field name="res_model">account.bank.statement.line</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_gz_cash_coding_list"/>
+        <field name="search_view_id" ref="view_gz_cash_coding_search"/>
+        <!-- Só o que NÃO tem documento.
+
+             Linha que casa com título, nota ou transferência tem
+             caminho melhor no wizard — e classificar aqui como despesa
+             algo que já tem fatura criaria lançamento em dobro. -->
+        <field name="domain">[('is_reconciled', '=', False), ('gz_sugestao_acao', 'not in', ['titulo', 'lancar_nota', 'confirmar_fatura', 'transferencia'])]</field>
+        <field name="context">{'search_default_f_por_classificar': 1}</field>
+        <field name="limit">80</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nada para classificar.
+            </p>
+            <p>
+                Aqui aparecem as linhas <b>sem documento</b> — tarifa,
+                IOF, pedágio, compra pequena sem nota. As que casam com
+                título, nota ou transferência ficam em
+                <b>Conciliar Extratos</b>, onde têm caminho próprio.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_cash_coding"
+              name="Classificar em Massa"
+              parent="account.menu_finance_entries"
+              action="action_gz_cash_coding"
+              sequence="5"/>
+
+</odoo>

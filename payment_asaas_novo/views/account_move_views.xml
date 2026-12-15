@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_asaas" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.asaas</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button class="oe_stat_button" icon="fa-barcode" type="object"
+                        name="action_open_asaas_charges"
+                        invisible="asaas_charge_count == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="asaas_charge_count"/></span>
+                        <span class="o_stat_text">Cobranças Asaas</span>
+                    </div>
+                </button>
+                <button class="oe_stat_button" icon="fa-refresh" type="object"
+                        name="action_open_asaas_subscriptions"
+                        invisible="asaas_subscription_count == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="asaas_subscription_count"/></span>
+                        <span class="o_stat_text">Assinaturas Asaas</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_asaas_create_charge" type="object"
+                        string="Gerar Cobrança Asaas" class="btn-secondary"
+                        invisible="state != 'posted' or payment_state == 'paid'"/>
+                <button name="action_asaas_create_subscription" type="object"
+                        string="Criar Assinatura Asaas" class="btn-secondary"
+                        invisible="state != 'posted'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

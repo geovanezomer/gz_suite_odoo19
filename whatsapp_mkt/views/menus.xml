@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem id="menu_wl_root"
+        name="Whats MKT"
+        sequence="91"
+        web_icon="whatsapp_mkt,static/description/icon.png" />
+
+    <menuitem id="menu_wl_dashboard"
+        name="Painel"
+        parent="menu_wl_root"
+        action="action_wl_dashboard"
+        sequence="0" />
+
+    <menuitem id="menu_wl_campaigns"
+        name="Campanhas"
+        parent="menu_wl_root"
+        action="action_wl_campaign"
+        sequence="1" />
+
+    <menuitem id="menu_wl_templates"
+        name="Templates de Mensagem"
+        parent="menu_wl_root"
+        action="action_wl_message_template"
+        sequence="2" />
+
+    <menuitem id="menu_wl_recipient_lists"
+        name="Listas de Destinatários"
+        parent="menu_wl_root"
+        action="action_wl_recipient_list"
+        sequence="3" />
+
+    <menuitem id="menu_wl_sequences"
+        name="Sequências"
+        parent="menu_wl_root"
+        action="action_wl_sequence"
+        sequence="4" />
+
+    <menuitem id="menu_wl_groups"
+        name="Grupos"
+        parent="menu_wl_root"
+        action="action_wl_group_list"
+        sequence="6" />
+
+    <menuitem id="menu_wl_group_pool"
+        name="Funis de Distribuição"
+        parent="menu_wl_root"
+        action="action_wl_group_pool"
+        sequence="7" />
+
+    <menuitem id="menu_wl_group_fetch"
+        name="Buscar Grupos do WhatsApp"
+        parent="menu_wl_groups"
+        action="action_wl_group_fetch_wizard"
+        sequence="1" />
+
+    <menuitem id="menu_wl_broadcast_quick"
+        name="Enviar Mensagem Rápida"
+        parent="menu_wl_groups"
+        action="action_wl_broadcast_wizard"
+        sequence="99" />
+
+    <menuitem id="menu_wl_reports"
+        name="Relatórios"
+        parent="menu_wl_root"
+        sequence="8" />
+
+    <menuitem id="menu_wl_reports_campaigns"
+        name="Campanhas"
+        parent="menu_wl_reports"
+        action="action_wl_campaign_report"
+        sequence="1" />
+
+    <menuitem id="menu_wl_reports_links"
+        name="Links Rastreados"
+        parent="menu_wl_reports"
+        action="action_wl_link_tracking"
+        sequence="3" />
+
+    <menuitem id="menu_wl_consent"
+        name="Consentimentos"
+        parent="menu_wl_root"
+        action="action_wl_consent"
+        sequence="9" />
+
+    <menuitem id="menu_wl_config"
+        name="Configurações"
+        parent="menu_wl_root"
+        action="action_wl_config_settings"
+        sequence="99"
+        groups="base.group_system" />
+</odoo>

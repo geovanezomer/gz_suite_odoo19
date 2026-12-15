@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Parâmetros do portal. noupdate="1": a atualização do módulo não
+         pode sobrescrever o que alguém configurou na tela.
+
+         Nascem VAZIOS de propósito. Link de avaliação e WhatsApp da
+         recepção são da clínica, não do módulo — e um valor inventado
+         aqui apareceria no portal como se fosse real. A lateral esconde
+         "Avaliação" enquanto a URL estiver vazia; o Suporte mostra "—". -->
+    <data noupdate="1">
+        <record id="param_url_avaliacao" model="ir.config_parameter">
+            <field name="key">gz_portal.url_avaliacao</field>
+            <field name="value"></field>
+        </record>
+        <record id="param_whatsapp_recepcao" model="ir.config_parameter">
+            <field name="key">gz_portal.whatsapp_recepcao</field>
+            <field name="value"></field>
+        </record>
+        <record id="param_telefone_recepcao" model="ir.config_parameter">
+            <field name="key">gz_portal.telefone_recepcao</field>
+            <field name="value"></field>
+        </record>
+        <record id="param_horario_atendimento" model="ir.config_parameter">
+            <field name="key">gz_portal.horario_atendimento</field>
+            <field name="value">Seg a sex, 7h30 às 18h</field>
+        </record>
+        <!-- Para onde vai a mensagem do formulário de suporte.
+
+             VAZIO recusa o envio e avisa o associado, em vez de deixar
+             a mensagem se perder em silêncio com um "enviado" na tela.
+
+             Um e-mail, e não um sistema de chamados: chamado com
+             conversa exige alguém com a atribuição de responder, e numa
+             clínica de cinco funcionários essa pessoa não existe.
+             E-mail vai para onde a recepção JÁ olha todo dia. -->
+        <record id="param_suporte_email" model="ir.config_parameter">
+            <field name="key">gz_portal.suporte_email</field>
+            <field name="value"></field>
+        </record>
+    </data>
+</odoo>

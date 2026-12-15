@@ -1,0 +1,39 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_access_management_manager,access.management manager,model_access_management,group_access_manager,1,1,1,1
+access_access_management_model_manager,access.management.model manager,model_access_management_model,group_access_manager,1,1,1,1
+access_access_management_field_manager,access.management.field manager,model_access_management_field,group_access_manager,1,1,1,1
+access_access_management_element_manager,access.management.element manager,model_access_management_element,group_access_manager,1,1,1,1
+access_access_role_manager,access.role manager,model_access_role,group_access_manager,1,1,1,1
+access_access_role_line_manager,access.role.line manager,model_access_role_line,group_access_manager,1,1,1,1
+access_access_login_log_manager,access.login.log manager,model_access_login_log,group_access_manager,1,1,1,1
+access_access_management_report_manager,access.management.report manager,model_access_management_report,group_access_manager,1,0,0,0
+access_access_management_transfer_manager,access.management.transfer manager,model_access_management_transfer,group_access_manager,1,1,1,1
+access_access_group_assign_manager,access.group.assign manager,model_access_group_assign,group_access_manager,1,1,1,1
+access_access_management_user,access.management user,model_access_management,group_access_user,1,0,0,0
+access_access_management_model_user,access.management.model user,model_access_management_model,group_access_user,1,0,0,0
+access_access_management_field_user,access.management.field user,model_access_management_field,group_access_user,1,0,0,0
+access_access_management_element_user,access.management.element user,model_access_management_element,group_access_user,1,0,0,0
+access_access_role_user,access.role user,model_access_role,group_access_user,1,0,0,0
+access_access_role_line_user,access.role.line user,model_access_role_line,group_access_user,1,0,0,0
+access_access_management_report_user,access.management.report user,model_access_management_report,group_access_user,1,0,0,0
+access_access_login_log_user,access.login.log user,model_access_login_log,group_access_user,1,0,0,0
+access_access_management_tag_manager,access.management.tag manager,model_access_management_tag,group_access_manager,1,1,1,1
+access_access_missing_data_log_manager,access.missing.data.log manager,model_access_missing_data_log,group_access_manager,1,1,1,1
+access_access_import_export_manager,access.import.export manager,model_access_import_export,group_access_manager,1,1,1,1
+access_access_management_tag_user,access.management.tag user,model_access_management_tag,group_access_user,1,0,0,0
+access_access_missing_data_log_user,access.missing.data.log user,model_access_missing_data_log,group_access_user,1,0,0,0
+access_access_import_export_user,access.import.export user,model_access_import_export,group_access_user,1,0,0,0
+access_access_management_group_manager,access.management.group manager,model_access_management_group,group_access_manager,1,1,1,1
+access_access_management_group_user,access.management.group user,model_access_management_group,group_access_user,1,0,0,0
+access_access_audit_log,access.audit.log,model_access_audit_log,group_access_manager,1,1,1,1
+access_request,access.request,model_access_request,base.group_user,1,1,0,0
+access_request_admin,access.request.admin,model_access_request,group_access_manager,1,1,1,1
+access_request_reject,access.request.reject,model_access_request_reject,group_access_manager,1,1,1,1
+access_access_audit_log_manager,access.audit.log manager,model_access_audit_log,group_access_manager,1,1,1,1
+access_access_audit_log_user,access.audit.log user,model_access_audit_log,group_access_user,1,0,0,0
+access_access_element_wizard_manager,access.element.wizard manager,model_access_element_wizard,group_access_manager,1,1,1,1
+access_access_element_choice_manager,access.element.choice manager,model_access_element_choice,group_access_manager,1,1,1,1
+access_access_management_global_element_manager,access.management.global.element manager,model_access_management_global_element,group_access_manager,1,1,1,1
+access_access_management_global_element_user,access.management.global.element user,model_access_management_global_element,group_access_user,1,0,0,0
+access_access_rule_ai_wizard,access_access_rule_ai_wizard,model_access_rule_ai_wizard,base.group_user,1,1,1,1
+access_access_role_ai_wizard,access_access_role_ai_wizard,model_access_role_ai_wizard,base.group_user,1,1,1,1

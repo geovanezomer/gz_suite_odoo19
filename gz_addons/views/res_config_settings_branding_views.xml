@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_gz_addons_branding" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.branding</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Substitui a seção "Sobre" padrão do Odoo -->
+            <xpath expr="//div[@id='about']" position="replace">
+                <div id="about">
+                    <block title="Sobre" name="about_setting_container">
+                        <div class="text-muted" style="padding: 8px 0;">
+                            GZ Consultoria - Terceirização de Serviços Financeiros, Comercial e Comunicação | Contato: 48 99952.9503
+                        </div>
+                    </block>
+                </div>
+            </xpath>
+
+            <!-- Debranding: marca do sistema nas superfícies visíveis -->
+            <xpath expr="//div[@id='about']" position="before">
+                <block title="Identidade do sistema" name="gz_identidade_container">
+                    <setting id="gz_system_name_setting"
+                             string="Nome do sistema"
+                             help="Aparece no título da aba do navegador. Em branco, usa o nome da empresa ativa — nunca a marca de um fornecedor.">
+                        <field name="gz_system_name"
+                               placeholder="Ex: Convsul"/>
+                    </setting>
+                    <setting id="gz_menu_externo_setting"
+                             string="Itens do menu do usuário"
+                             help="Links que levam para FORA do sistema: 'Ajuda' (documentação do Odoo) e 'Minha conta do Odoo.com'. O item 'Minhas preferências' NÃO é tocado — é onde o usuário troca a própria senha e o idioma, e escondê-lo transformaria cada troca de senha em chamado para você.">
+                        <field name="gz_ocultar_documentacao"/>
+                        <field name="gz_ocultar_minha_conta"/>
+                    </setting>
+                    <setting id="gz_debug_setting"
+                             string="Restringir o modo debug"
+                             help="Ligado, só quem está no grupo 'Modo debug' consegue ativá-lo. Diferente de restringir ao administrador: dá exatamente o necessário, sem transformar desenvolvedor em administrador da base.">
+                        <field name="gz_debug_restrito"/>
+                    </setting>
+                    <setting id="gz_form_ux_setting"
+                             string="Campos de formulário com contorno"
+                             help="O Odoo esconde a borda dos campos até o mouse passar por cima, então o formulário se lê como página de texto. Ligado, cada campo editável ganha uma caixa com a marca do tipo — seta no seletor, calendário na data, moeda no monetário. Valor somente-leitura continua sem caixa: caixa no que não se edita é mentira visual.">
+                        <field name="gz_form_ux"/>
+                        <div class="text-muted"
+                             invisible="not gz_form_ux">
+                            Vale para todos os formulários do sistema.
+                            Vale a pena ligar, olhar uma tela que você
+                            usa todo dia e decidir — desligar é o mesmo
+                            clique, sem reinstalar nada.
+                        </div>
+                    </setting>
+                    <setting id="gz_seguidor_setting"
+                             string="Seguidor automático no chatter"
+                             help="O Odoo inscreve pessoas no chatter por causa de campos de responsável. Suprimir isso protege o prontuário; seguir manualmente continua funcionando, porque é decisão de quem clica.">
+                        <field name="gz_sem_seguidor_automatico"/>
+                        <field name="gz_modelos_sem_seguidor"
+                               invisible="not gz_sem_seguidor_automatico"
+                               placeholder="gz.clinica.consulta, gz.clinica.prontuario"/>
+                        <div class="text-muted"
+                             invisible="not gz_sem_seguidor_automatico">
+                            Em branco, vale para todos os modelos.
+                            Preenchido, protege só os listados — a
+                            fatura e a tarefa mantêm a rastreabilidade.
+                        </div>
+                    </setting>
+                </block>
+                <block title="Marca do sistema" name="gz_branding_login_container">
+                    <setting id="gz_hide_powered_setting"
+                             string="Ocultar &quot;Powered by Odoo&quot;"
+                             help="Remove de quatro lugares: tela de login, rodapé do sistema, portal do cliente e e-mails automáticos. O link de descadastro nos e-mails é preservado.">
+                        <field name="gz_hide_powered_by_odoo"/>
+                    </setting>
+                    <!-- Os campos de texto NÃO ficam invisíveis quando a
+                         opção acima está marcada.
+
+                         Antes ficavam, e isso impedia justamente a
+                         combinação mais útil: remover a marca do Odoo E
+                         pôr a sua no lugar. Substituir é mais forte que
+                         apagar — rodapé vazio parece sistema inacabado. -->
+                    <setting id="gz_footer_text_setting"
+                             string="Texto personalizado no rodapé"
+                             help="Exibido no lugar de 'Powered by Odoo', nos mesmos quatro lugares. Vale mesmo com a opção acima desmarcada.">
+                        <field name="gz_footer_custom_text"
+                               placeholder="Ex: Powered by GZ Consultoria"/>
+                        <field name="gz_footer_custom_link"
+                               placeholder="Ex: https://www.gzconsultoria.com.br/ (opcional)"/>
+                    </setting>
+                    <setting id="gz_report_footer_setting" company_dependent="1"
+                             string="Rodapé dos relatórios em PDF"
+                             help="Campo do próprio Odoo, usado pelo layout de relatórios. Vazio, o sistema imprime o texto padrão dele — preencher é o que faz o debranding dos PDFs.">
+                        <field name="gz_report_footer"
+                               placeholder="Ex: GZ Consultoria — www.gzconsultoria.com.br"/>
+                    </setting>
+                </block>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

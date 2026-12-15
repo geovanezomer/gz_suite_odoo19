@@ -1,0 +1,70 @@
+id,codigo,descricao,capitulo
+cid_a09,A09,Diarreia e gastroenterite de origem infecciosa presumível,Doenças infecciosas e parasitárias
+cid_a90,A90,Dengue [dengue clássico],Doenças infecciosas e parasitárias
+cid_b34,B34,Infecção viral de localização não especificada,Doenças infecciosas e parasitárias
+cid_e10,E10,Diabetes mellitus tipo 1,Doenças endócrinas e metabólicas
+cid_e11,E11,Diabetes mellitus tipo 2,Doenças endócrinas e metabólicas
+cid_e66,E66,Obesidade,Doenças endócrinas e metabólicas
+cid_e78,E78,Distúrbios do metabolismo de lipoproteínas,Doenças endócrinas e metabólicas
+cid_e03,E03,Outros hipotireoidismos,Doenças endócrinas e metabólicas
+cid_e05,E05,Tireotoxicose [hipertireoidismo],Doenças endócrinas e metabólicas
+cid_f32,F32,Episódios depressivos,Transtornos mentais e comportamentais
+cid_f41,F41,Outros transtornos ansiosos,Transtornos mentais e comportamentais
+cid_f43,F43,Reações ao stress grave e transtornos de adaptação,Transtornos mentais e comportamentais
+cid_g43,G43,Enxaqueca,Doenças do sistema nervoso
+cid_g47,G47,Distúrbios do sono,Doenças do sistema nervoso
+cid_h10,H10,Conjuntivite,Doenças do olho e anexos
+cid_h60,H60,Otite externa,Doenças do ouvido
+cid_h66,H66,Otite média supurativa e a não especificada,Doenças do ouvido
+cid_i10,I10,Hipertensão essencial (primária),Doenças do aparelho circulatório
+cid_i20,I20,Angina pectoris,Doenças do aparelho circulatório
+cid_i25,I25,Doença isquêmica crônica do coração,Doenças do aparelho circulatório
+cid_i50,I50,Insuficiência cardíaca,Doenças do aparelho circulatório
+cid_i83,I83,Varizes dos membros inferiores,Doenças do aparelho circulatório
+cid_j00,J00,Nasofaringite aguda [resfriado comum],Doenças do aparelho respiratório
+cid_j01,J01,Sinusite aguda,Doenças do aparelho respiratório
+cid_j02,J02,Faringite aguda,Doenças do aparelho respiratório
+cid_j03,J03,Amigdalite aguda,Doenças do aparelho respiratório
+cid_j06,J06,Infecções agudas das vias aéreas superiores,Doenças do aparelho respiratório
+cid_j11,J11,Influenza [gripe] devida a vírus não identificado,Doenças do aparelho respiratório
+cid_j18,J18,Pneumonia por microorganismo não especificado,Doenças do aparelho respiratório
+cid_j20,J20,Bronquite aguda,Doenças do aparelho respiratório
+cid_j30,J30,Rinite alérgica e vasomotora,Doenças do aparelho respiratório
+cid_j45,J45,Asma,Doenças do aparelho respiratório
+cid_k02,K02,Cárie dentária,Doenças do aparelho digestivo
+cid_k04,K04,Doenças da polpa e dos tecidos periapicais,Doenças do aparelho digestivo
+cid_k05,K05,Gengivite e doenças periodontais,Doenças do aparelho digestivo
+cid_k21,K21,Doença de refluxo gastroesofágico,Doenças do aparelho digestivo
+cid_k29,K29,Gastrite e duodenite,Doenças do aparelho digestivo
+cid_k30,K30,Dispepsia,Doenças do aparelho digestivo
+cid_k52,K52,Outras gastroenterites e colites não infecciosas,Doenças do aparelho digestivo
+cid_k59,K59,Outros transtornos funcionais do intestino,Doenças do aparelho digestivo
+cid_l01,L01,Impetigo,Doenças da pele e do tecido subcutâneo
+cid_l03,L03,Celulite,Doenças da pele e do tecido subcutâneo
+cid_l20,L20,Dermatite atópica,Doenças da pele e do tecido subcutâneo
+cid_l23,L23,Dermatite alérgica de contato,Doenças da pele e do tecido subcutâneo
+cid_l30,L30,Outras dermatites,Doenças da pele e do tecido subcutâneo
+cid_m25,M25,Outros transtornos articulares,Doenças osteomusculares
+cid_m54,M54,Dorsalgia,Doenças osteomusculares
+cid_m79,M79,Outros transtornos dos tecidos moles,Doenças osteomusculares
+cid_n30,N30,Cistite,Doenças do aparelho geniturinário
+cid_n39,N39,Outros transtornos do trato urinário,Doenças do aparelho geniturinário
+cid_n76,N76,Outras afecções inflamatórias da vagina e da vulva,Doenças do aparelho geniturinário
+cid_n92,N92,"Menstruação excessiva, frequente e irregular",Doenças do aparelho geniturinário
+cid_o26,O26,Assistência prestada à mãe por outras complicações relacionadas predominantemente à gravidez,Gravidez parto e puerpério
+cid_r05,R05,Tosse,Sintomas e sinais gerais
+cid_r10,R10,Dor abdominal e pélvica,Sintomas e sinais gerais
+cid_r11,R11,Náusea e vômitos,Sintomas e sinais gerais
+cid_r50,R50,Febre de origem desconhecida,Sintomas e sinais gerais
+cid_r51,R51,Cefaleia,Sintomas e sinais gerais
+cid_r53,R53,Mal-estar e fadiga,Sintomas e sinais gerais
+cid_r42,R42,Tontura e instabilidade,Sintomas e sinais gerais
+cid_s00,S00,Traumatismo superficial da cabeça,Lesões e envenenamentos
+cid_s60,S60,Traumatismo superficial do punho e da mão,Lesões e envenenamentos
+cid_s93,S93,"Luxação, entorse e distensão das articulações do tornozelo e do pé",Lesões e envenenamentos
+cid_t78,T78,Efeitos adversos não classificados em outra parte,Lesões e envenenamentos
+cid_z00,Z00,Exame geral e investigação de pessoas sem queixas,Fatores que influenciam o estado de saúde
+cid_z01,Z01,Outros exames e investigações especiais de pessoas sem queixas,Fatores que influenciam o estado de saúde
+cid_z23,Z23,Necessidade de imunização contra doença bacteriana única,Fatores que influenciam o estado de saúde
+cid_z34,Z34,Supervisão de gravidez normal,Fatores que influenciam o estado de saúde
+cid_z71,Z71,Pessoas em contato com serviços de saúde para outros aconselhamentos,Fatores que influenciam o estado de saúde

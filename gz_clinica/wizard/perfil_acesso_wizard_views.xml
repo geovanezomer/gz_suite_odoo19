@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_perfil_acesso_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.perfil.acesso.wizard.form</field>
+        <field name="model">gz.clinica.perfil.acesso.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Perfil de acesso">
+                <group>
+                    <field name="user_id"
+                           options="{'no_create': True, 'no_open': True}"/>
+                    <field name="papeis_atuais" readonly="1"
+                           invisible="not user_id"/>
+                    <field name="perfil" widget="radio"/>
+                </group>
+                <!--
+                    A prévia aparece ANTES de aplicar porque erro de
+                    permissão só se descobre depois: a pessoa não
+                    consegue trabalhar, ou consegue demais.
+                -->
+                <group invisible="not perfil">
+                    <div class="alert alert-success" role="alert"
+                         colspan="2">
+                        <b>Passa a poder:</b><br/>
+                        <field name="o_que_faz" nolabel="1" readonly="1" colspan="2"/>
+                    </div>
+                    <div class="alert alert-secondary" role="alert"
+                         colspan="2">
+                        <b>Continua sem poder:</b><br/>
+                        <field name="o_que_nao_faz" nolabel="1"
+                               readonly="1" colspan="2"/>
+                    </div>
+                    <div class="alert alert-light border" role="status"
+                         colspan="2" invisible="not tela_inicial">
+                        <b>Ao entrar no sistema, cai em:</b>
+                        <field name="tela_inicial" nolabel="1" readonly="1" class="oe_inline"/>
+                    </div>
+                </group>
+                <group>
+                    <field name="substitui"/>
+                </group>
+                <footer>
+                    <button name="action_aplicar" type="object"
+                            string="Aplicar" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_perfil_acesso" model="ir.actions.act_window">
+        <field name="path">clinica-perfil-acesso</field>
+        <field name="name">Definir Perfil de Acesso</field>
+        <field name="res_model">gz.clinica.perfil.acesso.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

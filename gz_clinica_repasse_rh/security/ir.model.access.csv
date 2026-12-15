@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_repasse_medico,gz.repasse.medico,gz_rh_clts_pjs.model_gz_repasse,gz_clinica.group_medico,1,0,0,0
+access_gz_repasse_dentista,gz.repasse.dentista,gz_rh_clts_pjs.model_gz_repasse,gz_clinica.group_dentista,1,0,0,0
+access_gz_repasse_acrescimo_medico,gz.repasse.acrescimo.medico,gz_rh_clts_pjs.model_gz_repasse_acrescimo,gz_clinica.group_medico,1,0,0,0
+access_gz_repasse_acrescimo_dentista,gz.repasse.acrescimo.dentista,gz_rh_clts_pjs.model_gz_repasse_acrescimo,gz_clinica.group_dentista,1,0,0,0
+access_gz_repasse_desconto_medico,gz.repasse.desconto.medico,gz_rh_clts_pjs.model_gz_repasse_desconto,gz_clinica.group_medico,1,0,0,0
+access_gz_repasse_desconto_dentista,gz.repasse.desconto.dentista,gz_rh_clts_pjs.model_gz_repasse_desconto,gz_clinica.group_dentista,1,0,0,0

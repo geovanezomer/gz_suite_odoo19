@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Situação dos pacientes: configuração, faixa-resumo e relatório — tarefa T8
+     (decisões D3, Q2, D19; catálogo §4.6 REL-08).
+
+     * Bloco "Pacientes ativos" nas configurações (§3.9). A R2 acrescenta o
+       intervalo dos contatos NESTE bloco, pelo arquivo dela
+       (`//block[@name='gz_clinica_pacientes_ativos']`): não renomear.
+     * Faixa-resumo no formulário do paciente, sem aba nova (D19): situação
+       médica e odontológica (com a data da última), associado ativo e
+       próxima consulta. Tudo só leitura e calculado na leitura.
+     * Relatório "Situação dos pacientes" (REL-08) sobre a visão SQL
+       `gz.clinica.relatorio.paciente`. A recepção chega aos em risco e
+       inativos pelos Contatos a fazer (R2); o menu é do gestor. -->
+<odoo>
+
+    <!-- ── Configurações: bloco "Pacientes ativos" ─────────────────────── -->
+    <record id="res_config_settings_view_form_gz_pacientes_ativos" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.pacientes.ativos</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='gz_clinica']" position="inside">
+                <block title="Pacientes ativos" name="gz_clinica_pacientes_ativos" groups="base.group_no_one"
+                       help="Conta só consulta finalizada, pela data local da unidade. &quot;Em risco&quot; precisa ser maior que zero e menor que &quot;inativo&quot;. Na ficha do paciente vale a melhor das duas áreas; no relatório Situação dos pacientes, as janelas de cada unidade.">
+                    <setting string="Área médica" company_dependent="1"
+                             help="Paciente ativo = atendido na janela. Associado ativo = vínculo do convênio.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="gz_paciente_risco_meses" class="col-lg-7"
+                                       string="Em risco depois de (meses)"/>
+                                <field name="gz_paciente_risco_meses"/>
+                            </div>
+                            <div class="row">
+                                <label for="gz_paciente_inativo_meses" class="col-lg-7"
+                                       string="Inativo depois de (meses)"/>
+                                <field name="gz_paciente_inativo_meses"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Odontologia" company_dependent="1"
+                             help="Paciente ativo = atendido na janela. Associado ativo = vínculo do convênio.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="gz_paciente_risco_meses_odonto" class="col-lg-7"
+                                       string="Em risco depois de (meses)"/>
+                                <field name="gz_paciente_risco_meses_odonto"/>
+                            </div>
+                            <div class="row">
+                                <label for="gz_paciente_inativo_meses_odonto" class="col-lg-7"
+                                       string="Inativo depois de (meses)"/>
+                                <field name="gz_paciente_inativo_meses_odonto"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Ficha do paciente: faixa-resumo (D19) ───────────────────────────
+         Logo abaixo do nome, fora do notebook. Só para paciente pessoa
+         física e só para a equipe da clínica (a próxima consulta é lida com
+         sudo, em qualquer filial). -->
+    <record id="view_partner_form_gz_faixa_paciente" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.faixa.paciente</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('mb8')]" position="after">
+                <div name="gz_faixa_paciente"
+                     class="d-flex flex-wrap align-items-center gap-3 border rounded px-3 py-2 mb-3"
+                     invisible="not is_paciente or is_company"
+                     groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system">
+                    <div class="d-flex align-items-center gap-1"
+                         title="Pela última consulta médica e pelas janelas da empresa ativa">
+                        <span class="text-muted">Médica</span>
+                        <field name="gz_situacao_medica" widget="badge"
+                               decoration-success="gz_situacao_medica == 'ativo'"
+                               decoration-warning="gz_situacao_medica == 'em_risco'"
+                               decoration-danger="gz_situacao_medica == 'inativo'"
+                               decoration-muted="gz_situacao_medica == 'nunca'"/>
+                        <field name="gz_ultima_consulta_medica_em" widget="date"
+                               class="text-muted" invisible="not gz_ultima_consulta_medica_em"/>
+                    </div>
+                    <div class="d-flex align-items-center gap-1"
+                         title="Pela última consulta odontológica e pelas janelas da empresa ativa">
+                        <span class="text-muted">Odonto</span>
+                        <field name="gz_situacao_odonto" widget="badge"
+                               decoration-success="gz_situacao_odonto == 'ativo'"
+                               decoration-warning="gz_situacao_odonto == 'em_risco'"
+                               decoration-danger="gz_situacao_odonto == 'inativo'"
+                               decoration-muted="gz_situacao_odonto == 'nunca'"/>
+                        <field name="gz_ultima_consulta_odonto_em" widget="date"
+                               class="text-muted" invisible="not gz_ultima_consulta_odonto_em"/>
+                    </div>
+                    <div class="d-flex align-items-center gap-1"
+                         title="Associado ativo = vínculo ativo com o convênio (não é o mesmo que paciente ativo)">
+                        <field name="tem_convenio_ativo" invisible="1"/>
+                        <span class="badge rounded-pill text-bg-success"
+                              invisible="not tem_convenio_ativo">Associado ativo</span>
+                        <span class="badge rounded-pill text-bg-light"
+                              invisible="tem_convenio_ativo">Sem convênio ativo</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-muted">Próxima consulta</span>
+                        <field name="gz_proxima_consulta_em"
+                               invisible="not gz_proxima_consulta_em"/>
+                        <span class="text-muted fst-italic"
+                              invisible="gz_proxima_consulta_em">nenhuma agendada</span>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── REL-08: Situação dos pacientes ──────────────────────────────── -->
+    <record id="view_rel_pacientes_list" model="ir.ui.view">
+        <field name="name">gz.clinica.relatorio.paciente.list</field>
+        <field name="model">gz.clinica.relatorio.paciente</field>
+        <field name="arch" type="xml">
+            <list string="Situação dos pacientes" create="0" edit="0" delete="0">
+                <field name="paciente_id"/>
+                <field name="area"/>
+                <field name="company_id" optional="show"/>
+                <field name="ultima_em" widget="date"/>
+                <field name="dias_desde_ultima"/>
+                <field name="situacao" widget="badge"
+                       decoration-success="situacao == 'ativo'"
+                       decoration-warning="situacao == 'em_risco'"
+                       decoration-danger="situacao == 'inativo'"/>
+                <field name="profissional_ultimo_id"/>
+                <field name="convenio_id"/>
+                <field name="associado_ativo"/>
+                <field name="qtd_atendimentos" optional="hide"/>
+                <field name="primeira_em" widget="date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rel_pacientes_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.relatorio.paciente.pivot</field>
+        <field name="model">gz.clinica.relatorio.paciente</field>
+        <field name="arch" type="xml">
+            <!-- Medida = contagem nativa (uma linha por paciente × unidade ×
+                 área); nunca o campo `id`, que no Odoo 19 aborta o pivô. -->
+            <pivot string="Situação dos pacientes" display_quantity="1">
+                <field name="situacao" type="row"/>
+                <field name="area" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_rel_pacientes_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.relatorio.paciente.graph</field>
+        <field name="model">gz.clinica.relatorio.paciente</field>
+        <field name="arch" type="xml">
+            <graph string="Situação dos pacientes" type="bar" stacked="1">
+                <field name="situacao" type="row"/>
+                <field name="area" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_rel_pacientes_search" model="ir.ui.view">
+        <field name="name">gz.clinica.relatorio.paciente.search</field>
+        <field name="model">gz.clinica.relatorio.paciente</field>
+        <field name="arch" type="xml">
+            <search string="Situação dos pacientes">
+                <field name="paciente_id"/>
+                <field name="company_id"/>
+                <field name="profissional_ultimo_id"/>
+                <field name="convenio_id"/>
+                <filter string="Ativos" name="f_ativos"
+                        domain="[('situacao', '=', 'ativo')]"/>
+                <filter string="Em risco" name="f_em_risco"
+                        domain="[('situacao', '=', 'em_risco')]"/>
+                <filter string="Inativos" name="f_inativos"
+                        domain="[('situacao', '=', 'inativo')]"/>
+                <separator/>
+                <filter string="Associado ativo" name="f_associado"
+                        domain="[('associado_ativo', '=', True)]"/>
+                <filter string="Particular" name="f_particular"
+                        domain="[('convenio_id', '=', False)]"/>
+                <separator/>
+                <!-- Período pela última consulta: fora do padrão de abertura
+                     porque "em risco" é, por definição, quem NÃO veio no mês. -->
+                <filter string="Última consulta" name="f_periodo" date="ultima_em"/>
+                <filter string="Situação" name="g_situacao"
+                        context="{'group_by': 'situacao'}"/>
+                <filter string="Área" name="g_area"
+                        context="{'group_by': 'area'}"/>
+                <filter string="Unidade" name="g_unidade"
+                        context="{'group_by': 'company_id'}"/>
+                <filter string="Convênio" name="g_convenio"
+                        context="{'group_by': 'convenio_id'}"/>
+                <filter string="Profissional" name="g_profissional"
+                        context="{'group_by': 'profissional_ultimo_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_rel_pacientes" model="ir.actions.act_window">
+        <field name="name">Situação dos pacientes</field>
+        <field name="res_model">gz.clinica.relatorio.paciente</field>
+        <field name="path">clinica-situacao-pacientes</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_rel_pacientes_search"/>
+        <field name="context">{'search_default_f_em_risco': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Quem chamar de volta?</p>
+            <p>
+                Uma linha por paciente, unidade e área (médica ou odontológica),
+                só com consultas finalizadas. <b>Ativo</b>: última consulta dentro
+                da janela de risco da unidade. <b>Em risco</b>: passou da janela de
+                risco e ainda não da de inativo. <b>Inativo</b>: passou da janela de
+                inativo. Janelas em Configurações &gt; Pacientes ativos (padrão:
+                médico 6 e 12 meses; odonto 3 e 6 meses).
+            </p>
+            <p>
+                "Associado ativo" é o vínculo do convênio, não a frequência:
+                associado ativo e paciente inativo é o público da campanha de
+                retorno.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_rel_pacientes" name="Situação dos pacientes"
+              parent="gz_clinica.menu_rel_sec_atendimento"
+              action="action_rel_pacientes" sequence="50"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+</odoo>

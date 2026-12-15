@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Asaas Payment Form - Redirect Flow (Hosted Invoice)
+        
+        Padrão: Cliente é redirecionado para invoice_url do Asaas onde escolhe
+        a forma de pagamento (Boleto, Pix ou Cartão).
+    -->
+    
+    <template id="asaas_novo_redirect" name="Asaas: Redirect Form">
+        <form t-att-action="api_url" method="get">
+            <t t-foreach="url_params or {}" t-as="param">
+                <input type="hidden" t-att-name="param" t-att-value="(url_params or {})[param]"/>
+            </t>
+        </form>
+    </template>
+
+    <template id="asaas_novo_inline_form" name="Asaas: Inline Card Form">
+        <t t-set="inline_form_values"
+           t-value="provider_sudo._asaas_get_inline_form_values(partner_id)"/>
+          <div t-if="(pm_sudo.primary_payment_method_id.code or pm_sudo.code) == 'card'"
+                 class="o_asaas_inline_form"
+                 t-attf-id="o_asaas_inline_form_{{provider_sudo.id}}_{{pm_sudo.id}}"
+                 t-att-data-asaas-inline-form-values="inline_form_values">
+            <div class="row g-2 mt-1">
+                <div class="col-12">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_holder_name_{{provider_sudo.id}}_{{pm_sudo.id}}" placeholder="Nome impresso no cartão"/>
+                </div>
+                <div class="col-12">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_card_number_{{provider_sudo.id}}_{{pm_sudo.id}}" inputmode="numeric" placeholder="Número do cartão"/>
+                </div>
+                <div class="col-4">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_expiry_month_{{provider_sudo.id}}_{{pm_sudo.id}}" inputmode="numeric" maxlength="2" placeholder="MM"/>
+                </div>
+                <div class="col-4">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_expiry_year_{{provider_sudo.id}}_{{pm_sudo.id}}" inputmode="numeric" maxlength="4" placeholder="AAAA"/>
+                </div>
+                <div class="col-4">
+                    <input type="password" class="form-control" t-attf-id="o_asaas_ccv_{{provider_sudo.id}}_{{pm_sudo.id}}" inputmode="numeric" maxlength="4" placeholder="CVV"/>
+                </div>
+                <div class="col-md-6 col-12">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_cpf_cnpj_{{provider_sudo.id}}_{{pm_sudo.id}}" placeholder="CPF/CNPJ do titular"/>
+                </div>
+                <div class="col-md-6 col-12">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_postal_code_{{provider_sudo.id}}_{{pm_sudo.id}}" placeholder="CEP"/>
+                </div>
+                <div class="col-md-6 col-12">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_phone_{{provider_sudo.id}}_{{pm_sudo.id}}" placeholder="Telefone"/>
+                </div>
+                <div class="col-md-6 col-12">
+                    <input type="email" class="form-control" t-attf-id="o_asaas_email_{{provider_sudo.id}}_{{pm_sudo.id}}" placeholder="E-mail do titular"/>
+                </div>
+                <div class="col-md-6 col-12">
+                    <input type="text" class="form-control" t-attf-id="o_asaas_address_number_{{provider_sudo.id}}_{{pm_sudo.id}}" placeholder="Número do endereço"/>
+                </div>
+                <div class="col-md-6 col-12">
+                    <select class="form-select" t-attf-id="o_asaas_installments_{{provider_sudo.id}}_{{pm_sudo.id}}">
+                        <!-- Com o valor da compra, cada opção mostra a parcela e,
+                             com juros, o total (29/09/2026). -->
+                        <t t-if="amount">
+                            <t t-foreach="provider_sudo._asaas_opcoes_parcelamento(amount)" t-as="op">
+                                <option t-att-value="op['parcelas']">
+                                    <t t-out="op['parcelas']"/>x de <t t-out="provider_sudo._asaas_moeda(op['parcela'])"/>
+                                    <t t-if="op['juros']"> (total <t t-out="provider_sudo._asaas_moeda(op['total'])"/>)</t>
+                                    <t t-elif="op['parcelas'] &gt; 1"> sem juros</t>
+                                </option>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <t t-foreach="range(1, provider_sudo.asaas_max_installments + 1)" t-as="installment">
+                                <option t-att-value="installment"><t t-out="installment"/>x</option>
+                            </t>
+                        </t>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div t-if="(pm_sudo.primary_payment_method_id.code or pm_sudo.code) == 'pix'"
+             class="o_asaas_inline_form alert alert-info mt-2 mb-0"
+             t-attf-id="o_asaas_inline_form_{{provider_sudo.id}}_{{pm_sudo.id}}">
+            <strong>PIX instantâneo</strong>
+            <p class="mb-0 mt-1">
+                Após clicar em pagar, o QR Code e o código PIX serão exibidos na tela de status.
+            </p>
+        </div>
+        <div t-if="(pm_sudo.primary_payment_method_id.code or pm_sudo.code) == 'boleto'"
+             class="o_asaas_inline_form alert alert-warning mt-2 mb-0"
+             t-attf-id="o_asaas_inline_form_{{provider_sudo.id}}_{{pm_sudo.id}}">
+            <strong>Boleto bancário</strong>
+            <p class="mb-0 mt-1">
+                Após clicar em pagar, a linha digitável e o link do boleto serão exibidos na tela de status.
+            </p>
+        </div>
+    </template>
+
+    <template id="asaas_novo_payment_status_pix" inherit_id="payment.payment_status" name="Asaas PIX no Status">
+        <xpath expr="//div[@name='o_payment_status']/div[contains(@class, 'text-bg-light')]" position="after">
+            <div t-if="tx.provider_code == 'asaas_novo' and tx.payment_method_code == 'pix' and tx.state in ('pending', 'authorized', 'done')"
+                 class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">Pagamento via PIX</h5>
+                    <p class="text-muted mb-3">Use o QR Code abaixo no app do seu banco ou copie o código PIX.</p>
+
+                    <div t-if="tx.asaas_pix_qrcode_image" class="text-center mb-3">
+                        <img t-att-src="'data:image/png;base64,%s' % tx.asaas_pix_qrcode_image"
+                             alt="QR Code PIX"
+                             style="max-width: 260px; width: 100%; height: auto;"/>
+                    </div>
+
+                    <div t-if="tx.asaas_pix_qrcode">
+                        <label class="form-label" t-attf-for="o_asaas_pix_code_{{tx.id}}">Código PIX (Copia e Cola)</label>
+                        <textarea class="form-control"
+                                  rows="3"
+                                  readonly="readonly"
+                                  t-attf-id="o_asaas_pix_code_{{tx.id}}"
+                                  t-out="tx.asaas_pix_qrcode"/>
+                        <button type="button"
+                                class="btn btn-outline-primary mt-2"
+                                t-att-onclick="&quot;navigator.clipboard.writeText(document.getElementById('o_asaas_pix_code_%s').value)&quot; % tx.id">
+                            Copiar código PIX
+                        </button>
+                    </div>
+
+                    <div t-if="tx.asaas_invoice_url" class="mt-3">
+                        <a class="btn btn-link p-0" t-att-href="tx.asaas_invoice_url" target="_blank" rel="noopener noreferrer">
+                            Abrir cobrança no Asaas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="asaas_novo_payment_status_boleto" inherit_id="payment.payment_status" name="Asaas Boleto no Status">
+        <xpath expr="//div[@name='o_payment_status']/div[contains(@class, 'text-bg-light')]" position="after">
+            <div t-if="tx.provider_code == 'asaas_novo' and tx.payment_method_code == 'boleto' and tx.state in ('pending', 'authorized', 'done')"
+                 class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">Boleto bancário</h5>
+                    <p class="text-muted mb-3">O pagamento será confirmado após compensação bancária.</p>
+
+                    <div t-if="tx.asaas_due_date" class="mb-3">
+                        <strong>Vencimento:</strong>
+                        <span t-out="tx.asaas_due_date"/>
+                    </div>
+
+                    <div t-if="tx.asaas_boleto_identification_field">
+                        <label class="form-label" t-attf-for="o_asaas_boleto_code_{{tx.id}}">Linha digitável</label>
+                        <textarea class="form-control"
+                                  rows="3"
+                                  readonly="readonly"
+                                  t-attf-id="o_asaas_boleto_code_{{tx.id}}"
+                                  t-out="tx.asaas_boleto_identification_field"/>
+                        <button type="button"
+                                class="btn btn-outline-primary mt-2"
+                                t-att-onclick="&quot;navigator.clipboard.writeText(document.getElementById('o_asaas_boleto_code_%s').value)&quot; % tx.id">
+                            Copiar linha digitável
+                        </button>
+                    </div>
+
+                    <div t-if="tx.asaas_bank_slip_url" class="mt-3">
+                        <a class="btn btn-primary" t-att-href="tx.asaas_bank_slip_url" target="_blank" rel="noopener noreferrer">
+                            Abrir boleto
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+    
+    <!-- Payment form inline display (optional - for checkout page) -->
+    <template id="asaas_novo_form" name="Asaas: Inline Payment Form">
+        <div class="o_payment_form_asaas_novo" t-if="provider_code == 'asaas_novo'">
+            <div class="alert alert-info mb-3">
+                <i class="fa fa-info-circle"/> 
+                <strong>Pagamento Seguro Asaas</strong>
+                <p class="mb-0 mt-2">
+                    Você será redirecionado para a página segura do Asaas onde poderá escolher entre:
+                </p>
+                <ul class="mb-0 mt-2">
+                    <li><strong>Boleto Bancário</strong> - Pagamento em até 3 dias úteis</li>
+                    <li><strong>PIX</strong> - Aprovação instantânea</li>
+                    <li><strong>Cartão de Crédito</strong> - Parcelamento disponível</li>
+                </ul>
+            </div>
+        </div>
+    </template>
+</odoo>

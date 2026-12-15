@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Selo único de confirmação e botão "Confirmado por telefone" (T6).
+
+         Antes a ficha e a lista mostravam DOIS selos ("Confirmação" da
+         automação e "Confirmação WhatsApp"), e nenhum aceitava a ligação
+         da recepção. Agora é um selo, gravado por `gz_marcar_confirmacao`,
+         e o botão registra o telefonema com canal e hora. -->
+    <record id="view_consulta_form_confirmacao" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.confirmacao</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='estado']" position="before">
+                <button name="action_gz_confirmar_telefone" type="object"
+                        string="Confirmado por telefone" icon="fa-phone"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                        invisible="estado != 'agendada' or gz_confirmada == 'confirmada'"
+                        help="O paciente confirmou numa ligação da recepção. Grava a confirmação com o canal Telefone e a hora."/>
+            </xpath>
+            <xpath expr="//sheet//field[@name='data_hora']" position="after">
+                <!-- Somente leitura: quem muda é o paciente (resposta) ou a
+                     recepção pelo botão — nunca um clique na caixa, que
+                     diria "confirmada" sem ninguém ter confirmado. -->
+                <field name="gz_confirmada" readonly="1"
+                       invisible="not gz_confirmada"
+                       widget="badge"
+                       decoration-success="gz_confirmada == 'confirmada'"
+                       decoration-danger="gz_confirmada == 'desmarcou'"
+                       decoration-warning="gz_confirmada == 'aguardando'"/>
+                <field name="gz_confirmada_canal" invisible="not gz_confirmada_canal"/>
+                <field name="gz_confirmada_em" invisible="not gz_confirmada_em"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_consulta_list_confirmacao" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list.confirmacao</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='estado']" position="after">
+                <field name="gz_confirmada" optional="show" widget="badge"
+                       decoration-success="gz_confirmada == 'confirmada'"
+                       decoration-danger="gz_confirmada == 'desmarcou'"
+                       decoration-warning="gz_confirmada == 'aguardando'"/>
+                <field name="gz_confirmada_canal" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filtros da recepção: quem ainda não respondeu é quem precisa de
+         telefonema — a informação acionável do dia. -->
+    <record id="view_consulta_search_confirmacao" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.search.confirmacao</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Confirmadas" name="filter_confirmacao_confirmada"
+                        domain="[('gz_confirmada', '=', 'confirmada')]"/>
+                <filter string="Sem resposta" name="filter_confirmacao_aguardando"
+                        domain="[('gz_confirmada', '=', 'aguardando')]"/>
+                <filter string="Avisaram que não vêm" name="filter_confirmacao_desmarcou"
+                        domain="[('gz_confirmada', '=', 'desmarcou')]"/>
+                <filter string="Confirmação não pedida" name="filter_confirmacao_nao_pedida"
+                        domain="[('gz_confirmada', '=', False), ('estado', '=', 'agendada')]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

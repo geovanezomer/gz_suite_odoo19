@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Roda depois do cron de validade do gz_addons, que recalcula
+             o gz_status_validade. Aqui só lemos o resultado e avisamos.
+             Diário: documento vence uma vez, não precisa de mais. -->
+        <record id="cron_gz_avisar_documentos_rh" model="ir.cron">
+            <field name="name">GZ RH: avisar documentos a vencer</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_avisar_documentos_rh()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

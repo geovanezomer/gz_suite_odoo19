@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botões "Salvar na minha agenda" no detalhe da consulta do portal — tarefa T7.
+
+     ÂNCORA (combinada com a A1, que mexe em `portal_consulta_detalhe` na
+     onda 2): o `<t t-call="portal.portal_layout">` raiz do template. Os
+     botões entram no FIM dele, depois do cartão da consulta — assim a A1
+     pode reorganizar o cartão à vontade. Se a A1 trocar ou remover esse
+     t-call, esta herança deixa de casar e a instalação falha: mova a
+     âncora junto (o teste `test_agenda_ics.test_portal_mostra_os_botoes`
+     confere que a herança continua aplicada).
+
+     Os links vêm de `gz.clinica.consulta.gz_links_agenda()` (vazio quando
+     a filial desligou os links) e só aparecem na consulta agendada. -->
+<odoo>
+    <template id="portal_consulta_detalhe_agenda" name="Consulta: salvar na minha agenda"
+              inherit_id="gz_clinica.portal_consulta_detalhe">
+        <xpath expr="//t[@t-call='portal.portal_layout']" position="inside">
+            <t t-if="consulta.estado == 'agendada'">
+                <t t-set="gz_links" t-value="consulta.gz_links_agenda()"/>
+                <div t-if="gz_links" class="card mt-3 o_gz_agenda_links">
+                    <div class="card-body d-flex flex-wrap align-items-center gap-2">
+                        <span class="me-2">Salvar na minha agenda:</span>
+                        <a t-att-href="gz_links['google']" target="_blank"
+                           rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-google me-1"/>Google Agenda
+                        </a>
+                        <a t-att-href="gz_links['ics']" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-calendar-plus-o me-1"/>Apple, Outlook e outros (.ics)
+                        </a>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_gz_nif" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.nif</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!--
+                Ao lado do CNPJ/CPF, que é onde quem cadastra procura
+                identificador fiscal.
+
+                Invisível para parceiro brasileiro: o campo não seria
+                enviado na nota, e mostrá-lo convidaria a preenchê-lo à
+                toa. Sem país informado também fica oculto — quase todo
+                cadastro é nacional.
+            -->
+            <!-- Bairro logo abaixo do complemento, onde se espera
+                 no endereço brasileiro. -->
+            <field name="street2" position="after">
+                <field name="gz_bairro" placeholder="Bairro"/>
+            </field>
+
+            <field name="vat" position="after">
+                <field name="l10n_br_nif"
+                       invisible="not country_id or country_id == %(base.br)d"
+                       placeholder="Identificador fiscal do exterior"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

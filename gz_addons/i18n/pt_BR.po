@@ -1,0 +1,35 @@
+# Traduções que faltam no pt_BR oficial do Odoo.
+#
+# O menu de engrenagem da fatura mistura português com inglês:
+# "(Un)Group lines by tax" ao lado de "(Des)bloquear pagamento". Não é
+# defeito nosso — é lacuna no arquivo de tradução do módulo `account`.
+#
+# O `msgid` precisa casar EXATAMENTE com a string do código-fonte,
+# incluindo maiúsculas e parênteses. Um caractere diferente e a
+# tradução é ignorada em silêncio.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: GZ Consultoria\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: account
+#. Agrupa as linhas que compartilham imposto E conta numa só, somando
+#. os valores. Numa nota de 123 itens de material que foram todos para
+#. a mesma conta, vira uma linha só — útil para conferir o total sem
+#. rolar a tela, e o botão alterna de volta.
+msgid "(Un)Group lines by tax"
+msgstr "Agrupar/desagrupar linhas por imposto"
+
+#. module: account
+msgid "Group lines by tax"
+msgstr "Agrupar linhas por imposto"
+
+#. module: account
+msgid "Ungroup lines by tax"
+msgstr "Desagrupar linhas por imposto"

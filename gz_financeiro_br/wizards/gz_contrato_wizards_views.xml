@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_contrato_suspender_form" model="ir.ui.view">
+            <field name="name">gz.contrato.suspender.wizard.form</field>
+            <field name="model">gz.contrato.suspender.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Suspender contrato">
+                    <group>
+                        <field name="contrato_id" readonly="1"/>
+                        <field name="motivo"
+                               placeholder="Férias coletivas do cliente, obra parada, negociação em curso..." colspan="2"/>
+                        <field name="suspenso_ate"/>
+                    </group>
+                    <div class="text-muted">
+                        <p>
+                            Suspender preserva o histórico e a data de
+                            aniversário do reajuste — diferente de encerrar.
+                        </p>
+                        <p>
+                            O período suspenso <b>não</b> é faturado
+                            retroativamente na retomada: serviço não
+                            prestado não se cobra depois.
+                        </p>
+                    </div>
+                    <footer>
+                        <button name="action_confirmar" type="object"
+                                string="Suspender" class="btn-primary"/>
+                        <button string="Cancelar" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_contrato_reajuste_form" model="ir.ui.view">
+            <field name="name">gz.contrato.reajuste.wizard.form</field>
+            <field name="model">gz.contrato.reajuste.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Reajustar contrato">
+                    <group>
+                        <group>
+                            <field name="contrato_id" readonly="1"/>
+                            <field name="indice" readonly="1" colspan="2"/>
+                            <field name="percentual"/>
+                        </group>
+                        <group>
+                            <field name="valor_atual" readonly="1"/>
+                            <field name="valor_reajustado" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="observacao" nolabel="1" colspan="2"
+                               placeholder="Ex.: aplicado 50% do IGP-M por acordo com o cliente"/>
+                    </group>
+                    <div class="text-muted">
+                        <p>
+                            Informe o <b>acumulado do índice no período</b>,
+                            consultado na fonte oficial — FGV para IGP-M,
+                            IBGE para IPCA e INPC.
+                        </p>
+                        <p>
+                            O sistema não busca o índice de propósito: um
+                            número desatualizado gravado num contrato vira
+                            cobrança indevida que ninguém percebe até o
+                            cliente conferir.
+                        </p>
+                    </div>
+                    <footer>
+                        <button name="action_confirmar" type="object"
+                                string="Aplicar reajuste" class="btn-primary"
+                                confirm="O reajuste altera o valor das linhas do contrato e fica registrado no histórico. Confirma?"/>
+                        <button string="Cancelar" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

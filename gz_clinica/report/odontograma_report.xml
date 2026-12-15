@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         ODONTOGRAMA — PDF
+         Entregue ao paciente ou anexado em guia de convênio.
+         Usa web.external_layout → herda logo, endereço e CNPJ da
+         FILIAL correta automaticamente.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="action_report_odontograma" model="ir.actions.report">
+        <field name="name">Odontograma</field>
+        <field name="model">gz.clinica.odontograma</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica.odontograma_document</field>
+        <field name="report_file">gz_clinica.odontograma_document</field>
+        <field name="print_report_name">'Odontograma - %s - %s' % (object.paciente_id.name, object.data.strftime('%d-%m-%Y') if object.data else '')</field>
+        <field name="binding_model_id" ref="model_gz_clinica_odontograma"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="odontograma_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="margin-bottom:2px">Odontograma</h2>
+                                <small class="text-muted">
+                                    Exame odontológico —
+                                    <span t-field="o.data" t-options='{"format": "dd/MM/yyyy"}'/>
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Identificação -->
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <table class="table table-borderless table-sm">
+                                    <tr>
+                                        <td class="fw-bold" style="width:38%">Paciente:</td>
+                                        <td><span t-field="o.paciente_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">CPF:</td>
+                                        <td><span t-field="o.paciente_id.vat"/></td>
+                                    </tr>
+                                    <tr t-if="o.paciente_id.data_nascimento">
+                                        <td class="fw-bold">Nascimento:</td>
+                                        <td>
+                                            <span t-field="o.paciente_id.data_nascimento"
+                                                  t-options='{"format": "dd/MM/yyyy"}'/>
+                                            (<span t-field="o.paciente_id.idade"/> anos)
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-borderless table-sm">
+                                    <tr>
+                                        <td class="fw-bold" style="width:38%">Dentista:</td>
+                                        <td><span t-field="o.profissional_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="o.profissional_id.registro_conselho">
+                                        <td class="fw-bold">CRO:</td>
+                                        <td><span t-field="o.profissional_id.registro_conselho"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Dentição:</td>
+                                        <td><span t-field="o.denticao"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Mapa visual -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <div style="border:1px solid #dee2e6;border-radius:6px;padding:8px">
+                                    <span t-field="o.mapa_visual"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Indicadores -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <table class="table table-sm table-bordered">
+                                    <thead style="background:#f1f3f5">
+                                        <tr>
+                                            <th class="text-center">Cariados</th>
+                                            <th class="text-center">Restaurados</th>
+                                            <th class="text-center">Ausentes</th>
+                                            <th class="text-center">Índice CPO-D</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-center"><span t-field="o.total_cariados"/></td>
+                                            <td class="text-center"><span t-field="o.total_restaurados"/></td>
+                                            <td class="text-center"><span t-field="o.total_ausentes"/></td>
+                                            <td class="text-center fw-bold"><span t-field="o.indice_cpod"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <small class="text-muted">
+                                    CPO-D = Cariados + Perdidos + Obturados. Indicador
+                                    epidemiológico padrão da OMS para saúde bucal.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Detalhamento por dente (só os alterados) -->
+                        <t t-set="dentes_alterados"
+                           t-value="o.dente_ids.filtered(lambda d: d.condicao != 'higido')"/>
+                        <div class="row mb-3" t-if="dentes_alterados">
+                            <div class="col-12">
+                                <h5 style="margin-bottom:6px">Detalhamento</h5>
+                                <table class="table table-sm table-bordered">
+                                    <thead style="background:#f1f3f5">
+                                        <tr>
+                                            <th style="width:10%">Dente</th>
+                                            <th style="width:30%">Descrição</th>
+                                            <th style="width:22%">Condição</th>
+                                            <th style="width:16%">Faces</th>
+                                            <th style="width:22%">Material / Obs.</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="dentes_alterados" t-as="d">
+                                            <td class="fw-bold text-center">
+                                                <span t-field="d.numero"/>
+                                            </td>
+                                            <td><span t-field="d.nome_dente"/></td>
+                                            <td><span t-field="d.condicao"/></td>
+                                            <td>
+                                                <t t-if="d.face_vestibular">V </t>
+                                                <t t-if="d.face_lingual">L </t>
+                                                <t t-if="d.face_mesial">M </t>
+                                                <t t-if="d.face_distal">D </t>
+                                                <t t-if="d.face_oclusal">O</t>
+                                            </td>
+                                            <td>
+                                                <span t-if="d.material" t-field="d.material"/>
+                                                <span t-if="d.observacao">
+                                                    <t t-if="d.material"> — </t>
+                                                    <span t-field="d.observacao"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3" t-if="o.observacoes">
+                            <div class="col-12">
+                                <h5 style="margin-bottom:4px">Observações</h5>
+                                <p style="white-space:pre-wrap"><span t-field="o.observacoes"/></p>
+                            </div>
+                        </div>
+
+                        <!-- Assinatura -->
+                        <div class="row mt-5">
+                            <div class="col-6 offset-3 text-center">
+                                <div style="border-top:1px solid #333;padding-top:4px">
+                                    <span t-field="o.profissional_id.name"/><br/>
+                                    <small t-if="o.profissional_id.registro_conselho">
+                                        CRO <span t-field="o.profissional_id.registro_conselho"/>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         PLANO DE TRATAMENTO / ORÇAMENTO — PDF
+         ════════════════════════════════════════════════════════════ -->
+    <record id="action_report_plano_tratamento" model="ir.actions.report">
+        <field name="name">Plano de Tratamento</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica.plano_tratamento_document</field>
+        <field name="report_file">gz_clinica.plano_tratamento_document</field>
+        <field name="print_report_name">'Plano de Tratamento - %s - %s' % (object.paciente_id.name, object.name)</field>
+        <field name="binding_model_id" ref="model_gz_clinica_plano_tratamento"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="plano_tratamento_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="margin-bottom:2px">Plano de Tratamento</h2>
+                                <small class="text-muted">
+                                    <span t-field="o.name"/> —
+                                    <span t-field="o.data" t-options='{"format": "dd/MM/yyyy"}'/>
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Identificação -->
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <table class="table table-borderless table-sm">
+                                    <tr>
+                                        <td class="fw-bold" style="width:38%">Paciente:</td>
+                                        <td><span t-field="o.paciente_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">CPF:</td>
+                                        <td><span t-field="o.paciente_id.vat"/></td>
+                                    </tr>
+                                    <tr t-if="o.paciente_id.phone">
+                                        <td class="fw-bold">Contato:</td>
+                                        <td>
+                                            <span t-field="o.paciente_id.phone"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-borderless table-sm">
+                                    <tr>
+                                        <td class="fw-bold" style="width:38%">Profissional:</td>
+                                        <td><span t-field="o.profissional_id.name"/></td>
+                                    </tr>
+                                    <tr t-if="o.profissional_id.registro_conselho">
+                                        <td class="fw-bold">Registro:</td>
+                                        <td><span t-field="o.profissional_id.registro_conselho"/></td>
+                                    </tr>
+                                    <tr t-if="o.validade">
+                                        <td class="fw-bold">Válido até:</td>
+                                        <td class="fw-bold">
+                                            <span t-field="o.validade"
+                                                  t-options='{"format": "dd/MM/yyyy"}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Procedimentos -->
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <table class="table table-sm table-bordered">
+                                    <thead style="background:#f1f3f5">
+                                        <tr>
+                                            <th style="width:5%" class="text-center">#</th>
+                                            <th style="width:8%" class="text-center">Dente</th>
+                                            <th style="width:41%">Procedimento</th>
+                                            <th style="width:8%" class="text-center">Qtd</th>
+                                            <th style="width:19%" class="text-end">Valor Unit.</th>
+                                            <th style="width:19%" class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="o.linha_ids" t-as="linha">
+                                            <td class="text-center">
+                                                <span t-esc="linha_index + 1"/>
+                                            </td>
+                                            <td class="text-center fw-bold">
+                                                <span t-if="linha.dente_numero"
+                                                      t-field="linha.dente_numero"/>
+                                                <span t-if="not linha.dente_numero">—</span>
+                                            </td>
+                                            <td>
+                                                <span t-field="linha.descricao"/>
+                                                <small t-if="linha.regiao" class="text-muted">
+                                                    <br/><span t-field="linha.regiao"/>
+                                                </small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-field="linha.quantidade"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-field="linha.valor_unitario"
+                                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-field="linha.valor_total"
+                                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Totais -->
+                        <div class="row mb-3">
+                            <div class="col-5 offset-7">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td class="fw-bold">Subtotal:</td>
+                                        <td class="text-end">
+                                            <span t-field="o.valor_total"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="o.valor_desconto">
+                                        <td class="fw-bold">Desconto:</td>
+                                        <td class="text-end">
+                                            − <span t-field="o.valor_desconto"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top:2px solid #333">
+                                        <td class="fw-bold" style="font-size:14px">TOTAL:</td>
+                                        <td class="text-end fw-bold" style="font-size:14px">
+                                            <span t-field="o.valor_final"
+                                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3" t-if="o.observacoes">
+                            <div class="col-12">
+                                <h5 style="margin-bottom:4px">Observações</h5>
+                                <p style="white-space:pre-wrap"><span t-field="o.observacoes"/></p>
+                            </div>
+                        </div>
+
+                        <!-- Aceite -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div style="border:1px solid #dee2e6;border-radius:6px;padding:10px;background:#f8f9fa">
+                                    <small>
+                                        Declaro que o plano de tratamento acima me foi
+                                        apresentado e explicado, incluindo procedimentos,
+                                        valores e alternativas, e que tive minhas dúvidas
+                                        esclarecidas.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-5 text-center">
+                                <div style="border-top:1px solid #333;padding-top:4px">
+                                    <small>Assinatura do Paciente</small>
+                                </div>
+                            </div>
+                            <div class="col-5 offset-2 text-center">
+                                <div style="border-top:1px solid #333;padding-top:4px">
+                                    <span t-field="o.profissional_id.name"/><br/>
+                                    <small t-if="o.profissional_id.registro_conselho">
+                                        <span t-field="o.profissional_id.registro_conselho"/>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

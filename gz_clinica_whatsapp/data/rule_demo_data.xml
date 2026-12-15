@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 1 — Confirmação de agendamento
+         Dispara quando a consulta é criada (estado = agendada).
+         Envio imediato.
+         {link_agenda} (decisão 4 do dono; auditoria A-05): "Salvar na
+         agenda" com o link do Google e o .ics, numa linha própria — com
+         os links desligados na filial a linha some. Também no lembrete
+         D-1. Bancos que já tinham as réguas: migração 19.0.1.20.0/post-40
+         (só no texto de fábrica). Fica FORA da confirmação H-2: duas
+         horas antes não há o que agendar, e a mensagem com botões tem
+         corpo limitado.
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_confirmacao_agendamento" model="gz.clinica.whatsapp.rule">
+        <field name="name">Confirmação de agendamento</field>
+        <field name="sequence">10</field>
+        <field name="trigger_mode">evento</field>
+        <field name="trigger_estado">agendada</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="body">Olá {primeiro_nome}! 😊
+
+Sua consulta foi agendada com sucesso:
+
+📅 Data: {data}
+🕐 Horário: {hora}
+👨‍⚕️ Profissional: {profissional}
+📍 Endereço: {endereco}
+{link_agenda}
+
+Chegue com 15 minutos de antecedência para o check-in.
+
+Caso precise remarcar, entre em contato conosco.
+
+{clinica}</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 2 — Lembrete D-1 (um dia antes da consulta)
+         Modo agendado: data_hora - 1 dia.
+         Janela: 11:00 a 23:00 UTC (= 08:00 a 20:00 BRT).
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_lembrete_d1" model="gz.clinica.whatsapp.rule">
+        <field name="name">Lembrete D-1</field>
+        <field name="sequence">20</field>
+        <field name="trigger_mode">agendado</field>
+        <field name="anchor_field">data_hora</field>
+        <field name="offset_value">-1</field>
+        <field name="offset_unit">days</field>
+        <field name="send_window_start">8.0</field>
+        <field name="send_window_end">20.0</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="body">Olá {primeiro_nome}! 👋
+
+Lembrete: você tem consulta *amanhã*:
+
+📅 {data} às {hora}
+👨‍⚕️ {profissional}
+📍 {endereco}
+{link_agenda}
+
+Chegue com 15 min de antecedência.
+Caso não possa comparecer, avise-nos para liberar o horário para outro paciente.
+
+{clinica}</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 3 — Aviso de cancelamento pela clínica
+         Dispara quando a consulta é cancelada.
+         NÃO exige opt-in (operacional essencial).
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_aviso_cancelamento" model="gz.clinica.whatsapp.rule">
+        <field name="name">Aviso de cancelamento</field>
+        <field name="sequence">30</field>
+        <field name="trigger_mode">evento</field>
+        <field name="trigger_estado">cancelada</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="False"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="body">Olá {primeiro_nome},
+
+Informamos que sua consulta agendada para {data} às {hora} com {profissional} foi cancelada.
+
+Entre em contato conosco para reagendar.
+
+{clinica}</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 4 — Confirmação H-2 com botões interativos (Fase 2)
+         2 horas antes da consulta, envia mensagem com botões
+         "Confirmo" / "Preciso remarcar".
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_confirmacao_h2" model="gz.clinica.whatsapp.rule">
+        <field name="name">Confirmação H-2 (botões)</field>
+        <field name="sequence">15</field>
+        <field name="trigger_mode">agendado</field>
+        <field name="anchor_field">data_hora</field>
+        <field name="offset_value">-2</field>
+        <field name="offset_unit">hours</field>
+        <field name="send_window_start">8.0</field>
+        <field name="send_window_end">20.0</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="use_buttons" eval="True"/>
+        <field name="button_confirm_label">✅ Confirmo</field>
+        <field name="button_reschedule_label">📅 Remarcar</field>
+        <field name="body">Olá {primeiro_nome}! 👋
+
+Sua consulta com {profissional} é *hoje* às {hora}.
+
+📍 {endereco}
+
+Confirma sua presença?</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 5 — Recuperação de falta (Fase 3)
+         Dispara quando consulta é marcada como falta.
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_recuperacao_falta" model="gz.clinica.whatsapp.rule">
+        <field name="name">Recuperação de falta</field>
+        <field name="sequence">40</field>
+        <field name="trigger_mode">evento</field>
+        <field name="trigger_estado">falta</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="body">Olá {primeiro_nome},
+
+Sentimos sua falta na consulta de {data} às {hora} com {profissional}.
+
+Sabemos que imprevistos acontecem! Gostaríamos de reagendar para que você não perca o acompanhamento.
+
+Entre em contato conosco para escolher um novo horário.
+
+{clinica}</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 6 — Pós-atendimento / NPS (Fase 3)
+         Dispara quando consulta é finalizada.
+         Offset de +2h para não enviar no instante da saída.
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_pos_atendimento" model="gz.clinica.whatsapp.rule">
+        <field name="name">Pós-atendimento (NPS)</field>
+        <field name="sequence">50</field>
+        <field name="trigger_mode">evento</field>
+        <field name="trigger_estado">finalizada</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="body">Olá {primeiro_nome}! 😊
+
+Esperamos que seu atendimento com {profissional} tenha sido excelente.
+
+Sua opinião é muito importante para nós! De 0 a 10, como foi sua experiência hoje?
+
+Agradecemos a confiança.
+
+{clinica}</field>
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 7 — Recall de plano de tratamento (Fase 3)
+         Usada pelo cron semanal _cron_recall_planos.
+         Não tem gatilho de evento/agendamento — é enfileirada
+         diretamente pelo cron quando detecta inatividade.
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_recall_tratamento" model="gz.clinica.whatsapp.rule">
+        <field name="name">Recall — plano de tratamento parado</field>
+        <field name="sequence">60</field>
+        <!-- Upgrade clínico (T6/A3): rotina, sem gatilho de estado. Como
+             evento "finalizada", o paciente recebia "faz tempo que não nos
+             vemos" ao sair da consulta. Bancos existentes: post-20-recall. -->
+        <field name="trigger_mode">cron</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="False"/>
+        <field name="body">Olá {primeiro_nome}! 👋
+
+Faz um tempo que não nos vemos por aqui. Seu tratamento com {profissional} está em andamento e gostaríamos de dar continuidade.
+
+Que tal agendar sua próxima consulta?
+
+Estamos à disposição!
+
+{clinica}</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         REGRA 8 — Orientações pós-consulta com documento (Fase 4)
+         Dispara na finalização, envia link da receita/prescrição.
+         Exige opt-in clínico.
+         ═══════════════════════════════════════════════════════════ -->
+    <record id="rule_documento_prescricao" model="gz.clinica.whatsapp.rule">
+        <field name="name">Receita médica (link seguro)</field>
+        <field name="sequence">55</field>
+        <field name="trigger_mode">evento</field>
+        <field name="trigger_estado">finalizada</field>
+        <field name="recipient_type">paciente</field>
+        <field name="requires_opt_in" eval="True"/>
+        <field name="is_clinical_content" eval="True"/>
+        <field name="document_type">prescricao</field>
+        <field name="body">Olá {primeiro_nome},
+
+Sua receita médica está disponível para consulta:
+{link_documento}
+
+Este link é válido por 72 horas.
+
+Em caso de dúvidas sobre a medicação, entre em contato com a clínica.
+
+{clinica}</field>
+        <field name="active" eval="False"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════════════════════════════════════════════
+         Obra 0811 (N1a): a troca de contato provada no backend.
+         - celular e e-mail de titular só leitura (a trava do servidor é a
+           regra; a tela só não convida ao erro);
+         - botão "Atualizar contato" (gestor e administrador);
+         - aba "Atualizações de contato" (o registro; o contato anterior inteiro
+           só o administrador vê — CD-2);
+         - falecimento informado: "Confirmar falecimento" (gestor).
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_partner_form_contato_troca" model="ir.ui.view">
+        <field name="name">res.partner.form.contato.troca</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('mb8')]//field[@name='email']" position="attributes">
+                <attribute name="readonly">gz_contato_protegido</attribute>
+            </xpath>
+            <xpath expr="//sheet/div[hasclass('mb8')]//field[@name='phone']" position="attributes">
+                <attribute name="readonly">gz_contato_protegido</attribute>
+            </xpath>
+            <xpath expr="//sheet/div[hasclass('mb8')]//field[@name='phone']/.." position="after">
+                <field name="gz_contato_protegido" invisible="1"/>
+                <div class="d-flex align-items-baseline w-md-50" invisible="not gz_contato_protegido">
+                    <button name="action_gz_atualizar_contato" type="object"
+                            string="Atualizar contato" icon="fa-exchange"
+                            class="btn btn-link p-0"
+                            groups="gz_clinica.group_gestor,base.group_system"
+                            help="Titular: o celular e o e-mail só mudam por aqui, com o código no contato novo e o aviso ao contato antigo."/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_form_paciente_eventos" model="ir.ui.view">
+        <field name="name">res.partner.form.paciente.eventos</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='data_falecimento']" position="after">
+                <field name="gz_falecimento_informado"
+                       invisible="not gz_falecimento_informado or falecido or not is_paciente or is_company"/>
+                <field name="gz_msg_suspensa_em"
+                       invisible="not gz_msg_suspensa_em or falecido or not is_paciente or is_company"/>
+                <field name="gz_falecimento_certidao_id"
+                       groups="gz_clinica.group_gestor,base.group_system"
+                       invisible="not gz_falecimento_certidao_id or not is_paciente or is_company"/>
+                <!-- `falecido` e `data_falecimento` são só leitura (SEG-10): marcar e desfazer
+                     são estes botões do gestor -->
+                <div colspan="2" class="d-flex gap-2"
+                     invisible="not is_paciente or is_company"
+                     groups="gz_clinica.group_gestor,base.group_system">
+                    <button name="action_gz_registrar_falecimento" type="object"
+                            string="Registrar falecimento" class="btn btn-link"
+                            invisible="falecido or gz_falecimento_informado"
+                            help="Gestor: a data e, se houver, a certidão — registra e confirma de uma vez."/>
+                    <!-- S9 (O2F, onda 2): antes de confirmar, a janela "O que vai acontecer"
+                         (mensagens em toda a rede, contrato novo, a família do titular e a tarefa
+                         "Transferir ou cancelar sem multa" — D9) -->
+                    <button name="action_gz_confirmar_falecimento_previa" type="object"
+                            string="Confirmar falecimento" class="btn btn-secondary"
+                            invisible="falecido or not gz_falecimento_informado"/>
+                    <button name="action_gz_falecimento_nao_confirmado" type="object"
+                            string="Não é falecimento: as mensagens voltam" class="btn btn-link"
+                            invisible="falecido or not gz_falecimento_informado"
+                            confirm="O falecimento informado não se confirma? As mensagens para esta pessoa voltam."/>
+                    <button name="action_gz_falecimento_nao_confirmado" type="object"
+                            string="Desfazer o falecimento" class="btn btn-link"
+                            invisible="not falecido"
+                            confirm="Desfazer o falecimento confirmado? A pessoa volta a receber mensagens. Faça só se a confirmação foi um engano."/>
+                </div>
+            </xpath>
+            <xpath expr="//page[@name='convenio_paciente']" position="after">
+                <page string="Atualizações de contato" name="gz_contato_trocas"
+                      groups="gz_clinica.group_gestor,base.group_system"
+                      invisible="not is_paciente or is_company">
+                    <field name="gz_contato_troca_ids" readonly="1" nolabel="1">
+                        <list create="0" delete="0" edit="0">
+                            <field name="name"/>
+                            <field name="estado"/>
+                            <field name="como"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="autor_id"/>
+                            <field name="iniciada_em"/>
+                            <field name="confirmada_em"/>
+                            <field name="trocou_celular"/>
+                            <field name="trocou_email"/>
+                            <field name="novo_telefone" groups="base.group_system"/>
+                            <field name="novo_email" groups="base.group_system"/>
+                            <field name="tem_antigo" string="Contato anterior guardado (só o administrador vê)"
+                                   groups="!base.group_system"/>
+                            <field name="antigo_telefone" groups="base.group_system"/>
+                            <field name="antigo_email" groups="base.group_system"/>
+                            <field name="carencia_ate"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- O registro (lista e ficha, só leitura) -->
+    <record id="view_gz_contato_troca_list" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.troca.list</field>
+        <field name="model">gz.clinica.contato.troca</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="estado"/>
+                <field name="como"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="autor_id"/>
+                <field name="iniciada_em"/>
+                <field name="confirmada_em"/>
+                <field name="carencia_ate"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_contato_troca_form" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.troca.form</field>
+        <field name="model">gz.clinica.contato.troca</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="company_id"/>
+                            <field name="estado"/>
+                            <field name="como"/>
+                            <field name="autor_id"/>
+                            <field name="documento_conferido"/>
+                            <field name="origem"/>
+                            <field name="liberada_por_gestor"/>
+                        </group>
+                        <group>
+                            <field name="trocou_celular"/>
+                            <field name="trocou_email"/>
+                            <!-- o contato desta troca (o novo e o anterior) só o administrador vê:
+                                 o novo de hoje é o anterior da troca seguinte (CD-2) -->
+                            <field name="novo_telefone" invisible="not trocou_celular"
+                                   groups="base.group_system"/>
+                            <field name="novo_email" invisible="not trocou_email"
+                                   groups="base.group_system"/>
+                            <field name="tem_antigo" string="Contato anterior guardado (só o administrador vê)"
+                                   groups="!base.group_system"/>
+                            <field name="antigo_telefone" groups="base.group_system"/>
+                            <field name="antigo_email" groups="base.group_system"/>
+                            <field name="confirmada_em"/>
+                            <field name="carencia_ate"/>
+                            <field name="motivo_fim" invisible="not motivo_fim"/>
+                        </group>
+                    </group>
+                    <group string="Prova">
+                        <field name="codigo_canais" groups="base.group_system"/>
+                        <field name="codigo_envios"/>
+                        <field name="codigo_tentativas"/>
+                        <field name="prova"/>
+                        <field name="compartilhado" invisible="not compartilhado"/>
+                        <field name="aviso_antigo"/>
+                        <field name="revogados"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_contato_troca" model="ir.actions.act_window">
+        <field name="name">Atualizações de contato</field>
+        <field name="res_model">gz.clinica.contato.troca</field>
+        <field name="path">clinica-troca-de-contato</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p>Nenhuma atualização de contato registrada.</p>
+            <p>O celular e o e-mail de quem é titular só mudam pelo "Atualizar contato", com o
+               código confirmado no contato novo e um aviso ao contato antigo.</p>
+            <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+        </field>
+    </record>
+
+    <!-- Obra 2811 (F5.4, UX-5): no backend, o mesmo nome do balcão ("Atualizar contato"); "troca"
+         fica para "Pôr outra pessoa no lugar" (o glossário do balcão). A rota não muda. -->
+    <menuitem id="menu_gz_contato_troca" name="Atualizações de contato"
+              parent="gz_clinica.menu_rel_sec_convenio" sequence="90"
+              action="action_gz_contato_troca"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- O "Registrar falecimento" do gestor (registra e confirma de uma vez) -->
+    <record id="view_gz_falecimento_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.falecimento.wizard.form</field>
+        <field name="model">gz.clinica.falecimento.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Registrar falecimento">
+                <field name="partner_id" invisible="1"/>
+                <p class="text-muted">
+                    Registra e confirma o falecimento de uma vez: as mensagens para esta pessoa
+                    param e o cadastro mostra (falecido). Confira a certidão antes.
+                </p>
+                <!-- S9 (O2F): o que vai acontecer, calculado no servidor -->
+                <div class="alert alert-warning" role="alert">
+                    <field name="texto" nolabel="1" readonly="1"/>
+                </div>
+                <group>
+                    <field name="data_falecimento"/>
+                    <field name="certidao" filename="certidao_nome"/>
+                    <field name="certidao_nome" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_registrar" type="object" string="Registrar e confirmar"
+                            class="btn-primary"
+                            confirm="Registrar e confirmar o falecimento desta pessoa?"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- O assistente "Atualizar contato" (duas etapas) -->
+    <record id="view_gz_contato_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.wizard.form</field>
+        <field name="model">gz.clinica.contato.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Atualizar contato">
+                <field name="etapa" invisible="1"/>
+                <field name="troca_id" invisible="1"/>
+                <field name="partner_id" invisible="1"/>
+                <div class="mb-3">
+                    <h3><field name="titulo" readonly="1"/></h3>
+                </div>
+                <group invisible="etapa != 'inicio'">
+                    <field name="contato_atual" readonly="1"/>
+                    <field name="modo" widget="radio"/>
+                    <field name="documento_conferido" invisible="modo != 'trocar'"/>
+                    <field name="celular_novo" placeholder="(48) 99999-9999" invisible="modo != 'trocar'"/>
+                    <field name="email_novo" placeholder="nome@exemplo.com" invisible="modo != 'trocar'"/>
+                    <field name="fixo_novo" placeholder="(48) 3433-1234" invisible="modo != 'tirar'"/>
+                    <field name="motivo" placeholder="Ex.: o número agora é de outra pessoa."
+                           invisible="modo != 'tirar'" required="modo == 'tirar'"/>
+                </group>
+                <p class="text-muted" invisible="etapa != 'inicio' or modo != 'trocar'">
+                    Preencha só o que muda. O código vai para o contato novo, e a pessoa digita o
+                    código no celular dela. A recepção nunca pede nem digita o código.
+                </p>
+                <p class="text-muted" invisible="etapa != 'inicio' or modo != 'tirar'">
+                    O celular sai do cadastro (ou dá lugar ao fixo), sem código: os lembretes e os
+                    códigos param de ir a ele. Fica no registro de trocas, com o motivo.
+                </p>
+                <field name="mensagem" readonly="1" nolabel="1" invisible="etapa == 'inicio'"/>
+                <footer>
+                    <button name="action_enviar" type="object" string="Enviar o código"
+                            class="btn-primary" invisible="etapa != 'inicio' or modo != 'trocar'"/>
+                    <button name="action_tirar" type="object" string="Tirar o celular"
+                            class="btn-primary" invisible="etapa != 'inicio' or modo != 'tirar'"
+                            confirm="Tirar o celular do cadastro? Os lembretes e os códigos param de ir a ele."/>
+                    <button name="action_ver" type="object" string="Ver se já confirmou"
+                            class="btn-primary" invisible="etapa != 'esperando'"/>
+                    <button name="action_reenviar" type="object" string="Reenviar"
+                            invisible="etapa != 'esperando'"/>
+                    <button name="action_cancelar_troca" type="object" string="Cancelar a troca"
+                            class="btn-link" invisible="etapa != 'esperando'"/>
+                    <button string="Cancelar" special="cancel" invisible="etapa != 'inicio'"/>
+                    <button string="Fechar" special="cancel" invisible="etapa == 'inicio'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- S9 (O2F, onda 2): a janela antes de "Confirmar falecimento". "Não" fecha sem gravar. -->
+    <record id="view_gz_falecimento_confirmar_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.falecimento.confirmar.wizard.form</field>
+        <field name="model">gz.clinica.falecimento.confirmar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirmar falecimento: o que vai acontecer">
+                <div class="alert alert-warning" role="alert">
+                    Confira a certidão antes de prosseguir.
+                </div>
+                <group>
+                    <field name="partner_id"/>
+                    <field name="texto" nolabel="1" colspan="2" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_sim" type="object" string="Sim, prosseguir"
+                            class="btn-primary"/>
+                    <button string="Não" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

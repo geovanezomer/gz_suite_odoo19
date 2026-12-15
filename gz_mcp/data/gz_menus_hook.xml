@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Reaplica o posicionamento dos menus a cada atualizacao.
+
+             O problema que resolve: Listar Notas de Entrada e Sincronizar
+             NF-e Recebidas sao criadas AQUI, mas posicionadas no menu
+             Notas Fiscais pelo mapa REPARENTAR do gz_financeiro_br.
+
+             Atualizar este modulo sozinho recria os menus no pai original
+             (Fornecedores), e o hook do outro modulo nao roda — os itens
+             somem do lugar certo. Aconteceu tres vezes numa unica sessao,
+             e a correcao era sempre "atualize o gz_financeiro_br tambem".
+
+             Chamar o mesmo metodo daqui torna isso desnecessario: quem
+             cria o menu garante que ele fique onde deve.
+
+             O metodo e idempotente: reaplica o mapa inteiro, e rodar duas
+             vezes tem o mesmo efeito de rodar uma.
+             ============================================================ -->
+        <function model="ir.ui.menu" name="gz_reaplicar_menus_notas"/>
+
+    </data>
+</odoo>

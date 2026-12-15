@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="layout_base" name="Emissão Rápida — layout">
+        <html class="gz-emissao" lang="pt-BR">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <!-- Página pública por token, mas não deve ser indexada. -->
+            <meta name="robots" content="noindex, nofollow"/>
+            <title>Emissão de NFS-e</title>
+            <!-- UX-7 (pacote B3): os tokens do visual teal vêm da fonte única do gz_base (claro) -->
+            <link rel="stylesheet"
+                  href="/gz_base/static/src/css/tokens_convsul.css"/>
+            <link rel="stylesheet"
+                  href="/gz_emissao_rapida/static/src/css/emissao.css"/>
+        </head>
+        <body>
+            <t t-out="0"/>
+        </body>
+        </html>
+    </template>
+
+    <template id="formulario" name="Emissão Rápida — formulário">
+        <t t-call="gz_emissao_rapida.layout_base">
+
+            <!-- ============================================================
+                 Cabeçalho com a identificação completa da empresa.
+
+                 Filiais costumam ter o mesmo nome fantasia, e um link
+                 enviado ao operador errado faria a nota sair pelo CNPJ
+                 errado — erro fiscal caro de desfazer. CNPJ e cidade em
+                 destaque tornam a conferência imediata.
+                 ============================================================ -->
+            <header class="gz-topo">
+                <div class="gz-topo-int">
+                    <div class="gz-emp">
+                        <h1><t t-esc="company.name"/></h1>
+                        <div class="gz-emp-dados">
+                            <span class="gz-badge gz-badge-cidade">
+                                <t t-esc="company.city or 'Cidade não informada'"/>
+                                <t t-if="company.state_id">
+                                    / <t t-esc="company.state_id.code"/>
+                                </t>
+                            </span>
+                            <span class="gz-cnpj-topo">
+                                CNPJ <t t-esc="company.vat or '—'"/>
+                            </span>
+                            <span t-if="company.l10n_br_inscricao_municipal"
+                                  class="gz-im">
+                                IM <t t-esc="company.l10n_br_inscricao_municipal"/>
+                            </span>
+                        </div>
+                        <div class="gz-end" t-if="company.street">
+                            <t t-esc="company.street"/><t t-if="company.zip">
+                            — CEP <t t-esc="company.zip"/></t>
+                        </div>
+                    </div>
+                    <div class="gz-operador">
+                        <small>Operador</small>
+                        <strong><t t-esc="link.name"/></strong>
+                    </div>
+                </div>
+            </header>
+
+            <div class="gz-colunas">
+
+                <!-- ==================== ESQUERDA: dados ==================== -->
+                <section class="gz-card gz-col">
+                    <h2 class="gz-sec">Nova nota</h2>
+
+                    <div t-if="erro" class="gz-erro"><t t-esc="erro"/></div>
+
+                    <form t-attf-action="/emitir/#{link.token}/enviar"
+                          method="post" id="gz-form">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <!-- FIN-6 / UIX-02: uma chave por envio; o servidor devolve o mesmo
+                             atendimento para a mesma chave (duplo toque, F5). -->
+                        <input type="hidden" name="chave" t-att-value="chave_envio"/>
+
+                        <!-- Escolha no topo porque muda o que a tela pede
+                             adiante: recibo dispensa dados fiscais do
+                             tomador, nota não. -->
+                        <div class="gz-tipos">
+                            <label class="gz-tipo">
+                                <input type="radio" name="tipo" value="nota"
+                                       checked="checked" id="gz-tipo-nota"/>
+                                <span>
+                                    <strong>Nota Fiscal</strong>
+                                    <small>NFS-e emitida</small>
+                                </span>
+                            </label>
+                            <label class="gz-tipo">
+                                <input type="radio" name="tipo" value="recibo"
+                                       id="gz-tipo-recibo"/>
+                                <span>
+                                    <strong>Recibo</strong>
+                                    <small>Sem nota fiscal</small>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div id="gz-motivo-bloco" class="gz-oculto">
+                            <div class="gz-alerta">
+                                O recibo <b>não é documento fiscal</b>. O
+                                pagamento é lançado normalmente, mas nenhuma
+                                NFS-e será emitida.
+                            </div>
+                            <label for="gz-motivo">Motivo (opcional)</label>
+                            <input type="text" name="motivo" id="gz-motivo"
+                                   placeholder="Ex.: sinal, adiantamento, será faturado depois"/>
+                        </div>
+
+                        <fieldset>
+                            <legend>Tomador</legend>
+
+                            <div class="gz-grid">
+                                <div class="gz-c4">
+                                    <label for="gz-doc">CPF ou CNPJ</label>
+                                    <input type="text" name="documento" id="gz-doc"
+                                           inputmode="numeric" autocomplete="off"
+                                           t-att-value="dados.get('documento') if dados else ''"
+                                           placeholder="Somente números"/>
+                                    <span id="gz-doc-msg" class="gz-doc-msg"></span>
+                                </div>
+                                <div class="gz-c8">
+                                    <label for="gz-nome">Nome <span class="gz-obrig">*</span></label>
+                                    <input type="text" name="nome" id="gz-nome"
+                                           required="required"
+                                           t-att-value="dados.get('nome') if dados else ''"/>
+                                </div>
+
+                                <div class="gz-c5">
+                                    <label for="gz-email">E-mail</label>
+                                    <input type="email" name="email" id="gz-email"
+                                           t-att-value="dados.get('email') if dados else ''"
+                                           placeholder="Opcional"/>
+                                </div>
+                                <div class="gz-c3">
+                                    <label for="gz-tel">Telefone</label>
+                                    <input type="tel" name="telefone" id="gz-tel"
+                                           t-att-value="dados.get('telefone') if dados else ''"
+                                           placeholder="Opcional"/>
+                                </div>
+                                <div class="gz-c2">
+                                    <label for="gz-cep">CEP</label>
+                                    <input type="text" name="cep" id="gz-cep"
+                                           inputmode="numeric"
+                                           t-att-value="dados.get('cep') if dados else ''"/>
+                                </div>
+                                <div class="gz-c2">
+                                    <label for="gz-cidade">Cidade</label>
+                                    <input type="text" name="cidade" id="gz-cidade"
+                                           t-att-value="dados.get('cidade') if dados else ''"/>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Serviço</legend>
+                            <label for="gz-descricao">Descrição <span class="gz-obrig">*</span></label>
+                            <textarea name="descricao" rows="2" id="gz-descricao"
+                                      required="required"
+                                      placeholder="O que foi prestado"><t
+                                t-esc="dados.get('descricao') if dados else ''"/></textarea>
+
+                            <label for="gz-valor">Valor (R$) <span class="gz-obrig">*</span></label>
+                            <input type="text" name="valor" inputmode="decimal"
+                                   required="required" class="gz-valor"
+                                   t-att-value="dados.get('valor') if dados else ''"
+                                   t-att-data-teto="company.gz_emissao_valor_maximo or 0"
+                                   t-att-data-msg="company.gz_emissao_msg_limite or ''"
+                                   id="gz-valor" placeholder="0,00"/>
+                            <!-- Informar o teto antes evita que o operador
+                                 preencha tudo para descobrir a recusa só no
+                                 fim, com o cliente esperando. -->
+                            <small t-if="company.gz_emissao_valor_maximo"
+                                   class="gz-teto">
+                                Limite deste canal:
+                                <t t-esc="reais(company.gz_emissao_valor_maximo)"/>
+                            </small>
+                            <div id="gz-valor-msg" class="gz-erro gz-oculto"></div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Pagamento</legend>
+                            <div class="gz-formas">
+                                <t t-foreach="formas" t-as="f">
+                                    <label class="gz-forma">
+                                        <input type="radio" name="forma"
+                                               t-att-value="f['chave']"
+                                               t-att-checked="'checked' if f_index == 0 else None"/>
+                                        <span><t t-esc="f['rotulo']"/></span>
+                                    </label>
+                                </t>
+                            </div>
+                            <p t-if="not formas" class="gz-erro">
+                                Nenhuma forma de pagamento configurada para
+                                esta empresa. Avise o administrador.
+                            </p>
+
+                            <!-- Pagamento dividido.
+
+                                 Fechado por padrao: a divisao e minoria
+                                 dos atendimentos, e um formulario que
+                                 mostra tres linhas de pagamento o tempo
+                                 todo faz o caso comum parecer complicado.
+
+                                 Duas linhas extras, tres formas no total.
+                                 Acima disso a conferencia da gaveta no fim
+                                 do turno vira quebra-cabeca. -->
+                            <div t-if="len(formas) > 1" class="gz-dividir">
+                                <label class="gz-check">
+                                    <input type="checkbox" id="gz-dividir-ck"/>
+                                    <span>Dividir entre formas de pagamento</span>
+                                </label>
+
+                                <div id="gz-dividir-campos" class="gz-oculto">
+                                    <p class="gz-ajuda">
+                                        O valor acima e o TOTAL. Informe
+                                        quanto foi em cada forma — a soma
+                                        precisa fechar com ele.
+                                    </p>
+                                    <t t-foreach="[2, 3]" t-as="n">
+                                        <div class="gz-linha-dividida">
+                                            <select t-att-name="'forma_%s' % n"
+                                                    t-att-aria-label="'Forma %s' % n"
+                                                    class="gz-select">
+                                                <option value="">— forma —</option>
+                                                <t t-foreach="formas" t-as="f">
+                                                    <option t-att-value="f['chave']">
+                                                        <t t-esc="f['rotulo']"/>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                            <input type="text"
+                                                   t-att-name="'valor_%s' % n"
+                                                   class="gz-valor-dividido"
+                                                   placeholder="0,00"
+                                                   t-att-aria-label="'Valor da forma %s' % n"
+                                                   inputmode="decimal"/>
+                                        </div>
+                                    </t>
+                                    <p id="gz-dividir-saldo" class="gz-ajuda"></p>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <button type="submit" class="gz-btn" id="gz-enviar"
+                                t-att-disabled="'disabled' if not formas else None">
+                            Receber e emitir nota
+                        </button>
+                    </form>
+                </section>
+
+                <!-- ==================== DIREITA: resultado ==================== -->
+                <section class="gz-card gz-col gz-col-res">
+                    <t t-if="not registro">
+                        <!-- Últimas emissões deste operador.
+
+                             O espaço estava ocioso e o pedido mais comum
+                             do balcão é justamente este: reimprimir o que
+                             acabou de sair, porque o cliente voltou ou a
+                             impressora falhou. Clicar reabre o
+                             atendimento no mesmo painel, com os botões de
+                             recibo, PDF e XML.
+
+                             Dez, e não a lista inteira: o que interessa é
+                             o passado recente. Para o dia todo existe a
+                             tela Hoje, que também soma o fechamento. -->
+                        <div t-if="ultimas" class="gz-ultimas">
+                            <h2 class="gz-sec">Últimas emissões</h2>
+                            <t t-foreach="ultimas" t-as="u">
+                                <a t-attf-href="/emitir/#{link.token}?r=#{u.id}"
+                                   t-attf-class="gz-ultima#{' gz-ultima-cancelada' if u.cancelado else ''}">
+                                    <div class="gz-ultima-topo">
+                                        <span class="gz-ultima-nome">
+                                            <t t-esc="u.partner_id.name or 'Sem identificação'"/>
+                                        </span>
+                                        <span class="gz-ultima-valor">
+                                            <t t-esc="reais(u.valor)"/>
+                                        </span>
+                                    </div>
+                                    <div class="gz-ultima-baixo">
+                                        <span>
+                                            <t t-esc="u.data_local[-5:] if u.data_local else ''"/>
+                                            · <t t-esc="u.numero_documento"/>
+                                        </span>
+                                        <span t-attf-class="gz-selo gz-selo-#{u.situacao}">
+                                            <t t-esc="dict(u._fields['situacao'].selection).get(u.situacao, '')"/>
+                                        </span>
+                                    </div>
+                                </a>
+                            </t>
+                            <a t-attf-href="/emitir/#{link.token}/dia"
+                               class="gz-btn gz-btn-sec gz-ultimas-rodape">
+                                Ver o dia e o fechamento
+                            </a>
+                        </div>
+
+                        <div t-else="" class="gz-vazio">
+                            <div class="gz-vazio-ico">📄</div>
+                            <p>A nota emitida aparece aqui.</p>
+                        </div>
+                    </t>
+
+                    <t t-else="">
+                        <h2 class="gz-sec">Atendimento concluído</h2>
+
+                        <div class="gz-ok">
+                            Pagamento registrado
+                            <t t-if="registro.tipo == 'recibo'"> — recibo</t>
+                        </div>
+
+                        <table class="gz-tab">
+                            <tr>
+                                <!-- data_local, e não create_date: o
+                                     create_date é UTC, e sem usuário
+                                     logado o Odoo não tem fuso de sessão
+                                     para converter. A tela mostrava três
+                                     horas a mais que o relógio da
+                                     parede. -->
+                                <th>Data</th>
+                                <td><t t-esc="registro.data_local"/></td>
+                            </tr>
+                            <tr>
+                                <th>Tomador</th>
+                                <td><t t-esc="registro.partner_id.name or '—'"/></td>
+                            </tr>
+                            <tr t-if="registro.partner_id.vat">
+                                <th>CPF/CNPJ</th>
+                                <td><t t-esc="registro.partner_id.vat"/></td>
+                            </tr>
+                            <tr>
+                                <th>Serviço</th>
+                                <td><t t-esc="registro.descricao"/></td>
+                            </tr>
+                            <tr>
+                                <th>Forma</th>
+                                <td><t t-esc="dict(registro._fields['forma_pagamento'].selection).get(registro.forma_pagamento)"/></td>
+                            </tr>
+                        </table>
+
+                        <div class="gz-total">
+                            <span>Valor pago</span>
+                            <strong><t t-esc="reais(registro.valor)"/></strong>
+                        </div>
+
+                        <t t-if="registro.tipo == 'recibo'">
+                            <div class="gz-recibo-num">
+                                Recibo nº <strong><t t-esc="registro.numero_recibo"/></strong>
+                            </div>
+                            <div class="gz-emitente">
+                                Emitido por <strong><t t-esc="registro.link_id.name"/></strong>
+                            </div>
+                            <p class="gz-aviso gz-aviso-forte">
+                                Este documento comprova o pagamento e
+                                <b>não é documento fiscal</b>. Nenhuma nota
+                                fiscal de serviço foi emitida para esta
+                                operação.
+                            </p>
+                        </t>
+
+                        <t t-else="">
+                            <!-- Área da nota fiscal: preenchida por JS quando
+                                 a administração autorizar. -->
+                            <div id="gz-nota"
+                                 t-att-data-token="link.token"
+                                 t-att-data-registro="registro.id">
+                                <div class="gz-nota-pend" id="gz-nota-pend">
+                                    <span class="gz-spin"></span>
+                                    Nota fiscal em processamento...
+                                </div>
+                            </div>
+                            <div class="gz-emitente">
+                                Emitido por <strong><t t-esc="registro.link_id.name"/></strong>
+                            </div>
+                            <p class="gz-aviso">
+                                O recibo é comprovante de pagamento. A nota
+                                fiscal de serviço é enviada separadamente.
+                            </p>
+                        </t>
+
+                        <div class="gz-acoes gz-nao-imprimir">
+                            <!-- Abre o recibo como documento, em aba
+                                 própria, e já com o diálogo de impressão.
+                                 Antes este botão imprimia a própria tela:
+                                 o resultado era esta caixa de resultado
+                                 solta numa folha A4, sem logo, sem razão
+                                 social e sem assinatura.
+
+                                 Aba nova, e não a mesma: o operador volta
+                                 ao balcão fechando a aba, com o
+                                 formulário como o deixou. -->
+                            <a t-attf-href="/emitir/#{link.token}/recibo/#{registro.id}?imprimir=1"
+                               target="_blank" rel="noopener"
+                               class="gz-btn gz-btn-sec">
+                                Imprimir recibo
+                            </a>
+                            <a t-attf-href="/emitir/#{link.token}"
+                               class="gz-btn">Nova emissão</a>
+                            <a t-attf-href="/emitir/#{link.token}/dia"
+                               class="gz-btn gz-btn-sec">Hoje</a>
+                        </div>
+                    </t>
+                </section>
+
+            </div>
+
+            <script type="text/javascript"
+                    src="/gz_emissao_rapida/static/src/js/emissao.js"></script>
+        </t>
+    </template>
+
+</odoo>

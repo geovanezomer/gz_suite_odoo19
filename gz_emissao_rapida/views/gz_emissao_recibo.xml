@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    O recibo, como documento.
+
+    Antes deste arquivo o botão "Imprimir recibo" chamava window.print()
+    sobre a própria tela de atendimento, e o CSS de impressão escondia o
+    cabeçalho e a coluna do formulário. Sobrava a tabela solta: sem logo,
+    sem razão social, sem CNPJ, sem valor por extenso, sem assinatura.
+    Saía uma folha A4 com cinco linhas no canto superior — informação
+    correta, documento nenhum.
+
+    Aqui o recibo passa a ser um documento próprio, com duas saídas que
+    compartilham o mesmo corpo:
+
+      * PDF, pelo relatório QWeb, usando o web.external_layout — que
+        traz o timbre configurado na empresa, logo inclusive;
+      * página web, servida pela rota pública para o operador imprimir
+        ou salvar do próprio navegador, sem depender do wkhtmltopdf.
+
+    O corpo é um só de propósito. Recibo que sai diferente conforme o
+    botão apertado vira problema de conferência.
+-->
+<odoo>
+
+    <record id="paperformat_recibo" model="report.paperformat">
+        <field name="name">Recibo — Emissão Rápida</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">28</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">22</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_recibo" model="ir.actions.report">
+        <field name="name">Recibo / Comprovante</field>
+        <field name="model">gz.emissao.registro</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_emissao_rapida.recibo_document</field>
+        <field name="report_file">gz_emissao_rapida.recibo_document</field>
+        <field name="paperformat_id" ref="paperformat_recibo"/>
+        <field name="print_report_name">'Recibo - %s' % (object.numero_documento or object.id)</field>
+        <field name="binding_model_id" ref="model_gz_emissao_registro"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ================================================================
+         O corpo do documento.
+
+         Espera a variável `rec_dados`, que vem de
+         `gz.emissao.registro.gz_recibo_dados()`. Os valores derivados
+         (extenso, data no fuso da empresa, número do documento) são
+         calculados no modelo e não aqui: o mesmo texto sai na tela, no
+         PDF e no backoffice, e cálculo em template diverge na primeira
+         alteração que alguém esquecer de repetir.
+
+         O estilo vai embutido, sem bundle de assets. Relatório PDF não
+         carrega o CSS de `static/src` sem registrá-lo em
+         `web.report_assets_common`, e o bundle deste módulo já causou
+         estrago uma vez ao vazar `overflow: hidden` para o site inteiro.
+         ================================================================ -->
+    <template id="recibo_corpo" name="Recibo — corpo">
+        <style>
+            .gzr { font-family: Helvetica, Arial, sans-serif; color: #111827;
+                   font-size: 13px; line-height: 1.55; }
+            .gzr-faixa { display: flex; justify-content: space-between;
+                         align-items: baseline; border: 2px solid #111827;
+                         border-radius: 6px; padding: 10px 16px;
+                         margin-bottom: 22px; }
+            .gzr-tit { font-size: 22px; font-weight: 700;
+                       letter-spacing: .12em; }
+            .gzr-num { font-size: 12px; color: #4b5563; }
+            .gzr-val { font-size: 20px; font-weight: 700; }
+            .gzr-corpo { text-align: justify; margin: 0 0 14px; }
+            .gzr-corpo b { font-weight: 700; }
+            .gzr-extenso { font-style: italic; }
+            .gzr-quadro { width: 100%; border-collapse: collapse;
+                          margin: 18px 0 22px; font-size: 12px; }
+            .gzr-quadro th, .gzr-quadro td {
+                border: 1px solid #d1d5db; padding: 6px 9px;
+                text-align: left; vertical-align: top; }
+            .gzr-quadro th { width: 26%; background: #f9fafb;
+                             font-weight: 600; color: #374151; }
+            .gzr-local { margin: 26px 0 0; }
+            /* Espaço em branco antes da linha: o recibo é gerado
+               eletronicamente, mas o balcão às vezes colhe a
+               assinatura de quem entregou. Sem folga, a caneta
+               invade o texto acima. */
+            .gzr-ass { margin-top: 58px; }
+            .gzr-ass { width: 74%; margin-left: auto; margin-right: auto;
+                       text-align: center; }
+            .gzr-linha { border-top: 1px solid #111827; padding-top: 5px;
+                         font-weight: 600; }
+            .gzr-ass small { display: block; color: #4b5563;
+                             font-size: 11px; line-height: 1.4; }
+            .gzr-oper { margin-top: 26px; font-size: 11px; color: #6b7280;
+                        text-align: center; }
+            .gzr-aviso { margin-top: 16px; border: 1px solid #fde68a;
+                         background: #fffbeb; color: #92400e;
+                         border-radius: 5px; padding: 9px 12px;
+                         font-size: 11px; }
+            .gzr-aviso-ok { border-color: #bbf7d0; background: #f0fdf4;
+                            color: #166534; }
+        </style>
+
+        <div class="gzr">
+
+            <div class="gzr-faixa">
+                <span class="gzr-tit"><t t-esc="rec_dados['titulo']"/></span>
+                <span class="gzr-num">
+                    Nº <t t-esc="rec_dados['registro'].numero_documento"/>
+                </span>
+                <span class="gzr-val">
+                    R$ <t t-esc="rec_dados['valor_formatado']"/>
+                </span>
+            </div>
+
+            <!-- A fórmula clássica do recibo. Não é formalismo: é ela
+                 que diz quem recebeu, de quem, quanto e por quê — os
+                 quatro elementos que fazem o papel valer como prova de
+                 quitação. -->
+            <p class="gzr-corpo">
+                Recebemos de
+                <b><t t-esc="rec_dados['registro'].partner_id.name or 'tomador não identificado'"/></b><t
+                    t-if="rec_dados['registro'].partner_id.vat">, inscrito(a) no CPF/CNPJ sob o nº
+                    <b><t t-esc="rec_dados['registro'].partner_id.vat"/></b></t>,
+                a importância de
+                <b>R$ <t t-esc="rec_dados['valor_formatado']"/></b>
+                <t t-if="rec_dados['registro'].valor_extenso">
+                    (<span class="gzr-extenso"><t t-esc="rec_dados['registro'].valor_extenso"/></span>)
+                </t>,
+                referente a
+                <b><t t-esc="rec_dados['registro'].descricao or 'serviços prestados'"/></b>,
+                pago em
+                <b><t t-esc="rec_dados['forma_rotulo']"/></b>.
+            </p>
+
+            <p class="gzr-corpo">
+                Para clareza e comprovação de quitação, firmamos o presente
+                <t t-if="rec_dados['eh_recibo']">recibo</t>
+                <t t-else="">comprovante</t>.
+            </p>
+
+            <table class="gzr-quadro">
+                <tr>
+                    <th>Data e hora</th>
+                    <td><t t-esc="rec_dados['registro'].data_local"/></td>
+                </tr>
+                <tr>
+                    <th>Forma de pagamento</th>
+                    <td><t t-esc="rec_dados['forma_rotulo']"/></td>
+                </tr>
+                <tr t-if="rec_dados['registro'].partner_id.email">
+                    <th>E-mail do tomador</th>
+                    <td><t t-esc="rec_dados['registro'].partner_id.email"/></td>
+                </tr>
+                <tr t-if="rec_dados['eh_recibo'] and rec_dados['registro'].motivo_recibo">
+                    <th>Observação</th>
+                    <td><t t-esc="rec_dados['registro'].motivo_recibo"/></td>
+                </tr>
+                <tr t-if="not rec_dados['eh_recibo'] and rec_dados['numero_nfse']">
+                    <th>NFS-e nº</th>
+                    <td><t t-esc="rec_dados['numero_nfse']"/></td>
+                </tr>
+            </table>
+
+            <div class="gzr-local">
+                <t t-esc="rec_dados['local'] or rec_dados['company'].name"/><t
+                    t-if="rec_dados['uf']">/<t t-esc="rec_dados['uf']"/></t><t
+                    t-if="rec_dados['data_extenso']">,
+                    <t t-esc="rec_dados['data_extenso']"/></t>.
+            </div>
+
+            <!-- O emitente aparece de novo aqui, sobre a linha de
+                 assinatura, e não só no timbre. É quem se obriga pelo
+                 documento, e num recibo isso fica junto da assinatura,
+                 não no rodapé da página. -->
+            <div class="gzr-ass">
+                <div class="gzr-linha">
+                    <t t-esc="rec_dados['company'].name"/>
+                </div>
+                <small t-if="rec_dados['company'].vat">
+                    CNPJ <t t-esc="rec_dados['company'].vat"/>
+                </small>
+                <small t-if="rec_dados['company'].street">
+                    <t t-esc="rec_dados['company'].street"/><t
+                        t-if="rec_dados['company'].city">,
+                        <t t-esc="rec_dados['company'].city"/></t><t
+                        t-if="rec_dados['uf']">/<t t-esc="rec_dados['uf']"/></t>
+                </small>
+                <small t-if="rec_dados['company'].phone or rec_dados['company'].email">
+                    <t t-esc="rec_dados['company'].phone or ''"/>
+                    <t t-if="rec_dados['company'].phone and rec_dados['company'].email"> · </t>
+                    <t t-esc="rec_dados['company'].email or ''"/>
+                </small>
+            </div>
+
+            <div class="gzr-oper">
+                Emitido por <b><t t-esc="rec_dados['registro'].link_id.name"/></b>
+                — documento gerado eletronicamente.
+            </div>
+
+            <t t-if="rec_dados['eh_recibo']">
+                <div class="gzr-aviso">
+                    Este documento comprova o recebimento do valor e
+                    <b>não é documento fiscal</b>. Nenhuma nota fiscal de
+                    serviço foi emitida para esta operação.
+                </div>
+            </t>
+            <t t-else="">
+                <div class="gzr-aviso gzr-aviso-ok">
+                    Comprovante de pagamento. O documento fiscal desta
+                    operação é a
+                    <b>NFS-e<t t-if="rec_dados['numero_nfse']"> nº
+                        <t t-esc="rec_dados['numero_nfse']"/></t></b>,
+                    entregue separadamente.
+                </div>
+            </t>
+
+        </div>
+    </template>
+
+    <!-- ================================================================
+         Saída 1 — PDF pelo relatório QWeb.
+         O external_layout traz o timbre da empresa (logo, razão social e
+         rodapé) já configurado no Odoo, em vez de este módulo inventar
+         um cabeçalho próprio que sairia diferente do resto dos
+         documentos da casa.
+         ================================================================ -->
+    <template id="recibo_document" name="Recibo — documento PDF">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="rec_dados" t-value="o.gz_recibo_dados()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="gz_emissao_rapida.recibo_corpo"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================================================================
+         Saída 2 — página web.
+
+         Existe por dois motivos. O balcão às vezes atende por celular,
+         onde abrir PDF para imprimir é atrito; e o wkhtmltopdf pode
+         faltar ou falhar, e nesse caso o atendimento não pode parar —
+         o cliente está de pé esperando o comprovante.
+
+         O logo vem de /logo.png, rota pública do próprio Odoo que
+         aceita a empresa por parâmetro. Assim a página tem o timbre sem
+         precisar de sessão.
+         ================================================================ -->
+    <template id="recibo_pagina" name="Recibo — página imprimível">
+        <html lang="pt-BR">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <meta name="robots" content="noindex, nofollow"/>
+            <title>Recibo <t t-esc="rec_dados['registro'].numero_documento"/></title>
+            <style>
+                body { margin: 0; background: #eef0f3; padding: 24px 12px;
+                       font-family: Helvetica, Arial, sans-serif; }
+                .gzr-folha { max-width: 760px; margin: 0 auto; background: #fff;
+                             padding: 34px 40px 40px; border-radius: 6px;
+                             box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+                .gzr-timbre { display: flex; align-items: center; gap: 16px;
+                              border-bottom: 2px solid #111827;
+                              padding-bottom: 14px; margin-bottom: 24px; }
+                .gzr-timbre img { max-height: 62px; max-width: 190px; }
+                .gzr-timbre h1 { margin: 0 0 3px; font-size: 17px; }
+                .gzr-timbre div { font-size: 11.5px; color: #4b5563;
+                                  line-height: 1.5; }
+                .gzr-acoes { max-width: 760px; margin: 18px auto 0;
+                             display: flex; gap: 10px; }
+                .gzr-btn { flex: 1; text-align: center; padding: 12px;
+                           border-radius: 7px; border: none; cursor: pointer;
+                           font-size: 15px; font-weight: 600;
+                           text-decoration: none; background: #2563eb;
+                           color: #fff; }
+                .gzr-btn-sec { background: #fff; color: #374151;
+                               border: 1px solid #d1d5db; }
+                @media print {
+                    body { background: #fff; padding: 0; }
+                    .gzr-folha { box-shadow: none; max-width: none;
+                                 padding: 0; border-radius: 0; }
+                    .gzr-acoes { display: none; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="gzr-folha">
+                <div class="gzr-timbre">
+                    <img t-attf-src="/logo.png?company=#{rec_dados['company'].id}"
+                         t-att-alt="rec_dados['company'].name"/>
+                    <div>
+                        <h1><t t-esc="rec_dados['company'].name"/></h1>
+                        <div>
+                            <t t-if="rec_dados['company'].vat">CNPJ
+                                <t t-esc="rec_dados['company'].vat"/></t><t
+                                t-if="rec_dados['company'].l10n_br_inscricao_municipal">
+                                · IM <t t-esc="rec_dados['company'].l10n_br_inscricao_municipal"/></t>
+                        </div>
+                        <div t-if="rec_dados['company'].street">
+                            <t t-esc="rec_dados['company'].street"/><t
+                                t-if="rec_dados['company'].city">,
+                                <t t-esc="rec_dados['company'].city"/></t><t
+                                t-if="rec_dados['uf']">/<t t-esc="rec_dados['uf']"/></t><t
+                                t-if="rec_dados['company'].zip"> ·
+                                CEP <t t-esc="rec_dados['company'].zip"/></t>
+                        </div>
+                        <div t-if="rec_dados['company'].phone or rec_dados['company'].email">
+                            <t t-esc="rec_dados['company'].phone or ''"/>
+                            <t t-if="rec_dados['company'].phone and rec_dados['company'].email"> · </t>
+                            <t t-esc="rec_dados['company'].email or ''"/>
+                        </div>
+                    </div>
+                </div>
+
+                <t t-call="gz_emissao_rapida.recibo_corpo"/>
+            </div>
+
+            <div class="gzr-acoes">
+                <button type="button" class="gzr-btn"
+                        onclick="window.print()">Imprimir</button>
+                <a class="gzr-btn gzr-btn-sec"
+                   t-attf-href="/emitir/#{token}/recibo/#{rec_dados['registro'].id}/pdf">
+                    Baixar PDF
+                </a>
+                <a class="gzr-btn gzr-btn-sec"
+                   t-attf-href="/emitir/#{token}">Voltar ao balcão</a>
+            </div>
+
+            <!-- Impressão automática só quando o operador veio do botão
+                 "Imprimir recibo". Quem abre o link para conferir não
+                 quer o diálogo de impressão na cara. -->
+            <script t-if="imprimir" type="text/javascript">
+                window.addEventListener("load", function () {
+                    window.setTimeout(function () { window.print(); }, 350);
+                });
+            </script>
+        </body>
+        </html>
+    </template>
+
+</odoo>

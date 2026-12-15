@@ -1,0 +1,732 @@
+[
+ {
+  "id": "l6_parcial_material",
+  "descricao": "Paga R$ 400 de um título de R$ 1.000 (CNPJ no texto): candidato único do parceiro, diferença material → casar parcial, azul; título fica com resíduo.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "eng_parcial",
+   "d1",
+   "tv2_valor_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -40000,
+    "texto": "PIX ENVIADO 81.357.924/0001-41 TECNODENT"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5401
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5401,
+    "move_id": 54010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05401",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l6_tarifa_013_a_maior",
+  "descricao": "Boleto de R$ 100,00 pago por R$ 100,13 (tarifa embutida): Δ = 0,13 imaterial (≤ min(1,00; 0,50)) com conta configurada → casar + baixar diferença; nunca verde (há diferença).",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "eng_tarifa_013",
+   "tv2_valor_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -10013,
+    "texto": "PAG BOLETO 92.468.135/0001-02 ESTERIMED"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5402
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5402,
+    "move_id": 54020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -10000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05402",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "l6_juros_recebidos",
+  "descricao": "Cliente pagou R$ 1.000,80 por título de R$ 1.000,00: Δ = 0,80 ≤ min(1,00; 5,00) → baixa em juros recebidos, azul.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "eng_juros"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 100080,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5403
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5403,
+    "move_id": 54030,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 100000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05403",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l6_juros_pagos",
+  "descricao": "Conta de energia de R$ 500,00 paga com R$ 0,60 de juros: Δ imaterial → baixa em juros pagos, azul.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "eng_juros"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -50060,
+    "texto": "PAG BOLETO 57.924.681/0001-00 ALUMIAR"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5404
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5404,
+    "move_id": 54040,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -50000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05404",
+    "ref": "",
+    "partner_id": 105,
+    "partner_nome": "ALUMIAR ENERGIA S.A.",
+    "partner_vat": "57924681000100"
+   }
+  ]
+ },
+ {
+  "id": "l6_desconto_material_vira_parcial",
+  "descricao": "Cliente pagou R$ 990 de R$ 1.000: Δ = 10,00 > min(1,00; 5,00) → material → nunca baixa automática; casar parcial, azul.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "diferenca_material"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 99000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5403
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5403,
+    "move_id": 54030,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 100000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05403",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l6_a_maior_material",
+  "descricao": "Recebeu R$ 110 por título de R$ 100 (≤ 120%): diferença material a maior → casar azul (adiantamento ou transitória, decisão humana).",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "diferenca_material"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 11000,
+    "texto": "PIX RECEBIDO 123.456.789-09"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5405
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5405,
+    "move_id": 54050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05405",
+    "ref": "",
+    "partner_id": 120,
+    "partner_nome": "JOAO PEREIRA MARQUES",
+    "partner_vat": "12345678909"
+   }
+  ]
+ },
+ {
+  "id": "l6_acima_120_pct",
+  "descricao": "Recebeu R$ 130 por título de R$ 100 (> 120%): fora da L6 → nada casa → nenhuma.",
+  "tags": [
+   "L6_diferenca",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 13000,
+    "texto": "PIX RECEBIDO 123.456.789-09"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5405,
+    "move_id": 54050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05405",
+    "ref": "",
+    "partner_id": 120,
+    "partner_nome": "JOAO PEREIRA MARQUES",
+    "partner_vat": "12345678909"
+   }
+  ]
+ },
+ {
+  "id": "l6_imaterial_sem_conta_configurada",
+  "descricao": "Δ = 0,13 imaterial mas a empresa não configurou contas de diferença → casar parcial (título fica com resíduo), azul.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "configuracao"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {},
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -10000,
+    "texto": "PAG BOLETO 92.468.135/0001-02 ESTERIMED"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5406
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5406,
+    "move_id": 54060,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -10013,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05406",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "l6_arredondamento",
+  "descricao": "Diferença de R$ 0,05 (< 0,10) → arredondamento, ainda azul (há diferença).",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 10005,
+    "texto": "PIX RECEBIDO 987.654.321-00"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5407
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5407,
+    "move_id": 54070,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05407",
+    "ref": "",
+    "partner_id": 121,
+    "partner_nome": "MARIA HELENA COSTA",
+    "partner_vat": "98765432100"
+   }
+  ]
+ },
+ {
+  "id": "l6_parceiro_por_nome",
+  "descricao": "Parceiro identificado pelo nome (L4) mas sem valor exato: candidato único com diferença material → parcial azul.",
+  "tags": [
+   "L6_diferenca",
+   "L4_parceiro",
+   "nunca_verde",
+   "eng_parcial"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -60000,
+    "texto": "PIX ENVIADO RADIOVIX IMAGEM"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5408
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5408,
+    "move_id": 54080,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -87000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05408",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ]
+ }
+]

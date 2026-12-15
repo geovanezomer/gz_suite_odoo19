@@ -1,0 +1,30 @@
+{
+ "padrao": {
+  "aninhadas": {
+   "desempenho": [
+    "aceitas",
+    "com_sugestao",
+    "corrigidas",
+    "observacao",
+    "taxa",
+    "total"
+   ],
+   "onde_erra": [
+    "orientacao",
+    "padroes",
+    "periodo_dias",
+    "total_corrigidas"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "desempenho",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "onde_erra",
+   "periodo_dias",
+   "sucesso"
+  ]
+ }
+}

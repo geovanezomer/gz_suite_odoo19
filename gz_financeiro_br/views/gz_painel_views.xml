@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="action_gz_painel" model="ir.actions.client">
+            <field name="name">Visão Financeira</field>
+            <field name="tag">gz_financeiro_br.painel</field>
+        </record>
+
+        <!-- ============================================================
+             O menu é criado aqui e o nativo é reapontado pelo hook.
+
+             Escrever `<record id="account.menu_board_journal_1">` direto
+             exigiria certeza sobre o external id do painel nativo — e
+             referência errada faz a carga falhar com "External ID not
+             found", que já nos custou duas rodadas nesta revisão.
+
+             O hook procura o menu por candidatos, reaponta o que
+             encontrar, e loga o que não achou. Falha em silêncio no pior
+             caso: o item novo existe de qualquer forma.
+             ============================================================ -->
+        <menuitem id="menu_gz_painel"
+                  name="Visão Financeira"
+                  parent="account.menu_finance"
+                  action="action_gz_painel"
+                  sequence="0"/>
+
+        <!-- ============================================================
+             O painel de diários do Odoo, de volta ao alcance.
+
+             Ele é a tela com um cartão por conta bancária — e é dentro
+             desse cartão que o base_accounting_kit coloca o link
+             "X a conciliar", que abre a conciliação assistida com
+             sugestões e casamento.
+
+             Ao reapontar o menu nativo para a Visão Financeira, essa
+             tela ficou sem porta: continuava existindo e ninguém
+             chegava nela. Este item é a porta.
+
+             SEM `action` no XML: ela é gravada em tempo de execução por
+             _gz_preservar_painel_nativo, que copia a ação nativa antes
+             de sobrescrevê-la. Fixar aqui exigiria certeza sobre o
+             external id, e referência errada derruba a carga do módulo.
+             ============================================================ -->
+    </data>
+</odoo>

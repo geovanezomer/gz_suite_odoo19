@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_especialidade_list" model="ir.ui.view">
+        <field name="name">gz.clinica.especialidade.list</field>
+        <field name="model">gz.clinica.especialidade</field>
+        <field name="arch" type="xml">
+            <list string="Especialidades" editable="bottom">
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="codigo"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_especialidade" model="ir.actions.act_window">
+        <field name="name">Especialidades</field>
+        <field name="res_model">gz.clinica.especialidade</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

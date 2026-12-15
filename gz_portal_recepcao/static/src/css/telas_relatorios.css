@@ -1,0 +1,180 @@
+/* Gestão de Contratos — telas_relatorios.css (obra 0811, lote REL). Dono: REL (PLANO.md §5.2).
+   As duas telas do grupo "Relatórios" do menu: "Relatórios de contratos" (.gz-tela-relatorio — Inclusão,
+   Exclusão e Cancelamento, D-V6) e "Auditoria" (.gz-tela-auditoria — quem fez o quê, O5).
+   Só seletores com o escopo da tela e o gancho funcional do intervalo (sem JS); os componentes (botão,
+   chip, selo, cartão, aviso, tabela, campo) são os da base (area.css, L1a) e não são redefinidos aqui.
+   Sem cor literal: só tokens (a guarda test_v_base confere todos os CSS). Hover: nenhum (o da base). */
+
+/* ═══ 1. Gancho funcional (sem JavaScript) ═══════════════════════════════════════════════════════
+   O intervalo de datas só aparece com o chip "Intervalo" marcado (test_r2_tours, test_fr11_tours;
+   a base o guarda como transitório até a integração). */
+.gz-rel-filtros:not(:has(input[value="intervalo"]:checked)) .gz-rel-intervalo { display: none; }
+
+/* ═══ 2. Os 2 botões de baixar (D-V7: nada de "Enviar à cooperativa") ══════════════════════════════
+   V6 (dono, 10/11 — Q4 do conselho V5): na linha-resumo, à direita do período e da quantidade que vão sair
+   no arquivo (o texto à esquerda; quebra para baixo dele quando não cabe), logo acima da tabela */
+.gz-tela-relatorio .gz-rel-resumo-linha {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+}
+.gz-tela-relatorio .gz-rel-resumo-linha > .gz-rel-resumo { flex: 1 1 14rem; }
+.gz-tela-relatorio .gz-rel-baixar {
+    display: flex; flex: 3 1 40rem; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 10px;
+    min-width: 0;
+}
+/* PRD §5-I4: período vazio = botões desligados com a frase; e a nota do pacote (UXA-10) */
+.gz-tela-relatorio .gz-rel-nada,
+.gz-tela-relatorio .gz-rel-demora { flex-basis: 100%; margin: 0; text-align: right; }
+
+/* ═══ 3. Filtros: Relatório de · Convênio · Período (fieldset + legend: BF-18) ═══════════════════ */
+.gz-tela-relatorio .gz-rel-filtros,
+.gz-tela-auditoria .gz-rel-filtros { align-items: flex-start; gap: 16px 28px; }
+.gz-tela-relatorio .gz-rel-grupo,
+.gz-tela-auditoria .gz-rel-grupo { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.gz-tela-relatorio .gz-rel-grupo > legend,
+.gz-tela-relatorio .gz-rel-grupo > .gz-rotulo-campo,
+.gz-tela-auditoria .gz-rel-grupo > legend { display: block; padding: 0 0 8px; }
+/* o selo do convênio (D-V6) do tamanho do chip */
+.gz-tela-relatorio .gz-rel-grupo > .gz-selo { align-self: flex-start; }
+/* a linha do período: chips, as datas do intervalo e "Visualizar" (sem div dentro: test_fr6) */
+.gz-tela-relatorio .gz-rel-linha,
+.gz-tela-auditoria .gz-rel-linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+/* V6 (conselho V5, T1/UIX-09): o "Visualizar" é botão, não filtro — no fim da linha, à direita, longe
+   dos chips (o grupo do período ocupa o resto do cartão); continua na linha dos chips (FR6, Q5 do dono) */
+.gz-tela-relatorio .gz-rel-periodo,
+.gz-tela-auditoria .gz-rel-periodo { flex: 1 1 auto; }
+.gz-tela-relatorio .gz-rel-linha > [data-gz-visualizar],
+.gz-tela-auditoria .gz-rel-linha > [data-gz-visualizar] { margin-left: auto; }
+.gz-tela-relatorio .gz-rel-intervalo,
+.gz-tela-auditoria .gz-rel-intervalo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
+.gz-tela-relatorio .gz-rel-data,
+.gz-tela-auditoria .gz-rel-data { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.gz-tela-relatorio .gz-rel-data .gz-campo,
+.gz-tela-auditoria .gz-rel-data .gz-campo { width: auto; min-width: 11em; }
+
+/* ═══ 4. "Você já enviou este relatório…?" (item 2; PRD §5-I) e o "Sim" de hoje ════════════════════ */
+/* o bloco some quando não há pergunta nem confirmação (sem o espaço do gap da tela) */
+.gz-tela-relatorio .gz-rel-avisos:not(:has(> :not([hidden]))) { display: none; }
+.gz-tela-relatorio .gz-rel-avisos { gap: 12px; }
+.gz-tela-relatorio .gz-rel-enviou p,
+.gz-tela-relatorio .gz-rel-enviado span { margin: 0; }
+.gz-tela-relatorio .gz-rel-pergunta { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; color: inherit; }
+.gz-tela-relatorio .gz-rel-enviou-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 0; }
+.gz-tela-relatorio .gz-rel-enviado { align-items: center; flex-wrap: wrap; }
+.gz-tela-relatorio .gz-rel-enviado > .gz-pilha-curta { flex: 1 1 18em; }
+.gz-tela-relatorio .gz-rel-desfazer { margin-left: auto; }
+
+/* ═══ 5. A linha-resumo e as notas do rodapé ═══════════════════════════════════════════════════════ */
+.gz-tela-relatorio .gz-rel-resumo,
+.gz-tela-auditoria .gz-rel-resumo { margin: 0; }
+
+/* ═══ 6. As tabelas: rolam só dentro do cartão, com a sombra de rolagem (UI-16/BF-17) ══════════════
+   As duas camadas "local" (cor do cartão) cobrem as sombras "scroll" quando não há o que rolar daquele
+   lado; o cabeçalho (fundo próprio) fica por cima. */
+.gz-tela-relatorio .gz-rel-folha,
+.gz-tela-auditoria .gz-aud {
+    background:
+        linear-gradient(to right, var(--cv-superficie) 30%, transparent) left center / 40px 100% no-repeat local,
+        linear-gradient(to left, var(--cv-superficie) 30%, transparent) right center / 40px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--cv-veu), transparent) left center / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--cv-veu), transparent) right center / 14px 100% no-repeat scroll,
+        var(--cv-superficie);
+}
+.gz-tela-relatorio .gz-rel-tabela { min-width: 880px; }
+.gz-tela-relatorio .gz-rel-tipo,
+.gz-tela-relatorio .gz-rel-termo { display: block; margin-top: 4px; font-weight: 400; }
+.gz-tela-relatorio .gz-qr .gz-selo { white-space: nowrap; }
+/* V5 (dono, 10/11): o QR de verdade (o do PDF), pequeno, dentro do link da verificação (nova aba). O SVG
+   traz o próprio fundo branco (o celular lê o QR também no tema escuro). */
+.gz-tela-relatorio .gz-qr-link {
+    display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: var(--gz-alvo-mini);
+    color: var(--cv-acao); font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.gz-tela-relatorio .gz-qr-img {
+    display: block; width: 64px; height: 64px; border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-xs);
+}
+/* o nº do termo não parte no meio ("TINCL/2026/005|4") */
+.gz-tela-relatorio .gz-qr .gz-rel-termo { white-space: nowrap; }
+.gz-tela-relatorio .gz-qr-rot { display: inline-flex; align-items: center; gap: 4px; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+    .gz-tela-relatorio .gz-qr-link:hover .gz-qr-img { border-color: var(--cv-acao); }
+}
+.gz-tela-auditoria .gz-aud-tabela { min-width: 720px; }
+/* V3b: o selo da ação quebra em 2 linhas se precisar (a tabela cabe em 1280 sem rolar); o nome do titular
+   e o "por" quebram nos espaços (largura mínima de leitura); só o nome sem espaço quebra no meio (item 5) */
+.gz-tela-auditoria .gz-aud-tabela .gz-selo { white-space: normal; overflow-wrap: normal; }
+.gz-tela-auditoria .gz-aud-tabela td[data-rotulo="Ação"] { min-width: 12rem; }
+.gz-tela-relatorio .gz-rel-tabela td:nth-child(2) { min-width: 7.5rem; }
+/* 8 colunas: o respiro lateral de 12 px (não 16) para a tabela caber em 1280 com dado normal */
+.gz-tela-relatorio .gz-rel-tabela :is(th, td) { padding-left: 12px; padding-right: 12px; }
+.gz-tela-auditoria .gz-aud-tabela td[data-rotulo="Titular"] { min-width: 8.5rem; }
+.gz-tela-auditoria .gz-aud-tabela td[data-rotulo="Por"] { min-width: 6.5rem; }
+/* V6 (conselho V5, L4/UIX-08, APL-7): na Auditoria a Ação é texto com o ponto colorido (não selo: a pílula
+   de 3 linhas virava mosaico); o tom continua no ponto e o texto diz o que foi */
+.gz-tela-auditoria .gz-aud-acao { display: inline-flex; align-items: flex-start; gap: 8px; font-weight: 500; overflow-wrap: normal; }
+.gz-tela-auditoria .gz-aud-acao > .gz-ponto { margin-top: .5lh; translate: 0 -50%; color: var(--cv-texto-2); }
+.gz-tela-auditoria .gz-aud-ok > .gz-ponto { color: var(--cv-ok); }
+.gz-tela-auditoria .gz-aud-alerta > .gz-ponto { color: var(--cv-atencao); }
+.gz-tela-auditoria .gz-aud-info > .gz-ponto { color: var(--cv-info); }
+.gz-tela-auditoria .gz-aud-perigo > .gz-ponto { color: var(--cv-perigo); }
+/* (até 640 px a célula é grade: a ação fica à esquerda, como o selo antes) */
+.gz-tela-auditoria .gz-aud-tabela td > .gz-aud-acao { justify-self: start; }
+/* V6 (L4/UIX-07): o nº do termo não quebra no meio ("TINCL/2026/00 ⏎ 54") */
+.gz-tela-relatorio .gz-rel-termo { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ═══ 7. Celular (≤ 860 px, D-V3) ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+    .gz-tela-relatorio .gz-rel-baixar { width: 100%; justify-content: flex-start; }
+    .gz-tela-relatorio .gz-rel-baixar > form { flex: 1 1 15em; }
+    .gz-tela-relatorio .gz-rel-baixar > form > .gz-btn { width: 100%; }
+    .gz-tela-relatorio .gz-rel-nada, .gz-tela-relatorio .gz-rel-demora { text-align: left; }
+    .gz-tela-relatorio .gz-rel-grupo,
+    .gz-tela-auditoria .gz-rel-grupo { flex: 1 1 100%; }
+    .gz-tela-relatorio .gz-rel-desfazer { margin-left: 0; }
+}
+
+/* ═══ 8. Auditoria e Relatório em cartões até 640 px (UI-16/BF-17; V4 UX-8: o relatório também):
+   cada célula diz o seu rótulo ═════════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+    .gz-tela-auditoria .gz-aud,
+    .gz-tela-relatorio .gz-rel-folha { background: var(--cv-superficie); }
+    .gz-tela-auditoria .gz-aud-tabela,
+    .gz-tela-relatorio .gz-rel-tabela { min-width: 0; }
+    /* o cabeçalho continua para o leitor de tela, fora da vista (block: overflow não vale em parte de tabela) */
+    .gz-tela-auditoria .gz-aud-tabela thead,
+    .gz-tela-relatorio .gz-rel-tabela thead {
+        display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .gz-tela-auditoria .gz-aud-tabela,
+    .gz-tela-auditoria .gz-aud-tabela tbody,
+    .gz-tela-auditoria .gz-aud-tabela tr,
+    .gz-tela-relatorio .gz-rel-tabela,
+    .gz-tela-relatorio .gz-rel-tabela tbody,
+    .gz-tela-relatorio .gz-rel-tabela tr { display: block; width: 100%; }
+    .gz-tela-auditoria .gz-aud-tabela tr,
+    .gz-tela-relatorio .gz-rel-tabela tr { padding: 12px 16px; border-bottom: 1px solid var(--cv-borda); }
+    .gz-tela-auditoria .gz-aud-tabela tbody tr:last-child,
+    .gz-tela-relatorio .gz-rel-tabela tbody tr:last-child { border-bottom: 0; }
+    .gz-tela-auditoria .gz-aud-tabela td,
+    .gz-tela-relatorio .gz-rel-tabela td {
+        display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: baseline; gap: 10px;
+        width: 100%; min-width: 0; padding: 3px 0; border: 0; white-space: normal;
+    }
+    .gz-tela-auditoria .gz-aud-tabela td::before,
+    .gz-tela-relatorio .gz-rel-tabela td::before {
+        content: attr(data-rotulo); font-size: 12px; font-weight: 600; letter-spacing: .04em;
+        text-transform: uppercase; color: var(--cv-texto-2);
+    }
+    .gz-tela-auditoria .gz-aud-tabela td > .gz-selo,
+    .gz-tela-relatorio .gz-rel-tabela td > .gz-selo { justify-self: start; white-space: normal; }
+    .gz-tela-relatorio .gz-rel-tabela td > .gz-qr-link { justify-self: start; }
+    /* o relatório: rótulos mais longos ("Dependente(s)", "Comprovante") — a coluna do rótulo mais larga e o
+       rótulo só quebra nos espaços; o que vem depois do 1º filho da célula (o tipo, o nº do termo) fica na 2ª coluna */
+    .gz-tela-relatorio .gz-rel-tabela td { grid-template-columns: 9em minmax(0, 1fr); }
+    .gz-tela-relatorio .gz-rel-tabela td::before { overflow-wrap: normal; }
+    .gz-tela-relatorio .gz-rel-tabela td > :is(.gz-rel-tipo, .gz-rel-termo) { grid-column: 2; margin-top: 0; }
+}
+/* a 320 px a 2ª coluna ficava estreita (o CPF e o nº do termo quebravam): o rótulo em cima do valor */
+@media (max-width: 360px) {
+    .gz-tela-relatorio .gz-rel-tabela td { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 4px 0; }
+    .gz-tela-relatorio .gz-rel-tabela td > :is(.gz-rel-tipo, .gz-rel-termo) { grid-column: 1; }
+}

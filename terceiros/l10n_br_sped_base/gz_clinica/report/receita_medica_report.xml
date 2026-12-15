@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_receita_medica" model="ir.actions.report">
+        <field name="name">Receita Médica</field>
+        <field name="model">gz.clinica.prescricao</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica.receita_medica_document</field>
+        <field name="report_file">gz_clinica.receita_medica_document</field>
+        <field name="print_report_name">'Receita - %s' % (object.paciente_id.name)</field>
+        <field name="binding_model_id" ref="model_gz_clinica_prescricao"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="receita_medica_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">Receita Médica</h2>
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Paciente:</strong>
+                                <span t-field="o.paciente_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Data:</strong>
+                                <span t-field="o.data"/>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>Profissional:</strong>
+                                <span t-field="o.profissional_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Registro:</strong>
+                                <span t-field="o.profissional_id.registro_conselho"/>
+                            </div>
+                        </div>
+
+                        <hr/>
+
+                        <table class="table table-sm mt-3">
+                            <thead>
+                                <tr>
+                                    <th>Medicamento</th>
+                                    <th>Dosagem</th>
+                                    <th>Via</th>
+                                    <th>Posologia</th>
+                                    <th>Duração</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.item_ids" t-as="item">
+                                    <td><span t-field="item.medicamento"/></td>
+                                    <td><span t-field="item.dosagem"/></td>
+                                    <td><span t-field="item.via_administracao"/></td>
+                                    <td><span t-field="item.posologia"/></td>
+                                    <td>
+                                        <span t-field="item.duracao_dias"/> dias
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p t-if="o.observacoes">
+                            <strong>Observações:</strong>
+                            <span t-field="o.observacoes"/>
+                        </p>
+
+                        <div class="mt-5 text-center">
+                            <p>_____________________________________________</p>
+                            <p t-field="o.profissional_id.name"/>
+                            <p t-field="o.profissional_id.registro_conselho"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

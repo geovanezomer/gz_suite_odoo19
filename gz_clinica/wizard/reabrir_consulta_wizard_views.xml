@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_reabrir_consulta_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.reabrir.wizard.form</field>
+        <field name="model">gz.clinica.consulta.reabrir.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reabrir consulta">
+                <div class="alert alert-warning" role="alert">
+                    <b>O prontuário atual será preservado como versão.</b><br/>
+                    A reabertura fica registrada permanentemente com seu
+                    nome e o motivo. É o que permite responder, depois, se
+                    a evolução foi escrita no dia do atendimento.
+                </div>
+                <group>
+                    <field name="consulta_id" readonly="1"/>
+                    <field name="estado_atual" readonly="1"/>
+                    <field name="reaberturas_anteriores" readonly="1"
+                           invisible="reaberturas_anteriores == 0"/>
+                </group>
+                <div class="alert alert-info" role="alert"
+                     invisible="reaberturas_anteriores &lt; 2">
+                    Esta consulta já foi reaberta
+                    <field name="reaberturas_anteriores" readonly="1"
+                           class="oe_inline"/> vezes. Reabertura frequente
+                    costuma indicar problema de processo, não de digitação.
+                </div>
+                <group>
+                    <field name="motivo" nolabel="1" colspan="2"
+                           placeholder="O que precisa ser corrigido, e por quê. Mínimo de 15 caracteres — este texto fica no prontuário."/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object"
+                            string="Reabrir" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

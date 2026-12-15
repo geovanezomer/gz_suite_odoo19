@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- decisao_admin §2.8 item 5 (T13). Triggered with _trigger() at the end of every
+         gzc_sugerir_pendentes run that left an eligible line (services/automaticas.py);
+         hourly as a safety net. Applies only green Ready lines of automatic rules, inside the
+         policy, with the circuit breaker off; channel "auto", one gzc.lote of type "auto". -->
+    <record id="gzc_cron_aplicar_automaticas" model="ir.cron">
+        <field name="name">Bank reconciliation: apply automatic rules</field>
+        <field name="model_id" ref="gz_conciliacao.model_gzc_lote"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gzc_aplicar_automaticas()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

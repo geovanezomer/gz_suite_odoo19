@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Reaponta o painel nativo a cada ATUALIZAÇÃO, não só na
+             instalação.
+
+             O post_init_hook roda uma vez, quando o módulo é instalado.
+             Se ele falhar — ou se o menu nativo voltar ao original numa
+             atualização do Odoo —, não há segunda chance.
+
+             Este data file executa o mesmo código em todo `-u`, que é o
+             mesmo padrão do gz_menus_hook.xml do gz_financeiro_br.
+             ============================================================ -->
+        <function model="ir.ui.menu" name="_gz_aplicar_painel"/>
+
+    </data>
+</odoo>

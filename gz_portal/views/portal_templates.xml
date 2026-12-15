@@ -1,0 +1,1141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+
+<!-- ======================================================================
+     LATERAL E BARRA — usadas pela casca das seções novas E pelo wrapper
+     que envolve as telas do gz_clinica. Um só desenho: se estivessem
+     duplicados, a lateral de "agendar" iria divergir da de "consultas"
+     na primeira alteração, e ninguém veria até alguém reparar.
+     ====================================================================== -->
+
+<!-- As fontes entram pelo <head> de TODA página do portal.
+
+     Estavam dentro do template `casca`, que só as seções novas usam —
+     as telas do gz_clinica ficariam com fonte de sistema, e a diferença
+     apareceria ao navegar entre elas.
+
+     `t-if="is_portal"` limita ao portal: o site público tem a
+     tipografia dele, e três arquivos de fonte a mais em toda página
+     seria peso sem função. `is_portal` é definido pelo próprio
+     `portal.portal_layout`, conferido no fonte do módulo. -->
+<template id="fontes_do_portal" inherit_id="web.layout"
+          name="Portal — fontes">
+    <xpath expr="//head" position="inside">
+        <t t-if="is_portal">
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
+            <link rel="stylesheet"
+                  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500&amp;display=swap"/>
+        </t>
+    </xpath>
+</template>
+
+<template id="casca_lateral" name="Portal — lateral">
+  <aside class="gzp-lateral">
+        <div class="gzp-lat-topo">
+          <span class="gzp-sigla"><t t-esc="(empresa.name or 'CS')[:2].upper()"/></span>
+          <span class="gzp-lat-marca">
+            <span class="gzp-lat-nome" t-esc="empresa.name"/><br/>
+            <span class="gzp-lat-cidade" t-esc="unidade_cidade"/>
+          </span>
+        </div>
+
+        <nav class="gzp-nav">
+          <t t-foreach="secoes" t-as="s">
+            <p t-if="s.get('grupo')" class="gzp-nav-rot" t-esc="s['grupo']"/>
+            <t t-if="s.get('externo')">
+              <a t-if="url_avaliacao" class="gzp-nav-item gzp-externo" t-att-href="url_avaliacao" target="_blank" rel="noopener">
+                <i t-attf-class="fa #{s['icone']}"/><span t-esc="s['rotulo']"/><i class="fa fa-external-link gzp-seta"/>
+              </a>
+            </t>
+            <a t-else="" t-attf-class="gzp-nav-item #{'ativo' if s['chave'] == secao else ''}" t-att-href="s['rota']">
+              <i t-attf-class="fa #{s['icone']}"/><span t-esc="s['rotulo']"/>
+              <span t-if="contadores.get(s['chave'])" class="gzp-bolha" t-esc="contadores[s['chave']]"/>
+            </a>
+          </t>
+        </nav>
+
+        <div class="gzp-lat-rodape">
+          <a t-attf-class="gzp-nav-item #{'ativo' if secao == 'perfil' else ''}" href="/my/dados">
+            <i class="fa fa-user-circle-o"/><span>Meu perfil</span>
+          </a>
+        </div>
+  </aside>
+</template>
+
+<template id="casca_barra" name="Portal — barra superior">
+  <header class="gzp-barra-topo">
+          <button type="button" class="gzp-icone-btn gzp-hamburguer" id="gzp-btn-menu" aria-label="Abrir menu"><i class="fa fa-bars"/></button>
+          <button type="button" class="gzp-icone-btn gzp-encolher" id="gzp-btn-encolher" aria-label="Recolher menu"><i class="fa fa-outdent"/></button>
+          <span class="gzp-barra-titulo">
+            <t t-foreach="secoes" t-as="s"><t t-if="s['chave'] == secao" t-esc="s['rotulo']"/></t>
+            <t t-if="secao == 'perfil'">Meu perfil</t>
+          </span>
+          <div class="gzp-barra-dir">
+            <!-- Sino. O `t-if` protege as telas do gz_clinica, que
+                 entram pelo wrapper do portal_layout e não passam pelo
+                 nosso contexto — lá `nao_lidas` não existe. -->
+            <a t-if="nao_lidas is not None" class="gzp-icone-btn gzp-sino"
+               href="/my/notificacoes" aria-label="Notificações"
+               t-attf-title="#{nao_lidas or 0} não lida(s)">
+              <i class="fa fa-bell-o"/>
+              <span t-if="nao_lidas" class="gzp-sino-bolha" t-esc="nao_lidas"/>
+            </a>
+            <button type="button" class="gzp-icone-btn" id="gzp-btn-tema" aria-label="Alternar tema"><i class="fa fa-moon-o" id="gzp-icone-tema"/></button>
+            <a class="gzp-perfil-btn" href="/my/dados">
+              <span class="gzp-avatar" t-esc="iniciais"/><span t-esc="(parceiro.name or '').split(' ')[0]"/>
+            </a>
+            <a class="gzp-icone-btn" href="/web/session/logout?redirect=/" aria-label="Sair" title="Sair"><i class="fa fa-sign-out"/></a>
+          </div>
+  </header>
+</template>
+
+
+<!-- ======================================================================
+     O QUE FOI FEITO, E QUANTO O CONVÊNIO ABSORVEU
+
+     O detalhe da consulta é template do `gz_clinica` e já entra na
+     casca pelo `portal.portal_layout`. Herdar em vez de reescrever
+     mantém uma tela só — duas divergiriam na primeira alteração, e a
+     bonita passaria a mostrar regra velha.
+
+     **O `valor_beneficio` é o ponto.** Sem ele o associado vê "R$ 35"
+     e o programa parece cobrança; com ele vê "R$ 35, o convênio cobriu
+     R$ 65" e entende o que a mensalidade compra. O número já está
+     gravado por linha desde a Fase 1 — faltava mostrá-lo.
+     ====================================================================== -->
+<!-- ======================================================================
+     CHECK-IN PELO CELULAR
+
+     O totem exige o associado estar no equipamento; quem já está no
+     estacionamento não conseguia avisar que chegou. É a função que
+     mais tira fila do balcão.
+
+     A janela de horário substitui a cerca geográfica — decidido em
+     30/08/2026. Cerca exige permissão de localização, falha em prédio
+     com sinal ruim, e recusaria quem estacionou a duas quadras.
+     ====================================================================== -->
+<template id="consulta_detalhe_checkin"
+          inherit_id="gz_clinica.portal_consulta_detalhe"
+          name="Portal — check-in pelo celular">
+    <xpath expr="//div[hasclass('card-body')]" position="before">
+        <div t-if="request.params.get('checkin')" class="gzp-fila">
+            <div>
+                <p class="gzp-rot">Check-in feito</p>
+                <p class="gzp-fila-pos">A recepção já sabe que você chegou</p>
+            </div>
+        </div>
+        <div t-if="request.params.get('erro')" class="alert alert-warning"
+             role="alert">
+            <t t-esc="request.params.get('erro')"/>
+        </div>
+
+        <form t-if="consulta.gz_portal_pode_checkin"
+              t-attf-action="/my/consulta/#{consulta.id}/checkin"
+              method="post" class="gzp-checkin-form">
+            <input type="hidden" name="csrf_token"
+                   t-att-value="request.csrf_token()"/>
+            <button type="submit" class="gzp-btn gzp-btn-primario">
+                Cheguei — avisar a recepção
+            </button>
+        </form>
+        <!-- O MOTIVO quando o botão não aparece. Botão ausente sem
+             explicação faz o associado ligar para perguntar. -->
+        <p t-elif="consulta.gz_portal_checkin_motivo" class="gzp-nota">
+            <t t-esc="consulta.gz_portal_checkin_motivo"/>
+        </p>
+    </xpath>
+</template>
+
+<template id="consulta_detalhe_procedimentos"
+          inherit_id="gz_clinica.portal_consulta_detalhe"
+          name="Portal — procedimentos e valores da consulta">
+    <xpath expr="//div[hasclass('card-body')]" position="after">
+        <div t-if="consulta.procedimento_ids" class="gzp-nativo-proc">
+            <div class="gzp-bloco-cab"><h2>O que foi feito</h2></div>
+            <div t-foreach="consulta.procedimento_ids" t-as="proc"
+                 class="gzp-linha">
+                <div>
+                    <p class="gzp-ls-nome" t-esc="proc.procedimento_id.name"/>
+                    <p class="gzp-ls-meta">
+                        <t t-if="proc.quantidade and proc.quantidade != 1">
+                            <t t-esc="int(proc.quantidade)"/>×
+                        </t>
+                        <t t-if="proc.tipo_valor == 'incluido'">Incluído no seu plano</t>
+                        <t t-elif="proc.valor_beneficio">
+                            Preço particular R$ <t t-esc="'%.2f' % proc.valor_particular"/>
+                        </t>
+                        <t t-else="">Sem benefício aplicado</t>
+                    </p>
+                </div>
+                <div class="gzp-ls-dir">
+                    <span t-if="proc.valor_beneficio" class="gzp-economia">
+                        convênio cobriu R$ <t t-esc="'%.2f' % proc.valor_beneficio"/>
+                    </span>
+                    <span class="gzp-val-mono">
+                        <t t-if="proc.valor_associado">R$ <t t-esc="'%.2f' % proc.valor_associado"/></t>
+                        <t t-else="">Sem custo</t>
+                    </span>
+                </div>
+            </div>
+
+            <!-- O rodapé só aparece quando HÁ o que somar. Total de zero
+                 com "você economizou R$ 0" seria ruído. -->
+            <div t-if="consulta.valor_total or consulta.valor_beneficio_total"
+                 class="gzp-proc-total">
+                <div>
+                    <span t-if="consulta.valor_beneficio_total" class="gzp-economia-total">
+                        Seu convênio cobriu R$ <t t-esc="'%.2f' % consulta.valor_beneficio_total"/> neste atendimento
+                    </span>
+                </div>
+                <div class="gzp-ls-dir">
+                    <span class="gzp-rot-total">Você paga</span>
+                    <span class="gzp-total-num">
+                        <t t-if="consulta.valor_total">R$ <t t-esc="'%.2f' % consulta.valor_total"/></t>
+                        <t t-else="">Nada</t>
+                    </span>
+                </div>
+            </div>
+
+            <p t-if="consulta.fatura_id" class="gzp-nota">
+                <t t-if="consulta.fatura_id.payment_state in ('paid', 'in_payment')">
+                    Já pago. <a href="/my/invoices">Ver recibo</a>.
+                </t>
+                <t t-else="">
+                    <a t-attf-href="/my/invoices/#{consulta.fatura_id.id}">Ver e pagar</a>
+                    na sua área financeira.
+                </t>
+            </p>
+            <p t-elif="consulta.valor_total" class="gzp-nota">
+                O pagamento é feito na recepção da clínica.
+            </p>
+        </div>
+    </xpath>
+</template>
+
+<!-- ======================================================================
+     A CASCA ENVOLVE TODA TELA DO PORTAL
+
+     **O problema que isto resolve.** O gz_portal reescreveu nove telas,
+     mas seis do gz_clinica ficaram de fora — agendar, detalhe da
+     consulta, reagendar, dependentes, voucher — mais as do próprio Odoo
+     (/my/invoices). Quem clicava em "Marcar consulta" saía do portal
+     novo e caía no antigo, sem lateral e sem tema. Meio portal.
+
+     **Por que herdar o layout em vez de reescrever as telas.** Todas as
+     catorze passam por `portal.portal_layout`. Envolvendo ele UMA vez,
+     todas entram na casca — e o miolo continua sendo o do gz_clinica,
+     com as regras de horário, limite de reagendamento e vínculo de
+     dependente que já estão testadas ali.
+
+     Reescrever daria duas implementações da mesma tela, que divergem na
+     primeira alteração — e a versão bonita passaria a mostrar regra
+     velha.
+
+     **O xpath é no `#wrap.o_portal_wrap`**, conferido no fonte do módulo
+     `portal` desta versão: é o contêiner que embrulha o `<t t-out="0"/>`,
+     ou seja, o conteúdo de cada tela. Envolver ele preserva o
+     breadcrumb, o `my_details` e o `side_content` que o Odoo monta —
+     nada do comportamento nativo se perde.
+     ====================================================================== -->
+<template id="portal_layout_casca" inherit_id="portal.portal_layout"
+          name="Portal do associado — casca em toda tela">
+    <xpath expr="//div[@id='wrap']" position="replace">
+        <t t-set="gzp" t-value="request.env.user.gz_portal_contexto(request.httprequest.path)"/>
+
+        <!-- Se o contexto falhou, serve a tela ORIGINAL sem a casca.
+             Um erro na lateral não pode derrubar uma página que
+             funcionava antes de o portal existir. -->
+        <t t-if="gzp.get('gz_falhou')">
+            <div id="wrap" class="o_portal_wrap">
+                <div class="container pt-3 pb-5">$0</div>
+            </div>
+        </t>
+        <t t-else="">
+            <div class="gzp-casca" id="gzp-casca">
+                <t t-call="gz_portal.casca_lateral">
+                    <t t-set="secoes" t-value="gzp['secoes']"/>
+                    <t t-set="secao" t-value="gzp['secao']"/>
+                    <t t-set="contadores" t-value="gzp['contadores']"/>
+                    <t t-set="empresa" t-value="gzp['empresa']"/>
+                    <t t-set="unidade" t-value="gzp['unidade']"/>
+                    <t t-set="url_avaliacao" t-value="gzp['url_avaliacao']"/>
+                </t>
+                <div class="gzp-sombra-mob" id="gzp-sombra"></div>
+                <div class="gzp-area">
+                    <t t-call="gz_portal.casca_barra">
+                        <t t-set="secoes" t-value="gzp['secoes']"/>
+                        <t t-set="secao" t-value="gzp['secao']"/>
+                        <t t-set="parceiro" t-value="gzp['parceiro']"/>
+                        <t t-set="iniciais" t-value="gzp['iniciais']"/>
+                    </t>
+                    <main class="gzp-conteudo">
+                        <!-- `$0` é o conteúdo original da tela. O
+                             `id="wrap"` fica aqui porque o CSS e o JS do
+                             Odoo dependem dele existir na página. -->
+                        <div id="wrap" class="o_portal_wrap gzp-nativo">$0</div>
+                    </main>
+                </div>
+            </div>
+        </t>
+    </xpath>
+</template>
+
+<!-- ======================================================================
+     A CASCA
+     `website.layout` com no_header/no_footer: traz assets, sessão e CSRF
+     sem o cabeçalho do site. O corpo é inteiramente nosso.
+     ====================================================================== -->
+<template id="casca" name="Portal do associado — casca">
+  <t t-call="website.layout">
+    <t t-set="no_header" t-value="True"/>
+    <t t-set="no_footer" t-value="True"/>
+    <t t-set="pageName" t-value="'gz_portal'"/>
+
+    <div class="gzp-casca" id="gzp-casca">
+
+      <t t-call="gz_portal.casca_lateral"/>
+
+      <div class="gzp-sombra-mob" id="gzp-sombra"></div>
+
+      <div class="gzp-area">
+        <t t-call="gz_portal.casca_barra"/>
+
+        <main class="gzp-conteudo">
+          <div t-if="mockup" class="gzp-selo-mockup">
+            <i class="fa fa-flask"/> Esta seção ainda é um <b>mockup</b>: o desenho está pronto, os dados são de exemplo. Falta o modelo por trás.
+          </div>
+          <!-- `secao_template` permite uma tela que pertence a uma
+               seção sem SER a seção: avaliar vive dentro de Consultas,
+               e a lateral acende Consultas. Sem isso, cada tela dessas
+               precisaria virar um item de menu que ninguém quer. -->
+          <t t-call="gz_portal.sec_{{secao_template or secao}}"/>
+        </main>
+      </div>
+    </div>
+  </t>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_inicio">
+  <div class="gzp-secao-cab">
+    <h1><t t-esc="saudacao"/>, <t t-esc="primeiro_nome"/></h1>
+    <p t-if="proxima">Consulta <t t-esc="quando.lower()"/><t t-if="avisos"> e <t t-esc="len(avisos)"/> item(ns) esperando por você</t>.</p>
+    <p t-else="">Nenhuma consulta marcada. <a href="/my/agendar">Marcar uma</a>.</p>
+  </div>
+
+  <div class="gzp-colunas">
+    <div t-if="proxima" class="gzp-ficha">
+      <div class="gzp-ficha-topo">
+        <div>
+          <p class="gzp-rot">Próxima consulta<t t-if="proxima.paciente_id != parceiro"> — <t t-esc="proxima.paciente_id.name"/></t></p>
+          <p class="gzp-ficha-quando"><t t-esc="quando"/><br/><span class="gzp-ficha-hora" t-esc="hora"/></p>
+        </div>
+        <div class="gzp-senha">
+          <p class="gzp-rot">Referência</p>
+          <p class="gzp-senha-num" t-esc="proxima.name or ''"/>
+        </div>
+      </div>
+      <div class="gzp-ficha-corpo">
+        <dl class="gzp-ficha-linhas">
+          <div class="gzp-campo"><dt>Profissional</dt><dd t-esc="proxima.profissional_id.name or '—'"/></div>
+          <div class="gzp-campo"><dt>Tipo</dt><dd t-esc="proxima.tipo_consulta_id.name or '—'"/></div>
+          <div class="gzp-campo"><dt>Consultório</dt><dd><t t-esc="proxima.consultorio_id.name or '—'"/><t t-if="proxima.consultorio_id.andar"> — <t t-esc="proxima.consultorio_id.andar"/></t></dd></div>
+          <div class="gzp-campo"><dt>Convênio</dt><dd t-esc="proxima.convenio_id.name or 'Particular'"/></div>
+        </dl>
+      </div>
+      <div t-if="rua" class="gzp-ficha-onde">
+        <div>
+          <p class="gzp-rot">Onde</p>
+          <p class="gzp-onde-end"><t t-esc="proxima.company_id.name"/><br/><span t-esc="rua"/></p>
+        </div>
+        <a class="gzp-btn gzp-btn-2 gzp-btn-mapa" t-att-href="maps" target="_blank" rel="noopener"><i class="fa fa-map-marker"/> Obter direções</a>
+      </div>
+      <div class="gzp-ficha-acoes">
+        <form t-if="proxima.estado == 'agendada'" method="post" t-attf-action="/my/consulta/#{proxima.id}/confirmar" class="d-inline">
+          <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+          <button type="submit" class="gzp-btn">Confirmar presença</button>
+        </form>
+        <a class="gzp-btn gzp-btn-2" t-attf-href="/my/consulta/#{proxima.id}/reagendar">Reagendar</a>
+        <a class="gzp-btn gzp-btn-3" t-attf-href="/my/consulta/#{proxima.id}/cancelar">Cancelar</a>
+      </div>
+    </div>
+
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Precisa de você</h2></div>
+      <t t-if="avisos">
+        <a t-foreach="avisos" t-as="a" class="gzp-item" t-att-href="a['url']">
+          <span t-attf-class="gzp-tira gzp-t-#{a['gravidade']}"/>
+          <span class="gzp-item-txt"><strong t-esc="a['titulo']"/><span t-esc="a['detalhe']"/></span>
+          <span t-attf-class="gzp-prazo #{a['prazo_classe']}">
+            <span t-if="a.get('valor')" class="gzp-valor">R$ <t t-esc="'%.2f' % a['valor']"/></span><t t-esc="a['prazo']"/>
+          </span>
+        </a>
+      </t>
+      <p t-else="" class="gzp-vazio">Nada pendente. Quando algo precisar de você, aparece aqui.</p>
+    </div>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_consultas">
+  <div class="gzp-secao-cab"><h1>Consultas</h1><p>O que está marcado e o que já passou.</p></div>
+  <div class="gzp-colunas gzp-iguais">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Marcadas</h2><a href="/my/agendar">Marcar consulta</a></div>
+      <t t-if="marcadas">
+        <div t-foreach="marcadas" t-as="c" class="gzp-linha">
+          <div>
+            <p class="gzp-ls-nome"><t t-esc="c.tipo_consulta_id.name"/> — <t t-esc="c.profissional_id.name"/></p>
+            <p class="gzp-ls-meta"><t t-esc="fmt(c.data_hora)[0]"/> <t t-esc="fmt(c.data_hora)[1]"/> · <t t-esc="c.company_id.partner_id.city or c.company_id.name"/><t t-if="c.paciente_id != parceiro"> · <t t-esc="c.paciente_id.name"/></t></p>
+          </div>
+          <div class="gzp-ls-dir">
+            <span t-attf-class="gzp-selo #{'gzp-s-pago' if c.estado == 'sala_espera' else 'gzp-s-aberto'}" t-esc="'Na clínica' if c.estado == 'sala_espera' else 'A confirmar'"/>
+            <a t-attf-href="/my/consulta/#{c.id}">Ver ficha</a>
+          </div>
+        </div>
+      </t>
+      <p t-else="" class="gzp-vazio">Nenhuma consulta marcada.</p>
+    </div>
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Histórico</h2></div>
+      <t t-if="historico">
+        <div t-foreach="historico" t-as="c" class="gzp-linha">
+          <div>
+            <p class="gzp-ls-nome"><t t-esc="c.tipo_consulta_id.name"/> — <t t-esc="c.profissional_id.name"/></p>
+            <p class="gzp-ls-meta"><t t-esc="fmt(c.data_hora)[0]"/> · <t t-esc="dict(c._fields['estado'].selection).get(c.estado, c.estado)"/></p>
+          </div>
+          <div class="gzp-ls-dir">
+            <!-- Valor no HISTÓRICO, não só no detalhe: é onde a pessoa
+                 procura quando quer conferir uma cobrança, e obrigá-la a
+                 abrir consulta por consulta é o que gera a ligação. -->
+            <span t-if="c.valor_total" class="gzp-val-mono">R$ <t t-esc="'%.2f' % c.valor_total"/></span>
+            <a t-attf-href="/my/consulta/#{c.id}">Detalhes</a>
+          </div>
+        </div>
+      </t>
+      <p t-else="" class="gzp-vazio">Ainda não há consultas anteriores.</p>
+    </div>
+  </div>
+</template>
+
+
+
+<!-- ====================================================================== -->
+<template id="sec_tratamentos">
+  <div class="gzp-secao-cab">
+    <h1>Tratamentos</h1>
+    <p>Os planos que o profissional apresentou, com o que cada
+       procedimento custa e quanto seu convênio cobre.</p>
+  </div>
+
+  <t t-if="planos">
+    <div t-foreach="planos" t-as="plano" class="gzp-bloco">
+      <div class="gzp-bloco-cab">
+        <h2>
+          <t t-esc="plano.name"/>
+          <t t-if="plano.paciente_id != parceiro"> — <t t-esc="plano.paciente_id.name"/></t>
+        </h2>
+        <span t-attf-class="gzp-selo #{'gzp-s-pago' if plano.estado in ('aprovado','em_execucao','concluido') else 'gzp-s-aberto'}"
+              t-esc="dict(plano._fields['estado'].selection).get(plano.estado, plano.estado)"/>
+      </div>
+
+      <div t-foreach="plano.linha_ids" t-as="linha" class="gzp-linha">
+        <div>
+          <p class="gzp-ls-nome">
+            <t t-esc="linha.descricao or linha.procedimento_id.name"/>
+            <t t-if="linha.dente_numero"> — dente <t t-esc="linha.dente_numero"/></t>
+          </p>
+          <p class="gzp-ls-meta">
+            <t t-if="linha.executado">Feito<t t-if="linha.data_execucao"> em <t t-esc="linha.data_execucao.strftime('%d/%m/%Y')"/></t></t>
+            <t t-else="">A fazer</t>
+            <t t-if="linha.valor_particular and linha.valor_beneficio">
+              · preço particular R$ <t t-esc="'%.2f' % linha.valor_particular"/>
+            </t>
+          </p>
+        </div>
+        <div class="gzp-ls-dir">
+          <span t-if="linha.valor_beneficio" class="gzp-economia">
+            convênio cobre R$ <t t-esc="'%.2f' % linha.valor_beneficio"/>
+          </span>
+          <span class="gzp-val-mono">
+            <t t-if="linha.valor_unitario">R$ <t t-esc="'%.2f' % linha.valor_unitario"/></t>
+            <t t-else="">Sem custo</t>
+          </span>
+        </div>
+      </div>
+
+      <div class="gzp-proc-total">
+        <div>
+          <span t-if="plano.valor_beneficio_total" class="gzp-economia-total">
+            Seu convênio cobre R$ <t t-esc="'%.2f' % plano.valor_beneficio_total"/> deste plano
+          </span>
+        </div>
+        <div class="gzp-ls-dir">
+          <span class="gzp-rot-total">Você paga</span>
+          <span class="gzp-total-num">R$ <t t-esc="'%.2f' % (plano.valor_final or plano.valor_total)"/></span>
+        </div>
+      </div>
+
+      <!-- SEM botão de aprovar, e é decisão: o paciente aprova na
+           cadeira, junto com o profissional, no momento em que decidem
+           o que fazer. Aprovar à distância um plano que não foi
+           explicado é pior que não aprovar. -->
+      <p t-if="plano.estado == 'apresentado'" class="gzp-nota">
+        Este plano foi apresentado e ainda não foi iniciado. Converse
+        com o profissional na próxima consulta para decidir.
+      </p>
+      <p t-if="plano.validade" class="gzp-nota">
+        Valores válidos até <t t-esc="plano.validade.strftime('%d/%m/%Y')"/>.
+      </p>
+    </div>
+  </t>
+
+  <div t-else="" class="gzp-bloco">
+    <p class="gzp-vazio">
+      Nenhum plano de tratamento por enquanto. Eles aparecem aqui depois
+      que o profissional apresenta o orçamento na consulta.
+    </p>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_saude">
+  <div class="gzp-secao-cab">
+    <h1>Minhas medidas</h1>
+    <p>Peso e altura aferidos na clínica, do mais recente para o mais
+       antigo. Se algum número parecer errado, fale com a recepção.</p>
+  </div>
+
+  <t t-if="pessoas">
+    <div t-foreach="pessoas" t-as="pessoa" class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2 t-esc="pessoa['nome']"/></div>
+
+      <!-- A medida mais recente em destaque; o resto vira histórico.
+           É o número que a pessoa quer ver ao abrir a tela. -->
+      <t t-set="atual" t-value="pessoa['serie'][0]"/>
+      <div class="gzp-medidas">
+        <div t-if="atual['peso']" class="gzp-medida">
+          <span class="gzp-rot">Peso</span>
+          <span class="gzp-medida-num"><t t-esc="'%.1f' % atual['peso']"/><small> kg</small></span>
+        </div>
+        <div t-if="atual['altura']" class="gzp-medida">
+          <span class="gzp-rot">Altura</span>
+          <span class="gzp-medida-num"><t t-esc="'%.0f' % atual['altura']"/><small> cm</small></span>
+        </div>
+        <div t-if="atual['imc']" class="gzp-medida">
+          <span class="gzp-rot">IMC</span>
+          <span class="gzp-medida-num"><t t-esc="'%.1f' % atual['imc']"/></span>
+        </div>
+      </div>
+
+      <t t-if="len(pessoa['serie']) &gt; 1">
+        <div class="gzp-premio-cab">
+          <span>Data</span><span>Peso</span><span style="text-align:right">Altura</span>
+        </div>
+        <div t-foreach="pessoa['serie']" t-as="a" class="gzp-premio-lin">
+          <span class="gzp-premio-mes" t-esc="a['data'][8:10] + '/' + a['data'][5:7] + '/' + a['data'][0:4]"/>
+          <span class="gzp-premio-nome">
+            <t t-if="a['peso']"><t t-esc="'%.1f' % a['peso']"/> kg</t>
+            <t t-else="">—</t>
+            <span t-if="a['imc']">IMC <t t-esc="'%.1f' % a['imc']"/></span>
+          </span>
+          <span class="gzp-premio-num">
+            <t t-if="a['altura']"><t t-esc="'%.0f' % a['altura']"/> cm</t>
+            <t t-else="">—</t>
+          </span>
+        </div>
+      </t>
+    </div>
+  </t>
+
+  <div t-else="" class="gzp-bloco">
+    <p class="gzp-vazio">
+      Ainda não há medidas registradas. Elas são aferidas na triagem,
+      antes do atendimento.
+    </p>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_documentos">
+  <div class="gzp-secao-cab"><h1>Documentos</h1><p>Receitas, atestados e pedidos de exame.</p></div>
+  <div class="gzp-colunas gzp-iguais">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Receitas e atestados</h2></div>
+      <div t-foreach="receitas" t-as="r" class="gzp-linha">
+        <div><p class="gzp-ls-nome">Receita — <t t-esc="r.profissional_id.name"/></p>
+             <p class="gzp-ls-meta"><t t-esc="r.data.strftime('%d/%m/%Y') if r.data else ''"/><t t-if="r.paciente_id != parceiro"> · <t t-esc="r.paciente_id.name"/></t></p></div>
+        <div class="gzp-ls-dir"><a t-attf-href="/my/documento/receita/#{r.id}" target="_blank">Baixar</a></div>
+      </div>
+      <div t-foreach="atestados" t-as="a" class="gzp-linha">
+        <div><p class="gzp-ls-nome">Atestado — <t t-esc="a.profissional_id.name"/></p>
+             <p class="gzp-ls-meta"><t t-esc="a.data_emissao.strftime('%d/%m/%Y') if a.data_emissao else ''"/> · <t t-esc="a.dias_afastamento"/> dia(s)</p></div>
+        <div class="gzp-ls-dir"><a t-attf-href="/my/documento/atestado/#{a.id}" target="_blank">Baixar</a></div>
+      </div>
+      <p t-if="not receitas and not atestados" class="gzp-vazio">Nenhuma receita ou atestado emitido.</p>
+    </div>
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Exames</h2></div>
+      <div t-foreach="exames" t-as="e" class="gzp-linha">
+        <div><p class="gzp-ls-nome" t-esc="e.tipo_exame"/>
+             <p class="gzp-ls-meta"><t t-esc="e.data_solicitacao.strftime('%d/%m/%Y') if e.data_solicitacao else ''"/> · <t t-esc="dict(e._fields['estado'].selection).get(e.estado, e.estado)"/></p></div>
+        <div class="gzp-ls-dir">
+          <span t-if="e.estado == 'solicitado'" class="gzp-selo gzp-s-aberto">Aguardando</span>
+          <a t-attf-href="/my/documento/exame/#{e.id}" target="_blank">Baixar pedido</a>
+        </div>
+      </div>
+      <p t-if="not exames" class="gzp-vazio">Nenhum exame solicitado.</p>
+    </div>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_plano">
+  <div class="gzp-secao-cab">
+    <h1>Meu plano</h1>
+    <p>O que está incluído e quanto custa.</p>
+  </div>
+
+  <!-- AVISO LEGAL — em destaque, acima de tudo.
+       A decisão federal sobre cartões de desconto exige alerta
+       EXPRESSO de que não é plano de saúde. Nota de rodapé em cinza
+       não cumpre isso, e foi por isso que ele ficou aqui e não no fim
+       da página. Some quando não configurado — texto jurídico é do
+       convênio, não do módulo. -->
+  <div t-if="atual and atual.aviso_legal" class="gzp-aviso-legal">
+    <t t-out="atual.aviso_legal"/>
+  </div>
+
+  <div t-if="atual" class="gzp-plano">
+    <div>
+      <p class="gzp-plano-rot">Associado(a) desde <t t-esc="desde"/></p>
+      <p class="gzp-plano-nome" t-esc="atual.name"/>
+      <p class="gzp-plano-desde">Titular: <t t-esc="parceiro.name"/><t t-if="dependentes"> · <t t-esc="dependentes"/> dependente(s)</t></p>
+    </div>
+    <div class="gzp-plano-dir">
+      <p class="gzp-plano-rot"><t t-esc="'Número da UC' if atual.is_cooperativa else 'Carteirinha'"/></p>
+      <p class="gzp-plano-num" t-esc="vinculo.numero_identificacao or '—'"/>
+      <p class="gzp-plano-rot" style="margin-top:4px">
+        <t t-if="vinculo.data_validade">Válida até <t t-esc="vinculo.data_validade.strftime('%m/%Y')"/></t>
+        <t t-else="">Sem validade definida</t>
+      </p>
+    </div>
+  </div>
+  <div t-else="" class="gzp-bloco">
+    <p class="gzp-vazio">Você ainda não tem convênio cadastrado. Fale com a recepção pelo <a href="/my/suporte">suporte</a>.</p>
+  </div>
+
+  <!-- QUEM está na UC e quanto cada um paga.
+       O total sozinho não responde "por que R$ 72?" — e é essa
+       pergunta que chega na recepção. Com a lista, o associado
+       confere sem ligar. -->
+  <div t-if="familia" class="gzp-bloco" style="margin-top:16px">
+    <div class="gzp-bloco-cab">
+      <h2>Quem está na sua UC</h2>
+      <a href="/my/dependentes">Gerenciar</a>
+    </div>
+    <div t-foreach="familia" t-as="pessoa" class="gzp-linha">
+      <div>
+        <p class="gzp-ls-nome"><t t-esc="pessoa['nome']"/></p>
+        <p class="gzp-ls-meta">
+          <t t-esc="'Titular' if pessoa['titularidade'] == 'titular' else 'Dependente'"/>
+          <t t-if="pessoa['uc']"> · UC <t t-esc="pessoa['uc']"/></t>
+          <t t-if="pessoa['validade']"> · válida até <t t-esc="pessoa['validade'].strftime('%m/%Y')"/></t>
+        </p>
+      </div>
+      <div class="gzp-ls-dir">
+        <span t-if="pessoa['situacao'] == 'vencida'" class="gzp-selo gzp-s-vencido">Vencida</span>
+        <span class="gzp-val-mono">
+          <t t-if="pessoa['valor']">R$ <t t-esc="'%.2f' % pessoa['valor']"/></t>
+          <t t-else="">Sem custo</t>
+        </span>
+      </div>
+    </div>
+    <div t-if="custo_atual" class="gzp-proc-total">
+      <div><span class="gzp-economia-total">
+        <t t-esc="len(familia)"/> pessoa(s) na sua unidade consumidora
+      </span></div>
+      <div class="gzp-ls-dir">
+        <span class="gzp-rot-total">Total por mês</span>
+        <span class="gzp-total-num">R$ <t t-esc="'%.2f' % custo_atual"/></span>
+      </div>
+    </div>
+  </div>
+
+  <t t-if="len(convenios) > 1">
+    <p class="gzp-subtitulo">Comparar</p>
+    <div class="gzp-planos">
+      <div t-foreach="convenios" t-as="c"
+           t-attf-class="gzp-pcard #{'atual' if c == atual else 'destaque'}">
+        <span t-if="c == atual" class="gzp-pc-selo a">Seu plano</span>
+        <p class="gzp-pc-nome" t-esc="c.name"/>
+        <p class="gzp-pc-sub" t-esc="c.comment or ''"/>
+
+        <div class="gzp-precos">
+          <div class="gzp-preco-linha">
+            <span class="gzp-preco-quem">Associado</span>
+            <span t-attf-class="gzp-preco-val #{'gratis' if not c.valor_mensalidade else ''}">
+              <t t-if="c.valor_mensalidade">R$ <t t-esc="'%.2f' % c.valor_mensalidade"/><small> /mês</small></t>
+              <t t-else="">Grátis</t>
+            </span>
+          </div>
+          <div class="gzp-preco-linha">
+            <span class="gzp-preco-quem">Por dependente</span>
+            <span t-attf-class="gzp-preco-val #{'gratis' if not c.valor_dependente else ''}">
+              <t t-if="c.valor_dependente">R$ <t t-esc="'%.2f' % c.valor_dependente"/><small> /mês</small></t>
+              <t t-else="">Incluído</t>
+            </span>
+          </div>
+        </div>
+
+        <ul class="gzp-benef">
+          <li t-foreach="c.beneficio_ids.filtered('active')" t-as="b">
+            <i t-attf-class="fa #{'fa-plus mais' if b.destaque else 'fa-check'}"/>
+            <span><b t-esc="b.name"/><span t-if="b.detalhe" t-esc="b.detalhe"/></span>
+          </li>
+        </ul>
+        <p t-if="not c.beneficio_ids" class="gzp-vazio" style="padding:0">Benefícios ainda não cadastrados.</p>
+
+        <p t-if="c == atual" class="gzp-pc-atual-txt">Plano ativo</p>
+        <a t-else="" class="gzp-btn gzp-btn-tinta" href="/my/suporte">Quero este plano</a>
+      </div>
+    </div>
+  </t>
+
+  <!-- COPARTICIPAÇÕES do convênio atual.
+       Antes de marcar, e não na recepção depois: o valor que surpreende
+       na hora de pagar é o que gera reclamação. -->
+  <div t-if="atual and atual.coparticipacao_ids" class="gzp-bloco" style="margin-top:20px">
+    <div class="gzp-bloco-cab"><h2>Procedimentos com coparticipação</h2></div>
+    <div t-foreach="atual.coparticipacao_ids.filtered('active')" t-as="cp" class="gzp-linha">
+      <div>
+        <p class="gzp-ls-nome" t-esc="cp.procedimento_id.name"/>
+        <p t-if="cp.observacao" class="gzp-ls-meta" t-esc="cp.observacao"/>
+      </div>
+      <div class="gzp-ls-dir">
+        <span class="gzp-val-mono">
+          <t t-if="cp.valor_associado">R$ <t t-esc="'%.2f' % cp.valor_associado"/></t>
+          <t t-else="">Sem custo</t>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div t-if="atual and atual.como_cancelar" class="gzp-bloco" style="margin-top:16px">
+    <div class="gzp-bloco-cab"><h2>Como cancelar</h2></div>
+    <div style="padding:16px 20px"><t t-out="atual.como_cancelar"/></div>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_financeiro">
+  <div class="gzp-secao-cab"><h1>Financeiro</h1><p>Coparticipações e mensalidades, do titular e dos dependentes.</p></div>
+
+  <!-- Quanto o convênio já cobriu no ano.
+
+       O associado paga a mensalidade todo mês e vê a cobrança de cada
+       procedimento; o que ele NÃO vê é o outro lado da conta. Este
+       número é o que sustenta a renovação — e ele já estava gravado,
+       linha por linha, desde a Fase 1. -->
+  <div t-if="beneficio_ano" class="gzp-plano" style="border-radius:10px">
+    <div>
+      <p class="gzp-plano-rot">Seu convênio já cobriu em <t t-esc="ano"/></p>
+      <p class="gzp-faixa-num">R$ <t t-esc="'%.2f' % beneficio_ano"/></p>
+      <p class="gzp-plano-desde">
+        Em <t t-esc="atendimentos_ano"/> atendimento(s). É o que você
+        deixou de pagar por ser associado.
+      </p>
+    </div>
+  </div>
+  <div class="gzp-colunas">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Em aberto</h2></div>
+      <div t-foreach="abertas" t-as="f" class="gzp-linha">
+        <div><p class="gzp-ls-nome" t-esc="f.name"/>
+             <p class="gzp-ls-meta"><t t-esc="f.invoice_date.strftime('%d/%m/%Y') if f.invoice_date else ''"/><t t-if="f.invoice_date_due"> · <t t-esc="'venceu em' if f.invoice_date_due &lt; hoje else 'vence em'"/> <t t-esc="f.invoice_date_due.strftime('%d/%m')"/></t><t t-if="f.partner_id != parceiro"> · <t t-esc="f.partner_id.name"/></t></p></div>
+        <div class="gzp-ls-dir">
+          <span t-attf-class="gzp-selo #{'gzp-s-vencido' if f.invoice_date_due and f.invoice_date_due &lt; hoje else 'gzp-s-aberto'}" t-esc="'Vencida' if f.invoice_date_due and f.invoice_date_due &lt; hoje else 'Em aberto'"/>
+          <span class="gzp-val-mono">R$ <t t-esc="'%.2f' % f.amount_residual"/></span>
+          <a t-attf-href="/my/invoices/#{f.id}">Pagar</a>
+        </div>
+      </div>
+      <p t-if="not abertas" class="gzp-vazio">Nada em aberto.</p>
+    </div>
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Pagas</h2><a href="/my/invoices">Ver todas</a></div>
+      <div t-foreach="pagas" t-as="f" class="gzp-linha">
+        <div><p class="gzp-ls-nome" t-esc="f.name"/>
+             <p class="gzp-ls-meta"><t t-esc="f.invoice_date.strftime('%d/%m/%Y') if f.invoice_date else ''"/><t t-if="f.partner_id != parceiro"> · <t t-esc="f.partner_id.name"/></t></p></div>
+        <div class="gzp-ls-dir">
+          <span class="gzp-selo gzp-s-pago">Pago</span>
+          <span class="gzp-val-mono">R$ <t t-esc="'%.2f' % f.amount_total"/></span>
+          <a t-attf-href="/my/invoices/#{f.id}?report_type=pdf&amp;download=true">Recibo</a>
+        </div>
+      </div>
+      <p t-if="not pagas" class="gzp-vazio">Nenhuma fatura paga ainda.</p>
+    </div>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_descontos">
+  <div class="gzp-secao-cab">
+    <h1>Clube de descontos</h1>
+    <p>Onde você tem desconto sendo associado. Vá até o parceiro e
+       apresente sua carteirinha — não precisa marcar nem pedir cupom
+       aqui.</p>
+  </div>
+
+  <t t-if="parceiros">
+    <div class="gzp-parceiros">
+      <div t-foreach="parceiros" t-as="p" class="gzp-parceiro">
+        <span class="gzp-p-cat" t-esc="p.categoria"/>
+        <span class="gzp-p-nome" t-esc="p.partner_id.name"/>
+        <span class="gzp-p-desc" t-esc="p.gz_beneficio_texto()"/>
+
+        <span t-if="p.partner_id.street" class="gzp-p-obs">
+          <t t-esc="p.partner_id.street"/><t t-if="p.partner_id.city">, <t t-esc="p.partner_id.city"/></t>
+        </span>
+        <!-- `phone` apenas: `mobile` foi REMOVIDO do res.partner no
+             Odoo 19, e lê-lo no QWeb derruba a página com 500. Já
+             aconteceu em /my/dados nesta mesma sessão. -->
+        <span t-if="p.partner_id.phone" class="gzp-p-obs"
+              t-esc="p.partner_id.phone"/>
+        <span t-if="p.observacao" class="gzp-p-cond" t-esc="p.observacao"/>
+
+        <!-- Endereço vira botão só quando HÁ endereço. Botão de mapa
+             que abre uma busca vazia é pior que botão nenhum. -->
+        <a t-if="p.partner_id.street"
+           class="gzp-btn gzp-btn-2 gzp-btn-mapa gzp-p-mapa"
+           t-attf-href="https://www.google.com/maps/search/?api=1&amp;query=#{ (p.partner_id.name or '') + ' ' + (p.partner_id.street or '') + ' ' + (p.partner_id.city or '') }"
+           target="_blank" rel="noopener">
+          <i class="fa fa-map-marker"/> Obter localização
+        </a>
+      </div>
+    </div>
+    <p class="gzp-nota">
+      Apresente sua carteirinha
+      <span style="font-family:var(--gzp-mono)" t-esc="convenio.numero_identificacao if convenio else '—'"/>
+      no parceiro. A clínica não intermedeia: o desconto é dado por ele,
+      nas condições que ele informa.
+    </p>
+  </t>
+  <div t-else="" class="gzp-bloco">
+    <p class="gzp-vazio">Nenhum parceiro cadastrado por enquanto. Assim
+      que houver, os descontos aparecem aqui.</p>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_indicacoes">
+  <div class="gzp-secao-cab"><h1>Indicações</h1><p>Cada pessoa que se associa por sua indicação vale pontos.</p></div>
+
+  <div class="gzp-plano">
+    <div>
+      <p class="gzp-plano-rot">Pontos acumulados</p>
+      <p class="gzp-faixa-num" t-esc="saldo"/>
+      <p class="gzp-plano-desde"><t t-if="a_expirar"><t t-esc="a_expirar"/> ponto(s) expiram em breve. </t><a t-if="link" t-att-href="link" style="color:inherit;text-decoration:underline">Seu link de indicação</a></p>
+    </div>
+    <div class="gzp-faixa-meio">
+      <p class="gzp-plano-rot">Seu número da sorte</p>
+      <p class="gzp-faixa-num" t-esc="meu_numero.numero if meu_numero else '—'"/>
+      <p class="gzp-plano-rot" style="margin-top:4px">
+        <t t-if="meu_numero">Sorteio em <t t-esc="meu_numero.sorteio_id.data_sorteio.strftime('%d/%m')"/></t>
+        <t t-else="">Nenhum sorteio aberto</t>
+      </p>
+    </div>
+    <div class="gzp-plano-dir">
+      <p class="gzp-plano-rot">Indicações</p>
+      <p class="gzp-plano-num" t-esc="len(indicacoes)"/>
+    </div>
+  </div>
+
+  <div class="gzp-colunas">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Quem você indicou</h2></div>
+      <div t-foreach="indicacoes" t-as="i" class="gzp-linha">
+        <div><p class="gzp-ls-nome" t-esc="i.indicado_nome or (i.indicado_id and i.indicado_id.name) or '—'"/>
+             <p class="gzp-ls-meta" t-esc="dict(i._fields['estado'].selection).get(i.estado, i.estado)"/></div>
+        <div class="gzp-ls-dir"><span t-attf-class="gzp-selo #{'gzp-s-pago' if i.estado in ('confirmada','atendida') else 'gzp-s-aberto'}" t-esc="'Válida' if i.estado in ('confirmada','atendida') else 'Pendente'"/></div>
+      </div>
+      <p t-if="not indicacoes" class="gzp-vazio">Você ainda não indicou ninguém. <a t-if="link" t-att-href="link">Compartilhe seu link</a>.</p>
+    </div>
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Sorteios</h2></div>
+      <t t-if="sorteios">
+        <div t-foreach="sorteios" t-as="so" class="gzp-linha">
+          <div>
+            <p class="gzp-ls-nome" t-esc="so.premio"/>
+            <p class="gzp-ls-meta">
+              <t t-esc="so.data_sorteio.strftime('%d/%m/%Y')"/>
+              <t t-if="so.canal_divulgacao"> · <t t-esc="so.canal_divulgacao"/></t>
+            </p>
+          </div>
+          <div class="gzp-ls-dir">
+            <t t-if="so.estado == 'aberto'">
+              <span class="gzp-selo gzp-s-aberto">Em aberto</span>
+            </t>
+            <t t-else="">
+              <span class="gzp-val-mono" t-esc="so.numero_sorteado or '—'"/>
+              <span t-if="meu_numero and so.numero_sorteado == meu_numero.numero"
+                    class="gzp-tag-ganhou">Você</span>
+            </t>
+          </div>
+        </div>
+      </t>
+      <p t-else="" class="gzp-vazio">Nenhum sorteio ainda.</p>
+    </div>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_suporte">
+  <div class="gzp-secao-cab">
+    <h1>Falar com a clínica</h1>
+    <p>Sua mensagem chega por e-mail na recepção. A resposta vem por
+       e-mail ou WhatsApp — não aqui no portal.</p>
+  </div>
+
+  <div t-if="enviado" class="gzp-alerta-ok">
+    <i class="fa fa-check"/> Mensagem enviada. A recepção responde em até
+    um dia útil, no seu e-mail ou WhatsApp.
+  </div>
+  <div t-if="erro == 'vazio'" class="gzp-selo-mockup">
+    <i class="fa fa-exclamation-circle"/> Escreva o que aconteceu antes de enviar.
+  </div>
+  <div t-if="erro == 'config'" class="gzp-selo-mockup">
+    <i class="fa fa-exclamation-circle"/> O canal de mensagens ainda não foi
+    configurado. Ligue para a recepção — o telefone está abaixo.
+  </div>
+  <div t-if="erro == 'envio'" class="gzp-selo-mockup">
+    <i class="fa fa-exclamation-circle"/> Não conseguimos enviar agora.
+    Tente de novo ou fale pelo WhatsApp, abaixo.
+  </div>
+
+  <div class="gzp-colunas">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Escrever</h2></div>
+      <form method="post" action="/my/suporte/abrir">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+        <div class="gzp-form">
+          <div class="gzp-campo-form"><label for="ch-assunto">Sobre o que é</label>
+            <select id="ch-assunto" name="assunto">
+              <option>Agendamento de consulta</option>
+              <option>Cobrança ou coparticipação</option>
+              <option>Documento ou resultado de exame</option>
+              <option>Carteirinha e plano</option>
+              <option>Clube de descontos</option>
+              <option>Outro assunto</option>
+            </select></div>
+          <div class="gzp-campo-form"><label for="ch-para">Para quem</label>
+            <select id="ch-para" name="para">
+              <option t-foreach="pessoas" t-as="p" t-esc="p.name"/>
+            </select></div>
+          <div class="gzp-campo-form gzp-form-largo"><label for="ch-txt">O que aconteceu</label>
+            <textarea id="ch-txt" name="texto" required="required"
+                      placeholder="Quanto mais detalhe, mais rápido resolvemos."/></div>
+        </div>
+        <div class="gzp-form-rodape">
+          <button type="submit" class="gzp-btn">Enviar mensagem</button>
+          <p class="gzp-dica">Enviamos junto seu nome, telefone e e-mail
+             para a recepção poder responder.</p>
+        </div>
+      </form>
+    </div>
+
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Se preferir falar</h2></div>
+      <div class="gzp-contatos">
+        <div class="gzp-contato"><small>WhatsApp da recepção</small><p t-esc="whatsapp_recepcao or '—'"/></div>
+        <div class="gzp-contato"><small>Telefone</small><p t-esc="telefone_recepcao or '—'"/></div>
+        <div class="gzp-contato"><small>Atendimento</small><p t-esc="horario_atendimento"/></div>
+        <div class="gzp-contato"><small>Unidade</small><p t-esc="unidade_cidade or unidade.name"/></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+
+
+<!-- ====================================================================== -->
+<template id="sec_notificacoes">
+  <div class="gzp-secao-cab">
+    <h1>Notificações</h1>
+    <p>
+      <t t-if="qtd_novas"><strong><t t-esc="qtd_novas"/> nova(s)</strong> de <t t-esc="qtd_total"/>.</t>
+      <t t-else="">Nenhuma nova. As <t t-esc="qtd_total"/> mais recentes.</t>
+      As mensagens somem depois de 90 dias.
+    </p>
+  </div>
+
+  <div class="gzp-bloco">
+    <t t-if="notificacoes">
+      <!-- `gzp-nao-vista` põe o texto em negrito. É o padrão que a
+           pessoa já conhece de e-mail e de WhatsApp — não precisa de
+           legenda, e é mais rápido de ler que um selo colorido.
+
+           A classe é aplicada com base no estado NO MOMENTO DA
+           RENDERIZAÇÃO. A lista é marcada como lida logo depois, então
+           nesta visita ela aparece em negrito e na próxima, normal. -->
+      <a t-foreach="notificacoes" t-as="n"
+         t-attf-class="gzp-item #{'gzp-nao-vista' if n.estado == 'nao_lida' else ''}"
+         t-attf-href="/my/notificacao/#{n.id}">
+        <!-- A cor vem do MODELO. Dicionário literal em `t-attf-class`
+             não compila no Odoo 19 e quebra a página inteira. -->
+        <span t-attf-class="gzp-tira gzp-t-#{n.gz_cor}"/>
+        <span class="gzp-item-txt">
+          <strong t-esc="n.titulo"/>
+          <span t-esc="n.corpo"/>
+          <span t-if="n.paciente_id != parceiro" style="font-style:italic">Sobre <t t-esc="n.paciente_id.name"/></span>
+        </span>
+        <span class="gzp-prazo">
+          <span t-if="n.estado == 'nao_lida'" class="gzp-nova">nova</span>
+          <t t-esc="n.create_date.strftime('%d/%m')"/>
+        </span>
+      </a>
+    </t>
+    <p t-else="" class="gzp-vazio">
+      Nada por aqui. Quando a clínica enviar uma mensagem — lembrete de
+      consulta, documento novo, fatura — ela aparece nesta lista além do
+      WhatsApp.
+    </p>
+  </div>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_avaliar">
+  <div class="gzp-secao-cab">
+    <h1>Como foi seu atendimento?</h1>
+    <p><t t-esc="quando"/> · <t t-esc="consulta.profissional_id.name"/><t t-if="consulta.paciente_id != parceiro"> · <t t-esc="consulta.paciente_id.name"/></t></p>
+  </div>
+
+  <div t-if="request.params.get('erro') == 'nota'" class="gzp-selo-mockup">
+    <i class="fa fa-exclamation-circle"/> Escolha uma nota de 0 a 10 antes de enviar.
+  </div>
+
+  <t t-if="request.params.get('obrigado')">
+    <div class="gzp-alerta-ok"><i class="fa fa-check"/> Obrigado. Sua avaliação foi registrada.</div>
+    <div t-if="url_avaliacao_externa" class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Se quiser ajudar mais</h2></div>
+      <div class="gzp-pontos">
+        <div>
+          <p style="font-size:16px;font-weight:500">Deixe sua avaliação no Google</p>
+          <p style="color:var(--gzp-texto-2);font-size:14px;max-width:44ch;margin-top:4px">Ajuda outras pessoas da região a encontrar a clínica. Leva um minuto.</p>
+        </div>
+        <a class="gzp-btn gzp-btn-2" t-att-href="url_avaliacao_externa" target="_blank" rel="noopener">Avaliar no Google</a>
+      </div>
+    </div>
+    <p style="margin-top:16px"><a href="/my">Voltar ao início</a></p>
+  </t>
+
+  <t t-elif="ja_avaliou">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Você já avaliou este atendimento</h2></div>
+      <div class="gzp-pontos">
+        <div>
+          <p class="gzp-pontos-num"><t t-esc="consulta.gz_nps"/></p>
+          <p t-if="consulta.gz_nps_comentario" t-esc="consulta.gz_nps_comentario"/>
+          <p t-else="">Sem comentário.</p>
+        </div>
+        <a class="gzp-btn gzp-btn-3" href="/my/consultas">Ver consultas</a>
+      </div>
+    </div>
+  </t>
+
+  <t t-elif="not pode">
+    <div class="gzp-bloco">
+      <p class="gzp-vazio">Só é possível avaliar depois que o atendimento é concluído. <a href="/my/consultas">Ver minhas consultas</a>.</p>
+    </div>
+  </t>
+
+  <t t-else="">
+    <div class="gzp-bloco">
+      <div class="gzp-bloco-cab"><h2>Sua nota</h2></div>
+      <form method="post" t-attf-action="/my/consulta/#{consulta.id}/avaliar/enviar">
+        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+        <div style="padding:20px">
+          <p style="color:var(--gzp-texto-2);font-size:14px;margin-bottom:14px">
+            De 0 a 10, o quanto você indicaria a clínica para alguém próximo?
+          </p>
+          <!-- Dez botões em vez de estrelas: a escala do NPS é 0-10, e
+               estrela de 1 a 5 obrigaria a converter — o número que a
+               clínica lê no relatório deixaria de ser o que o paciente
+               marcou. -->
+          <div class="gzp-notas">
+            <t t-foreach="range(0, 11)" t-as="n">
+              <label class="gzp-nota">
+                <input type="radio" name="nota" t-att-value="n" required="required"/>
+                <span t-esc="n"/>
+              </label>
+            </t>
+          </div>
+          <div class="gzp-notas-legenda">
+            <span>Não indicaria</span><span>Indicaria com certeza</span>
+          </div>
+
+          <div class="gzp-campo-form" style="margin-top:20px">
+            <label for="av-com">Quer contar o que aconteceu? (opcional)</label>
+            <textarea id="av-com" name="comentario" placeholder="O que foi bom, o que poderia melhorar."/>
+          </div>
+        </div>
+        <div class="gzp-form-rodape">
+          <button type="submit" class="gzp-btn">Enviar avaliação</button>
+          <a class="gzp-btn gzp-btn-3" href="/my">Agora não</a>
+        </div>
+      </form>
+    </div>
+  </t>
+</template>
+
+<!-- ====================================================================== -->
+<template id="sec_perfil">
+  <div class="gzp-secao-cab"><h1>Meu perfil</h1><p>Mantenha telefone e endereço atualizados — é por eles que a clínica avisa sobre a consulta.</p></div>
+  <div t-if="salvo" class="gzp-alerta-ok"><i class="fa fa-check"/> Dados salvos.</div>
+  <div t-if="erro" class="gzp-selo-mockup"><i class="fa fa-exclamation-circle"/> <t t-esc="erro"/></div>
+  <div class="gzp-bloco">
+    <div class="gzp-bloco-cab"><h2>Seus dados</h2></div>
+    <form method="post" action="/my/dados/salvar">
+      <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+      <div class="gzp-form">
+        <div class="gzp-campo-form travado"><label for="f-nome">Nome completo</label><input id="f-nome" t-att-value="parceiro.name" readonly="readonly"/></div>
+        <div class="gzp-campo-form travado"><label for="f-cpf">CPF</label><input id="f-cpf" t-att-value="parceiro.vat or ''" readonly="readonly"/></div>
+        <!-- `phone`, e NÃO `mobile`: o campo `mobile` foi removido do
+             res.partner no Odoo 19, e ler um campo inexistente no QWeb
+             estoura a página inteira com AttributeError — não degrada,
+             não some, quebra.
+
+             O `/my/dados/salvar` do gz_clinica ACEITAVA "mobile" na
+             lista de campos — era inofensivo só porque este formulário
+             não o mandava. Na varredura de 30/08/2026 ele saiu de lá
+             também, junto com a allowlist `_GZ_PORTAL_LIVRES` e o
+             campo do template do gz_clinica.
+
+             Defesa que depende de o outro lado não errar não é
+             defesa. -->
+        <div class="gzp-campo-form"><label for="f-tel">Celular</label><input id="f-tel" name="phone" t-att-value="parceiro.phone or ''"/></div>
+        <div class="gzp-campo-form"><label for="f-mail">E-mail</label><input id="f-mail" name="email" type="email" t-att-value="parceiro.email or ''"/></div>
+        <div class="gzp-campo-form"><label for="f-cep">CEP</label><input id="f-cep" name="zip" t-att-value="parceiro.zip or ''"/></div>
+        <div class="gzp-campo-form"><label for="f-end">Endereço</label><input id="f-end" name="street" t-att-value="parceiro.street or ''"/></div>
+        <div class="gzp-campo-form"><label for="f-cid">Cidade</label><input id="f-cid" name="city" t-att-value="parceiro.city or ''"/></div>
+      </div>
+      <div class="gzp-form-rodape">
+        <button type="submit" class="gzp-btn">Salvar alterações</button>
+        <a class="gzp-btn gzp-btn-3" href="/my/dados">Descartar</a>
+        <p class="gzp-dica">Nome e CPF só mudam na recepção, com documento em mãos.</p>
+      </div>
+    </form>
+  </div>
+  <div class="gzp-bloco">
+    <div class="gzp-bloco-cab"><h2>Quem você acompanha</h2><a href="/my/dependentes">Gerenciar</a></div>
+    <div t-foreach="parceiro.gz_dependente_ids" t-as="d" class="gzp-linha">
+      <div><p class="gzp-ls-nome" t-esc="d.name"/><p class="gzp-ls-meta" t-esc="d.idade if 'idade' in d._fields and d.idade else ''"/></div>
+      <div class="gzp-ls-dir"><a href="/my/agendar">Marcar consulta</a></div>
+    </div>
+    <p t-if="not parceiro.gz_dependente_ids" class="gzp-vazio">Nenhum dependente. <a href="/my/dependentes/novo">Adicionar</a>.</p>
+  </div>
+</template>
+
+</odoo>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.DialogImportar">
+        <Dialog title.translate="Import bank statement" size="'xl'" contentClass="'o_gzc_dialog_importar_conteudo'">
+            <div class="d-grid gap-3 o_gzc_dialog_importar" t-ref="zona">
+                <div class="row g-2 align-items-center">
+                    <label class="col-sm-3 col-form-label col-form-label-sm">Bank account</label>
+                    <div class="col-sm-9">
+                        <RecordSelector resModel="'account.journal'" resId="state.journal_id" domain="[['type', '=', 'bank']]"
+                                        update.bind="onDiario" placeholder.translate="Choose the bank account"/>
+                    </div>
+                </div>
+                <div t-attf-class="o_gzc_zona_arquivo border border-2 rounded {{ state.nome ? 'o_gzc_zona_compacta' : 'p-4 text-center' }}" t-on-click="escolherArquivo">
+                    <input t-ref="arquivo" type="file" class="visually-hidden o_gzc_arquivo_input" accept=".ofx,.OFX,.csv,.CSV,.txt" aria-label="Statement file (OFX or CSV)" t-on-change="onArquivo"/>
+                    <t t-if="state.nome">
+                        <i class="fa fa-file-text-o o_gzc_zona_icone" aria-hidden="true"/>
+                        <strong class="text-truncate" t-esc="state.nome"/>
+                        <button type="button" class="btn btn-link btn-sm p-0 ms-auto text-nowrap">Choose another file</button>
+                    </t>
+                    <t t-else="">
+                        <i class="fa fa-upload fa-2x text-muted d-block mb-2" aria-hidden="true"/>
+                        Drag the bank OFX or CSV file here, or <button type="button" class="btn btn-link p-0 align-baseline">choose a file</button>
+                    </t>
+                </div>
+                <div t-if="state.csv" class="o_gzc_mapeamento border rounded p-2">
+                    <div class="fw-medium small mb-1">CSV columns (saved on the bank account)</div>
+                    <div class="row g-2">
+                        <t t-foreach="['data', 'historico', 'valor', 'debito', 'credito', 'documento', 'formato_data', 'decimal']" t-as="campo" t-key="campo">
+                            <div class="col-6 col-md-3">
+                                <label class="small text-muted" t-att-for="'gzc_map_' + campo" t-esc="campo"/>
+                                <input t-att-id="'gzc_map_' + campo" class="form-control form-control-sm" t-att-value="state.mapeamento[campo]"
+                                       t-on-input="(ev) => this.onMapa(campo, ev)"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+                <div t-if="state.erro" class="alert alert-danger mb-0" role="alert" t-esc="state.erro"/>
+                <section t-if="state.previa" class="o_gzc_previa_importacao d-grid gap-3" aria-live="polite">
+                    <t t-set="p" t-value="state.previa"/>
+                    <div class="o_gzc_imp_resumo d-flex flex-wrap align-items-center gap-2 small">
+                        <span t-if="p.banco" class="badge rounded-pill o_gzc_imp_etiqueta">Bank <t t-esc="p.banco"/></span>
+                        <span t-if="p.diario" class="fw-medium" t-esc="p.diario.nome"/>
+                        <span t-if="p.periodo and p.periodo.de" class="text-muted"><i class="fa fa-calendar me-1" aria-hidden="true"/><t t-esc="data(p.periodo.de)"/> – <t t-esc="data(p.periodo.ate)"/></span>
+                        <span t-if="temSaldo(p.saldo_inicial)" class="text-muted">Opening <span class="o_gzc_num text-body" t-esc="fmt(p.saldo_inicial)"/></span>
+                        <span t-if="temSaldo(p.saldo_final)" class="text-muted">Closing <span class="o_gzc_num text-body" t-esc="fmt(p.saldo_final)"/></span>
+                    </div>
+
+                    <div t-if="p.n" class="o_gzc_imp_kpis">
+                        <div class="o_gzc_imp_kpi">
+                            <div class="o_gzc_imp_kpi_n" t-esc="p.n.arquivo"/>
+                            <div class="o_gzc_imp_kpi_rotulo">lines in the file</div>
+                        </div>
+                        <div class="o_gzc_imp_kpi o_gzc_imp_kpi_ok o_gzc_kpi_novas">
+                            <div class="o_gzc_imp_kpi_n"><t t-esc="p.n.novas"/><small t-if="state.forcar.length" class="ms-1">+<t t-esc="state.forcar.length"/></small></div>
+                            <div class="o_gzc_imp_kpi_rotulo">new — will be imported</div>
+                        </div>
+                        <div t-attf-class="o_gzc_imp_kpi {{ p.n.dup_chave ? 'o_gzc_imp_kpi_alerta' : '' }}">
+                            <div class="o_gzc_imp_kpi_n" t-esc="p.n.dup_chave"/>
+                            <div class="o_gzc_imp_kpi_rotulo">same date and amount — skipped</div>
+                        </div>
+                        <div class="o_gzc_imp_kpi">
+                            <div class="o_gzc_imp_kpi_n" t-esc="p.n.dup_fitid"/>
+                            <div class="o_gzc_imp_kpi_rotulo">already imported (same bank ID)</div>
+                        </div>
+                        <div t-if="p.n.erros" class="o_gzc_imp_kpi o_gzc_imp_kpi_erro">
+                            <div class="o_gzc_imp_kpi_n" t-esc="p.n.erros"/>
+                            <div class="o_gzc_imp_kpi_rotulo">lines with errors</div>
+                        </div>
+                    </div>
+
+                    <div t-if="alertas.length" class="o_gzc_avisos_importacao d-grid gap-2">
+                        <div t-foreach="alertas" t-as="a" t-key="a_index"
+                             t-attf-class="alert alert-{{a.nivel}} o_gzc_imp_alerta o_gzc_imp_alerta_{{a.nivel}} d-flex align-items-start gap-2 mb-0 py-2 px-3"
+                             t-att-role="a.nivel === 'danger' ? 'alert' : 'status'">
+                            <i t-attf-class="fa {{a.icone}} mt-1" aria-hidden="true"/>
+                            <div><strong t-if="a.titulo" class="me-1" t-esc="a.titulo"/><t t-esc="a.texto"/></div>
+                        </div>
+                    </div>
+
+                    <div t-if="nErrosLinhas" class="alert alert-danger o_gzc_imp_alerta mb-0 py-2 px-3 o_gzc_erros_linhas">
+                        <ul class="small mb-1 ps-3">
+                            <li t-foreach="(p.erros_linhas or []).slice(0, 10)" t-as="e" t-key="e_index" t-esc="textoErro(e)"/>
+                        </ul>
+                        <label class="form-check mb-0">
+                            <input type="checkbox" class="form-check-input o_gzc_ignorar_erros" t-att-checked="state.ignorarErros"
+                                   t-on-change="(ev) => state.ignorarErros = ev.target.checked"/>
+                            <span class="form-check-label">Import skipping the <t t-esc="nErrosLinhas"/> line(s) with errors</span>
+                        </label>
+                    </div>
+
+                    <div t-if="p.duplicadas and p.duplicadas.length" class="o_gzc_imp_bloco o_gzc_imp_bloco_alerta border rounded">
+                        <button type="button" class="o_gzc_imp_bloco_titulo" t-att-aria-expanded="state.verDuplicadas ? 'true' : 'false'"
+                                t-on-click="() => state.verDuplicadas = !state.verDuplicadas">
+                            <i t-attf-class="fa fa-fw {{ state.verDuplicadas ? 'fa-caret-down' : 'fa-caret-right' }}" aria-hidden="true"/>
+                            <span class="fw-medium">Not imported: already in the system (<t t-esc="p.duplicadas.length"/>)</span>
+                            <span class="small text-muted d-none d-md-inline">Tick only a line that is really new.</span>
+                        </button>
+                        <div t-if="state.verDuplicadas" class="o_gzc_imp_tabela">
+                            <table class="table table-sm align-middle mb-0 o_gzc_duplicadas">
+                                <colgroup><col class="o_gzc_imp_c_check"/><col class="o_gzc_imp_c_data"/><col/><col class="o_gzc_imp_c_valor"/><col class="o_gzc_imp_c_motivo"/></colgroup>
+                                <thead>
+                                    <tr><th class="text-center"><span class="d-none d-md-inline">Import</span><i class="fa fa-check-square-o d-md-none" title="Import" aria-label="Import"/></th><th>Date</th><th>Description</th><th class="text-end">Amount</th><th class="o_gzc_imp_col_motivo">Why it was skipped</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="p.duplicadas" t-as="dup" t-key="dup.indice" t-att-class="{ 'o_gzc_imp_forcada': state.forcar.includes(dup.indice) }">
+                                        <td class="text-center">
+                                            <input t-if="dup.pode_forcar" type="checkbox" class="form-check-input m-0"
+                                                   t-att-checked="state.forcar.includes(dup.indice)" t-att-aria-label="descricaoDuplicada(dup)"
+                                                   t-on-change="() => this.alternarForcar(dup.indice)"/>
+                                            <i t-else="" class="fa fa-lock text-muted" t-att-title="motivoDuplicada(dup)" aria-hidden="true"/>
+                                        </td>
+                                        <td class="text-nowrap" t-esc="data(dup.data)"/>
+                                        <td class="text-truncate" t-att-title="dup.historico">
+                                            <t t-esc="dup.historico"/>
+                                            <div t-if="dup.linha_existente" class="small text-muted text-truncate">
+                                                Already in the system: <t t-esc="data(dup.linha_existente.data)"/> · <t t-esc="dup.linha_existente.historico"/>
+                                                <t t-if="estadoLinha(dup.linha_existente)"> · <t t-esc="estadoLinha(dup.linha_existente)"/></t>
+                                            </div>
+                                        </td>
+                                        <td t-attf-class="text-end text-nowrap o_gzc_num {{ dup.valor > 0 ? 'o_gzc_imp_entrada' : '' }}" t-esc="fmtSinal(dup.valor)"/>
+                                        <td class="o_gzc_imp_col_motivo"><span t-attf-class="badge rounded-pill o_gzc_imp_motivo o_gzc_imp_motivo_{{dup.motivo}}" t-esc="motivoCurto(dup)"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div t-if="p.novas and p.novas.length" class="o_gzc_imp_bloco o_gzc_imp_bloco_ok border rounded">
+                        <button type="button" class="o_gzc_imp_bloco_titulo" t-att-aria-expanded="state.verNovas ? 'true' : 'false'"
+                                t-on-click="() => state.verNovas = !state.verNovas">
+                            <i t-attf-class="fa fa-fw {{ state.verNovas ? 'fa-caret-down' : 'fa-caret-right' }}" aria-hidden="true"/>
+                            <span class="fw-medium">New lines to import (<t t-esc="p.novas.length"/>)</span>
+                        </button>
+                        <div t-if="state.verNovas" class="o_gzc_imp_tabela">
+                            <table class="table table-sm align-middle mb-0 o_gzc_novas">
+                                <colgroup><col class="o_gzc_imp_c_data"/><col/><col class="o_gzc_imp_c_valor"/></colgroup>
+                                <thead><tr><th>Date</th><th>Description</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="p.novas" t-as="nova" t-key="nova.indice">
+                                        <td class="text-nowrap" t-esc="data(nova.data)"/>
+                                        <td class="text-truncate" t-att-title="nova.historico">
+                                            <t t-esc="nova.historico"/>
+                                            <span t-if="nova.possivel_duplicata" class="badge rounded-pill o_gzc_imp_motivo o_gzc_imp_motivo_chave ms-1">possible duplicate</span>
+                                        </td>
+                                        <td t-attf-class="text-end text-nowrap o_gzc_num {{ nova.valor > 0 ? 'o_gzc_imp_entrada' : '' }}" t-esc="fmtSinal(nova.valor)"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <t t-set-slot="footer">
+                <button t-if="!state.previa" class="btn btn-primary o_gzc_importar_previa" t-att-disabled="!podePrever" t-on-click="prever">Preview <kbd class="ms-1" aria-hidden="true">Ctrl+⏎</kbd></button>
+                <button t-else="" class="btn btn-primary o_gzc_importar" t-att-disabled="!podeImportar" t-on-click="importar"><t t-esc="rotuloImportar"/> <kbd class="ms-1" aria-hidden="true">Ctrl+⏎</kbd></button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ======================================================================
+     CLUBE DE DESCONTOS
+     ====================================================================== -->
+<record id="view_parceiro_desconto_list" model="ir.ui.view">
+    <field name="name">gz.clinica.parceiro.desconto.list</field>
+    <field name="model">gz.clinica.parceiro.desconto</field>
+    <field name="arch" type="xml">
+        <!-- `decoration-muted` na parceria vencida: ela some do portal
+             sozinha, e quem administra precisa ver por quê sem abrir
+             cada linha. -->
+        <list string="Parceiros" editable="bottom"
+              decoration-muted="vigencia_fim and vigencia_fim &lt; context_today().strftime('%Y-%m-%d')">
+            <field name="sequence" widget="handle"/>
+            <field name="categoria"/>
+            <field name="partner_id"/>
+            <field name="tipo_beneficio"/>
+            <field name="desconto_percentual"
+                   column_invisible="False"
+                   invisible="tipo_beneficio != 'percentual'"/>
+            <field name="descricao_beneficio"
+                   invisible="tipo_beneficio != 'descricao'"/>
+            <field name="convenio_ids" widget="many2many_tags"
+                   optional="show"/>
+            <field name="vigencia_fim" optional="show"/>
+            <field name="company_id" optional="hide"
+                   groups="base.group_multi_company"/>
+            <field name="active" widget="boolean_toggle" optional="hide"/>
+        </list>
+    </field>
+</record>
+
+<record id="view_parceiro_desconto_form" model="ir.ui.view">
+    <field name="name">gz.clinica.parceiro.desconto.form</field>
+    <field name="model">gz.clinica.parceiro.desconto</field>
+    <field name="arch" type="xml">
+        <form string="Parceiro do clube">
+            <sheet>
+                <group>
+                    <group string="Quem">
+                        <field name="partner_id"
+                               options="{'no_quick_create': True}"/>
+                        <field name="categoria"
+                               placeholder="Farmácia, Óptica, Academia..."/>
+                        <field name="company_id"
+                               groups="base.group_multi_company"/>
+                    </group>
+                    <group string="O benefício">
+                        <field name="tipo_beneficio" widget="radio"/>
+                        <field name="desconto_percentual"
+                               invisible="tipo_beneficio != 'percentual'"
+                               required="tipo_beneficio == 'percentual'"/>
+                        <field name="descricao_beneficio"
+                               invisible="tipo_beneficio != 'descricao'"
+                               required="tipo_beneficio == 'descricao'"
+                               placeholder="Primeira sessão gratuita"/>
+                    </group>
+                </group>
+
+                <!-- O endereço e o telefone vêm do PARCEIRO. Mostrados
+                     aqui em leitura para quem cadastra conferir sem
+                     abrir outra tela — e editáveis lá, num lugar só. -->
+                <group string="Contato (do cadastro do parceiro)"
+                       invisible="not partner_id">
+                    <div class="text-muted">
+                        <field name="partner_id" invisible="1"/>
+                        Endereço, telefone e site aparecem no portal a
+                        partir do cadastro do parceiro. Para corrigir,
+                        abra o contato.
+                    </div>
+                </group>
+
+                <group>
+                    <group string="Vigência">
+                        <field name="vigencia_inicio"/>
+                        <field name="vigencia_fim"
+                               placeholder="Em branco: sem prazo"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                    <group string="Convênios">
+                        <field name="convenio_ids" widget="many2many_tags"
+                               nolabel="1"
+                               placeholder="Vazio: vale para todos"/>
+                    </group>
+                </group>
+
+                <separator string="Observação"/>
+                <field name="observacao" nolabel="1"
+                       placeholder="Condições e limites. Aparece no portal — é onde 'não cumulativo com outras promoções' precisa estar, para o associado não descobrir no balcão."/>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+<record id="view_parceiro_desconto_search" model="ir.ui.view">
+    <field name="name">gz.clinica.parceiro.desconto.search</field>
+    <field name="model">gz.clinica.parceiro.desconto</field>
+    <field name="arch" type="xml">
+        <search>
+            <field name="partner_id"/>
+            <field name="categoria"/>
+            <filter name="vigentes" string="Vigentes"
+                    domain="['|', ('vigencia_fim', '=', False),
+                             ('vigencia_fim', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+            <filter name="vencidos" string="Vencidos"
+                    domain="[('vigencia_fim', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+            <!-- Sem `expand` nem `string` no <group> dentro de
+                 <search>: os dois foram removidos na v19 e ABORTAM a
+                 instalação. No <form> o mesmo `string` é normal — é o
+                 que torna o erro fácil de cometer. -->
+            <group>
+                <filter name="g_categoria" string="Categoria"
+                        context="{'group_by': 'categoria'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+<record id="action_parceiro_desconto" model="ir.actions.act_window">
+    <field name="path">clinica-parceiro-desconto</field>
+    <field name="name">Clube de descontos</field>
+    <field name="res_model">gz.clinica.parceiro.desconto</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'search_default_vigentes': 1}</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Cadastre o primeiro parceiro</p>
+        <p>
+            O associado vê aqui onde tem desconto: nome, endereço,
+            telefone e o benefício. Ele vai até o parceiro e apresenta a
+            carteirinha — a clínica não agenda nem intermedeia.
+        </p>
+        <p>
+            Cadastre a empresa em Contatos primeiro; o endereço e o
+            telefone vêm de lá.
+        </p>
+    </field>
+</record>
+
+<!-- ======================================================================
+     SORTEIO
+     ====================================================================== -->
+<record id="view_sorteio_list" model="ir.ui.view">
+    <field name="name">gz.clinica.sorteio.list</field>
+    <field name="model">gz.clinica.sorteio</field>
+    <field name="arch" type="xml">
+        <list string="Sorteios"
+              decoration-info="estado == 'aberto'"
+              decoration-success="estado in ('apurado', 'entregue')"
+              decoration-muted="estado == 'cancelado'">
+            <field name="name"/>
+            <field name="premio"/>
+            <field name="data_sorteio"/>
+            <field name="numero_count" string="Participantes"/>
+            <field name="numero_sorteado"/>
+            <field name="ganhador_id"/>
+            <field name="estado" widget="badge"
+                   decoration-info="estado == 'aberto'"
+                   decoration-success="estado in ('apurado', 'entregue')"/>
+            <field name="company_id" optional="hide"
+                   groups="base.group_multi_company"/>
+        </list>
+    </field>
+</record>
+
+<!-- NÚMEROS — declarados ANTES do formulário do sorteio, e a
+     ordem não é estética.
+
+     O `%(action_sorteio_numero)d` do botão estatístico é resolvido
+     ENQUANTO o XML carrega, linha a linha. Declarar a action depois
+     aborta a instalação com "External ID not found in the system" —
+     e a mensagem aponta o formulário, não a action que falta, o que
+     manda quem depura procurar no lugar errado.
+
+     Aconteceu em 30/08/2026, no primeiro deploy deste arquivo. -->
+<record id="view_sorteio_numero_list" model="ir.ui.view">
+    <field name="name">gz.clinica.sorteio.numero.list</field>
+    <field name="model">gz.clinica.sorteio.numero</field>
+    <field name="arch" type="xml">
+        <list string="Números" create="0">
+            <field name="numero"/>
+            <field name="paciente_id"/>
+            <field name="sorteio_id"/>
+        </list>
+    </field>
+</record>
+
+<record id="action_sorteio_numero" model="ir.actions.act_window">
+    <field name="path">clinica-sorteio-numero</field>
+    <field name="name">Números da sorte</field>
+    <field name="res_model">gz.clinica.sorteio.numero</field>
+    <field name="view_mode">list</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Nenhum número da sorte</p>
+        <p>Os números são gerados para os associados quando o sorteio é aberto.</p>
+    </field>
+</record>
+
+<record id="view_sorteio_form" model="ir.ui.view">
+    <field name="name">gz.clinica.sorteio.form</field>
+    <field name="model">gz.clinica.sorteio</field>
+    <field name="arch" type="xml">
+        <form string="Sorteio">
+            <header>
+                <button name="action_abrir" type="object" string="Abrir sorteio"
+                        class="btn-primary" invisible="estado != 'rascunho'"
+                        confirm="Isso gera um número para cada associado ativo e congela a lista de participantes. Quem se associar depois entra no próximo sorteio."/>
+                <button name="action_apurar" type="object" string="Registrar resultado"
+                        class="btn-primary" invisible="estado != 'aberto'"/>
+                <button name="action_entregue" type="object" string="Prêmio entregue"
+                        invisible="estado != 'apurado'"/>
+                <field name="estado" widget="statusbar"
+                       statusbar_visible="rascunho,aberto,apurado,entregue"/>
+            </header>
+            <sheet>
+                <!-- Botão estatístico removido em 30/08/2026.
+
+                     `context="{'search_default_sorteio_id': active_id}"`
+                     abortava a instalação: o validador de views do Odoo
+                     19 confere que todo nome usado no contexto existe
+                     como CAMPO do modelo, e `active_id` não existe em
+                     `gz.clinica.sorteio` — é variável de ambiente da
+                     ação, não do registro.
+
+                     O padrão que funciona é um método `action_` no
+                     modelo devolvendo o dicionário da ação, com o
+                     domínio já montado. Aqui nem isso é necessário: a
+                     aba abaixo mostra os números sem sair da tela, e é
+                     onde quem confere o sorteio quer olhar. -->
+
+                <div class="oe_title">
+                    <label for="name"/>
+                    <h1><field name="name" placeholder="Sorteio de setembro/2026"/></h1>
+                </div>
+
+                <group>
+                    <group string="Prêmio">
+                        <field name="premio" placeholder="Cesta de produtos naturais"/>
+                        <field name="premio_detalhe"
+                               placeholder="Onde retirar, validade, condições." colspan="2"/>
+                    </group>
+                    <group string="Quando e onde">
+                        <field name="data_sorteio"/>
+                        <field name="canal_divulgacao"
+                               placeholder="Instagram @convsul, ao vivo na unidade"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                </group>
+
+                <!-- A apuração é MANUAL, e o alerta explica por quê.
+                     Sorteio automático de madrugada não responde "como
+                     sei que não foi combinado?". -->
+                <div class="alert alert-info" role="alert"
+                     invisible="estado != 'aberto'">
+                    Realize o sorteio no canal de divulgação, à vista, e
+                    depois registre aqui o número que saiu. O sistema
+                    guarda quem registrou e quando — é isso que responde
+                    a quem perguntar se foi combinado.
+                </div>
+
+                <notebook invisible="estado == 'rascunho'">
+                    <page string="Participantes" name="participantes">
+                        <field name="numero_ids" readonly="1">
+                            <list create="0" delete="0">
+                                <field name="numero"/>
+                                <field name="paciente_id"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+
+                <group string="Resultado" invisible="estado == 'rascunho'">
+                    <group>
+                        <field name="numero_sorteado"
+                               placeholder="000000"
+                               readonly="estado in ('apurado', 'entregue')"/>
+                        <field name="ganhador_id"
+                               readonly="estado in ('apurado', 'entregue')"/>
+                    </group>
+                    <group>
+                        <field name="apurado_por_id"
+                               invisible="not apurado_por_id"/>
+                        <field name="apurado_em"
+                               invisible="not apurado_em"/>
+                    </group>
+                </group>
+            </sheet>
+            <chatter/>
+        </form>
+    </field>
+</record>
+
+
+
+<record id="action_sorteio" model="ir.actions.act_window">
+    <field name="path">clinica-sorteio</field>
+    <field name="name">Sorteios</field>
+    <field name="res_model">gz.clinica.sorteio</field>
+    <field name="view_mode">list,form</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Crie o primeiro sorteio</p>
+        <p>
+            Ao abrir o sorteio, cada associado ativo recebe um número de
+            seis dígitos. O sorteio acontece no canal que você divulgar,
+            e o resultado é registrado aqui à mão.
+        </p>
+    </field>
+</record>
+
+</odoo>

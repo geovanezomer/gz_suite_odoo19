@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_users_form_gz_alcada" model="ir.ui.view">
+            <field name="name">res.users.form.gz.alcada</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Alçada financeira" name="gz_alcada"
+                          groups="account.group_account_invoice">
+                        <group>
+                            <group string="Limite">
+                                <field name="gz_alcada_maxima"/>
+                                <field name="company_currency_id" invisible="1"/>
+                            </group>
+                            <group string="Encaminhamento">
+                                <field name="gz_alcada_aprovador_id"
+                                       options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                        <div class="text-muted">
+                            <p>
+                                O limite vale por operação nas ferramentas do
+                                assistente: baixa de título, conciliação de
+                                extrato, lançamento contábil e lançamento em
+                                lote de notas de entrada.
+                            </p>
+                            <p>
+                                <b>Zero significa sem limite.</b> Para
+                                restringir de fato, informe um valor. Ao
+                                exceder, a operação é recusada por inteiro —
+                                nada fica gravado pela metade — e uma tarefa
+                                com os números vai para o aprovador.
+                            </p>
+                        </div>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

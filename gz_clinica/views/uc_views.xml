@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<record id="view_uc_list" model="ir.ui.view">
+    <field name="name">gz.clinica.uc.list</field>
+    <field name="model">gz.clinica.uc</field>
+    <field name="arch" type="xml">
+        <!-- A CONFERÊNCIA colore a linha. É a informação mais útil da
+             remessa: UC cobrada a R$ 72 com uma pessoa cadastrada
+             significa que falta um dependente — e hoje a recepção só
+             descobre isso quando ele chega e não está no sistema. -->
+        <list string="Unidades consumidoras"
+              decoration-warning="conferencia in ('faltam', 'sobram')"
+
+              decoration-muted="conferencia == 'sem_cadastro'">
+            <field name="numero"/>
+            <field name="consumidor"/>
+            <field name="cpf" optional="hide"/>
+            <field name="cooperativa_id"/>
+            <!-- A situação é o que permite o relatório de ativos e
+                 inativos — o objetivo declarado da unificação. -->
+            <field name="situacao" widget="badge"
+                   decoration-success="situacao == 'ativo'"
+                   decoration-danger="situacao == 'cancelado'"
+                   decoration-warning="situacao == 'suspenso'"/>
+            <field name="competencia_remessa" optional="show"/>
+            <field name="valor_remessa" sum="Total"/>
+            <field name="pessoas_esperadas" string="Cobradas"/>
+            <field name="pessoas_cadastradas" string="Cadastradas"/>
+            <field name="conferencia" widget="badge"
+                   decoration-success="conferencia == 'ok'"
+                   decoration-warning="conferencia in ('faltam', 'sobram')"/>
+            <field name="municipio" optional="hide"/>
+            <field name="rota" optional="hide"/>
+            <field name="currency_id" column_invisible="1"/>
+        </list>
+    </field>
+</record>
+
+<record id="view_uc_form" model="ir.ui.view">
+    <field name="name">gz.clinica.uc.form</field>
+    <field name="model">gz.clinica.uc</field>
+    <field name="arch" type="xml">
+        <form string="Unidade consumidora">
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_gz_ver_cadastrados" type="object"
+                            class="oe_stat_button" icon="fa-users">
+                        <field name="pessoas_cadastradas" widget="statinfo"
+                               string="Cadastrados"/>
+                    </button>
+                </div>
+
+                <div class="oe_title">
+                    <label for="numero"/>
+                    <h1><field name="numero" placeholder="3.249.091-84"/></h1>
+                    <field name="numero_digitos" invisible="1"/>
+                </div>
+
+                <group>
+                    <group string="Cooperativa">
+                        <field name="cooperativa_id"
+                               options="{'no_create': True}"/>
+                        <field name="consumidor"/>
+                        <field name="cpf"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                    <group string="Última competência">
+                        <field name="competencia_remessa"/>
+                        <field name="valor_remessa"/>
+                        <field name="situacao"/>
+                        <field name="dependentes_informados"/>
+                        <field name="data_pagamento"/>
+                        <field name="pessoas_esperadas"/>
+                        <field name="conferencia"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+
+                <div class="alert alert-warning" role="alert"
+                     invisible="conferencia != 'faltam'">
+                    A cooperativa cobra <field name="pessoas_esperadas"
+                    readonly="1" class="oe_inline"/> pessoa(s) nesta UC e há
+                    <field name="pessoas_cadastradas" readonly="1"
+                    class="oe_inline"/> cadastrada(s). Provavelmente falta
+                    cadastrar dependente — ou a cooperativa está cobrando a
+                    mais. Confira antes de decidir.
+                </div>
+                <div class="alert alert-danger" role="alert"
+                     invisible="conferencia != 'sobram'">
+                    Há mais pessoas cadastradas do que a cooperativa cobra
+                    nesta UC. Alguém pode ter saído sem baixa, ou a remessa
+                    veio incompleta.
+                </div>
+
+                <group string="Localização na cooperativa">
+                    <group>
+                        <field name="municipio"/>
+                        <field name="bairro"/>
+                    </group>
+                    <group>
+                        <field name="rota"/>
+                        <field name="sequencia_leitura"/>
+                        <field name="grupo_faturamento"/>
+                    </group>
+                </group>
+
+                <notebook>
+                    <!-- O HISTÓRICO por competência.
+                         A UC é uma e permanece; o que muda a cada mês é
+                         o valor, a situação e os dependentes. É dessa
+                         série que saem "quantos entraram" e "quantos
+                         saíram". -->
+                    <page string="Histórico por competência" name="competencias">
+                        <field name="competencia_ids" readonly="1">
+                            <list create="0" delete="0">
+                                <field name="competencia"/>
+                                <field name="situacao" widget="badge"
+                                       decoration-success="situacao == 'ativo'"
+                                       decoration-danger="situacao == 'cancelado'"/>
+                                <field name="valor" sum="Total"/>
+                                <field name="dependentes"/>
+                                <field name="data_pagamento"/>
+                                <field name="currency_id" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </page>
+
+                    <page string="Quem está nesta UC" name="cadastrados">
+                        <field name="vinculo_ids" readonly="1">
+                            <list create="0" delete="0">
+                                <field name="paciente_id"/>
+                                <field name="tipo_titularidade"/>
+                                <field name="titular_id"/>
+                                <field name="data_validade"/>
+                                <field name="ativo" widget="boolean_toggle"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+<record id="view_uc_search" model="ir.ui.view">
+    <field name="name">gz.clinica.uc.search</field>
+    <field name="model">gz.clinica.uc</field>
+    <field name="arch" type="xml">
+        <search>
+            <!-- Busca pelos DÍGITOS também: quem digita `3249091`
+                 encontra `3.249.091-84`. Sem isto, achar a UC exigiria
+                 acertar a pontuação. -->
+            <field name="numero" filter_domain="['|', ('numero', 'ilike', self), ('numero_digitos', 'ilike', self)]"/>
+            <field name="consumidor"/>
+            <field name="cooperativa_id"/>
+            <filter name="f_ativos" string="Ativos na cooperativa"
+                    domain="[('situacao', '=', 'ativo')]"/>
+            <filter name="f_cancelados" string="Cancelados"
+                    domain="[('situacao', '=', 'cancelado')]"/>
+            <separator/>
+            <filter name="f_faltam" string="Faltam cadastrar"
+                    domain="[('conferencia', '=', 'faltam')]"/>
+            <filter name="f_sobram" string="Cadastrados a mais"
+                    domain="[('conferencia', '=', 'sobram')]"/>
+            <filter name="f_sem_cadastro" string="Ninguém cadastrado"
+                    domain="[('conferencia', '=', 'sem_cadastro')]"/>
+            <separator/>
+            <filter name="f_ok" string="Confere"
+                    domain="[('conferencia', '=', 'ok')]"/>
+            <group>
+                <filter name="g_coop" string="Cooperativa"
+                        context="{'group_by': 'cooperativa_id'}"/>
+                <filter name="g_situacao" string="Situação"
+                        context="{'group_by': 'situacao'}"/>
+                <filter name="g_conf" string="Conferência"
+                        context="{'group_by': 'conferencia'}"/>
+                <filter name="g_comp" string="Competência"
+                        context="{'group_by': 'competencia_remessa'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+<record id="action_uc" model="ir.actions.act_window">
+    <field name="path">clinica-uc</field>
+    <field name="name">Unidades consumidoras</field>
+    <field name="res_model">gz.clinica.uc</field>
+    <field name="view_mode">list,form</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Importe as unidades consumidoras</p>
+        <p>
+            As UCs vêm da cooperativa — não são digitadas. Use
+            <b>Ação → Baixar modelo de importação</b>, preencha com a
+            planilha que a cooperativa envia, e importe por
+            <b>Favoritos → Importar registros</b>.
+        </p>
+        <p>
+            A aba <b>Cooperativas</b> do modelo traz os identificadores
+            que a coluna <code>cooperativa_id</code> espera.
+        </p>
+        <p>
+            Reenviar a planilha do mês seguinte não duplica: o sistema
+            casa pelos dígitos do número e guarda o histórico de cada
+            competência — é dele que saem os relatórios de ativos e
+            inativos.
+        </p>
+        <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+    </field>
+</record>
+
+<!-- Baixar o modelo vem ANTES de importar. A aba "Cooperativas" traz
+     os identificadores externos — sem ela, quem preenche precisa
+     ativar o modo desenvolvedor para achá-los, e é aí que a
+     importação costuma morrer. -->
+<record id="action_baixar_modelo_uc" model="ir.actions.server">
+    <field name="name">Baixar modelo de importação</field>
+    <field name="model_id" ref="model_gz_clinica_uc"/>
+    <field name="binding_model_id" ref="model_gz_clinica_uc"/>
+    <field name="binding_view_types">list</field>
+    <field name="state">code</field>
+    <field name="code">action = model.action_gz_baixar_modelo()</field>
+</record>
+
+</odoo>

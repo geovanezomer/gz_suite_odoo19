@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem id="mcp_gateway_menu_root" 
+              name="MCP Gateway" 
+              web_icon="gz_mcp,static/description/icon.png"
+              groups="base.group_user"
+              sequence="100"/>
+
+    <!-- Dashboard -->
+    <menuitem id="mcp_gateway_menu_dashboard" 
+              name="Painel" 
+              parent="mcp_gateway_menu_root" 
+              action="ai_hub_dashboard_client_action"
+              sequence="10"/>
+
+    <!-- Configuration Submenu -->
+    <menuitem id="mcp_gateway_menu_config" 
+              name="Configuração" 
+              parent="mcp_gateway_menu_root" 
+              sequence="100"/>
+
+    <menuitem id="mcp_gateway_menu_settings" 
+              name="Ajustes" 
+              parent="mcp_gateway_menu_config" 
+              action="res_config_settings_action" 
+              sequence="5"/>
+
+    <menuitem id="mcp_gateway_menu_providers" 
+              name="Provedores de IA" 
+              parent="mcp_gateway_menu_config" 
+              action="ai_provider_action" 
+              sequence="10"/>
+
+    <menuitem id="mcp_gateway_menu_models" 
+              name="Modelos de IA" 
+              parent="mcp_gateway_menu_config" 
+              action="ai_model_action" 
+              sequence="20"/>
+
+    <menuitem id="mcp_gateway_menu_tools"
+              name="Ferramentas"
+              parent="mcp_gateway_menu_config"
+              action="ai_tool_action"
+              sequence="30"/>
+
+    <menuitem id="mcp_gateway_menu_resources"
+              name="Recursos"
+              parent="mcp_gateway_menu_config"
+              action="ai_resource_action"
+              sequence="40"/>
+
+    <menuitem id="mcp_gateway_menu_bot_channels"
+              name="Canais do robô"
+              parent="mcp_gateway_menu_config"
+              action="ai_bot_channel_action"
+              sequence="50"/>
+
+    <menuitem id="mcp_gateway_menu_tool_access"
+              name="Regras de acesso das ferramentas"
+              parent="mcp_gateway_menu_config"
+              action="ai_tool_access_action"
+              groups="base.group_system"
+              sequence="60"/>
+
+    <!-- Operations Submenu -->
+    <menuitem id="mcp_gateway_menu_ops" 
+              name="Operação" 
+              parent="mcp_gateway_menu_root" 
+              sequence="50"/>
+
+    <menuitem id="mcp_gateway_menu_sessions"
+              name="Sessões"
+              parent="mcp_gateway_menu_ops"
+              action="ai_session_action"
+              sequence="20"/>
+
+    <menuitem id="mcp_gateway_menu_logs" 
+              name="Registro das ferramentas" 
+              parent="mcp_gateway_menu_ops" 
+              action="ai_tool_log_action" 
+              sequence="30"/>
+
+    <menuitem id="mcp_gateway_menu_consents"
+              name="Consentimentos"
+              parent="mcp_gateway_menu_ops"
+              action="ai_consent_action"
+              groups="gz_mcp.group_mcp_consent_approver"
+              sequence="40"/>
+
+</odoo>
+

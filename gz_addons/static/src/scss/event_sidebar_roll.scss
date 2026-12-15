@@ -1,0 +1,16 @@
+// =============================================================================
+// GZ Eventos - Estilos base (não condicionais)
+// =============================================================================
+// As regras condicionais (sidebar sem sticky no desktop, CTA fixo no
+// rodapé no mobile) são injetadas dinamicamente por
+// views/event_sidebar_roll_views.xml, de acordo com as personalizações
+// ativas em Configurações > Geral > Eventos - Personalizações (GZ).
+// Este arquivo contém apenas o ajuste que sempre fica ativo.
+// =============================================================================
+
+// Remove o botão "Cancelar" dos modais de inscrição — o "X" do cabeçalho
+// já cobre essa função, então o botão extra é redundante.
+.modal .js_goto_event,
+.modal .o_wevent_slot_btn_cancel {
+    display: none !important;
+}

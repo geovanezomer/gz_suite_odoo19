@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_contrato_clinica" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.termos</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_plano_comercial"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/field[@name='aceite_estado']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_gz_registrar_aceite']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_gz_imprimir_termo']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_gz_transferir_titularidade']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <!-- S2 (O2A): o "Cancelar contrato" fica na linha do titular (o "Ativo" dele é só
+                 leitura na lista): é o caminho para desligar o titular, com o assistente. -->
+            <xpath expr="//button[@name='action_gz_cancelar_contrato']" position="after">
+                <field name="gz_termo_situacao" widget="badge" optional="show"
+                       decoration-success="gz_termo_situacao == 'assinado'"
+                       decoration-info="gz_termo_situacao in ('aguardando', 'enviando')"
+                       decoration-warning="gz_termo_situacao in ('sem_contato', 'recusado')"/>
+                <button name="action_gz_convenio_acoes" type="object" icon="fa-ellipsis-h"
+                        title="Termo e ações" invisible="not id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_gz_convenio_acoes_form" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.acoes</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Convênio" create="0" delete="0">
+                <header>
+                    <button name="action_gz_termo_reenviar" type="object" string="Reenviar termo"
+                            class="btn-primary" invisible="gz_termo_situacao == 'assinado'"/>
+                    <button name="action_gz_termo_imprimir" type="object" string="Imprimir termo"/>
+                    <button name="action_gz_registrar_aceite" type="object" string="Registrar termo em papel"
+                            invisible="tipo_titularidade != 'titular' or aceite_estado == 'aceito' or not ativo or not gz_termo_contrato_id or gz_termo_situacao in ('assinado', 'recusado')"/>
+                    <button name="action_gz_transferir_titularidade" type="object" string="Transferir titularidade"
+                            invisible="tipo_titularidade != 'titular' or not ativo"/>
+                    <button name="action_gz_cancelar_contrato" type="object" string="Cancelar contrato"
+                            invisible="tipo_titularidade != 'titular' or not ativo"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="paciente_id" readonly="1"/>
+                            <field name="convenio_id" readonly="1"/>
+                            <field name="tipo_titularidade" readonly="1"/>
+                            <field name="ativo" readonly="1"/>
+                            <field name="aceite_estado" invisible="1"/>
+                            <!-- Obra 2811 (ENG-B1): o papel fecha o termo aberto; sem ele, o botão some -->
+                            <field name="gz_termo_contrato_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="gz_termo_situacao" widget="badge"
+                                   decoration-success="gz_termo_situacao == 'assinado'"
+                                   decoration-info="gz_termo_situacao in ('aguardando', 'enviando')"
+                                   decoration-warning="gz_termo_situacao in ('sem_contato', 'recusado')"/>
+                            <field name="gz_termo_detalhe" invisible="not gz_termo_detalhe"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Fechar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_aceite_wizard_papel" model="ir.ui.view">
+        <field name="name">gz.clinica.aceite.wizard.form.papel</field>
+        <field name="model">gz.clinica.aceite.wizard</field>
+        <field name="inherit_id" ref="gz_clinica.view_gz_aceite_wizard"/>
+        <field name="arch" type="xml">
+            <field name="metodo" position="attributes">
+                <attribute name="invisible">context.get('gz_so_papel')</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_paciente_search_termos" model="ir.ui.view">
+        <field name="name">res.partner.search.gz.termos</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_paciente_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='com_convenio']" position="after">
+                <filter string="Titulares sem termo assinado" name="sem_termo"
+                        domain="[('convenio_ids', 'any', [('tipo_titularidade', '=', 'titular'), ('ativo', '=', True), ('aceite_estado', '!=', 'aceito')])]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

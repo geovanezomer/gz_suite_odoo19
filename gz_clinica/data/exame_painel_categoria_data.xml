@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Categorias clínicas dos painéis (26/09/2026). noupdate: a clínica
+         pode renomear, reordenar ou desativar sem a atualização desfazer. -->
+    <data noupdate="1">
+        <record id="painel_categoria_rotina" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Rotina e Prevenção</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="painel_categoria_cardiometabolico" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Cardiometabólico</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="painel_categoria_cardio_urgencia" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Cardiovascular / Urgência</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="painel_categoria_hormonal" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Hormonal e Metabólico</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="painel_categoria_renal" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Renal</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="painel_categoria_investigacao" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Investigação</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="painel_categoria_mulher" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Saúde da Mulher</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="painel_categoria_homem" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Saúde do Homem</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="painel_categoria_infecto" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Infectologia</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="painel_categoria_procedimentos" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Procedimentos</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="painel_categoria_pediatria" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Pediatria</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="painel_categoria_mental" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Saúde Mental</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="painel_categoria_musculo" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Musculoesquelético</field>
+            <field name="sequence">130</field>
+        </record>
+        <record id="painel_categoria_dermato" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Dermatologia</field>
+            <field name="sequence">140</field>
+        </record>
+        <record id="painel_categoria_outras" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Outras</field>
+            <field name="sequence">150</field>
+        </record>
+
+        <!-- 27/09/2026: seis categorias novas — 20 áreas clínicas, além de
+             "Outras". Sequências antes de "Outras" (150), que fica por último. -->
+        <record id="painel_categoria_digestivo" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Sistema Digestivo</field>
+            <field name="sequence">141</field>
+        </record>
+        <record id="painel_categoria_respiratorio" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Sistema Respiratório</field>
+            <field name="sequence">142</field>
+        </record>
+        <record id="painel_categoria_ortopedia" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Ortopedia</field>
+            <field name="sequence">143</field>
+        </record>
+        <record id="painel_categoria_neurologia" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Neurologia</field>
+            <field name="sequence">144</field>
+        </record>
+        <record id="painel_categoria_oncologia" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Oncologia</field>
+            <field name="sequence">145</field>
+        </record>
+        <record id="painel_categoria_idoso" model="gz.clinica.exame.painel.categoria">
+            <field name="name">Saúde do Idoso</field>
+            <field name="sequence">146</field>
+        </record>
+    </data>
+</odoo>

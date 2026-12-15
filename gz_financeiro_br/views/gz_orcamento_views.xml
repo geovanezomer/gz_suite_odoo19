@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Tela de orçamento: nome e texto de ajuda em português.
+
+             O texto original do base_account_budget está em inglês e
+             descreve o conceito sem dizer como usar. Quem chega numa tela
+             vazia precisa das duas coisas — e a segunda importa mais.
+
+             Substituímos por um roteiro: o que preencher, em que ordem, e
+             o que o sistema faz com isso. Também trocamos "contas
+             analíticas (que podem representar projetos, departamentos...)"
+             por linguagem que corresponde ao uso real desta base — a
+             conta analítica aqui é a cooperativa.
+             ============================================================ -->
+        <record id="act_budget_view_gz" model="ir.actions.act_window">
+            <field name="path">financeiro-budget-view-gz</field>
+            <field name="name">Definição de Orçamento</field>
+            <field name="res_model">budget.budget</field>
+            <field name="view_mode">list,kanban,form</field>
+            <!-- Mesmas views do kit: só o nome e o texto mudam. -->
+            <field name="view_id"
+                   ref="base_account_budget.budget_budget_view_tree"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Criar o primeiro orçamento
+                </p>
+                <p>
+                    Um orçamento registra <b>quanto você espera gastar ou
+                    receber</b> num período, para comparar depois com o que
+                    de fato aconteceu. Serve para saber se o gasto está
+                    dentro do previsto <b>enquanto ainda dá para agir</b> —
+                    não no fim do ano.
+                </p>
+
+                <h4>Como montar</h4>
+                <p>
+                    <b>1. Dê um nome e escolha o período.</b> Costuma ser o
+                    ano ou o trimestre. O nome é livre: "Custeio 2026" ou
+                    "Frota – 1º semestre".
+                </p>
+                <p>
+                    <b>2. Acrescente uma linha para cada valor previsto.</b>
+                    Em cada linha você indica:
+                </p>
+                <ul>
+                    <li>
+                        <b>a posição orçamentária</b> — qual grupo de contas
+                        contábeis aquele valor cobre (combustível,
+                        manutenção, receita de serviços);
+                    </li>
+                    <li>
+                        <b>a conta analítica</b>, quando o orçamento for de
+                        um cliente ou projeto específico. Se for orçamento
+                        geral da empresa, deixe em branco;
+                    </li>
+                    <li>
+                        <b>o valor previsto</b> e as datas de início e fim
+                        daquela linha.
+                    </li>
+                </ul>
+                <p>
+                    <b>3. Confirme.</b> A partir daí o sistema soma sozinho
+                    os lançamentos reais e mostra, em cada linha, quanto já
+                    foi usado e quanto resta.
+                </p>
+
+                <h4>Antes de começar</h4>
+                <p>
+                    As <b>posições orçamentárias</b> precisam existir — elas
+                    dizem quais contas contábeis entram em cada linha. Estão
+                    em <i>Configuração</i>, e sem elas não é possível
+                    montar o orçamento.
+                </p>
+                <p class="text-muted">
+                    Orçamento aqui é previsão, não trava: gastar acima do
+                    previsto não bloqueia lançamento nenhum. O valor está em
+                    enxergar o desvio cedo.
+                </p>
+            </field>
+        </record>
+
+        <record id="act_crossovered_budget_lines_view_gz"
+                model="ir.actions.act_window">
+            <field name="path">financeiro-crossovered-budget-lines-view-gz</field>
+            <field name="name">Acompanhamento de Orçamento</field>
+            <field name="res_model">budget.lines</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id"
+                   ref="base_account_budget.view_budget_line_tree"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhuma linha de orçamento
+                </p>
+                <p>
+                    Esta tela mostra <b>previsto contra realizado</b>, linha
+                    a linha. É onde se acompanha o consumo do orçamento
+                    durante o período.
+                </p>
+                <p>
+                    As linhas nascem em <i>Definição de Orçamento</i>. Se
+                    não há nada aqui, é porque nenhum orçamento foi montado
+                    ainda.
+                </p>
+            </field>
+        </record>
+
+        <!-- Os menus passam a apontar para as ações daqui, e não para as
+             do kit: a ação carrega o texto de ajuda, e sobrescrever a do
+             módulo original seria alterar código de terceiro. -->
+        <record id="base_account_budget.menu_act_budget_view"
+                model="ir.ui.menu">
+            <field name="action"
+                   ref="gz_financeiro_br.act_budget_view_gz"/>
+        </record>
+
+        <record id="base_account_budget.menu_act_crossovered_budget_lines_view"
+                model="ir.ui.menu">
+            <field name="action"
+                   ref="gz_financeiro_br.act_crossovered_budget_lines_view_gz"/>
+        </record>
+
+    </data>
+</odoo>

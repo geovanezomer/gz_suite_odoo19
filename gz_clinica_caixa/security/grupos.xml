@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_caixa_recepcao" model="res.groups">
+        <field name="name">Caixa da recepção</field>
+        <field name="comment">Lança entradas e saídas e fecha o dia no caixa da recepção. Não dá acesso ao financeiro.</field>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+    <record id="gz_clinica.group_recepcao" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('gz_clinica_caixa.group_caixa_recepcao'))]"/>
+    </record>
+    <record id="regra_caixa_dia_empresa" model="ir.rule">
+        <field name="name">Caixa: por unidade</field>
+        <field name="model_id" ref="model_gz_caixa_dia"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="regra_caixa_movimento_empresa" model="ir.rule">
+        <field name="name">Lançamentos do caixa: por unidade</field>
+        <field name="model_id" ref="model_gz_caixa_movimento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

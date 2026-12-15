@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- noupdate="1": severidade e janela de silêncio são ajuste
+             do operador. Reaplicar o padrão a cada atualização
+             desfaria a configuração dele sem avisar. -->
+
+        <record id="evento_rh_contrato_pj_vencido" model="gz.alerta.evento">
+            <field name="codigo">rh_contrato_pj_vencido</field>
+            <field name="nome">Contrato de PJ vencido</field>
+            <field name="descricao">Prestador trabalhando sem contrato vigente. É risco de reconhecimento de vínculo empregatício — por isso crítico, e não apenas atenção.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">48</field>
+        </record>
+
+        <record id="evento_rh_contrato_pj_vencendo" model="gz.alerta.evento">
+            <field name="codigo">rh_contrato_pj_vencendo</field>
+            <field name="nome">Contrato de PJ vencendo em 30 dias</field>
+            <field name="descricao">Aviso de renovação. Trinta dias é prazo para conversar, ajustar valores e assinar sem correria.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">168</field>
+        </record>
+
+        <record id="evento_rh_banco_horas_legal" model="gz.alerta.evento">
+            <field name="codigo">rh_banco_horas_legal</field>
+            <field name="nome">Banco de horas — pendência legal</field>
+            <field name="descricao">Saldo positivo sem acordo escrito (art. 59 §5º da CLT: extra sem acordo se paga no mês) ou crédito perto de vencer o prazo do acordo, caso em que a lei manda pagar com adicional.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">168</field>
+        </record>
+
+    </data>
+</odoo>

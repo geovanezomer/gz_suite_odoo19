@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Produção da clínica no repasse do RH e "Meus fechamentos" — tarefa B1
+     do upgrade clínico (12/10/2026).
+
+     * Fechamento PJ (RH): botão "Trazer produção" em rascunho; "Como foi
+       contado" à vista; a quantidade de atendimentos some quando a conta é
+       do módulo clínico (D2); quantas linhas da clínica estão presas.
+     * Meus fechamentos (médico e dentista): lista e formulário só de
+       leitura do próprio repasse — o isolamento vem da regra de acesso
+       (`repasse_rh_security.xml`); o domínio da ação é para quem também é
+       do RH ver, na tela dele, só o dele. -->
+<odoo>
+
+    <!-- ── Fechamento PJ (RH) ───────────────────────────────────────── -->
+    <record id="view_gz_repasse_form_producao" model="ir.ui.view">
+        <field name="name">gz.repasse.form.producao.clinica</field>
+        <field name="model">gz.repasse</field>
+        <field name="inherit_id" ref="gz_rh_clts_pjs.view_gz_repasse_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_apurar']" position="before">
+                <button name="action_gz_trazer_producao" type="object"
+                        string="Trazer produção" class="btn-secondary"
+                        invisible="state != 'rascunho'"
+                        help="Soma as linhas de repasse da clínica já liberadas (deste profissional, nesta empresa, até esta competência) num acréscimo &quot;Produção da clínica&quot; e as apura neste repasse."/>
+            </xpath>
+            <xpath expr="//field[@name='qtd_atendimentos']" position="before">
+                <field name="origem" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='qtd_atendimentos']" position="attributes">
+                <attribute name="invisible">origem == 'clinica'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='valor_total']" position="after">
+                <label for="gz_producao_linhas" invisible="not gz_producao_linhas"/>
+                <div class="o_row" invisible="not gz_producao_linhas">
+                    <field name="gz_producao_linhas" nolabel="1"/>
+                    <button name="action_gz_ver_producao" type="object"
+                            string="Ver linhas" class="btn-link p-0"
+                            icon="fa-list"
+                            groups="gz_clinica.group_gestor"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── Meus fechamentos (médico e dentista) ─────────────────────── -->
+    <record id="view_gz_repasse_meus_list" model="ir.ui.view">
+        <field name="name">gz.repasse.list.meus</field>
+        <field name="model">gz.repasse</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Meus fechamentos" create="0" edit="0" delete="0">
+                <field name="competencia"/>
+                <field name="company_id" string="Unidade"
+                       groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="valor_total" string="Bruto" sum="Total"/>
+                <field name="total_acrescimos" sum="Total"/>
+                <field name="total_descontos" sum="Total"/>
+                <field name="valor_liquido" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'rascunho'"
+                       decoration-warning="state == 'apurado'"
+                       decoration-success="state == 'conferido'"/>
+                <field name="data_pagamento"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_repasse_meus_form" model="ir.ui.view">
+        <field name="name">gz.repasse.form.meus</field>
+        <field name="model">gz.repasse</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Meu fechamento" create="0" edit="0" delete="0">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="rascunho,apurado,conferido"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="competencia"/>
+                            <field name="company_id" string="Unidade"/>
+                            <field name="partner_id" string="Empresa PJ"/>
+                            <field name="data_pagamento"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="valor_total" string="Bruto"/>
+                            <field name="total_acrescimos"/>
+                            <field name="total_descontos"/>
+                            <field name="valor_liquido"
+                                   class="text-primary fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Acréscimos" name="acrescimos">
+                            <field name="acrescimo_ids" nolabel="1">
+                                <list>
+                                    <field name="tipo"/>
+                                    <field name="descricao"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="valor" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Descontos / Retenções" name="descontos">
+                            <field name="desconto_ids" nolabel="1">
+                                <list>
+                                    <field name="tipo"/>
+                                    <field name="descricao"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="valor" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_meus_fechamentos" model="ir.actions.act_window">
+        <field name="name">Meus fechamentos</field>
+        <field name="res_model">gz.repasse</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'create': False, 'edit': False, 'delete': False}</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('view_gz_repasse_meus_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('view_gz_repasse_meus_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Nenhum fechamento ainda</p>
+            <p>O fechamento mensal do RH: o valor do contrato, a produção da
+               clínica (acréscimo "Produção da clínica"), as retenções e o
+               líquido que vai para a conta. A produção detalhada por
+               atendimento está em "Meu repasse".</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_meus_fechamentos_med" name="Meus fechamentos"
+              parent="gz_clinica.menu_consultorio" sequence="91"
+              action="action_gz_meus_fechamentos"
+              groups="gz_clinica.group_medico"/>
+    <menuitem id="menu_meus_fechamentos_odo" name="Meus fechamentos"
+              parent="gz_clinica.menu_odontologia" sequence="91"
+              action="action_gz_meus_fechamentos"
+              groups="gz_clinica.group_dentista"/>
+
+</odoo>

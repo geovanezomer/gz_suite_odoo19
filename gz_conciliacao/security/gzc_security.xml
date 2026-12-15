@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_gzc" model="res.groups.privilege">
+        <field name="name">Bank Reconciliation</field>
+        <field name="category_id" ref="base.module_category_accounting"/>
+        <field name="sequence">8</field>
+    </record>
+
+    <!-- Operator: reconciles, creates manual rules, postpones, undoes own decision. -->
+    <record id="group_gzc_operador" model="res.groups">
+        <field name="name">Operator</field>
+        <field name="sequence">10</field>
+        <field name="comment">Reconcile bank statement lines, create manual rules and postpone lines.</field>
+        <field name="privilege_id" ref="res_groups_privilege_gzc"/>
+        <!-- V1: reconciling needs to read entries, open items and journals. -->
+        <field name="implied_ids" eval="[(4, ref('account.group_account_basic')), (4, ref('account.group_account_readonly'))]"/>
+    </record>
+
+    <!-- Manager: policy, accounts, company pairs, automatic rules, bulk undo.
+         No implication from base.group_system: the admin assigns it (decisao_admin §2.6). -->
+    <record id="group_gzc_gestor" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="sequence">20</field>
+        <field name="comment">Reconciliation policy, difference accounts, company pairs, automatic rules and bulk undo.</field>
+        <field name="privilege_id" ref="res_groups_privilege_gzc"/>
+        <field name="implied_ids" eval="[(4, ref('group_gzc_operador'))]"/>
+    </record>
+</odoo>

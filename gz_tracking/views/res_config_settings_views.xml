@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_gz_tracking" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz_tracking</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Rastreamento" string="Rastreamento" name="gz_tracking"
+                     groups="website.group_website_designer">
+
+                    <block title="Site" name="gz_trk_site">
+                        <setting string="Site configurado"
+                                 help="Cada site tem a sua configuração de rastreamento.">
+                            <field name="website_id" options="{'no_open': True, 'no_create': True}"/>
+                        </setting>
+                        <setting string="Rastreamento ativo"
+                                 help="Liga o Pixel, o GTM, o Clarity e os eventos neste site.">
+                            <field name="gz_trk_ativo"/>
+                            <div class="text-muted mt-1" invisible="not gz_trk_ativo">
+                                Retire do site os códigos colados à mão (cabeçalho e corpo):
+                                com os dois, tudo conta em dobro.
+                            </div>
+                            <!-- Dentro do item, e não solto no bloco: é o padrão
+                                 que os outros módulos da suíte já usam. -->
+                            <div class="alert alert-warning mt-2 mb-0" role="alert"
+                                 invisible="not gz_trk_avisos or not website_id">
+                                <field name="gz_trk_avisos" nolabel="1" class="text-break"/>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Meta (Facebook e Instagram)" name="gz_trk_meta" invisible="not website_id">
+                        <setting string="Pixel" help="Gerenciador de Eventos → Fontes de dados → o Pixel → ID.">
+                            <field name="gz_trk_meta_pixel_id" placeholder="Ex.: 1863585014481219"/>
+                        </setting>
+                        <setting string="API de Conversões" groups="base.group_system"
+                                 help="Envia as conversões também pelo servidor: chegam mesmo com bloqueador de anúncios, e o Meta junta com o Pixel sem contar em dobro.">
+                            <field name="gz_trk_meta_token" password="True" placeholder="Token de acesso"/>
+                        </setting>
+                        <setting string="Correspondência avançada"
+                                 help="E-mail, telefone e nome, criptografados, quando o site os conhece.">
+                            <field name="gz_trk_meta_correspondencia"/>
+                        </setting>
+                        <setting string="PageView pelo servidor"
+                                 help="Também as visitas, não só as conversões.">
+                            <field name="gz_trk_meta_pageview_servidor"/>
+                        </setting>
+                        <setting string="Código de teste"
+                                 help="Com ele, os eventos do servidor vão para a aba 'Testar eventos'. Apague ao terminar.">
+                            <field name="gz_trk_meta_test_code" placeholder="Ex.: TEST12345"/>
+                        </setting>
+                        <setting string="Versão da API">
+                            <field name="gz_trk_meta_api_versao"/>
+                        </setting>
+                    </block>
+
+                    <block title="Google" name="gz_trk_google" invisible="not website_id">
+                        <setting string="Google Tag Manager"
+                                 help="O módulo carrega o contêiner e alimenta o dataLayer com os eventos no formato do GA4 (view_item, add_to_cart, begin_checkout, add_payment_info, purchase, generate_lead). Configure o GA4 e o Google Ads DENTRO do GTM.">
+                            <field name="gz_trk_gtm_id" placeholder="GTM-XXXXXXX"/>
+                        </setting>
+                        <setting string="GA4 sem GTM"
+                                 help="Só para sites sem GTM: é o campo nativo do Odoo. Com GTM, deixe em branco e configure o GA4 dentro do GTM.">
+                            <field name="google_analytics_key" placeholder="G-XXXXXXXXXX"/>
+                        </setting>
+                        <setting string="Compra pelo servidor (GA4)" groups="base.group_system"
+                                 help="Measurement Protocol: a compra chega ao GA4 mesmo com bloqueador de anúncios.">
+                            <div class="d-flex flex-column gap-1">
+                                <field name="gz_trk_ga4_id" placeholder="G-XXXXXXXXXX"/>
+                                <field name="gz_trk_ga4_api_secret" password="True" placeholder="Segredo da API"/>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Microsoft Clarity" name="gz_trk_clarity" invisible="not website_id">
+                        <setting string="Mapas de calor e gravação de sessões"
+                                 help="Gratuito. Mostra onde os visitantes clicam, até onde rolam e onde desistem.">
+                            <field name="gz_trk_clarity_id" placeholder="ID do projeto"/>
+                        </setting>
+                    </block>
+
+                    <block title="Eventos" name="gz_trk_eventos" invisible="not website_id">
+                        <setting string="Cliques de contato"
+                                 help="WhatsApp, telefone e e-mail viram o evento Contact.">
+                            <field name="gz_trk_contato"/>
+                        </setting>
+                        <setting string="Botões de agendamento"
+                                 help="Seletor CSS dos botões que viram o evento Schedule. Qualquer botão também pode ser marcado com data-gz-track=&quot;NomeDoEvento&quot;.">
+                            <field name="gz_trk_agendar_seletor"/>
+                        </setting>
+                        <setting string="Visitante engajado"
+                                 help="30 segundos na página e metade dela rolada: evento EngagedVisitor, ótimo público de remarketing.">
+                            <field name="gz_trk_engajamento"/>
+                        </setting>
+                        <setting string="Abandono do checkout"
+                                 help="Segundos parado numa etapa do checkout até disparar AbandonedCheckout. 0 desliga.">
+                            <field name="gz_trk_abandono_segundos"/>
+                        </setting>
+                        <setting string="Inscrição gratuita conta como Lead"
+                                 help="Além de CompleteRegistration.">
+                            <field name="gz_trk_inscricao_lead"/>
+                        </setting>
+                    </block>
+
+                    <block title="Privacidade" name="gz_trk_privacidade" invisible="not website_id">
+                        <setting string="Exigir consentimento"
+                                 help="Sem o aceite na barra de cookies, nada vai ao Meta nem ao Clarity, e o Google fica em modo de consentimento negado (Consent Mode v2).">
+                            <field name="gz_trk_exigir_consentimento"/>
+                        </setting>
+                        <setting string="Não rastrear usuários internos"
+                                 help="A equipe navegando no site não entra nas estatísticas.">
+                            <field name="gz_trk_ignorar_internos"/>
+                        </setting>
+                    </block>
+
+                    <block title="Diagnóstico" name="gz_trk_diagnostico" invisible="not website_id">
+                        <setting string="Saúde do envio">
+                            <field name="gz_trk_resumo_24h" readonly="1"/>
+                            <div class="mt-2 d-flex gap-2">
+                                <button name="action_gz_trk_testar_meta" type="object"
+                                        string="Enviar evento de teste ao Meta" class="btn-link"
+                                        icon="oi-arrow-right" groups="base.group_system"/>
+                                <button name="action_gz_trk_registro" type="object"
+                                        string="Ver eventos enviados" class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                        </setting>
+                        <setting string="Modo de depuração"
+                                 help="Mostra cada evento no console do navegador (F12).">
+                            <field name="gz_trk_depuracao"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

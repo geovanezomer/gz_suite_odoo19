@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_rh_painel_form" model="ir.ui.view">
+        <field name="name">gz.rh.painel.form</field>
+        <field name="model">gz.rh.painel</field>
+        <field name="arch" type="xml">
+            <form string="O que falta no RH?">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>O que falta no RH?</h1>
+                        <h3><field name="resumo" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="competencia"/>
+                        </group>
+                        <group>
+                            <field name="company_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group string="Ponto eletrônico">
+                        <group>
+                            <field name="ponto_abertos"/>
+                            <field name="ponto_impares"
+                                   string="... com batidas ímpares"/>
+                        </group>
+                        <group>
+                            <button name="action_ver_ponto_abertos"
+                                    type="object" string="Abrir lista"
+                                    class="btn-link"
+                                    invisible="ponto_abertos == 0"/>
+                        </group>
+                    </group>
+                    <group string="Espelhos (assinatura)">
+                        <group>
+                            <field name="espelhos_pendentes"
+                                   string="Aguardando assinatura"/>
+                            <field name="espelhos_nao_enviados"
+                                   string="Não enviados"/>
+                        </group>
+                        <group>
+                            <button name="action_ver_espelhos"
+                                    type="object" string="Abrir lista"
+                                    class="btn-link"
+                                    invisible="espelhos_pendentes == 0 and espelhos_nao_enviados == 0"/>
+                        </group>
+                    </group>
+                    <group string="Folhas CLT">
+                        <group>
+                            <field name="folhas_pendentes"/>
+                            <field name="folhas_divergentes"/>
+                            <field name="titulos_faltando"
+                                   string="Conferidas sem título"/>
+                        </group>
+                        <group>
+                            <button name="action_ver_folhas_pendentes"
+                                    type="object" string="Folhas a conferir"
+                                    class="btn-link"
+                                    invisible="folhas_pendentes == 0 and folhas_divergentes == 0"/>
+                            <button name="action_ver_titulos_faltando"
+                                    type="object" string="Gerar títulos"
+                                    class="btn-link"
+                                    invisible="titulos_faltando == 0"/>
+                        </group>
+                    </group>
+                    <group string="Fechamento PJ">
+                        <group>
+                            <field name="pj_sem_nota"
+                                   string="PJs sem nota fiscal"/>
+                        </group>
+                        <group>
+                            <button name="action_ver_pj_sem_nota"
+                                    type="object" string="Abrir lista"
+                                    class="btn-link"
+                                    invisible="pj_sem_nota == 0"/>
+                        </group>
+                    </group>
+                    <group string="Contratos PJ — vigência">
+                        <field name="contratos_vencendo" colspan="2" nolabel="1"
+                               readonly="1"/>
+                    </group>
+                    <group string="Banco de horas — alertas legais">
+                        <field name="alertas_banco" colspan="2" nolabel="1"
+                               readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_rh_painel" model="ir.actions.act_window">
+        <field name="path">rh-painel</field>
+        <field name="name">O que falta no RH?</field>
+        <field name="res_model">gz.rh.painel</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

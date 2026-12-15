@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Expurgo do log de ferramentas.
+
+    A tabela `ai.tool.log` recebe uma linha por chamada e nada a
+    limpava. O valor dela é o passado RECENTE — o painel olha o dia, a
+    auditoria olha semanas. Log de seis meses não responde pergunta que
+    alguém faça, e ocupa espaço, índice e tempo de consulta.
+
+    De madrugada, com teto de cinco mil por execução: `unlink` de
+    centenas de milhares de linhas segura lock e estoura o tempo do
+    cron. Cinco mil por noite esvazia qualquer atraso em poucos dias, e
+    cada execução termina.
+
+    A retenção é configurável em `gz_mcp.log_retencao_dias` (padrão 90).
+    Zero desliga o expurgo, para quem precise guardar tudo por
+    exigência de auditoria.
+-->
+<odoo>
+    <data noupdate="1">
+
+        <record id="cron_gz_expurgar_log" model="ir.cron">
+            <field name="name">GZ MCP: expurgar log antigo</field>
+            <field name="model_id" ref="model_ai_tool_log"/>
+            <field name="state">code</field>
+            <field name="code">model._gz_expurgar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

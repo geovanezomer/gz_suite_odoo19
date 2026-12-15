@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Relatório de despesas reembolsáveis.
+
+         Estrutura copiada de gz_clinica/report/atestado_report.xml, que
+         roda nesta base: ir.actions.report com qweb-pdf, template
+         chamando web.html_container e web.external_layout.
+         ============================================================ -->
+    <!-- Paisagem: cinco colunas, uma delas com a chave de acesso de 44
+         dígitos. Em retrato a descrição fica ilegível e a chave quebra em
+         três linhas. -->
+    <record id="paperformat_prestacao_contas" model="report.paperformat">
+        <field name="name">GZ Prestação de Contas (paisagem)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <!-- margin_top e header_spacing generosos: o cabeçalho do
+             web.external_layout traz logo, razão social e endereço
+             completo em várias linhas. Com 28mm o endereço invadia a
+             primeira linha da tabela.
+
+             A regra do wkhtmltopdf: margin_top define onde o CORPO começa,
+             header_spacing é o respiro entre cabeçalho e corpo. Os dois
+             precisam caber o cabeçalho inteiro — e endereço brasileiro com
+             logradouro, complemento, bairro, cidade, CEP e país ocupa mais
+             linhas que o padrão europeu que o Odoo assume. -->
+        <field name="margin_top">45</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">12</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_prestacao_contas" model="ir.actions.report">
+        <field name="name">Relatório de Despesas</field>
+        <field name="model">gz.prestacao.contas</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_fechamento.prestacao_contas_document</field>
+        <field name="report_file">gz_fechamento.prestacao_contas_document</field>
+        <field name="print_report_name">'Despesas - %s - %s' % (object.analytic_account_id.name or '', object.periodo_rotulo or '')</field>
+        <field name="binding_model_id" ref="model_gz_prestacao_contas"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_prestacao_contas"/>
+    </record>
+
+    <template id="prestacao_contas_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <div class="row mb-3 mt-3">
+                            <div class="col-12 text-center">
+                                <h2 style="margin-bottom:0;">RELATÓRIO DE DESPESAS</h2>
+                                <div style="font-size:13px;">
+                                    <span t-field="o.analytic_account_id.name"/>
+                                    —
+                                    <span t-field="o.periodo_rotulo"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm" style="font-size:11px;">
+                            <thead>
+                                <tr>
+                                    <th style="width:6%;">Data</th>
+                                    <th style="width:20%;">Documento</th>
+                                    <th style="width:22%;">Fornecedor</th>
+                                    <th>Descrição</th>
+                                    <th style="width:14%;">Conta</th>
+                                    <th class="text-end" style="width:10%;">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="grupos" t-value="o._gz_agrupar(o._gz_linhas())"/>
+                                <t t-foreach="grupos" t-as="g">
+
+                                    <!-- Subtotal por conta contábil: uma
+                                         lista longa sem agrupamento gera a
+                                         pergunta "quanto foi de
+                                         combustível?". -->
+                                    <tr style="background-color:#f0f0f0;">
+                                        <td colspan="5">
+                                            <b><span t-esc="g['codigo']"/> — <span t-esc="g['conta']"/></b>
+                                        </td>
+                                        <td class="text-end">
+                                            <b><span t-esc="g['subtotal']"
+                                                     t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></b>
+                                        </td>
+                                    </tr>
+
+                                    <tr t-foreach="g['linhas']" t-as="l">
+                                        <td>
+                                            <span t-esc="l['data']"
+                                                  t-options="{'widget': 'date'}"/>
+                                        </td>
+                                        <td>
+                                            <t t-if="l['numero_fornecedor']">
+                                                <span t-esc="l['numero_fornecedor']"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-muted">sem nota</span>
+                                            </t>
+                                            <t t-if="l['chave']">
+                                                <br/>
+                                                <span style="font-size:8px;"
+                                                      class="text-muted"
+                                                      t-esc="l['chave']"/>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <span t-esc="l['fornecedor']"/>
+                                            <t t-if="l['cnpj']">
+                                                <br/>
+                                                <span style="font-size:9px;"
+                                                      class="text-muted"
+                                                      t-esc="l['cnpj']"/>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <span t-esc="l['descricao']"/>
+                                        </td>
+                                        <td style="font-size:10px;">
+                                            <span t-esc="l['conta']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-esc="l['valor']"
+                                                  t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                            <!-- Valor do documento ao lado
+                                                 quando houve rateio: sem
+                                                 isso a cooperativa soma as
+                                                 notas, não bate, e liga. -->
+                                            <t t-if="l['rateado']">
+                                                <br/>
+                                                <span style="font-size:9px;"
+                                                      class="text-muted">
+                                                    <span t-esc="'%.0f%%' % l['percentual']"/>
+                                                    de
+                                                    <span t-esc="l['valor_documento']"
+                                                          t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                                </span>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top:2px solid #000;">
+                                    <td colspan="5" class="text-end">
+                                        <b>TOTAL GERAL</b>
+                                    </td>
+                                    <td class="text-end">
+                                        <b><span t-field="o.total"/></b>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <t t-if="o.observacao">
+                            <div class="mt-4" style="font-size:11px;">
+                                <b>Observações</b>
+                                <p t-field="o.observacao"/>
+                            </div>
+                        </t>
+
+                        <div class="mt-4 text-muted" style="font-size:9px;">
+                            <!-- Data pelo campo, não por
+                                 context_timestamp() no template: aquela
+                                 função não tem precedente nos relatórios
+                                 que rodam nesta base, e template quebrado
+                                 só aparece na hora de imprimir. -->
+                            <p>
+                                Relatório gerado em
+                                <span t-field="o.gerado_em"/>,
+                                com <span t-esc="o.quantidade"/> lançamento(s).
+                            </p>
+                            <p t-if="o.sem_documento">
+                                <span t-esc="o.sem_documento"/> despesa(s) sem
+                                nota fiscal — taxas, pedágios e recibos
+                                aparecem com a descrição no lugar do número.
+                            </p>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,1310 @@
+[
+ {
+  "id": "l2_pix_cnpj_saida",
+  "descricao": "PIX com CNPJ do fornecedor = vat do único título de valor exato (outro fornecedor com valor diferente): todos os critérios da §3.4 → verde; ≤ teto, parceiro resolvido → Pronto.",
+  "tags": [
+   "L2_documento",
+   "eng_pix_cnpj",
+   "tv1_camada_pos",
+   "tv2_valor_pos",
+   "tv3_unica_pos",
+   "tv4_vencimento_pos",
+   "tv5_pos",
+   "tv6_contra_pos",
+   "pol_teto_pos"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -118125,
+    "texto": "PIX ENVIADO 24.681.357/0001-40 ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5101
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5101,
+    "move_id": 51010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -118125,
+    "data": "2026-09-12",
+    "vencimento": "2026-09-12",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05101",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5102,
+    "move_id": 51020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -95000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05102",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l2_ted_cnpj_sem_mascara_entrada",
+  "descricao": "TED recebida com CNPJ sem máscara do cliente; recebível único de valor exato → verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "eng_pix_cnpj"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 450000,
+    "texto": "TED RECEBIDA 20394857000140 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5103
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5103,
+    "move_id": 51030,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 450000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05103",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5104,
+    "move_id": 51040,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 380000,
+    "data": "2026-10-10",
+    "vencimento": "2026-10-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05104",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l2_pix_cpf",
+  "descricao": "PIX recebido com CPF do paciente/associado = vat do recebível único → verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "cpf"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 35000,
+    "texto": "PIX RECEBIDO 123.456.789-09 JOAO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5105
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5105,
+    "move_id": 51050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 35000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05105",
+    "ref": "",
+    "partner_id": 120,
+    "partner_nome": "JOAO PEREIRA MARQUES",
+    "partner_vat": "12345678909"
+   }
+  ]
+ },
+ {
+  "id": "l2_cnpj_alfanumerico",
+  "descricao": "CNPJ alfanumérico (2026+) mascarado no texto = vat do fornecedor → verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "cnpj_alfanumerico"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -64300,
+    "texto": "PIX ENVIADO 12.ABC.345/01DE-35 NOVAQUIMICA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5106
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5106,
+    "move_id": 51060,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -64300,
+    "data": "2026-09-18",
+    "vencimento": "2026-09-18",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05106",
+    "ref": "",
+    "partner_id": 130,
+    "partner_nome": "NOVAQUIMICA INSUMOS",
+    "partner_vat": "12ABC34501DE35"
+   }
+  ]
+ },
+ {
+  "id": "l2_numero_move_no_texto",
+  "descricao": "Sem documento nem nome: o número do lançamento (INV/2026/00412) aparece no texto e o valor é exato → L2 verde.",
+  "tags": [
+   "L2_documento",
+   "numero_doc"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 210000,
+    "texto": "PIX RECEBIDO REF INV/2026/00412"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      412
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 412,
+    "move_id": 4120,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 210000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/00412",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 413,
+    "move_id": 4130,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 210000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/00413",
+    "ref": "",
+    "partner_id": 114,
+    "partner_nome": "VITALAB DIAGNOSTICOS",
+    "partner_vat": "31415926000171"
+   }
+  ]
+ },
+ {
+  "id": "l2_ref_no_texto",
+  "descricao": "move.ref '45871' (≥4 alfanuméricos) contido no texto; dois títulos de mesmo valor de fornecedores diferentes, só um com essa ref → L2 único → verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "numero_doc",
+   "eng_dois_titulos_fornecedores_diferentes"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -78000,
+    "texto": "PAG BOLETO DOC 45871"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5107
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5107,
+    "move_id": 51070,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05107",
+    "ref": "45871",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   },
+   {
+    "aml_id": 5108,
+    "move_id": 51080,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05108",
+    "ref": "99120",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "l2_ref_curta_nao_conta",
+  "descricao": "ref '587' tem só 3 caracteres: não é evidência L2. Sem parceiro identificado e um único candidato de valor exato → L8 azul.",
+  "tags": [
+   "L2_documento",
+   "L8_valor",
+   "tv1_camada_neg",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -78000,
+    "texto": "PAG BOLETO 587"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5107
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5107,
+    "move_id": 51070,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05107",
+    "ref": "587",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l2_parceiro_na_linha",
+  "descricao": "Linha já com partner_id (113) e título único desse parceiro com valor exato → L2 verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "tv6_parceiro_linha_pos"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -65000,
+    "texto": "PIX ENVIADO",
+    "partner_id": 113
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5109
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5109,
+    "move_id": 51090,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -65000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05109",
+    "ref": "",
+    "partner_id": 113,
+    "partner_nome": "ZETAPLAN CONTABILIDADE",
+    "partner_vat": "30495867000126"
+   },
+   {
+    "aml_id": 5110,
+    "move_id": 51100,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -65000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05110",
+    "ref": "",
+    "partner_id": 114,
+    "partner_nome": "VITALAB DIAGNOSTICOS",
+    "partner_vat": "31415926000171"
+   }
+  ]
+ },
+ {
+  "id": "l2_parceiro_linha_diverge_do_titulo",
+  "descricao": "CNPJ do texto é da VITALAB (114) e há título dela de valor exato, mas o partner_id da linha é 113: evidência contra (§3.4-6) → no máximo azul.",
+  "tags": [
+   "L2_documento",
+   "nunca_verde",
+   "tv6_parceiro_linha_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -65000,
+    "texto": "PIX ENVIADO 31.415.926/0001-71 VITALAB",
+    "partner_id": 113
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5110
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5110,
+    "move_id": 51100,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -65000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05110",
+    "ref": "",
+    "partner_id": 114,
+    "partner_nome": "VITALAB DIAGNOSTICOS",
+    "partner_vat": "31415926000171"
+   }
+  ]
+ },
+ {
+  "id": "l2_dois_titulos_fornecedores_diferentes",
+  "descricao": "Dois títulos de R$ 1.500 de fornecedores diferentes; o CNPJ do texto separa → L2 único, verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "eng_dois_titulos_fornecedores_diferentes"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5111
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5111,
+    "move_id": 51110,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-13",
+    "vencimento": "2026-09-13",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05111",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   },
+   {
+    "aml_id": 5112,
+    "move_id": 51120,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-13",
+    "vencimento": "2026-09-13",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05112",
+    "ref": "",
+    "partner_id": 103,
+    "partner_nome": "LABORPRIME ANALISES CLINICAS LTDA",
+    "partner_vat": "35792468000140"
+   }
+  ]
+ },
+ {
+  "id": "l2_mesmo_fornecedor_duas_notas_iguais",
+  "descricao": "Mesmo fornecedor com duas notas de R$ 1.500 abertas: L2 devolve 2 → ambíguo, Atenção sem pré-seleção.",
+  "tags": [
+   "L2_documento",
+   "nunca_verde",
+   "ambiguo",
+   "eng_mesmo_fornecedor_notas_iguais",
+   "tv3_unica_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5111,
+    "move_id": 51110,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05111",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   },
+   {
+    "aml_id": 5113,
+    "move_id": 51130,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-20",
+    "vencimento": "2026-09-20",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05113",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l2_vencimento_10_dias_limite",
+  "descricao": "Vencimento 05/09, linha 15/09: |Δ| = 10 = janela_verde → ainda verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "tv4_vencimento_pos",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -87000,
+    "texto": "PIX ENVIADO 46.813.579/0001-02"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5114
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5114,
+    "move_id": 51140,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -87000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05114",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ]
+ },
+ {
+  "id": "l2_vencimento_11_dias",
+  "descricao": "Vencimento 04/09, linha 15/09: |Δ| = 11 > janela_verde → proposta única cai para azul (§3.4-4).",
+  "tags": [
+   "L2_documento",
+   "nunca_verde",
+   "tv4_vencimento_neg",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -87000,
+    "texto": "PIX ENVIADO 46.813.579/0001-02"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5114
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5114,
+    "move_id": 51140,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -87000,
+    "data": "2026-09-04",
+    "vencimento": "2026-09-04",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05114",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ]
+ },
+ {
+  "id": "l2_vencimento_futuro_distante",
+  "descricao": "Pagamento antecipado: vencimento 20/10, linha 15/09 (35 dias) → azul.",
+  "tags": [
+   "L2_documento",
+   "nunca_verde",
+   "tv4_vencimento_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 120000,
+    "texto": "PIX RECEBIDO 20.394.857/0001-40"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5115
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5115,
+    "move_id": 51150,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 120000,
+    "data": "2026-10-20",
+    "vencimento": "2026-10-20",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05115",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l2_sinal_incompativel",
+  "descricao": "Entrada com CNPJ de fornecedor que só tem título a PAGAR do mesmo valor: candidato de sinal incompatível não serve (§3.2) → nenhuma (devolução de fornecedor é decisão humana).",
+  "tags": [
+   "L2_documento",
+   "nada",
+   "sinal"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 78000,
+    "texto": "PIX RECEBIDO 81.357.924/0001-41 TECNODENT"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5107,
+    "move_id": 51070,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05107",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l2_raiz_igual_mesma_filial",
+  "descricao": "Matriz (107) e filial (108) da REDEFARMA com títulos de mesmo valor; o CNPJ do texto é exatamente o da filial → L2 único no título da filial, sem evidência contra → verde Pronto (controle positivo da raiz).",
+  "tags": [
+   "L2_documento",
+   "tv6_raiz_filial_pos",
+   "eng_raiz_filial"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -61000,
+    "texto": "PIX ENVIADO 79.246.813/0002-05 REDEFARMA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5117
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5116,
+    "move_id": 51160,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -61000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05116",
+    "ref": "",
+    "partner_id": 107,
+    "partner_nome": "REDEFARMA DISTRIBUIDORA",
+    "partner_vat": "79246813000116"
+   },
+   {
+    "aml_id": 5117,
+    "move_id": 51170,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -61000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05117",
+    "ref": "",
+    "partner_id": 108,
+    "partner_nome": "REDEFARMA DISTRIBUIDORA FILIAL NORTE",
+    "partner_vat": "79246813000205"
+   }
+  ]
+ }
+]

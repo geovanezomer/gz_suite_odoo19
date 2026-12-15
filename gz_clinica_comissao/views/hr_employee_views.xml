@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- O campo `gz_agente_repasse_id` foi movido para a aba
+         "Remuneração" do módulo gz_rh_clts_pjs, que é onde faz
+         sentido — junto do modelo de repasse e da fatura.
+
+         A definição do campo em Python continua aqui (o Odoo funde
+         as duas definições via _inherit). A view que colocava o campo
+         na aba Trabalho foi removida porque duplicava. -->
+
+</odoo>

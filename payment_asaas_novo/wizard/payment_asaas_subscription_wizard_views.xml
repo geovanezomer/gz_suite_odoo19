@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_asaas_subscription_wizard_form" model="ir.ui.view">
+        <field name="name">payment.asaas.subscription.wizard.form</field>
+        <field name="model">payment.asaas.subscription.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Criar Assinatura Asaas">
+                <group>
+                    <group>
+                        <field name="provider_id"/>
+                        <field name="partner_id"/>
+                        <field name="billing_type"/>
+                        <field name="cycle"/>
+                        <field name="value"/>
+                        <field name="description"/>
+                    </group>
+                    <group>
+                        <field name="next_due_date"/>
+                        <field name="end_date"/>
+                        <field name="max_payments"/>
+                        <field name="fine_value"/>
+                        <field name="interest_value"/>
+                    </group>
+                </group>
+                <field name="invoice_id" invisible="1"/>
+                <field name="sale_order_id" invisible="1"/>
+
+                <group string="Dados do Cartão (opcional — deixe em branco pra cliente pagar pela fatura hospedada)"
+                       invisible="billing_type != 'CREDIT_CARD'">
+                    <group>
+                        <field name="card_holder_name"/>
+                        <field name="card_number"/>
+                        <field name="card_expiry_month"/>
+                        <field name="card_expiry_year"/>
+                        <field name="card_ccv" password="True"/>
+                    </group>
+                    <group>
+                        <field name="card_holder_email"/>
+                        <field name="card_holder_cpf_cnpj"/>
+                        <field name="card_holder_postal_code"/>
+                        <field name="card_holder_address_number"/>
+                        <field name="card_holder_phone"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert"
+                     invisible="billing_type != 'CREDIT_CARD'">
+                    Exige HTTPS no seu Odoo se você capturar o cartão por aqui
+                    (obrigatório pela própria Asaas). Se preferir não lidar com
+                    dados de cartão no seu servidor, deixe em branco — a Asaas
+                    manda uma fatura hospedada pro cliente preencher direto com ela.
+                </div>
+
+                <footer>
+                    <button name="action_create_subscription" type="object"
+                            string="Criar Assinatura" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

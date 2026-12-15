@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Tipos de Consulta pré-cadastrados.
+         O campo "tipo" (medica/odontologica) é o que define se o
+         sistema exibe Anamnese Odontológica na triagem e Odontograma
+         na consulta. A recepção seleciona no agendamento e o restante
+         do fluxo reage automaticamente.
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- ══ MÉDICOS ══ -->
+    <record id="tipo_consulta_primeira_vez" model="gz.clinica.tipo.consulta">
+        <field name="name">Consulta — Primeira Vez</field>
+        <field name="tipo">medica</field>
+        <field name="duracao_padrao">30</field>
+    </record>
+    <record id="tipo_consulta_retorno" model="gz.clinica.tipo.consulta">
+        <field name="name">Consulta — Retorno</field>
+        <field name="tipo">medica</field>
+        <field name="duracao_padrao">20</field>
+    </record>
+    <record id="tipo_consulta_urgencia" model="gz.clinica.tipo.consulta">
+        <field name="name">Consulta — Urgência</field>
+        <field name="tipo">medica</field>
+        <field name="duracao_padrao">20</field>
+    </record>
+    <record id="tipo_consulta_exame_periodico" model="gz.clinica.tipo.consulta">
+        <field name="name">Exame Periódico / Check-up</field>
+        <field name="tipo">medica</field>
+        <field name="duracao_padrao">40</field>
+    </record>
+
+    <!-- ══ ODONTOLÓGICOS ══ -->
+    <record id="tipo_consulta_avaliacao_odonto" model="gz.clinica.tipo.consulta">
+        <field name="name">Avaliação Odontológica</field>
+        <field name="tipo">odontologica</field>
+        <field name="duracao_padrao">30</field>
+    </record>
+    <record id="tipo_consulta_tratamento_odonto" model="gz.clinica.tipo.consulta">
+        <field name="name">Tratamento Odontológico</field>
+        <field name="tipo">odontologica</field>
+        <field name="duracao_padrao">45</field>
+    </record>
+    <record id="tipo_consulta_urgencia_odonto" model="gz.clinica.tipo.consulta">
+        <field name="name">Urgência Odontológica</field>
+        <field name="tipo">odontologica</field>
+        <field name="duracao_padrao">30</field>
+    </record>
+    <record id="tipo_consulta_retorno_odonto" model="gz.clinica.tipo.consulta">
+        <field name="name">Retorno Odontológico</field>
+        <field name="tipo">odontologica</field>
+        <field name="duracao_padrao">20</field>
+    </record>
+    <record id="tipo_consulta_manutencao_orto" model="gz.clinica.tipo.consulta">
+        <field name="name">Manutenção Ortodôntica</field>
+        <field name="tipo">odontologica</field>
+        <field name="duracao_padrao">20</field>
+    </record>
+    <record id="tipo_consulta_limpeza" model="gz.clinica.tipo.consulta">
+        <field name="name">Profilaxia / Limpeza</field>
+        <field name="tipo">odontologica</field>
+        <field name="duracao_padrao">40</field>
+    </record>
+
+</odoo>

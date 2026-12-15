@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_emissao_link_user,gz.emissao.link.user,model_gz_emissao_link,account.group_account_invoice,1,1,1,1
+access_gz_emissao_registro_user,gz.emissao.registro.user,model_gz_emissao_registro,account.group_account_invoice,1,1,1,0
+access_gz_emissao_pagamento_user,gz.emissao.pagamento.user,model_gz_emissao_pagamento,account.group_account_invoice,1,1,1,1
+access_gz_emissao_cancelar_wizard,gz.emissao.cancelar.wizard,model_gz_emissao_cancelar_wizard,account.group_account_invoice,1,1,1,1

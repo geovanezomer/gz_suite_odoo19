@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- De hora em hora. A repetição é evitada pela janela de silêncio
+             de cada evento, não por rodar raro: o incômodo vem de repetir
+             o aviso, não de verificar. -->
+        <record id="cron_gz_alertas_verificar" model="ir.cron">
+            <field name="name">GZ Alertas: verificar pendências financeiras</field>
+            <field name="model_id" ref="model_gz_alerta"/>
+            <field name="state">code</field>
+            <field name="code">model._gz_cron_verificar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Nasce DESATIVADO, ao contrário do anterior: o resumo diário
+             vai para um telefone, e ligar sozinho na atualização mandaria
+             mensagem sem que ninguém tivesse pedido. -->
+        <record id="cron_gz_alertas_resumo" model="ir.cron">
+            <field name="name">GZ Alertas: resumo financeiro diário</field>
+            <field name="model_id" ref="model_gz_alerta"/>
+            <field name="state">code</field>
+            <field name="code">model._gz_cron_resumo_diario()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=8, minute=0, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

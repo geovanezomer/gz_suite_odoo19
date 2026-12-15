@@ -1,0 +1,1850 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Carga inicial do catálogo de exames.
+
+         142 exames da tabela real do laboratório parceiro, com código,
+         nome e os três preços de REFERÊNCIA. 0 vêm sem preço na
+         planilha — são os que a tabela do parceiro não precifica.
+
+         **Os preços são para ESTUDO INTERNO.** A Convsul não vende
+         exame e não tem laboratório:
+
+           "O paciente recebe a indicação de fazer o exame pelo médico,
+            sai do consultório com o pedido, escolhe qualquer
+            laboratório que desejar e depois retorna com os resultados.
+            Não temos contato com essa parte."
+
+         Servem para análise de mercado — comparar o que o particular
+         paga, o que o parceiro externo cobra e o que custaria trazer o
+         exame para dentro. Por isso os três campos têm
+         `groups="group_gestor"`: não aparecem ao médico, ao paciente,
+         no pedido nem em documento impresso.
+
+         **O `id` externo vem do NOME, não do código.** Treze linhas da
+         planilha compartilham código: oito sem código nenhum, e cinco
+         pares legítimos como "TSH (DB)" e "TSH (Urgente)". Id
+         duplicado faria a carga sobrescrever registros diferentes
+         entre si.
+
+         `noupdate="1"`: preço ajustado ou exame desativado pela
+         clínica não volta ao padrão na próxima atualização. -->
+    <data noupdate="1">
+        <record id="exame_acido_folico" model="gz.clinica.exame.catalogo">
+            <field name="name">Ácido Fólico</field>
+            <field name="codigo">FOL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">42.38</field>
+        </record>
+
+        <record id="exame_acido_lacteo_lactato" model="gz.clinica.exame.catalogo">
+            <field name="name">Ácido Lácteo/Lactato</field>
+            <field name="codigo">LACT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">30.15</field>
+        </record>
+
+        <record id="exame_acido_urico" model="gz.clinica.exame.catalogo">
+            <field name="name">Ácido Úrico</field>
+            <field name="codigo">AUR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_alfa_fetoproteina" model="gz.clinica.exame.catalogo">
+            <field name="name">Alfa Fetoproteína</field>
+            <field name="codigo">A1F</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">44.01</field>
+        </record>
+
+        <record id="exame_amilase" model="gz.clinica.exame.catalogo">
+            <field name="name">Amilase</field>
+            <field name="codigo">AMI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_anti_gliadina_iga" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-Gliadina IgA</field>
+            <field name="codigo">GLIA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">62.92</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">53.79</field>
+        </record>
+
+        <record id="exame_anti_gliadina_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-Gliadina IgG</field>
+            <field name="codigo">GLIG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">62.92</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">53.79</field>
+        </record>
+
+        <record id="exame_anti_gliadina_igm" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-Gliadina IgM</field>
+            <field name="codigo">GLIM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">81.80</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">91.57</field>
+        </record>
+
+        <record id="exame_anti_hbs" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-HBS</field>
+            <field name="codigo">HBS</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">24.45</field>
+        </record>
+
+        <record id="exame_anti_hcv" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-HCV</field>
+            <field name="codigo">HCV</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">43.20</field>
+        </record>
+
+        <record id="exame_anti_tpo" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-TPO</field>
+            <field name="codigo">TPO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">44.82</field>
+        </record>
+
+        <record id="exame_aslo" model="gz.clinica.exame.catalogo">
+            <field name="name">ASLO</field>
+            <field name="codigo">ASLO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">14.83</field>
+        </record>
+
+        <record id="exame_bacterioscopia_de_urina" model="gz.clinica.exame.catalogo">
+            <field name="name">Bacterioscopia de Urina</field>
+            <field name="codigo">BACU</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">53.91</field>
+        </record>
+
+        <record id="exame_beta_hcg_qualitativo" model="gz.clinica.exame.catalogo">
+            <field name="name">Beta HCG Qualitativo</field>
+            <field name="codigo">HCG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">44.82</field>
+        </record>
+
+        <record id="exame_beta_hcg_quantitativo_db" model="gz.clinica.exame.catalogo">
+            <field name="name">Beta HCG Quantitativo (DB)</field>
+            <field name="codigo">HCGQT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">44.82</field>
+        </record>
+
+        <record id="exame_beta_hcg_quantitativo_urgente" model="gz.clinica.exame.catalogo">
+            <field name="name">Beta HCG Quantitativo (Urgente)</field>
+            <field name="codigo">HCGQT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">69.21</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">44.82</field>
+        </record>
+
+        <record id="exame_bilirrubina_total_e_fracoes" model="gz.clinica.exame.catalogo">
+            <field name="name">Bilirrubina Total e Frações</field>
+            <field name="codigo">BIL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_bnp" model="gz.clinica.exame.catalogo">
+            <field name="name">BNP</field>
+            <field name="codigo">BNP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">151.01</field>
+            <field name="preco_parceria_externa">80.00</field>
+            <field name="preco_parceria_interna">134.47</field>
+        </record>
+
+        <record id="exame_calcio" model="gz.clinica.exame.catalogo">
+            <field name="name">Cálcio</field>
+            <field name="codigo">CA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_calcio_ionizado" model="gz.clinica.exame.catalogo">
+            <field name="name">Cálcio Ionizado</field>
+            <field name="codigo">CAI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">14.67</field>
+        </record>
+
+        <record id="exame_capacidade_total_de_ligacao_do_ferro" model="gz.clinica.exame.catalogo">
+            <field name="name">Capacidade Total de Ligação do Ferro</field>
+            <field name="codigo">CTF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">7.50</field>
+        </record>
+
+        <record id="exame_cd4" model="gz.clinica.exame.catalogo">
+            <field name="name">CD4</field>
+            <field name="codigo">CD4</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">151.01</field>
+            <field name="preco_parceria_externa">90.00</field>
+            <field name="preco_parceria_interna">147.19</field>
+        </record>
+
+        <record id="exame_cd8" model="gz.clinica.exame.catalogo">
+            <field name="name">CD8</field>
+            <field name="codigo">CD8</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">163.59</field>
+            <field name="preco_parceria_externa">90.00</field>
+            <field name="preco_parceria_interna">127.95</field>
+        </record>
+
+        <record id="exame_chlamydia_trachomatis_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">Chlamydia Trachomatis IgG</field>
+            <field name="codigo">CHLTG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">62.92</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">30.64</field>
+        </record>
+
+        <record id="exame_chlamydia_trachomatis_igm" model="gz.clinica.exame.catalogo">
+            <field name="name">Chlamydia Trachomatis IgM</field>
+            <field name="codigo">CHLTM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">175.80</field>
+        </record>
+
+        <record id="exame_citomegalovirus_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">Citomegalovírus IgG</field>
+            <field name="codigo">CMG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">25.00</field>
+            <field name="preco_parceria_interna">35.04</field>
+        </record>
+
+        <record id="exame_citomegalovirus_igm" model="gz.clinica.exame.catalogo">
+            <field name="name">Citomegalovírus IgM</field>
+            <field name="codigo">CMM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">25.00</field>
+            <field name="preco_parceria_interna">35.04</field>
+        </record>
+
+        <record id="exame_ckmb" model="gz.clinica.exame.catalogo">
+            <field name="name">CKMB</field>
+            <field name="codigo">CKMB</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">40.90</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">20.38</field>
+        </record>
+
+        <record id="exame_coagulograma" model="gz.clinica.exame.catalogo">
+            <field name="name">Coagulograma</field>
+            <field name="codigo">COAGU</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">100.67</field>
+            <field name="preco_parceria_externa">25.00</field>
+            <field name="preco_parceria_interna">35.04</field>
+        </record>
+
+        <record id="exame_colesterol_hdl" model="gz.clinica.exame.catalogo">
+            <field name="name">Colesterol HDL</field>
+            <field name="codigo">HDL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">14.67</field>
+        </record>
+
+        <record id="exame_colesterol_ldl" model="gz.clinica.exame.catalogo">
+            <field name="name">Colesterol LDL</field>
+            <field name="codigo">LDL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">14.67</field>
+        </record>
+
+        <record id="exame_colesterol_total" model="gz.clinica.exame.catalogo">
+            <field name="name">Colesterol Total</field>
+            <field name="codigo">COL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">7.33</field>
+        </record>
+
+        <record id="exame_colesterol_vldl" model="gz.clinica.exame.catalogo">
+            <field name="name">Colesterol VLDL</field>
+            <field name="codigo">VLDL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">5.54</field>
+        </record>
+
+        <record id="exame_coprologico_funcional" model="gz.clinica.exame.catalogo">
+            <field name="name">Coprológico Funcional</field>
+            <field name="codigo">COPRO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">65.20</field>
+        </record>
+
+        <record id="exame_cortisol" model="gz.clinica.exame.catalogo">
+            <field name="name">Cortisol</field>
+            <field name="codigo">CO1</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">39.12</field>
+        </record>
+
+        <record id="exame_covid_19_ag_teste_rapido" model="gz.clinica.exame.catalogo">
+            <field name="name">Covid-19 Ag (teste rápido)</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">25.00</field>
+        </record>
+
+        <record id="exame_covid_19_deteccao_por_pcr" model="gz.clinica.exame.catalogo">
+            <field name="name">Covid-19 Detecção por PCR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">201.34</field>
+            <field name="preco_parceria_externa">150.00</field>
+        </record>
+
+        <record id="exame_covid_19_influenza_a_e_b_teste_rapido" model="gz.clinica.exame.catalogo">
+            <field name="name">Covid-19 / Influenza A e B (teste rápido)</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">151.01</field>
+            <field name="preco_parceria_externa">50.00</field>
+        </record>
+
+        <record id="exame_cpk" model="gz.clinica.exame.catalogo">
+            <field name="name">CPK</field>
+            <field name="codigo">CPK</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">7.33</field>
+        </record>
+
+        <record id="exame_creatinina_de_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Creatinina de 24h</field>
+            <field name="codigo">CRE24</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">13.57</field>
+        </record>
+
+        <record id="exame_creatinina_serica" model="gz.clinica.exame.catalogo">
+            <field name="name">Creatinina Sérica</field>
+            <field name="codigo">CREA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_creatinina_urinaria" model="gz.clinica.exame.catalogo">
+            <field name="name">Creatinina Urinária</field>
+            <field name="codigo">CREU</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">13.57</field>
+        </record>
+
+        <record id="exame_curva_de_tolerancia_a_glicose" model="gz.clinica.exame.catalogo">
+            <field name="name">Curva de Tolerância à Glicose</field>
+            <field name="codigo">TTGI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">67.24</field>
+        </record>
+
+        <record id="exame_d_dimero" model="gz.clinica.exame.catalogo">
+            <field name="name">D-Dímero</field>
+            <field name="codigo">DIM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">151.01</field>
+            <field name="preco_parceria_externa">75.00</field>
+            <field name="preco_parceria_interna">129.72</field>
+        </record>
+
+        <record id="exame_dengue_igg_igm_teste_rapido" model="gz.clinica.exame.catalogo">
+            <field name="name">Dengue IgG/IgM (teste rápido)</field>
+            <field name="codigo">DEIG+DENM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">97.35</field>
+        </record>
+
+        <record id="exame_dht_di_hidrotestosterona" model="gz.clinica.exame.catalogo">
+            <field name="name">DHT - Di-Hidrotestosterona</field>
+            <field name="codigo">DHT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">56.63</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">72.53</field>
+        </record>
+
+        <record id="exame_dst_s_pcr_4_patogenos" model="gz.clinica.exame.catalogo">
+            <field name="name">DST's PCR (4 patógenos)</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">188.76</field>
+            <field name="preco_parceria_externa">140.00</field>
+        </record>
+
+        <record id="exame_dst_s_pcr_7_patogenos" model="gz.clinica.exame.catalogo">
+            <field name="name">DST's PCR (7 patógenos)</field>
+            <field name="codigo">ISTRT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">239.10</field>
+            <field name="preco_parceria_externa">180.00</field>
+            <field name="preco_parceria_interna">285.25</field>
+        </record>
+
+        <record id="exame_eletroforese_de_hemoglobina" model="gz.clinica.exame.catalogo">
+            <field name="name">Eletroforese de Hemoglobina</field>
+            <field name="codigo">ELHB</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">81.80</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">41.65</field>
+        </record>
+
+        <record id="exame_eletroforese_de_proteina" model="gz.clinica.exame.catalogo">
+            <field name="name">Eletroforese de Proteína</field>
+            <field name="codigo">ELPR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">45.30</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">22.49</field>
+        </record>
+
+        <record id="exame_endomisio_iga" model="gz.clinica.exame.catalogo">
+            <field name="name">Endomísio IgA</field>
+            <field name="codigo">ENDA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">62.75</field>
+        </record>
+
+        <record id="exame_endomisio_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">Endomísio IgG</field>
+            <field name="codigo">ENG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">58.97</field>
+        </record>
+
+        <record id="exame_endomisio_igm" model="gz.clinica.exame.catalogo">
+            <field name="name">Endomísio IgM</field>
+            <field name="codigo">ENM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">67.07</field>
+        </record>
+
+        <record id="exame_espermograma" model="gz.clinica.exame.catalogo">
+            <field name="name">Espermograma</field>
+            <field name="codigo">ESP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">100.67</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">106.40</field>
+        </record>
+
+        <record id="exame_estradiol" model="gz.clinica.exame.catalogo">
+            <field name="name">Estradiol</field>
+            <field name="codigo">ESTRA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">20.38</field>
+        </record>
+
+        <record id="exame_estrona" model="gz.clinica.exame.catalogo">
+            <field name="name">Estrona</field>
+            <field name="codigo">ESTRO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">69.21</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">39.45</field>
+        </record>
+
+        <record id="exame_fan" model="gz.clinica.exame.catalogo">
+            <field name="name">FAN</field>
+            <field name="codigo">FAN</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">45.30</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">31.78</field>
+        </record>
+
+        <record id="exame_fator_reumatoide" model="gz.clinica.exame.catalogo">
+            <field name="name">Fator Reumatoide</field>
+            <field name="codigo">FR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">13.04</field>
+        </record>
+
+        <record id="exame_ferritina" model="gz.clinica.exame.catalogo">
+            <field name="name">Ferritina</field>
+            <field name="codigo">FERRI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">29.34</field>
+        </record>
+
+        <record id="exame_ferro" model="gz.clinica.exame.catalogo">
+            <field name="name">Ferro</field>
+            <field name="codigo">FER</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">13.04</field>
+        </record>
+
+        <record id="exame_fibrinogenio" model="gz.clinica.exame.catalogo">
+            <field name="name">Fibrinogênio</field>
+            <field name="codigo">FIB</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">25.00</field>
+            <field name="preco_parceria_interna">19.56</field>
+        </record>
+
+        <record id="exame_fosfatase_alcalina" model="gz.clinica.exame.catalogo">
+            <field name="name">Fosfatase Alcalina</field>
+            <field name="codigo">FAL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_fsh" model="gz.clinica.exame.catalogo">
+            <field name="name">FSH</field>
+            <field name="codigo">FSH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">22.00</field>
+        </record>
+
+        <record id="exame_fta_abs_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">FTA-ABS IgG</field>
+            <field name="codigo">FTGI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">42.62</field>
+        </record>
+
+        <record id="exame_fta_abs_igm" model="gz.clinica.exame.catalogo">
+            <field name="name">FTA-ABS IgM</field>
+            <field name="codigo">FTMI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">42.62</field>
+        </record>
+
+        <record id="exame_gama_gt" model="gz.clinica.exame.catalogo">
+            <field name="name">Gama GT</field>
+            <field name="codigo">GGT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_glicose" model="gz.clinica.exame.catalogo">
+            <field name="name">Glicose</field>
+            <field name="codigo">GLI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_hbsag" model="gz.clinica.exame.catalogo">
+            <field name="name">HBSAg</field>
+            <field name="codigo">HBSAG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">16.30</field>
+        </record>
+
+        <record id="exame_hemoglobina_glicada_db" model="gz.clinica.exame.catalogo">
+            <field name="name">Hemoglobina Glicada (DB)</field>
+            <field name="codigo">A1C</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">24.45</field>
+        </record>
+
+        <record id="exame_hemoglobina_glicada_urgente" model="gz.clinica.exame.catalogo">
+            <field name="name">Hemoglobina Glicada (Urgente)</field>
+            <field name="codigo">A1C</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">24.45</field>
+        </record>
+
+        <record id="exame_hemograma_completo" model="gz.clinica.exame.catalogo">
+            <field name="name">Hemograma Completo</field>
+            <field name="codigo">HEM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.30</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">15.48</field>
+        </record>
+
+        <record id="exame_hiv_1_e_2" model="gz.clinica.exame.catalogo">
+            <field name="name">HIV 1 e 2</field>
+            <field name="codigo">VII</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">60.31</field>
+        </record>
+
+        <record id="exame_htlv" model="gz.clinica.exame.catalogo">
+            <field name="name">HTLV</field>
+            <field name="codigo">HTL12</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">42.95</field>
+        </record>
+
+        <record id="exame_ige_imunoglobulina_e" model="gz.clinica.exame.catalogo">
+            <field name="name">IgE - Imunoglobulina E</field>
+            <field name="codigo">IGE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">41.56</field>
+        </record>
+
+        <record id="exame_igf_1_somatomedina" model="gz.clinica.exame.catalogo">
+            <field name="name">IGF-1 Somatomedina</field>
+            <field name="codigo">STC</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">62.92</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">53.00</field>
+        </record>
+
+        <record id="exame_indice_de_saturacao_transferrina" model="gz.clinica.exame.catalogo">
+            <field name="name">Índice de Saturação Transferrina</field>
+            <field name="codigo">IST</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">30.97</field>
+        </record>
+
+        <record id="exame_influenza_a_e_b" model="gz.clinica.exame.catalogo">
+            <field name="name">Influenza A e B</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">88.09</field>
+            <field name="preco_parceria_externa">35.00</field>
+        </record>
+
+        <record id="exame_insulina" model="gz.clinica.exame.catalogo">
+            <field name="name">Insulina</field>
+            <field name="codigo">IS1</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">38.30</field>
+        </record>
+
+        <record id="exame_kptt" model="gz.clinica.exame.catalogo">
+            <field name="name">KPTT</field>
+            <field name="codigo">TPA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">11.41</field>
+        </record>
+
+        <record id="exame_ldh" model="gz.clinica.exame.catalogo">
+            <field name="name">LDH</field>
+            <field name="codigo">LDH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">17.93</field>
+        </record>
+
+        <record id="exame_lh" model="gz.clinica.exame.catalogo">
+            <field name="name">LH</field>
+            <field name="codigo">LH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">33.41</field>
+        </record>
+
+        <record id="exame_lipase" model="gz.clinica.exame.catalogo">
+            <field name="name">Lipase</field>
+            <field name="codigo">LSE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">15.00</field>
+            <field name="preco_parceria_interna">25.26</field>
+        </record>
+
+        <record id="exame_lipidograma" model="gz.clinica.exame.catalogo">
+            <field name="name">Lipidograma</field>
+            <field name="codigo">LID</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">25.00</field>
+            <field name="preco_parceria_interna">54.60</field>
+        </record>
+
+        <record id="exame_lipoproteina_a" model="gz.clinica.exame.catalogo">
+            <field name="name">Lipoproteína A</field>
+            <field name="codigo">LIA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">51.18</field>
+        </record>
+
+        <record id="exame_litio" model="gz.clinica.exame.catalogo">
+            <field name="name">Lítio</field>
+            <field name="codigo">LIT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">30.15</field>
+        </record>
+
+        <record id="exame_microalbuminuria_de_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Microalbuminúria de 24h</field>
+            <field name="codigo">MIAUR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">26.08</field>
+        </record>
+
+        <record id="exame_microalbuminuria_isolada" model="gz.clinica.exame.catalogo">
+            <field name="name">Microalbuminúria Isolada</field>
+            <field name="codigo">MIAUR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">26.08</field>
+        </record>
+
+        <record id="exame_painel_respiratorio_covid_19_influenza_a_e_b_e_rsv" model="gz.clinica.exame.catalogo">
+            <field name="name">Painel Respiratório - Covid-19, Influenza A e B e RSV</field>
+            <field name="codigo">PRADE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">327.15</field>
+            <field name="preco_parceria_externa">150.00</field>
+            <field name="preco_parceria_interna">1548.09</field>
+        </record>
+
+        <record id="exame_papanicolau" model="gz.clinica.exame.catalogo">
+            <field name="name">Papanicolau</field>
+            <field name="codigo">PAPA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">88.09</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">59.17</field>
+        </record>
+
+        <record id="exame_parasitologico_de_fezes" model="gz.clinica.exame.catalogo">
+            <field name="name">Parasitológico de Fezes</field>
+            <field name="codigo">PPF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_parcial_de_urina" model="gz.clinica.exame.catalogo">
+            <field name="name">Parcial de Urina</field>
+            <field name="codigo">URI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">22.00</field>
+        </record>
+
+        <record id="exame_pcr_qualitativo" model="gz.clinica.exame.catalogo">
+            <field name="name">PCR Qualitativo</field>
+            <field name="codigo">PCR</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">10.00</field>
+            <field name="preco_parceria_interna">20.38</field>
+        </record>
+
+        <record id="exame_pcr_quantitativo" model="gz.clinica.exame.catalogo">
+            <field name="name">PCR Quantitativo</field>
+            <field name="codigo">PCRQ</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">20.38</field>
+        </record>
+
+        <record id="exame_pesquisa_de_leucocitos_nas_fezes" model="gz.clinica.exame.catalogo">
+            <field name="name">Pesquisa de Leucócitos nas Fezes</field>
+            <field name="codigo">LEUCF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">13.00</field>
+        </record>
+
+        <record id="exame_pesquisa_de_rotavirus" model="gz.clinica.exame.catalogo">
+            <field name="name">Pesquisa de Rotavírus</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">100.67</field>
+            <field name="preco_parceria_externa">50.00</field>
+        </record>
+
+        <record id="exame_pesquisa_de_sangue_oculto" model="gz.clinica.exame.catalogo">
+            <field name="name">Pesquisa de Sangue Oculto</field>
+            <field name="codigo">SAN</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">27.71</field>
+        </record>
+
+        <record id="exame_plaquetas" model="gz.clinica.exame.catalogo">
+            <field name="name">Plaquetas</field>
+            <field name="codigo">PLT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.30</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">35.04</field>
+        </record>
+
+        <record id="exame_potassio" model="gz.clinica.exame.catalogo">
+            <field name="name">Potássio</field>
+            <field name="codigo">POT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">10.00</field>
+            <field name="preco_parceria_interna">21.19</field>
+        </record>
+
+        <record id="exame_progesterona" model="gz.clinica.exame.catalogo">
+            <field name="name">Progesterona</field>
+            <field name="codigo">PRG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">26.08</field>
+        </record>
+
+        <record id="exame_proteina_urinaria" model="gz.clinica.exame.catalogo">
+            <field name="name">Proteína Urinária</field>
+            <field name="codigo">PTU</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">8.35</field>
+        </record>
+
+        <record id="exame_proteina_urinaria_de_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Proteína Urinária de 24h</field>
+            <field name="codigo">PTU24</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">8.96</field>
+        </record>
+
+        <record id="exame_proteinas_totais_e_fracoes" model="gz.clinica.exame.catalogo">
+            <field name="name">Proteínas Totais e Frações</field>
+            <field name="codigo">PTF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">16.30</field>
+        </record>
+
+        <record id="exame_prova_do_laco" model="gz.clinica.exame.catalogo">
+            <field name="name">Prova do Laço</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+        </record>
+
+        <record id="exame_psa_livre" model="gz.clinica.exame.catalogo">
+            <field name="name">PSA Livre</field>
+            <field name="codigo">PSAL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">24.45</field>
+        </record>
+
+        <record id="exame_psa_total" model="gz.clinica.exame.catalogo">
+            <field name="name">PSA Total</field>
+            <field name="codigo">PSAT</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">34.23</field>
+        </record>
+
+        <record id="exame_psa_total_e_livre" model="gz.clinica.exame.catalogo">
+            <field name="name">PSA Total e Livre</field>
+            <field name="codigo">PSAT+PSAL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">58.68</field>
+        </record>
+
+        <record id="exame_pth_paratormonio" model="gz.clinica.exame.catalogo">
+            <field name="name">PTH - Paratormônio</field>
+            <field name="codigo">PTH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">39.12</field>
+        </record>
+
+        <record id="exame_reticulocitos" model="gz.clinica.exame.catalogo">
+            <field name="name">Reticulócitos</field>
+            <field name="codigo">RET</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">20.50</field>
+        </record>
+
+        <record id="exame_rsv_virus_sincicial_respiratorio" model="gz.clinica.exame.catalogo">
+            <field name="name">RSV - Vírus Sincicial Respiratório</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">163.59</field>
+            <field name="preco_parceria_externa">80.00</field>
+        </record>
+
+        <record id="exame_saturacao_transferrina" model="gz.clinica.exame.catalogo">
+            <field name="name">Saturação Transferrina</field>
+            <field name="codigo">IST</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">30.97</field>
+        </record>
+
+        <record id="exame_selenio" model="gz.clinica.exame.catalogo">
+            <field name="name">Selênio</field>
+            <field name="codigo">SELEN</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">65.43</field>
+            <field name="preco_parceria_externa">35.00</field>
+            <field name="preco_parceria_interna">64.38</field>
+        </record>
+
+        <record id="exame_sexagem_fetal" model="gz.clinica.exame.catalogo">
+            <field name="name">Sexagem Fetal</field>
+            <field name="codigo">SEXFE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">209.00</field>
+            <field name="preco_parceria_externa">150.00</field>
+            <field name="preco_parceria_interna">179.30</field>
+        </record>
+
+        <record id="exame_sodio" model="gz.clinica.exame.catalogo">
+            <field name="name">Sódio</field>
+            <field name="codigo">SOD</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">10.00</field>
+            <field name="preco_parceria_interna">17.93</field>
+        </record>
+
+        <record id="exame_t3_livre" model="gz.clinica.exame.catalogo">
+            <field name="name">T3 Livre</field>
+            <field name="codigo">T3L</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">30.15</field>
+        </record>
+
+        <record id="exame_t3_total" model="gz.clinica.exame.catalogo">
+            <field name="name">T3 Total</field>
+            <field name="codigo">T3T</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">26.89</field>
+        </record>
+
+        <record id="exame_t4_livre" model="gz.clinica.exame.catalogo">
+            <field name="name">T4 Livre</field>
+            <field name="codigo">T4L</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">30.15</field>
+        </record>
+
+        <record id="exame_t4_total" model="gz.clinica.exame.catalogo">
+            <field name="name">T4 Total</field>
+            <field name="codigo">T4T</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">30.89</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">7.33</field>
+        </record>
+
+        <record id="exame_tap" model="gz.clinica.exame.catalogo">
+            <field name="name">TAP</field>
+            <field name="codigo">TAP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">11.41</field>
+        </record>
+
+        <record id="exame_tempo_de_coagulacao" model="gz.clinica.exame.catalogo">
+            <field name="name">Tempo de Coagulação</field>
+            <field name="codigo">TCO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">9.00</field>
+            <field name="preco_parceria_interna">11.41</field>
+        </record>
+
+        <record id="exame_tempo_de_sangramento" model="gz.clinica.exame.catalogo">
+            <field name="name">Tempo de Sangramento</field>
+            <field name="codigo">TSG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">9.00</field>
+            <field name="preco_parceria_interna">11.41</field>
+        </record>
+
+        <record id="exame_tempo_de_trombina" model="gz.clinica.exame.catalogo">
+            <field name="name">Tempo de Trombina</field>
+            <field name="codigo">TMTP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">19.91</field>
+        </record>
+
+        <record id="exame_teste_de_tolerancia_a_lactose" model="gz.clinica.exame.catalogo">
+            <field name="name">Teste de Tolerância à Lactose</field>
+            <field name="codigo">LACB</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">100.67</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">63.57</field>
+        </record>
+
+        <record id="exame_testosterona_livre" model="gz.clinica.exame.catalogo">
+            <field name="name">Testosterona Livre</field>
+            <field name="codigo">TEL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">50.34</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">35.86</field>
+        </record>
+
+        <record id="exame_testosterona_total" model="gz.clinica.exame.catalogo">
+            <field name="name">Testosterona Total</field>
+            <field name="codigo">TE1</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">44.04</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">26.08</field>
+        </record>
+
+        <record id="exame_tgo" model="gz.clinica.exame.catalogo">
+            <field name="name">TGO</field>
+            <field name="codigo">TGO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_tgp" model="gz.clinica.exame.catalogo">
+            <field name="name">TGP</field>
+            <field name="codigo">TGP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_tipagem_sanguinea" model="gz.clinica.exame.catalogo">
+            <field name="name">Tipagem Sanguínea</field>
+            <field name="codigo">ABO</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">37.75</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">26.49</field>
+        </record>
+
+        <record id="exame_tireoglobulina" model="gz.clinica.exame.catalogo">
+            <field name="name">Tireoglobulina</field>
+            <field name="codigo">TGB</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">81.80</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">32.60</field>
+        </record>
+
+        <record id="exame_transglutaminase_iga" model="gz.clinica.exame.catalogo">
+            <field name="name">Transglutaminase IgA</field>
+            <field name="codigo">TRA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">57.86</field>
+        </record>
+
+        <record id="exame_transglutaminase_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">Transglutaminase IgG</field>
+            <field name="codigo">TRG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">81.80</field>
+            <field name="preco_parceria_externa">50.00</field>
+            <field name="preco_parceria_interna">67.24</field>
+        </record>
+
+        <record id="exame_troponina_i" model="gz.clinica.exame.catalogo">
+            <field name="name">Troponina I</field>
+            <field name="codigo">TROI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">62.92</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">92.18</field>
+        </record>
+
+        <record id="exame_tsh_db" model="gz.clinica.exame.catalogo">
+            <field name="name">TSH (DB)</field>
+            <field name="codigo">TSH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">18.74</field>
+        </record>
+
+        <record id="exame_tsh_urgente" model="gz.clinica.exame.catalogo">
+            <field name="name">TSH (Urgente)</field>
+            <field name="codigo">TSH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">62.92</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">18.74</field>
+        </record>
+
+        <record id="exame_ureia" model="gz.clinica.exame.catalogo">
+            <field name="name">Ureia</field>
+            <field name="codigo">URE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">18.88</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_urocultura" model="gz.clinica.exame.catalogo">
+            <field name="name">Urocultura</field>
+            <field name="codigo">URC</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">45.50</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">40.75</field>
+        </record>
+
+        <record id="exame_vdrl" model="gz.clinica.exame.catalogo">
+            <field name="name">VDRL</field>
+            <field name="codigo">VDRL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">14.00</field>
+            <field name="preco_parceria_interna">9.78</field>
+        </record>
+
+        <record id="exame_vhs" model="gz.clinica.exame.catalogo">
+            <field name="name">VHS</field>
+            <field name="codigo">VHS</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">25.17</field>
+            <field name="preco_parceria_externa">12.00</field>
+            <field name="preco_parceria_interna">18.54</field>
+        </record>
+
+        <record id="exame_vitamina_b12" model="gz.clinica.exame.catalogo">
+            <field name="name">Vitamina B12</field>
+            <field name="codigo">VB12</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">30.00</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">32.60</field>
+        </record>
+
+        <record id="exame_vitamina_c" model="gz.clinica.exame.catalogo">
+            <field name="name">Vitamina C</field>
+            <field name="codigo">VITC</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">75.50</field>
+            <field name="preco_parceria_externa">40.00</field>
+            <field name="preco_parceria_interna">82.11</field>
+        </record>
+
+        <record id="exame_vitamina_d" model="gz.clinica.exame.catalogo">
+            <field name="name">Vitamina D</field>
+            <field name="codigo">V25</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">42.00</field>
+            <field name="preco_parceria_externa">30.00</field>
+            <field name="preco_parceria_interna">39.73</field>
+        </record>
+
+        <record id="exame_vitamina_e" model="gz.clinica.exame.catalogo">
+            <field name="name">Vitamina E</field>
+            <field name="codigo">VITE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">108.22</field>
+            <field name="preco_parceria_externa">80.00</field>
+            <field name="preco_parceria_interna">93.48</field>
+        </record>
+
+        <record id="exame_zinco" model="gz.clinica.exame.catalogo">
+            <field name="name">Zinco</field>
+            <field name="codigo">ZN</field>
+            <field name="categoria">laboratorial</field>
+            <field name="preco_particular">31.46</field>
+            <field name="preco_parceria_externa">20.00</field>
+            <field name="preco_parceria_interna">35.04</field>
+        </record>
+        <!-- Exames acrescentados em 26/09/2026 para completar painéis
+             clássicos. Nascem DESATIVADOS e sem preço: o preço vem da
+             tabela do laboratório, e um exame ativo com preço zero seria
+             cobrado R$ 0,00 do particular. Desativado, o Odoo não o mostra
+             nem o aplica; ao cadastrar o preço e ATIVAR, ele entra sozinho
+             nos painéis que já o listam. -->
+        <record id="exame_prolactina" model="gz.clinica.exame.catalogo">
+            <field name="name">Prolactina</field>
+            <field name="codigo">PROL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_hormonio_antimulleriano" model="gz.clinica.exame.catalogo">
+            <field name="name">Hormônio Antimülleriano (AMH)</field>
+            <field name="codigo">AMH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_fosforo" model="gz.clinica.exame.catalogo">
+            <field name="name">Fósforo</field>
+            <field name="codigo">FOSF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+
+        <!-- Ampliação dos painéis (27/09/2026): exames que os painéis novos
+             pedem e o catálogo não tinha — imagem, funcionais e alguns
+             laboratoriais. Nascem DESATIVADOS e sem preço, pela regra do
+             catálogo: ativo com preço zero seria cobrado R$ 0,00. Ao
+             preencher o preço e ATIVAR, entram sozinhos nos painéis. -->
+        <record id="exame_triglicerideos" model="gz.clinica.exame.catalogo">
+            <field name="name">Triglicerídeos</field>
+            <field name="codigo">TRIGL</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_magnesio" model="gz.clinica.exame.catalogo">
+            <field name="name">Magnésio</field>
+            <field name="codigo">MAGN</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_cea" model="gz.clinica.exame.catalogo">
+            <field name="name">CEA - Antígeno Carcinoembrionário</field>
+            <field name="codigo">CEA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_ca_125" model="gz.clinica.exame.catalogo">
+            <field name="name">CA 125</field>
+            <field name="codigo">CA125</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_ca_19_9" model="gz.clinica.exame.catalogo">
+            <field name="name">CA 19-9</field>
+            <field name="codigo">CA199</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_ca_15_3" model="gz.clinica.exame.catalogo">
+            <field name="name">CA 15-3</field>
+            <field name="codigo">CA153</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_h_pylori_antigeno_fecal" model="gz.clinica.exame.catalogo">
+            <field name="name">H. pylori - Antígeno Fecal</field>
+            <field name="codigo">HPYAF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_calprotectina_fecal" model="gz.clinica.exame.catalogo">
+            <field name="name">Calprotectina Fecal</field>
+            <field name="codigo">CALPF</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_anti_ccp" model="gz.clinica.exame.catalogo">
+            <field name="name">Anti-CCP</field>
+            <field name="codigo">ACCP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_hla_b27" model="gz.clinica.exame.catalogo">
+            <field name="name">HLA-B27</field>
+            <field name="codigo">HLAB27</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_complemento_c3_c4" model="gz.clinica.exame.catalogo">
+            <field name="name">Complemento C3 e C4</field>
+            <field name="codigo">C3C4</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_cultura_escarro" model="gz.clinica.exame.catalogo">
+            <field name="name">Cultura de Escarro</field>
+            <field name="codigo">CULESC</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_baar_escarro" model="gz.clinica.exame.catalogo">
+            <field name="name">Pesquisa de BAAR no Escarro</field>
+            <field name="codigo">BAARE</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_gasometria_arterial" model="gz.clinica.exame.catalogo">
+            <field name="name">Gasometria Arterial</field>
+            <field name="codigo">GASOA</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_acth" model="gz.clinica.exame.catalogo">
+            <field name="name">ACTH</field>
+            <field name="codigo">ACTH</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_toxoplasmose_igg" model="gz.clinica.exame.catalogo">
+            <field name="name">Toxoplasmose IgG</field>
+            <field name="codigo">TOXOG</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_toxoplasmose_igm" model="gz.clinica.exame.catalogo">
+            <field name="name">Toxoplasmose IgM</field>
+            <field name="codigo">TOXOM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_teste_do_pezinho" model="gz.clinica.exame.catalogo">
+            <field name="name">Teste do Pezinho (Triagem Neonatal)</field>
+            <field name="codigo">TPEZ</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_torax" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Tórax (PA e Perfil)</field>
+            <field name="codigo">RXTOR</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_coluna_lombar" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Coluna Lombossacra</field>
+            <field name="codigo">RXCLO</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_coluna_cervical" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Coluna Cervical</field>
+            <field name="codigo">RXCCE</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_joelho" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Joelho</field>
+            <field name="codigo">RXJOE</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_ombro" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Ombro</field>
+            <field name="codigo">RXOMB</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_quadril" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Bacia e Quadril</field>
+            <field name="codigo">RXQUA</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_punho_mao" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Punho e Mão</field>
+            <field name="codigo">RXMAO</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_tornozelo_pe" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Tornozelo e Pé</field>
+            <field name="codigo">RXPE</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_seios_face" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Seios da Face</field>
+            <field name="codigo">RXSF</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_abdome_total" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Abdome Total</field>
+            <field name="codigo">USABD</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_tireoide" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Tireoide</field>
+            <field name="codigo">USTIR</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_pelvico_transvaginal" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom Transvaginal</field>
+            <field name="codigo">USTV</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_mamas" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Mamas</field>
+            <field name="codigo">USMAM</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_mamografia" model="gz.clinica.exame.catalogo">
+            <field name="name">Mamografia Bilateral</field>
+            <field name="codigo">MAMO</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_prostata" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Próstata (via abdominal)</field>
+            <field name="codigo">USPRO</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_rins_vias" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Rins e Vias Urinárias</field>
+            <field name="codigo">USRIN</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_obstetrico" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom Obstétrico</field>
+            <field name="codigo">USOBS</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_articular" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom Articular</field>
+            <field name="codigo">USART</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_doppler_carotidas" model="gz.clinica.exame.catalogo">
+            <field name="name">Doppler de Carótidas e Vertebrais</field>
+            <field name="codigo">DOPCA</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_tc_torax" model="gz.clinica.exame.catalogo">
+            <field name="name">Tomografia de Tórax</field>
+            <field name="codigo">TCTOR</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_tc_cranio" model="gz.clinica.exame.catalogo">
+            <field name="name">Tomografia de Crânio</field>
+            <field name="codigo">TCCRA</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_tc_abdome" model="gz.clinica.exame.catalogo">
+            <field name="name">Tomografia de Abdome</field>
+            <field name="codigo">TCABD</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rm_cranio" model="gz.clinica.exame.catalogo">
+            <field name="name">Ressonância de Crânio</field>
+            <field name="codigo">RMCRA</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rm_coluna_lombar" model="gz.clinica.exame.catalogo">
+            <field name="name">Ressonância de Coluna Lombar</field>
+            <field name="codigo">RMCLO</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rm_joelho" model="gz.clinica.exame.catalogo">
+            <field name="name">Ressonância de Joelho</field>
+            <field name="codigo">RMJOE</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rm_ombro" model="gz.clinica.exame.catalogo">
+            <field name="name">Ressonância de Ombro</field>
+            <field name="codigo">RMOMB</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_densitometria_ossea" model="gz.clinica.exame.catalogo">
+            <field name="name">Densitometria Óssea</field>
+            <field name="codigo">DXA</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_eletrocardiograma" model="gz.clinica.exame.catalogo">
+            <field name="name">Eletrocardiograma (ECG)</field>
+            <field name="codigo">ECG</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_ecocardiograma" model="gz.clinica.exame.catalogo">
+            <field name="name">Ecocardiograma</field>
+            <field name="codigo">ECO</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_teste_ergometrico" model="gz.clinica.exame.catalogo">
+            <field name="name">Teste Ergométrico</field>
+            <field name="codigo">TERGO</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_holter_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Holter 24h</field>
+            <field name="codigo">HOLT</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_espirometria" model="gz.clinica.exame.catalogo">
+            <field name="name">Espirometria com Broncodilatador</field>
+            <field name="codigo">ESPIR</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_polissonografia" model="gz.clinica.exame.catalogo">
+            <field name="name">Polissonografia</field>
+            <field name="codigo">PSG</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_eletroencefalograma" model="gz.clinica.exame.catalogo">
+            <field name="name">Eletroencefalograma (EEG)</field>
+            <field name="codigo">EEG</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_eletroneuromiografia" model="gz.clinica.exame.catalogo">
+            <field name="name">Eletroneuromiografia</field>
+            <field name="codigo">ENMG</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_endoscopia_digestiva_alta" model="gz.clinica.exame.catalogo">
+            <field name="name">Endoscopia Digestiva Alta</field>
+            <field name="codigo">EDA</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_colonoscopia" model="gz.clinica.exame.catalogo">
+            <field name="name">Colonoscopia</field>
+            <field name="codigo">COLON</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+
+        <!-- 27/09/2026: exames para as subcategorias com poucos — urina,
+             hematologia, fezes, imagem e funcionais. Desativados e sem preço,
+             pela regra do catálogo. -->
+        <record id="exame_calcio_urinario_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Cálcio Urinário de 24h</field>
+            <field name="codigo">CAU24</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_acido_urico_urinario_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Ácido Úrico Urinário de 24h</field>
+            <field name="codigo">AUU24</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_citrato_urinario_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">Citrato Urinário de 24h</field>
+            <field name="codigo">CITU24</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_relacao_albumina_creatinina" model="gz.clinica.exame.catalogo">
+            <field name="name">Relação Albumina/Creatinina Urinária</field>
+            <field name="codigo">RACU</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_sodio_urinario" model="gz.clinica.exame.catalogo">
+            <field name="name">Sódio Urinário</field>
+            <field name="codigo">NAU</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_hemacias_dismorficas" model="gz.clinica.exame.catalogo">
+            <field name="name">Pesquisa de Hemácias Dismórficas</field>
+            <field name="codigo">HDISM</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_coombs_direto" model="gz.clinica.exame.catalogo">
+            <field name="name">Teste de Coombs Direto</field>
+            <field name="codigo">COOMBD</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_coombs_indireto" model="gz.clinica.exame.catalogo">
+            <field name="name">Teste de Coombs Indireto</field>
+            <field name="codigo">COOMBI</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_esfregaco_sangue" model="gz.clinica.exame.catalogo">
+            <field name="name">Esfregaço de Sangue Periférico</field>
+            <field name="codigo">ESFSP</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_coprocultura" model="gz.clinica.exame.catalogo">
+            <field name="name">Coprocultura</field>
+            <field name="codigo">COPROC</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_elastase_fecal" model="gz.clinica.exame.catalogo">
+            <field name="name">Elastase Pancreática Fecal</field>
+            <field name="codigo">ELAST</field>
+            <field name="categoria">laboratorial</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_doppler_venoso_mmii" model="gz.clinica.exame.catalogo">
+            <field name="name">Doppler Venoso de Membros Inferiores</field>
+            <field name="codigo">DOPVMI</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_doppler_arterial_mmii" model="gz.clinica.exame.catalogo">
+            <field name="name">Doppler Arterial de Membros Inferiores</field>
+            <field name="codigo">DOPAMI</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_bolsa_escrotal" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Bolsa Escrotal</field>
+            <field name="codigo">USESC</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_partes_moles" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom de Partes Moles</field>
+            <field name="codigo">USPM</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_cervical" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom Cervical (Pescoço)</field>
+            <field name="codigo">USCER</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rx_abdome" model="gz.clinica.exame.catalogo">
+            <field name="name">Raio-X de Abdome</field>
+            <field name="codigo">RXABD</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_tc_seios_face" model="gz.clinica.exame.catalogo">
+            <field name="name">Tomografia de Seios da Face</field>
+            <field name="codigo">TCSF</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_rm_pelve" model="gz.clinica.exame.catalogo">
+            <field name="name">Ressonância de Pelve</field>
+            <field name="codigo">RMPEL</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_angiotomografia_coronarias" model="gz.clinica.exame.catalogo">
+            <field name="name">Angiotomografia de Coronárias</field>
+            <field name="codigo">ANGTC</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_us_morfologico" model="gz.clinica.exame.catalogo">
+            <field name="name">Ultrassom Morfológico Fetal</field>
+            <field name="codigo">USMOR</field>
+            <field name="categoria">imagem</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_mapa_24h" model="gz.clinica.exame.catalogo">
+            <field name="name">MAPA 24h (Monitorização da Pressão)</field>
+            <field name="codigo">MAPA</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_retossigmoidoscopia" model="gz.clinica.exame.catalogo">
+            <field name="name">Retossigmoidoscopia</field>
+            <field name="codigo">RETOS</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_nasofibrolaringoscopia" model="gz.clinica.exame.catalogo">
+            <field name="name">Nasofibrolaringoscopia</field>
+            <field name="codigo">NASOF</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_colposcopia" model="gz.clinica.exame.catalogo">
+            <field name="name">Colposcopia</field>
+            <field name="codigo">COLPO</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_cistoscopia" model="gz.clinica.exame.catalogo">
+            <field name="name">Cistoscopia</field>
+            <field name="codigo">CISTO</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_bera" model="gz.clinica.exame.catalogo">
+            <field name="name">Potencial Evocado Auditivo (BERA)</field>
+            <field name="codigo">BERA</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_audiometria" model="gz.clinica.exame.catalogo">
+            <field name="name">Audiometria Tonal e Vocal</field>
+            <field name="codigo">AUDIO</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_imitanciometria" model="gz.clinica.exame.catalogo">
+            <field name="name">Imitanciometria</field>
+            <field name="codigo">IMIT</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_teste_caminhada_6min" model="gz.clinica.exame.catalogo">
+            <field name="name">Teste de Caminhada de 6 Minutos</field>
+            <field name="codigo">TC6M</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_oximetria_noturna" model="gz.clinica.exame.catalogo">
+            <field name="name">Oximetria Noturna</field>
+            <field name="codigo">OXIN</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="exame_prova_funcao_pulmonar" model="gz.clinica.exame.catalogo">
+            <field name="name">Prova de Função Pulmonar Completa</field>
+            <field name="codigo">PFPC</field>
+            <field name="categoria">outro</field>
+            <field name="active" eval="False"/>
+        </record>
+    </data>
+</odoo>

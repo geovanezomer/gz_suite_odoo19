@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A retenção do registro de acessos (parecer 07 §10.4): 12 meses para o que prova acesso; 30
+         dias para recusa e limite. O expurgo é o ÚNICO caminho que apaga uma linha do registro
+         (`gz.recepcao.log.unlink`, com a marca do servidor e só o vencido). -->
+    <record id="cron_gz_recepcao_log_expurgo" model="ir.cron">
+        <field name="name">Gestão de Contratos: apagar o registro de acessos vencido</field>
+        <field name="model_id" ref="model_gz_recepcao_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expurgar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+    <!-- Onda 4 · O4B (C6): a conferência semanal dos papéis anexados (uma tarefa por unidade para os
+         responsáveis; não repete na mesma semana) -->
+    <record id="cron_gz_rc_papeis_semana" model="ir.cron">
+        <field name="name">Gestão de Contratos: conferência semanal dos papéis anexados</field>
+        <field name="model_id" ref="gz_contratos.model_gz_contrato"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gz_rc_papeis_semana()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

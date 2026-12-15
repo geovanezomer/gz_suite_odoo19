@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D-R2: o lead do "Contrato de Dependentes" nasce pelo caminho de sempre, com a origem da recepção.
+     20/11/2026 (dono): separada pelo jeito de assinar — "Recepção - Link Assinatura" (o termo foi ao
+     celular) e "Recepção - Assinatura Presencial" (assinado à mão no balcão). Numa base que já
+     existe, o nome da primeira é trocado pela migração 19.0.6.31.0 (este arquivo é noupdate). -->
+<odoo noupdate="1">
+    <record id="utm_origem_recepcao" model="utm.source">
+        <field name="name">Recepção - Link Assinatura</field>
+    </record>
+    <record id="utm_origem_recepcao_presencial" model="utm.source">
+        <field name="name">Recepção - Assinatura Presencial</field>
+    </record>
+</odoo>

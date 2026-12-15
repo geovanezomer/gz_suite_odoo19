@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extensão do formulário nativo de Funcionários -->
+    <record id="view_employee_form_clinica" model="ir.ui.view">
+        <field name="name">hr.employee.form.clinica</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_capturar_foto_camera" type="object"
+                        class="oe_stat_button" icon="fa-camera"
+                        invisible="not is_profissional_saude"
+                        help="Capturar foto do profissional pela câmera">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Capturar</span>
+                        <span class="o_stat_text">Foto</span>
+                    </div>
+                </button>
+                <button name="action_ver_consultas" type="object"
+                        class="oe_stat_button" icon="fa-stethoscope"
+                        invisible="not is_profissional_saude">
+                    <field name="consulta_profissional_count"
+                           widget="statinfo" string="Consultas"/>
+                </button>
+            </xpath>
+
+            <!-- O marcador fica no corpo principal, SEMPRE visível.
+                 Antes ele morava dentro da aba "Dados Clínicos", que por
+                 sua vez só aparece quando ele está ligado: o interruptor
+                 estava trancado dentro da porta que abre. Na prática um
+                 funcionário cadastrado pelo RH nunca podia virar
+                 profissional de saúde pela interface — só entrando pelo
+                 menu da Clínica, que injeta o default no contexto.
+
+                 Mesmo desenho do is_paciente em res.partner: o marcador
+                 no corpo, as abas condicionadas a ele. Profissional de
+                 saúde é um FUNCIONÁRIO com marcador, como paciente é um
+                 CONTATO com marcador.
+
+                 Sem restrição de grupo, também como o is_paciente. Ligar
+                 o marcador não concede acesso nenhum: quem ajusta grupos
+                 de segurança é o perfil_acesso, e esse continua limitado
+                 a base.group_system. -->
+            <!-- Toggle acima do notebook — visível sem abrir aba.
+                 Registro no Conselho fica só em "Dados Clínicos",
+                 sem duplicar na aba Trabalho. -->
+            <xpath expr="//notebook" position="before">
+                <div class="mt-2 mb-3 ms-1">
+                    <field name="is_profissional_saude" widget="boolean_toggle"/>
+                    <label for="is_profissional_saude" string="Profissional de Saúde"/>
+                </div>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Dados Clínicos" name="dados_clinicos_profissional"
+                      invisible="not is_profissional_saude">
+                    <group>
+                        <group string="Identificação Clínica">
+                            <!-- is_profissional_saude subiu para o corpo
+                                 do formulário; ver o comentário acima. -->
+                            <field name="faz_triagem" widget="boolean_toggle"/>
+                            <field name="tipo_profissional"/>
+                            <field name="especialidade_id"/>
+                            <field name="registro_conselho"
+                                   placeholder="CRM / CRO / COREN"/>
+                        </group>
+                        <group string="Operacional">
+                            <field name="consultorio_id"/>
+                            <field name="perfil_acesso"
+                                   groups="base.group_system"
+                                   help="Define quais menus do sistema clínico este profissional enxerga. Ao salvar, os grupos de segurança são ajustados automaticamente. Visível somente para administradores."/>
+                        </group>
+                    </group>
+                    <!-- Números para CONVERSA, não para placar.
+                         Nota de paciente tem viés conhecido: quem espera
+                         muito avalia mal o médico, quem recebe a receita
+                         que queria avalia bem. Ranking público criaria
+                         incentivo errado.
+
+                         `groups` no GRUPO, igual ao dos campos dentro.
+                         Sem isso o Odoo avisa a cada carga:
+
+                           "Essa visualização pode não funcionar para
+                            todos os usuários: alguns podem ter uma
+                            combinação de grupos em que os elementos
+                            <group> são exibidos, mas dependem do campo
+                            gz_nps_total que não está acessível."
+
+                         E o aviso é justo: quem não é hr.group_hr_user
+                         veria um grupo com título e nada dentro. -->
+                    <group string="Satisfação (últimos 90 dias)"
+                           groups="hr.group_hr_user"
+                           invisible="gz_nps_total == 0">
+                        <field name="gz_nps_total"/>
+                        <field name="gz_nps_media" widget="float"
+                               digits="[3,1]"/>
+                        <field name="gz_nps_score"/>
+                        <button name="action_gz_ver_avaliacoes" type="object"
+                                string="Ver avaliações" class="btn-link"
+                                icon="fa-comments-o"/>
+                    </group>
+
+                    <group string="Disponibilidade">
+                        <field name="disponibilidade_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="dia_semana"/>
+                                <field name="hora_inicio" widget="float_time"/>
+                                <field name="hora_fim" widget="float_time"/>
+                                <field name="consultorio_id"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Colunas clínicas somadas à LISTA NATIVA, por herança.
+
+         Antes havia aqui uma view de lista própria, amarrada à ação por
+         act_window.view. O efeito era uma lista paralela: perdiam-se o
+         kanban com foto, a busca por departamento e cargo e os
+         agrupamentos que o módulo de RH já traz — para reconstruir, pior,
+         o que já existia.
+
+         Agora as colunas entram como optional="hide": quem quiser vê-las
+         ativa pelo seletor de colunas, e quem não quiser continua com a
+         lista de funcionários que já conhece.
+         ═══════════════════════════════════════════════════════════════ -->
+    <record id="view_employee_list_clinica" model="ir.ui.view">
+        <field name="name">hr.employee.list.clinica</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <!-- Âncora job_id, não job_title: job_title existe no
+                 FORMULÁRIO, não na lista nativa — conferido no fonte do
+                 hr 19.0. xpath sem correspondência derrubaria a carga do
+                 módulo com "Element not found". -->
+            <field name="job_id" position="after">
+                <field name="is_profissional_saude" optional="hide"/>
+                <field name="tipo_profissional" optional="hide"/>
+                <field name="especialidade_id" optional="hide"/>
+                <field name="registro_conselho" optional="hide"/>
+                <field name="faz_triagem" widget="boolean_toggle"
+                       optional="hide"/>
+                <field name="consultorio_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Filtro na busca NATIVA de funcionários: a mesma pergunta passa a
+         ser possível de dentro do módulo de RH, não só pelo menu da
+         Clínica. É o que torna o marcador uma característica do
+         funcionário, e não um cadastro à parte. -->
+    <record id="view_employee_filter_clinica" model="ir.ui.view">
+        <field name="name">hr.employee.search.clinica</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <!-- Filtros de DOMÍNIO ancorados em 'inactive', que fica
+                 fora do <group> de agrupamentos. Ancorá-los em
+                 group_manager os jogaria para dentro da seção "Agrupar
+                 por", onde filtro de domínio não pertence. -->
+            <filter name="inactive" position="before">
+                <filter string="Profissionais de Saúde"
+                        name="filter_profissional_saude"
+                        domain="[('is_profissional_saude', '=', True)]"/>
+                <filter string="Faz Triagem" name="filter_faz_triagem"
+                        domain="[('faz_triagem', '=', True)]"/>
+                <separator/>
+            </filter>
+            <!-- Agrupamentos, esses sim dentro do <group>. -->
+            <filter name="group_job" position="after">
+                <filter string="Tipo de Profissional"
+                        name="group_tipo_profissional"
+                        context="{'group_by': 'tipo_profissional'}"/>
+                <filter string="Especialidade" name="group_especialidade"
+                        context="{'group_by': 'especialidade_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- A ação NÃO declara view_id: sem amarração, o Odoo resolve as
+         views nativas do hr (kanban, lista, formulário) e aplica nossas
+         heranças por cima. O menu vira um atalho com filtro — que é
+         exatamente o que ele deveria ser. -->
+    <record id="action_profissional" model="ir.actions.act_window">
+        <field name="path">clinica-profissional</field>
+        <field name="name">Profissionais de Saúde</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_profissional_saude', '=', True)]</field>
+        <field name="context">{'default_is_profissional_saude': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum profissional de saúde cadastrado
+            </p>
+            <p>
+                Profissionais de saúde são funcionários com o marcador
+                "Profissional de Saúde" ligado. Você pode ligá-lo em
+                qualquer funcionário já cadastrado, na ficha dele.
+            </p>
+        </field>
+    </record>
+
+</odoo>

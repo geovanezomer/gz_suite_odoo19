@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reconciliação diária da cópia das consultas no Calendário — tarefa T7.
+
+     Agendadas dos próximos 60 dias sem cópia, com cópia arquivada ou sem o
+     vínculo de volta voltam a ser sincronizadas (evento apagado por SQL,
+     cancelado no Google, histórico anterior ao upgrade). Teto de 500 por
+     rodada e savepoint por consulta (`_cron_gz_espelho_reconciliar`).
+
+     noupdate: o intervalo e o horário podem ser ajustados em produção. -->
+<odoo noupdate="1">
+    <record id="cron_gz_espelho_reconciliar" model="ir.cron">
+        <field name="name">Clínica: reconciliar a cópia das consultas no Calendário</field>
+        <field name="model_id" ref="model_gz_clinica_consulta"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gz_espelho_reconciliar(limite=500)</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

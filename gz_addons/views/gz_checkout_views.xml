@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Oculta visualmente os campos de endereço não essenciais (rua,
+        número, complemento, cidade, estado) no checkout, quando o
+        carrinho é elegível para checkout simplificado (ver
+        sale.order._gz_is_simplified_checkout_eligible).
+
+        O campo CEP (zip) permanece visível — necessário para o cálculo
+        de impostos da Reforma Tributária (IBS por destino). O país já
+        vem oculto nativamente pelo Odoo quando há apenas um país
+        selecionável.
+
+        Os campos ocultos são identificados por ID (não por classe —
+        confirmado direto no HTML renderizado pelo Odoo 19 com a
+        localização brasileira: id="div_street", id="div_city",
+        id="div_state", além dos campos do formato de endereço
+        "estendido" usado no Brasil: id="div_street_name" e
+        id="div_street_number").
+    -->
+    <template id="gz_checkout_simplified_styles"
+        inherit_id="website.layout"
+        name="GZ Checkout - Estilos do checkout simplificado">
+        <xpath expr="//head" position="inside">
+            <t t-if="request.cart and request.cart._gz_is_simplified_checkout_eligible()">
+                <style>
+                    #div_street, #div_street2, #div_street_name, #div_street_number,
+                    #div_street_number2, #div_city, #div_state {
+                        display: none !important;
+                    }
+                </style>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

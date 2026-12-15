@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WhatsApp nos contatos a fazer — tarefa R2 do upgrade clínico (Q3).
+
+     A lista é do gz_clinica; daqui entram o botão de WhatsApp da linha
+     (só com ícone, invisível sem telefone), o envio em lote no cabeçalho e
+     o assistente. Relacionamento sem aceite é recusado no clique, com o
+     motivo — o botão não some, para a recepção saber por que ligar. -->
+<odoo>
+    <record id="view_contato_pendente_list_whatsapp" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.pendente.list.whatsapp</field>
+        <field name="model">gz.clinica.contato.pendente</field>
+        <field name="inherit_id" ref="gz_clinica.view_contato_pendente_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_gz_whatsapp_lote" type="object"
+                        string="Enviar WhatsApp em lote" icon="fa-whatsapp"
+                        class="btn-primary"/>
+            </xpath>
+            <xpath expr="/list/button[@name='action_gz_marcar_contatado']" position="before">
+                <button name="action_gz_whatsapp" type="object"
+                        icon="fa-whatsapp" title="Enviar WhatsApp"
+                        invisible="not telefone"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_contato_whatsapp_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.whatsapp.wizard.form</field>
+        <field name="model">gz.clinica.contato.whatsapp.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Enviar WhatsApp">
+                <field name="modo" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="modo != 'lote'">
+                    Nada é enviado agora: nasce uma campanha em <b>rascunho</b>
+                    só com quem pode receber
+                    (<field name="qtd_permitidos" class="oe_inline"/> recebem,
+                    <field name="qtd_sem_aceite" class="oe_inline"/> ficam de fora
+                    para um telefonema). Revise e dispare pela campanha.
+                </div>
+                <group>
+                    <field name="motivo" readonly="1" colspan="2"/>
+                    <field name="contato_ids" readonly="1" nolabel="1" colspan="2">
+                        <list>
+                            <field name="paciente_id"/>
+                            <field name="telefone"/>
+                            <field name="data_referencia"/>
+                        </list>
+                    </field>
+                    <field name="texto" colspan="2"
+                           placeholder="Escreva a mensagem. Sem procedimento, exame ou diagnóstico."/>
+                </group>
+                <footer>
+                    <button name="action_enviar" type="object" string="Enviar"
+                            class="btn-primary" invisible="modo != 'linha'"/>
+                    <button name="action_enviar" type="object" string="Criar campanha"
+                            class="btn-primary" invisible="modo != 'lote'"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

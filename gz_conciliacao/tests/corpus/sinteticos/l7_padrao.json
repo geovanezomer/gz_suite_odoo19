@@ -1,0 +1,744 @@
+[
+ {
+  "id": "l7_padrao_valido",
+  "descricao": "Débito automático de energia sem título: padrão de classificação (n_pos 6, predominância 0,9, sem negativo) → lançar na conta de energia, azul (classificação nunca dá verde).",
+  "tags": [
+   "L7_padrao",
+   "nunca_verde",
+   "tv1_camada_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5201
+    }
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 0.9,
+    "estado": "ativo",
+    "destino_account_id": 5201,
+    "destino_partner_id": 105
+   }
+  ]
+ },
+ {
+  "id": "l7_padrao_muito_forte_continua_azul",
+  "descricao": "Mesmo com 50 confirmações e predominância 1,0, classificação é no máximo azul (D4).",
+  "tags": [
+   "L7_padrao",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5201
+    }
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 50,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_account_id": 5201
+   }
+  ]
+ },
+ {
+  "id": "l7_n_pos_2",
+  "descricao": "Padrão com 2 confirmações (< 3) não sugere → nenhuma (categorias habituais sem pré-seleção).",
+  "tags": [
+   "L7_padrao",
+   "nada",
+   "categorias_habituais"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 2,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_account_id": 5201
+   }
+  ]
+ },
+ {
+  "id": "l7_predominancia_075",
+  "descricao": "Predominância 0,75 (< 0,8) → não sugere → nenhuma.",
+  "tags": [
+   "L7_padrao",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 0.75,
+    "estado": "ativo",
+    "destino_account_id": 5201
+   }
+  ]
+ },
+ {
+  "id": "l7_negativo_recente",
+  "descricao": "Negativo em 01/09 (29 dias, dentro de 60) → padrão suspenso → nenhuma.",
+  "tags": [
+   "L7_padrao",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 6,
+    "n_neg": 1,
+    "predominancia": 0.9,
+    "estado": "ativo",
+    "destino_account_id": 5201,
+    "ultimo_negativo_em": "2026-09-01"
+   }
+  ]
+ },
+ {
+  "id": "l7_negativo_exatos_60_dias",
+  "descricao": "Último negativo em 01/08 = hoje − 60: a regra é 'ultimo_negativo_em < hoje − 60' → ainda suspenso → nenhuma.",
+  "tags": [
+   "L7_padrao",
+   "nada",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 6,
+    "n_neg": 1,
+    "predominancia": 0.9,
+    "estado": "ativo",
+    "destino_account_id": 5201,
+    "ultimo_negativo_em": "2026-08-01"
+   }
+  ]
+ },
+ {
+  "id": "l7_negativo_antigo",
+  "descricao": "Último negativo em 01/07 (91 dias) → padrão volta a valer → lançar azul.",
+  "tags": [
+   "L7_padrao",
+   "nunca_verde",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5201
+    }
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 6,
+    "n_neg": 1,
+    "predominancia": 0.9,
+    "estado": "ativo",
+    "destino_account_id": 5201,
+    "ultimo_negativo_em": "2026-07-01"
+   }
+  ]
+ },
+ {
+  "id": "l7_revogado",
+  "descricao": "Padrão revogado é ignorado → nenhuma.",
+  "tags": [
+   "L7_padrao",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEB AUTOMATICO ALUMIAR ENERGIA UC 778812"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "padroes": [
+   {
+    "id": 11,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "ALUMIAR ENERGIA",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "revogado",
+    "destino_account_id": 5201
+   }
+  ]
+ },
+ {
+  "id": "l7_guarda_titulo_aberto",
+  "descricao": "Padrão de classificação aponta energia/parceiro 105 e há fatura aberta do 105 com o mesmo valor (o texto não traz o nome): guarda anti-duplicidade → Atenção com as duas alternativas. Ação = a da camada (lançar) — ver DECISÃO A VALIDAR.",
+  "tags": [
+   "L7_padrao",
+   "nunca_verde",
+   "guarda",
+   "decisao_a_validar"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -28790,
+    "texto": "DEBITO AUTOMATICO CONTA LUZ UNIDADE CENTRO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5501,
+    "move_id": 55010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -28790,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05501",
+    "ref": "",
+    "partner_id": 105,
+    "partner_nome": "ALUMIAR ENERGIA S.A.",
+    "partner_vat": "57924681000100"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 12,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "texto",
+    "chave": "CONTA LUZ UNIDADE CENTRO",
+    "n_pos": 6,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_account_id": 5201,
+    "destino_partner_id": 105
+   }
+  ]
+ },
+ {
+  "id": "l7_chave_documento",
+  "descricao": "Chave do padrão é o CNPJ (documento) da concessionária de água, sem título aberto → lançar azul.",
+  "tags": [
+   "L7_padrao",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "categorias_saida": [
+    5201,
+    5202,
+    5203
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -18744,
+    "texto": "DEB AUTOMATICO 68.135.792/0001-45"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5202
+    }
+   }
+  },
+  "padroes": [
+   {
+    "id": 13,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "classificacao",
+    "tipo_chave": "documento",
+    "chave": "68135792000145",
+    "n_pos": 8,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_account_id": 5202,
+    "destino_partner_id": 106
+   }
+  ]
+ }
+]

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ── O BOTÃO na ficha do usuário ─────────────────────────────────
+     Na barra de botões, onde quem administra já procura ações. -->
+<record id="view_users_form_gz_impersonate" model="ir.ui.view">
+    <field name="name">res.users.form.gz.impersonate</field>
+    <field name="model">res.users</field>
+    <field name="inherit_id" ref="base.view_users_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//div[@name='button_box']" position="inside">
+            <button name="action_gz_personificar" type="object"
+                    class="oe_stat_button" icon="fa-user-secret"
+                    invisible="not gz_pode_personificar"
+                    confirm="Você vai assumir a sessão deste usuário e ver o sistema como ele. A ação fica registrada. Continuar?">
+                <div class="o_stat_info">
+                    <span class="o_stat_text">Ver como</span>
+                    <span class="o_stat_text">este usuário</span>
+                </div>
+            </button>
+            <field name="gz_pode_personificar" invisible="1"/>
+        </xpath>
+    </field>
+</record>
+
+<!-- ── A TRILHA ────────────────────────────────────────────────── -->
+<record id="view_gz_impersonate_log_list" model="ir.ui.view">
+    <field name="name">gz.impersonate.log.list</field>
+    <field name="model">gz.impersonate.log</field>
+    <field name="arch" type="xml">
+        <!-- `create="0"` e `delete="0"`: o registro nasce do
+             controller e nunca é apagado. A view reforça o que o
+             modelo já impede — quem tenta pelo botão recebe a
+             mensagem, não um erro técnico. -->
+        <list string="Personificações" create="0" delete="0"
+              decoration-warning="not fim">
+            <field name="inicio"/>
+            <field name="autor_id"/>
+            <field name="alvo_id"/>
+            <field name="motivo" optional="show"/>
+            <field name="fim"/>
+            <field name="ip" optional="hide"/>
+            <field name="company_id" optional="hide"
+                   groups="base.group_multi_company"/>
+        </list>
+    </field>
+</record>
+
+<record id="view_gz_impersonate_log_search" model="ir.ui.view">
+    <field name="name">gz.impersonate.log.search</field>
+    <field name="model">gz.impersonate.log</field>
+    <field name="arch" type="xml">
+        <search>
+            <field name="autor_id"/>
+            <field name="alvo_id"/>
+            <filter name="f_abertas" string="Ainda ativas"
+                    domain="[('fim', '=', False)]"/>
+            <filter name="f_hoje" string="Hoje"
+                    domain="[('inicio', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+            <group>
+                <filter name="g_autor" string="Quem assumiu"
+                        context="{'group_by': 'autor_id'}"/>
+                <filter name="g_alvo" string="Sessão assumida"
+                        context="{'group_by': 'alvo_id'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+<record id="action_gz_impersonate_log" model="ir.actions.act_window">
+    <field name="path">cadastros-impersonate-log</field>
+    <field name="name">Personificações</field>
+    <field name="res_model">gz.impersonate.log</field>
+    <field name="view_mode">list</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Nenhuma personificação registrada</p>
+        <p>
+            Aqui fica o registro de quem assumiu a sessão de quem, e
+            quando. Não pode ser editado nem apagado.
+        </p>
+    </field>
+</record>
+
+<menuitem id="menu_gz_impersonate_log"
+          name="Personificações"
+          parent="base.menu_users"
+          action="action_gz_impersonate_log"
+          sequence="90"
+          groups="gz_addons.group_gz_impersonate,base.group_system"/>
+
+</odoo>

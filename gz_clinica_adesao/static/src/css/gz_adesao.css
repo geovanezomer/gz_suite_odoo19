@@ -1,0 +1,8 @@
+/* UIX-05 (11/11/2026): alvos de toque de 44 px nas páginas públicas do celular ("Recomeçar",
+   "Prefiro fazer com ajuda", o tipo do documento CNH/RG/CIN). O `btn-sm` do Bootstrap tinha ~31 px. */
+.gz-alvo {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

@@ -1,0 +1,807 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Tabela de classificação tributária do IBS e da CBS (cClassTrib).
+
+        Origem: OCA/l10n-brazil, l10n_br_fiscal.tax.classification (AGPL-3).
+        Copiamos o DADO, não o código: cada linha é fato público — código
+        oficial, dispositivo da LC 214/2025 e alíquota legal. A tabela
+        canônica está em
+        https://dfe-portal.svrs.rs.gov.br/DFE/TabelaClassificacaoTributaria
+
+        `noupdate="1"`: atualizar o módulo NÃO sobrescreve o que foi
+        ajustado à mão. Classificação é decisão fiscal, e reverter a
+        escolha de alguém num upgrade seria mudar imposto sem avisar.
+    -->
+    <data noupdate="1">
+
+        <record id="class_trib_000001" model="gz.classificacao.tributaria">
+            <field name="codigo">000001</field>
+            <field name="nome">Situações tributadas integralmente pelo IBS e CBS.</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_000002" model="gz.classificacao.tributaria">
+            <field name="codigo">000002</field>
+            <field name="nome">Exploração de via</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_000003" model="gz.classificacao.tributaria">
+            <field name="codigo">000003</field>
+            <field name="nome">Regime automotivo - projetos incentivados (art. 311)</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_000004" model="gz.classificacao.tributaria">
+            <field name="codigo">000004</field>
+            <field name="nome">Regime automotivo - projetos incentivados (art. 312)</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_010001" model="gz.classificacao.tributaria">
+            <field name="codigo">010001</field>
+            <field name="nome">Operações do FGTS não realizadas pela Caixa Econômica Federal</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_010002" model="gz.classificacao.tributaria">
+            <field name="codigo">010002</field>
+            <field name="nome">Operações do serviço financeiro</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_011001" model="gz.classificacao.tributaria">
+            <field name="codigo">011001</field>
+            <field name="nome">Planos de assistência funerária.</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_011002" model="gz.classificacao.tributaria">
+            <field name="codigo">011002</field>
+            <field name="nome">Planos de assistência à saúde</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_011003" model="gz.classificacao.tributaria">
+            <field name="codigo">011003</field>
+            <field name="nome">Intermediação de planos de assistência à saúde</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_011004" model="gz.classificacao.tributaria">
+            <field name="codigo">011004</field>
+            <field name="nome">Concursos e prognósticos</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_011005" model="gz.classificacao.tributaria">
+            <field name="codigo">011005</field>
+            <field name="nome">Planos de assistência à saúde de animais domésticos</field>
+            <field name="reducao">30.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200001" model="gz.classificacao.tributaria">
+            <field name="codigo">200001</field>
+            <field name="nome">Aquisições realizadas entre empresas autorizadas a operar em zonas de processamento de exportação</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200002" model="gz.classificacao.tributaria">
+            <field name="codigo">200002</field>
+            <field name="nome">Fornecimento ou importação para produtor rural não contribuinte ou TAC</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200003" model="gz.classificacao.tributaria">
+            <field name="codigo">200003</field>
+            <field name="nome">Vendas de produtos destinados à alimentação humana (Anexo I)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200004" model="gz.classificacao.tributaria">
+            <field name="codigo">200004</field>
+            <field name="nome">Venda de dispositivos médicos (Anexo XII)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200005" model="gz.classificacao.tributaria">
+            <field name="codigo">200005</field>
+            <field name="nome">Venda de dispositivos médicos adquiridos por órgãos da administração pública (Anexo IV)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200006" model="gz.classificacao.tributaria">
+            <field name="codigo">200006</field>
+            <field name="nome">Situação de emergência de saúde pública reconhecida pelo Poder público (Anexo XII)</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200007" model="gz.classificacao.tributaria">
+            <field name="codigo">200007</field>
+            <field name="nome">Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência (Anexo XIII)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200008" model="gz.classificacao.tributaria">
+            <field name="codigo">200008</field>
+            <field name="nome">Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência adquiridos por órgãos da administração pública (Anexo V)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200009" model="gz.classificacao.tributaria">
+            <field name="codigo">200009</field>
+            <field name="nome">Fornecimento de medicamentos (Anexo XIV)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200010" model="gz.classificacao.tributaria">
+            <field name="codigo">200010</field>
+            <field name="nome">Fornecimento dos medicamentos registrados na Anvisa, adquiridos por órgãos da administração pública</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200011" model="gz.classificacao.tributaria">
+            <field name="codigo">200011</field>
+            <field name="nome">Fornecimento das composições para nutrição enteral e parenteral quando adquiridas por órgãos da administração pública (Anexo VI)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200012" model="gz.classificacao.tributaria">
+            <field name="codigo">200012</field>
+            <field name="nome">Situação de emergência de saúde pública reconhecida pelo Poder público (Anexo XIV)</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200013" model="gz.classificacao.tributaria">
+            <field name="codigo">200013</field>
+            <field name="nome">Fornecimento de tampões higiênicos, absorventes higiênicos internos ou externos</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200014" model="gz.classificacao.tributaria">
+            <field name="codigo">200014</field>
+            <field name="nome">Fornecimento dos produtos hortícolas, frutas e ovos (Anexo XV)</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200015" model="gz.classificacao.tributaria">
+            <field name="codigo">200015</field>
+            <field name="nome">Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200016" model="gz.classificacao.tributaria">
+            <field name="codigo">200016</field>
+            <field name="nome">Prestação de serviços de pesquisa e desenvolvimento por Instituição Científica, Tecnológica e de Inovação (ICT)</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200017" model="gz.classificacao.tributaria">
+            <field name="codigo">200017</field>
+            <field name="nome">Operações relacionadas ao FGTS</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200018" model="gz.classificacao.tributaria">
+            <field name="codigo">200018</field>
+            <field name="nome">Operações de resseguro e retrocessão</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200019" model="gz.classificacao.tributaria">
+            <field name="codigo">200019</field>
+            <field name="nome">Importador dos serviços financeiros contribuinte</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200020" model="gz.classificacao.tributaria">
+            <field name="codigo">200020</field>
+            <field name="nome">Operação praticada por sociedades cooperativas optantes por regime específico do IBS e CBS</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200021" model="gz.classificacao.tributaria">
+            <field name="codigo">200021</field>
+            <field name="nome">Serviços de transporte público coletivo de passageiros ferroviário e hidroviário</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200022" model="gz.classificacao.tributaria">
+            <field name="codigo">200022</field>
+            <field name="nome">Operação originada fora da ZFM que destine bem material industrializado a contribuinte estabelecido na ZFM</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200023" model="gz.classificacao.tributaria">
+            <field name="codigo">200023</field>
+            <field name="nome">Operação realizada por indústria incentivada que destine bem material intermediário para outra indústria incentivada na ZFM</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200024" model="gz.classificacao.tributaria">
+            <field name="codigo">200024</field>
+            <field name="nome">Operação originada fora das Áreas de Livre Comércio destinadas a contribuinte estabelecido nas Áreas de Livre Comércio</field>
+            <field name="reducao">100.00</field>
+        </record>
+        <record id="class_trib_200025" model="gz.classificacao.tributaria">
+            <field name="codigo">200025</field>
+            <field name="nome">Fornecimento dos serviços de educação relacionados ao Programa Universidade para Todos (Prouni)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200026" model="gz.classificacao.tributaria">
+            <field name="codigo">200026</field>
+            <field name="nome">Locação de imóveis localizados nas zonas reabilitadas</field>
+            <field name="reducao">80.00</field>
+        </record>
+        <record id="class_trib_200027" model="gz.classificacao.tributaria">
+            <field name="codigo">200027</field>
+            <field name="nome">Operações de locação, cessão onerosa e arrendamento de bens imóveis</field>
+            <field name="reducao">70.00</field>
+        </record>
+        <record id="class_trib_200028" model="gz.classificacao.tributaria">
+            <field name="codigo">200028</field>
+            <field name="nome">Fornecimento dos serviços de educação (Anexo II)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200029" model="gz.classificacao.tributaria">
+            <field name="codigo">200029</field>
+            <field name="nome">Fornecimento dos serviços de saúde humana (Anexo III)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200030" model="gz.classificacao.tributaria">
+            <field name="codigo">200030</field>
+            <field name="nome">Venda dos dispositivos médicos (Anexo IV)</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200031" model="gz.classificacao.tributaria">
+            <field name="codigo">200031</field>
+            <field name="nome">Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência (Anexo V)</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200032" model="gz.classificacao.tributaria">
+            <field name="codigo">200032</field>
+            <field name="nome">Fornecimento dos medicamentos registrados na Anvisa ou produzidos por farmácias de manipulação, ressalvados os medicamentos sujeitos à alíquota zero</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200033" model="gz.classificacao.tributaria">
+            <field name="codigo">200033</field>
+            <field name="nome">Fornecimento das composições para nutrição enteral e parenteral (Anexo VI)</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200034" model="gz.classificacao.tributaria">
+            <field name="codigo">200034</field>
+            <field name="nome">Fornecimento dos alimentos destinados ao consumo humano (Anexo VII)</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200035" model="gz.classificacao.tributaria">
+            <field name="codigo">200035</field>
+            <field name="nome">Fornecimento dos produtos de higiene pessoal e limpeza (Anexo VIII)</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200036" model="gz.classificacao.tributaria">
+            <field name="codigo">200036</field>
+            <field name="nome">Fornecimento de produtos agropecuários, aquícolas, pesqueiros, florestais e extrativistas vegetais in natura</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200037" model="gz.classificacao.tributaria">
+            <field name="codigo">200037</field>
+            <field name="nome">Fornecimento de serviços ambientais de conservação ou recuperação da vegetação nativa</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200038" model="gz.classificacao.tributaria">
+            <field name="codigo">200038</field>
+            <field name="nome">Fornecimento dos insumos agropecuários e aquícolas (Anexo IX)</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200039" model="gz.classificacao.tributaria">
+            <field name="codigo">200039</field>
+            <field name="nome">Fornecimento dos serviços e o licenciamento ou cessão dos direitos destinados às produções nacionais artísticas (Anexo X)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200040" model="gz.classificacao.tributaria">
+            <field name="codigo">200040</field>
+            <field name="nome">Fornecimento de serviços de comunicação institucional à administração pública</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200041" model="gz.classificacao.tributaria">
+            <field name="codigo">200041</field>
+            <field name="nome">Fornecimento de serviço de educação desportiva (art. 141. I)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200042" model="gz.classificacao.tributaria">
+            <field name="codigo">200042</field>
+            <field name="nome">Fornecimento de serviço de educação desportiva (art. 141. II)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200043" model="gz.classificacao.tributaria">
+            <field name="codigo">200043</field>
+            <field name="nome">Fornecimento à administração pública dos serviços e dos bens relativos à soberania (Anexo XI)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200044" model="gz.classificacao.tributaria">
+            <field name="codigo">200044</field>
+            <field name="nome">Operações e prestações de serviços de segurança da informação e segurança cibernética desenvolvidos por sociedade que tenha sócio brasileiro (Anexo XI)</field>
+            <field name="reducao">60.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200045" model="gz.classificacao.tributaria">
+            <field name="codigo">200045</field>
+            <field name="nome">Operações relacionadas a projetos de reabilitação urbana de zonas históricas e de áreas críticas de recuperação e reconversão urbanística</field>
+            <field name="reducao">60.00</field>
+        </record>
+        <record id="class_trib_200046" model="gz.classificacao.tributaria">
+            <field name="codigo">200046</field>
+            <field name="nome">Operações com bens imóveis</field>
+            <field name="reducao">50.00</field>
+        </record>
+        <record id="class_trib_200047" model="gz.classificacao.tributaria">
+            <field name="codigo">200047</field>
+            <field name="nome">Bares e Restaurantes</field>
+            <field name="reducao">40.00</field>
+        </record>
+        <record id="class_trib_200048" model="gz.classificacao.tributaria">
+            <field name="codigo">200048</field>
+            <field name="nome">Hotelaria, Parques de Diversão e Parques Temáticos</field>
+            <field name="reducao">40.00</field>
+        </record>
+        <record id="class_trib_200049" model="gz.classificacao.tributaria">
+            <field name="codigo">200049</field>
+            <field name="nome">Transporte coletivo de passageiros rodoviário, ferroviário e hidroviário</field>
+            <field name="reducao">40.00</field>
+        </record>
+        <record id="class_trib_200050" model="gz.classificacao.tributaria">
+            <field name="codigo">200050</field>
+            <field name="nome">Serviços de transporte aéreo regional coletivo de passageiros ou de carga</field>
+            <field name="reducao">40.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_200051" model="gz.classificacao.tributaria">
+            <field name="codigo">200051</field>
+            <field name="nome">Agências de Turismo</field>
+            <field name="reducao">40.00</field>
+        </record>
+        <record id="class_trib_200052" model="gz.classificacao.tributaria">
+            <field name="codigo">200052</field>
+            <field name="nome">Prestação de serviços de profissões intelectuais</field>
+            <field name="reducao">30.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_220001" model="gz.classificacao.tributaria">
+            <field name="codigo">220001</field>
+            <field name="nome">Incorporação imobiliária submetida ao regime especial de tributação</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_220002" model="gz.classificacao.tributaria">
+            <field name="codigo">220002</field>
+            <field name="nome">Incorporação imobiliária submetida ao regime especial de tributação</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_220003" model="gz.classificacao.tributaria">
+            <field name="codigo">220003</field>
+            <field name="nome">Alienação de imóvel decorrente de parcelamento do solo</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_221001" model="gz.classificacao.tributaria">
+            <field name="codigo">221001</field>
+            <field name="nome">Locação, cessão onerosa ou arrendamento de bem imóvel com alíquota sobre a receita bruta</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_222001" model="gz.classificacao.tributaria">
+            <field name="codigo">222001</field>
+            <field name="nome">Transporte internacional de passageiros, caso os trechos de ida e volta sejam vendidos em conjunto</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_400001" model="gz.classificacao.tributaria">
+            <field name="codigo">400001</field>
+            <field name="nome">Fornecimento de serviços de transporte público coletivo de passageiros rodoviário e metroviário</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410001" model="gz.classificacao.tributaria">
+            <field name="codigo">410001</field>
+            <field name="nome">Fornecimento de bonificações quando constem no documento fiscal e que não dependam de evento posterior</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410002" model="gz.classificacao.tributaria">
+            <field name="codigo">410002</field>
+            <field name="nome">Transferências entre estabelecimentos pertencentes ao mesmo contribuinte</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410003" model="gz.classificacao.tributaria">
+            <field name="codigo">410003</field>
+            <field name="nome">Doações sem contraprestação em benefício do doador</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410004" model="gz.classificacao.tributaria">
+            <field name="codigo">410004</field>
+            <field name="nome">Exportações de bens e serviços</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410005" model="gz.classificacao.tributaria">
+            <field name="codigo">410005</field>
+            <field name="nome">Fornecimentos realizados pela União, pelos Estados, pelo Distrito Federal e pelos Municípios</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410006" model="gz.classificacao.tributaria">
+            <field name="codigo">410006</field>
+            <field name="nome">Fornecimentos realizados por entidades religiosas e templos de qualquer culto</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410007" model="gz.classificacao.tributaria">
+            <field name="codigo">410007</field>
+            <field name="nome">Fornecimentos realizados por partidos políticos</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410008" model="gz.classificacao.tributaria">
+            <field name="codigo">410008</field>
+            <field name="nome">Fornecimentos de livros, jornais, periódicos e do papel destinado a sua impressão</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410009" model="gz.classificacao.tributaria">
+            <field name="codigo">410009</field>
+            <field name="nome">Fornecimentos de fonogramas e videofonogramas musicais produzidos no Brasil</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410010" model="gz.classificacao.tributaria">
+            <field name="codigo">410010</field>
+            <field name="nome">Fornecimentos de serviço de comunicação nas modalidades de radiodifusão sonora e de sons e imagens de recepção livre e gratuita</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410011" model="gz.classificacao.tributaria">
+            <field name="codigo">410011</field>
+            <field name="nome">Fornecimentos de ouro, quando definido em lei como ativo financeiro ou instrumento cambial</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410012" model="gz.classificacao.tributaria">
+            <field name="codigo">410012</field>
+            <field name="nome">Fornecimento de condomínio edilício não optante pelo regime regular</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410013" model="gz.classificacao.tributaria">
+            <field name="codigo">410013</field>
+            <field name="nome">Exportações de combustíveis</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410014" model="gz.classificacao.tributaria">
+            <field name="codigo">410014</field>
+            <field name="nome">Fornecimento de produtor rural não contribuinte</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410015" model="gz.classificacao.tributaria">
+            <field name="codigo">410015</field>
+            <field name="nome">Fornecimento por transportador autônomo não contribuinte</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410016" model="gz.classificacao.tributaria">
+            <field name="codigo">410016</field>
+            <field name="nome">Fornecimento ou aquisição de resíduos sólidos</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410017" model="gz.classificacao.tributaria">
+            <field name="codigo">410017</field>
+            <field name="nome">Aquisição de bem móvel com crédito presumido sob condição de revenda realizada</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410018" model="gz.classificacao.tributaria">
+            <field name="codigo">410018</field>
+            <field name="nome">Operações relacionadas aos fundos garantidores e executores de políticas públicas</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410019" model="gz.classificacao.tributaria">
+            <field name="codigo">410019</field>
+            <field name="nome">Exclusão da gorjeta na base de cálculo no fornecimento de alimentação</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410020" model="gz.classificacao.tributaria">
+            <field name="codigo">410020</field>
+            <field name="nome">Exclusão do valor de intermediação na base de cálculo no fornecimento de alimentação</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410021" model="gz.classificacao.tributaria">
+            <field name="codigo">410021</field>
+            <field name="nome">Contribuição de que trata o art. 149-A da Constituição Federal</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410022" model="gz.classificacao.tributaria">
+            <field name="codigo">410022</field>
+            <field name="nome">Consolidação da propriedade do bem pelo credor</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410023" model="gz.classificacao.tributaria">
+            <field name="codigo">410023</field>
+            <field name="nome">Alienação de bens móveis ou imóveis que tenham sido objeto de garantia em que o prestador da garantia não seja contribuinte</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410024" model="gz.classificacao.tributaria">
+            <field name="codigo">410024</field>
+            <field name="nome">Consolidação da propriedade do bem pelo grupo de consórcio</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410025" model="gz.classificacao.tributaria">
+            <field name="codigo">410025</field>
+            <field name="nome">Alienação de bem que tenha sido objeto de garantia em que o prestador da garantia não seja contribuinte</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410026" model="gz.classificacao.tributaria">
+            <field name="codigo">410026</field>
+            <field name="nome">Doação com anulação de crédito</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410027" model="gz.classificacao.tributaria">
+            <field name="codigo">410027</field>
+            <field name="nome">Exportação de serviço ou de bem imaterial</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410028" model="gz.classificacao.tributaria">
+            <field name="codigo">410028</field>
+            <field name="nome">Operações com bens imóveis realizadas por pessoas físicas não consideradas contribuintes</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410029" model="gz.classificacao.tributaria">
+            <field name="codigo">410029</field>
+            <field name="nome">Operações acobertadas somente pelo ICMS</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410030" model="gz.classificacao.tributaria">
+            <field name="codigo">410030</field>
+            <field name="nome">Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio.</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410031" model="gz.classificacao.tributaria">
+            <field name="codigo">410031</field>
+            <field name="nome">Fornecimento em período anterior ao início de vigência de incidências de CBS e IBS</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_410999" model="gz.classificacao.tributaria">
+            <field name="codigo">410999</field>
+            <field name="nome">Operações não onerosas sem previsão de tributação, não especificadas anteriormente</field>
+            <field name="reducao">100.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_510001" model="gz.classificacao.tributaria">
+            <field name="codigo">510001</field>
+            <field name="nome">Operações, sujeitas a diferimento, com energia elétrica, relativas à geração, comercialização, distribuição e transmissão</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_515001" model="gz.classificacao.tributaria">
+            <field name="codigo">515001</field>
+            <field name="nome">Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX)</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550001" model="gz.classificacao.tributaria">
+            <field name="codigo">550001</field>
+            <field name="nome">Exportações de bens materiais</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550002" model="gz.classificacao.tributaria">
+            <field name="codigo">550002</field>
+            <field name="nome">Regime de Trânsito</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550003" model="gz.classificacao.tributaria">
+            <field name="codigo">550003</field>
+            <field name="nome">Regimes de Depósito (art. 85)</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550004" model="gz.classificacao.tributaria">
+            <field name="codigo">550004</field>
+            <field name="nome">Regimes de Depósito (art. 87)</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550005" model="gz.classificacao.tributaria">
+            <field name="codigo">550005</field>
+            <field name="nome">Regimes de Depósito (art. 87, Parágrafo único)</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550006" model="gz.classificacao.tributaria">
+            <field name="codigo">550006</field>
+            <field name="nome">Regimes de Permanência Temporária</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550007" model="gz.classificacao.tributaria">
+            <field name="codigo">550007</field>
+            <field name="nome">Regimes de Aperfeiçoamento</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550008" model="gz.classificacao.tributaria">
+            <field name="codigo">550008</field>
+            <field name="nome">Importação de bens para o Regime de Repetro-Temporário</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550009" model="gz.classificacao.tributaria">
+            <field name="codigo">550009</field>
+            <field name="nome">GNL-Temporário</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550010" model="gz.classificacao.tributaria">
+            <field name="codigo">550010</field>
+            <field name="nome">Repetro-Permanente</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550011" model="gz.classificacao.tributaria">
+            <field name="codigo">550011</field>
+            <field name="nome">Repetro-Industrialização</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550012" model="gz.classificacao.tributaria">
+            <field name="codigo">550012</field>
+            <field name="nome">Repetro-Nacional</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550013" model="gz.classificacao.tributaria">
+            <field name="codigo">550013</field>
+            <field name="nome">Repetro-Entreposto</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550014" model="gz.classificacao.tributaria">
+            <field name="codigo">550014</field>
+            <field name="nome">Zona de Processamento de Exportação</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550015" model="gz.classificacao.tributaria">
+            <field name="codigo">550015</field>
+            <field name="nome">Regime Tributário para Incentivo à Modernização e à Ampliação da Estrutura Portuária</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550016" model="gz.classificacao.tributaria">
+            <field name="codigo">550016</field>
+            <field name="nome">Regime Especial de Incentivos para o Desenvolvimento da Infraestrutura</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550017" model="gz.classificacao.tributaria">
+            <field name="codigo">550017</field>
+            <field name="nome">Regime Tributário para Incentivo à Atividade Econômica Naval</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550018" model="gz.classificacao.tributaria">
+            <field name="codigo">550018</field>
+            <field name="nome">Desoneração da aquisição de bens de capital</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550019" model="gz.classificacao.tributaria">
+            <field name="codigo">550019</field>
+            <field name="nome">Importação de bem material por indústria incentivada para utilização na ZFM</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550020" model="gz.classificacao.tributaria">
+            <field name="codigo">550020</field>
+            <field name="nome">Áreas de livre comércio</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_550021" model="gz.classificacao.tributaria">
+            <field name="codigo">550021</field>
+            <field name="nome">Industrialização destinada a exportações</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_620001" model="gz.classificacao.tributaria">
+            <field name="codigo">620001</field>
+            <field name="nome">Tributação monofásica sobre combustíveis</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_620002" model="gz.classificacao.tributaria">
+            <field name="codigo">620002</field>
+            <field name="nome">Tributação monofásica com responsabilidade pela retenção sobre combustíveis</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_620003" model="gz.classificacao.tributaria">
+            <field name="codigo">620003</field>
+            <field name="nome">Tributação monofásica com tributos retidos por responsabilidade sobre combustíveis</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_620004" model="gz.classificacao.tributaria">
+            <field name="codigo">620004</field>
+            <field name="nome">Tributação monofásica sobre mistura de EAC com gasolina A em percentual superior ao obrigatório</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_620005" model="gz.classificacao.tributaria">
+            <field name="codigo">620005</field>
+            <field name="nome">Tributação monofásica sobre mistura de EAC com gasolina A em percentual inferior ao obrigatório</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_620006" model="gz.classificacao.tributaria">
+            <field name="codigo">620006</field>
+            <field name="nome">Tributação monofásica sobre combustíveis cobrada anteriormente</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_800001" model="gz.classificacao.tributaria">
+            <field name="codigo">800001</field>
+            <field name="nome">Fusão, cisão ou incorporação</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_800002" model="gz.classificacao.tributaria">
+            <field name="codigo">800002</field>
+            <field name="nome">Transferência de crédito do associado, inclusive as cooperativas singulares</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_810001" model="gz.classificacao.tributaria">
+            <field name="codigo">810001</field>
+            <field name="nome">Crédito presumido sobre o valor apurado nos fornecimentos a partir da ZFM</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_811001" model="gz.classificacao.tributaria">
+            <field name="codigo">811001</field>
+            <field name="nome">Anulação de Crédito por Saídas Imunes/Isentas</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_811002" model="gz.classificacao.tributaria">
+            <field name="codigo">811002</field>
+            <field name="nome">Débitos de notas fiscais não processadas na apuração</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_811003" model="gz.classificacao.tributaria">
+            <field name="codigo">811003</field>
+            <field name="nome">Desenquadramento do Simples Nacional</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_820001" model="gz.classificacao.tributaria">
+            <field name="codigo">820001</field>
+            <field name="nome">Documento com informações de fornecimento de serviços de planos de assistência à saúde</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_820002" model="gz.classificacao.tributaria">
+            <field name="codigo">820002</field>
+            <field name="nome">Documento com informações de fornecimento de serviços de planos de assistência funerária</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_820003" model="gz.classificacao.tributaria">
+            <field name="codigo">820003</field>
+            <field name="nome">Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_820004" model="gz.classificacao.tributaria">
+            <field name="codigo">820004</field>
+            <field name="nome">Documento com informações de prestação de serviços de concursos de prognósticos</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_820005" model="gz.classificacao.tributaria">
+            <field name="codigo">820005</field>
+            <field name="nome">Documento com informações de alienação de bens imóveis</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_820006" model="gz.classificacao.tributaria">
+            <field name="codigo">820006</field>
+            <field name="nome">Documento com informações de fornecimento de serviços de exploração de via</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_820007" model="gz.classificacao.tributaria">
+            <field name="codigo">820007</field>
+            <field name="nome">Documento com informações de fornecimento de serviços financeiros</field>
+            <field name="reducao">0.00</field>
+            <field name="ativo_para_servico" eval="True"/>
+        </record>
+        <record id="class_trib_820008" model="gz.classificacao.tributaria">
+            <field name="codigo">820008</field>
+            <field name="nome">Documento com informações de fornecimento, mas com tributação realizada em fatura anterior</field>
+            <field name="reducao">0.00</field>
+        </record>
+        <record id="class_trib_830001" model="gz.classificacao.tributaria">
+            <field name="codigo">830001</field>
+            <field name="nome">Documento com exclusão da BC da CBS e do IBS de energia elétrica fornecida pela distribuidora à UC</field>
+            <field name="reducao">0.00</field>
+        </record>
+
+    </data>
+</odoo>

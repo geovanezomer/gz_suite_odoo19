@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- O funil do autoatendimento no CRM (02/10/2026). Os estágios padrão
+         ("Novo Lead", "Qualificado", "Assinatura Contrato", "Ganho") ficam
+         intocados; estes entram ENTRE o "Qualificado" (sequência 2, depois
+         dele pela ordem de criação) e a "Assinatura Contrato" (3), e o
+         "Em conferência" entre ela e o "Ganho". -->
+    <data noupdate="1">
+        <record id="crm_estagio_celular" model="crm.stage">
+            <field name="name">Autoatendimento: celular confirmado</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="crm_estagio_dados" model="crm.stage">
+            <field name="name">Autoatendimento: dados preenchidos</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="crm_estagio_documentos" model="crm.stage">
+            <field name="name">Autoatendimento: documentos</field>
+            <field name="sequence">2</field>
+        </record>
+        <!-- FM2 (2110a): assinou primeiro, as fotos vêm depois. Depois da "Assinatura Contrato"
+             (3) e antes do "Em conferência": a mesma sequência dele (4), e a ordem do CRM
+             (sequência, nome) põe "Assinado…" antes de "Em conferência". -->
+        <record id="crm_estagio_assinado_docs" model="crm.stage">
+            <field name="name">Assinado — aguardando documentos</field>
+            <field name="sequence">4</field>
+        </record>
+        <record id="crm_estagio_conferencia" model="crm.stage">
+            <field name="name">Em conferência</field>
+            <field name="sequence">4</field>
+        </record>
+    </data>
+</odoo>

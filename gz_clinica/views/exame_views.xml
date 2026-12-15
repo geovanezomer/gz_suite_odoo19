@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_exame_form" model="ir.ui.view">
+        <field name="name">gz.clinica.exame.form</field>
+        <field name="model">gz.clinica.exame</field>
+        <field name="arch" type="xml">
+            <form string="Solicitação de Exame">
+                <header>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="solicitado,resultado_disponivel"/>
+                    <button name="action_confirmar_resultado" type="object"
+                            string="✅ Confirmar Resultado" class="btn-primary"
+                            invisible="estado != 'solicitado'"
+                            help="Preencha o resultado abaixo e clique aqui para confirmar."/>
+                    <button name="action_cancelar" type="object"
+                            string="Cancelar Exame"
+                            invisible="estado in ('resultado_disponivel', 'cancelado')"
+                            confirm="Cancelar este exame? A solicitação ficará registrada no histórico."/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Solicitação">
+                            <field name="paciente_id" options="{'no_create': True}"/>
+                            <field name="profissional_id"/>
+                            <field name="consulta_id"/>
+                            <field name="data_solicitacao" readonly="1"/>
+                            <field name="company_id" string="Filial"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                        <!-- Sobrou o que é do PEDIDO como um todo:
+                             onde foi feito e quando o resultado
+                             chegou. O QUE foi pedido está nas linhas. -->
+                        <group string="Realização">
+                            <!-- **`catalogo_id` e `tipo_exame` saíram do
+                                 cabeçalho** em 30/08/2026.
+
+                                 Havia dois lugares para escolher o
+                                 exame: aqui e nas linhas. Dois campos
+                                 para a mesma coisa é convite a
+                                 preencher um e esquecer o outro — e o
+                                 pedido sairia com um exame no
+                                 cabeçalho e outro na lista.
+
+                                 A lista resolve os dois casos: um
+                                 exame é uma linha, vários são várias.
+
+                                 Os campos continuam no MODELO, porque
+                                 a base tem pedidos antigos que os
+                                 usam. Só não se preenchem mais na
+                                 tela. -->
+                            <!-- Só aparece DEPOIS que o resultado
+                                 chegou. No momento do pedido, um campo
+                                 de laboratório em branco convida a
+                                 preencher — e preencher aqui é indicar,
+                                 que a clínica não pode fazer. -->
+                            <field name="laboratorio"
+                                   invisible="estado == 'solicitado'"
+                                   placeholder="De onde veio o laudo..."/>
+                            <field name="categoria"/>
+                            <field name="data_resultado" readonly="1"
+                                   invisible="not data_resultado"/>
+                        </group>
+                    </group>
+                    <!-- ═══ OS EXAMES SOLICITADOS ═══
+                         Um check-up de rotina pede oito exames. Antes
+                         eram oito cadastros, oito vezes preenchendo
+                         paciente e indicação — e oito papéis para o
+                         paciente levar ao laboratório. -->
+                    <group string="Exames solicitados">
+                        <field name="gz_especialidade_solicitante_id" invisible="1"/>
+                        <field name="gz_paineis_usados_ids" invisible="1" force_save="1"/>
+                        <field name="painel_id" nolabel="1" colspan="2"
+                               context="{'gz_especialidade_id': gz_especialidade_solicitante_id}"
+                               options="{'no_create': True, 'no_open': True}"
+                               placeholder="Aplicar uma rotina pronta (check-up, pré-natal...)"/>
+                        <field name="item_ids" nolabel="1" colspan="2">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="catalogo_id"
+                                       context="{'gz_mostrar_sinonimos': True}"
+                                       options="{'no_open': True}"
+                                       placeholder="Digite para buscar ou criar..."/>
+                                <field name="descricao" optional="hide" colspan="2"/>
+                                <field name="observacao"
+                                       placeholder="Instrução ao laboratório..."
+                                       optional="show" colspan="2"/>
+                                <!-- O RESULTADO fica na mesma linha do
+                                     pedido: quem registra é a recepção
+                                     recebendo o envelope, e abrir um
+                                     formulário por exame faria oito
+                                     aberturas. -->
+                                <field name="resultado_texto"
+                                       placeholder="O que importa do laudo..."
+                                       optional="show" colspan="2"/>
+                                <field name="alterado" widget="boolean_toggle"
+                                       optional="show"/>
+                                <field name="data_resultado" optional="hide"/>
+                                <button name="action_gz_marcar_recebido"
+                                        type="object" icon="fa-check"
+                                        title="Marcar como normal"
+                                        invisible="resultado_texto"/>
+                            </list>
+                        </field>
+                        <!-- Preparo consolidado (26/09/2026): o MAIOR jejum
+                             entre os exames e as orientações de cada um. -->
+                        <field name="preparo_texto" nolabel="1" colspan="2"
+                               invisible="not preparo_texto"
+                               class="alert alert-info mb-0"/>
+                    </group>
+
+                    <group string="Indicação Clínica">
+                        <field name="indicacao_clinica" nolabel="1"
+                               placeholder="Motivo clínico da solicitação..." colspan="2"/>
+                    </group>
+
+                    <group string="Resultado" invisible="estado == 'solicitado'">
+                        <field name="resultado_texto" nolabel="1"
+                               placeholder="Laudo / resultado em texto..." colspan="2"/>
+                    </group>
+
+                    <!-- Aviso sobre anexos — sem campo de upload binário -->
+                    <div class="alert alert-info mt-2" role="alert"
+                         invisible="estado == 'resultado_disponivel'">
+                        <i class="fa fa-paperclip me-2" title="Anexar" role="img"/>
+                        <strong>Para anexar resultados em PDF ou imagens:</strong>
+                        utilize o ícone de <strong>clipes (📎)</strong> no histórico do
+                        paciente ao lado, no chatter abaixo. Os anexos ficam vinculados
+                        ao paciente e registrados com data e hora automaticamente.
+                    </div>
+
+                    <group string="Observações">
+                        <field name="observacoes" nolabel="1"
+                               placeholder="Observações adicionais..." colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_exame_list" model="ir.ui.view">
+        <field name="name">gz.clinica.exame.list</field>
+        <field name="model">gz.clinica.exame</field>
+        <field name="arch" type="xml">
+            <list string="Exames" decoration-danger="tem_alterado"
+                  decoration-success="estado == 'resultado_disponivel'"
+                  decoration-muted="estado == 'cancelado'">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <!-- O resumo em vez do exame único: "Hemograma,
+                     Glicemia, TSH..." diz mais que o primeiro nome. -->
+                <field name="itens_resumo" string="Exames"/>
+                <field name="tipo_exame" string="Exame" optional="hide"/>
+                <field name="item_count" string="Qtd."/>
+                <field name="itens_pendentes" string="Sem resultado"
+                       optional="show"/>
+                <field name="tem_alterado" string="Alterado"
+                       widget="boolean_toggle" optional="show"/>
+                <field name="laboratorio" string="Laboratório de origem"
+                       optional="hide"/>
+                <field name="categoria"/>
+                <field name="data_solicitacao"/>
+                <field name="data_resultado"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+                <field name="estado" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_exame" model="ir.actions.act_window">
+        <field name="path">clinica-exame</field>
+        <field name="name">Exames</field>
+        <field name="res_model">gz.clinica.exame</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum exame solicitado ainda</p>
+            <p>O pedido de exame é feito no atendimento: botão Exames, no alto da consulta. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

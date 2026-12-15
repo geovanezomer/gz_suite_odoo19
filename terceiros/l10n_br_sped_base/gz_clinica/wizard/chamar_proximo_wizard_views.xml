@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_chamar_proximo_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.chamar.proximo.wizard.form</field>
+        <field name="model">gz.clinica.chamar.proximo.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Chamar Próximo Paciente">
+                <group>
+                    <field name="profissional_id" options="{'no_create': True}"/>
+                    <field name="qtd_aguardando" readonly="1"/>
+                    <field name="proximo_paciente_id" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_chamar_proximo" type="object"
+                            string="Chamar Próximo" class="btn-primary"
+                            invisible="qtd_aguardando == 0"/>
+                    <button string="Fechar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_chamar_proximo_wizard" model="ir.actions.act_window">
+        <field name="name">Chamar Próximo Paciente</field>
+        <field name="res_model">gz.clinica.chamar.proximo.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_recepcao_template_admin,gz.recepcao.template admin,model_gz_recepcao_template,base.group_system,1,1,1,1
+access_recepcao_template_gestor,gz.recepcao.template gestor,model_gz_recepcao_template,gz_clinica.group_gestor,1,1,1,1
+access_recepcao_template_extensao,gz.recepcao.template recepção extensão,model_gz_recepcao_template,group_recepcao_extensao,1,0,0,0
+access_recepcao_partner_write,res.partner edição pela extensão,base.model_res_partner,group_recepcao_extensao,1,1,0,0
+access_recepcao_paciente_convenio,gz.clinica.paciente.convenio edição pela extensão,gz_clinica.model_gz_clinica_paciente_convenio,group_recepcao_extensao,1,1,0,0

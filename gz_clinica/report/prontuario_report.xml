@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cópia do prontuário (23/09/2026). Só leitura do que já é imutável.
+     Sem binding no menu Imprimir: o botão registra o acesso antes. -->
+<odoo>
+    <record id="action_report_prontuario" model="ir.actions.report">
+        <field name="name">Prontuário do paciente</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica.prontuario_document</field>
+        <field name="report_file">gz_clinica.prontuario_document</field>
+        <field name="print_report_name">'Prontuario - %s' % (object.name,)</field>
+    </record>
+
+    <template id="prontuario_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="consultas" t-value="o.consulta_ids.filtered(lambda c: c.estado == 'finalizada').sorted('data_hora')"/>
+                    <div class="page">
+                        <h2 class="text-center">Prontuário do paciente</h2>
+                        <p><strong t-field="o.name"/> · CPF <span t-esc="o.vat or '-'"/> ·
+                           Nascimento: <span t-field="o.data_nascimento"/></p>
+                        <p t-if="o.alergias"><strong>Alergias:</strong> <span t-field="o.alergias"/></p>
+                        <p t-if="o.medicacoes_uso_regular"><strong>Medicações de uso regular:</strong> <span t-field="o.medicacoes_uso_regular"/></p>
+
+                        <t t-if="o.sudo().doenca_ids">
+                            <h4>Condições de saúde</h4>
+                            <ul><li t-foreach="o.sudo().doenca_ids" t-as="d">
+                                <span t-esc="d.cid_id.display_name or '-'"/> — <span t-field="d.status"/>
+                            </li></ul>
+                        </t>
+
+                        <h4>Atendimentos</h4>
+                        <p t-if="not consultas">Nenhum atendimento finalizado.</p>
+                        <div t-foreach="consultas" t-as="c" class="mb-3" style="page-break-inside: avoid;">
+                            <p class="mb-1"><strong t-field="c.data_hora"/> — <span t-esc="c.profissional_id.name"/></p>
+                            <p class="mb-1" t-if="c.queixa_principal"><em>Queixa:</em> <span t-field="c.queixa_principal"/></p>
+                            <p class="mb-1" t-if="c.soap_s"><em>S:</em> <span t-field="c.soap_s"/></p>
+                            <p class="mb-1" t-if="c.soap_o"><em>O:</em> <span t-field="c.soap_o"/></p>
+                            <p class="mb-1" t-if="c.soap_a"><em>A:</em> <span t-field="c.soap_a"/></p>
+                            <p class="mb-1" t-if="c.soap_p"><em>P:</em> <span t-field="c.soap_p"/></p>
+                            <p class="mb-1" t-if="c.cid_ids"><em>CID:</em> <span t-esc="', '.join(c.cid_ids.mapped('display_name'))"/></p>
+                        </div>
+
+                        <t t-if="o.prescricao_ids">
+                            <h4>Prescrições</h4>
+                            <div t-foreach="o.prescricao_ids.sorted('data')" t-as="rx" class="mb-2">
+                                <strong t-field="rx.data"/> — <span t-esc="rx.profissional_id.name"/>
+                                <ul><li t-foreach="rx.item_ids" t-as="it"><span t-field="it.medicamento"/></li></ul>
+                            </div>
+                        </t>
+
+                        <t t-if="o.exame_ids">
+                            <h4>Exames</h4>
+                            <ul><li t-foreach="o.exame_ids" t-as="ex">
+                                <span t-field="ex.data_solicitacao"/> — <span t-field="ex.tipo_exame"/>
+                                <t t-if="ex.resultado_texto">: <span t-field="ex.resultado_texto"/></t>
+                            </li></ul>
+                        </t>
+
+                        <p class="mt-4" style="font-size: 9px;">
+                            Cópia emitida em <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>.
+                            Registros de atendimento finalizado são imutáveis (CFM 1.821/2007);
+                            esta emissão fica registrada no log de acesso.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

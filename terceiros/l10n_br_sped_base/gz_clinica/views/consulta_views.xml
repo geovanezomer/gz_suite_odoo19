@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_consulta_form" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <form string="Consulta">
+                <header>
+                    <button name="action_fazer_checkin" type="object"
+                            string="Fazer Check-in" class="btn-primary"
+                            invisible="estado != 'agendada'"/>
+                    <button name="action_chamar_paciente" type="object"
+                            string="Chamar Paciente" class="btn-primary"
+                            invisible="estado != 'aguardando_medico'"/>
+                    <button name="action_finalizar_atendimento" type="object"
+                            string="Finalizar Atendimento" class="btn-primary"
+                            invisible="estado != 'em_atendimento'"/>
+                    <button name="action_marcar_falta" type="object"
+                            string="Marcar Falta"
+                            invisible="estado not in ('agendada', 'aguardando_triagem', 'aguardando_medico')"/>
+                    <button name="action_cancelar" type="object"
+                            string="Cancelar"
+                            invisible="estado in ('finalizada', 'cancelada')"/>
+                    <button name="action_reabrir" type="object"
+                            string="Reabrir"
+                            invisible="estado not in ('cancelada', 'falta')"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="agendada,aguardando_triagem,em_triagem,aguardando_medico,em_atendimento,finalizada"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_prescricoes" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="prescricao_count" widget="statinfo" string="Prescrições"/>
+                        </button>
+                        <button name="action_ver_exames" type="object"
+                                class="oe_stat_button" icon="fa-flask">
+                            <field name="exame_count" widget="statinfo" string="Exames"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="paciente_id"
+                                   readonly="estado not in ('agendada',)"
+                                   options="{'no_create': True}"/>
+                            <field name="profissional_id"
+                                   readonly="estado not in ('agendada',)"/>
+                            <field name="tipo_profissional" invisible="1"/>
+                            <field name="consultorio_id"/>
+                            <field name="convenio_id"/>
+                        </group>
+                        <group>
+                            <field name="data_hora"/>
+                            <field name="tipo_visita"/>
+                            <field name="tipo_consulta_id"/>
+                            <field name="hora_checkin" readonly="1"
+                                   invisible="not hora_checkin"/>
+                            <field name="hora_chamada" readonly="1"
+                                   invisible="not hora_chamada"/>
+                            <field name="hora_finalizacao" readonly="1"
+                                   invisible="not hora_finalizacao"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Triagem" name="triagem"
+                              invisible="not tem_triagem">
+                            <field name="tem_triagem" invisible="1"/>
+                            <field name="triagem_id" readonly="1">
+                                <list>
+                                    <field name="pressao_sistolica"/>
+                                    <field name="pressao_diastolica"/>
+                                    <field name="frequencia_cardiaca"/>
+                                    <field name="temperatura"/>
+                                    <field name="saturacao_o2"/>
+                                    <field name="peso"/>
+                                    <field name="altura"/>
+                                    <field name="imc"/>
+                                    <field name="queixa_inicial"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Prontuário (SOAP)" name="soap">
+                            <group>
+                                <field name="queixa_principal" placeholder="Motivo da consulta..."/>
+                            </group>
+                            <group>
+                                <field name="soap_s" placeholder="Sintomas relatados pelo paciente..."/>
+                            </group>
+                            <group>
+                                <field name="soap_o" placeholder="Achados do exame físico..."/>
+                            </group>
+                            <group>
+                                <field name="soap_a" placeholder="Diagnóstico / hipóteses..."/>
+                            </group>
+                            <group>
+                                <field name="soap_p" placeholder="Conduta, tratamento, orientações..."/>
+                            </group>
+                            <group>
+                                <field name="cid_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+
+                        <page string="Faturamento" name="faturamento">
+                            <group>
+                                <field name="isento_fatura"/>
+                                <field name="fatura_id" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consulta_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Consultas" decoration-muted="estado in ('cancelada', 'falta')"
+                  decoration-success="estado == 'finalizada'"
+                  decoration-info="estado == 'em_atendimento'">
+                <field name="name"/>
+                <field name="data_hora"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="tipo_visita"/>
+                <field name="convenio_id"/>
+                <field name="estado" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_consulta_search" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.search</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Consultas">
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="name"/>
+                <filter string="Hoje" name="filter_hoje"
+                        domain="[('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))),
+                                 ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)))]"/>
+                <filter string="Agendadas" name="filter_agendadas" domain="[('estado', '=', 'agendada')]"/>
+                <filter string="Aguardando Médico" name="filter_aguardando" domain="[('estado', '=', 'aguardando_medico')]"/>
+                <filter string="Finalizadas" name="filter_finalizadas" domain="[('estado', '=', 'finalizada')]"/>
+                <filter string="Minhas Consultas" name="filter_minhas"
+                        domain="[('profissional_id.user_id', '=', uid)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Profissional" name="group_prof" context="{'group_by': 'profissional_id'}"/>
+                    <filter string="Status" name="group_estado" context="{'group_by': 'estado'}"/>
+                    <filter string="Convênio" name="group_convenio" context="{'group_by': 'convenio_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_consulta" model="ir.actions.act_window">
+        <field name="name">Consultas</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_hoje': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Agende a primeira consulta
+            </p>
+        </field>
+    </record>
+
+    <record id="action_agendar_consulta" model="ir.actions.act_window">
+        <field name="name">Agendar Consulta</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_agendadas': 1}</field>
+    </record>
+
+    <record id="action_minhas_consultas_hoje" model="ir.actions.act_window">
+        <field name="name">Meus Atendimentos Hoje</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_hoje': 1, 'search_default_filter_minhas': 1}</field>
+    </record>
+
+</odoo>

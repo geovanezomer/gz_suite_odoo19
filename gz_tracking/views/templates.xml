@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rastreamento: configuração e tags no CABEÇALHO (antes de tudo: o
+         consentimento padrão precisa valer quando o GTM e o Pixel
+         carregam). Nada no modo de edição do site. -->
+    <template id="gz_trk_layout" inherit_id="website.layout" name="GZ Rastreamento">
+        <xpath expr="//head" position="inside">
+            <t t-if="website and not editable">
+                <t t-set="gz_trk_cfg" t-value="request.env['gz.tracking'].sudo()._gz_config_pagina(website)"/>
+                <script t-if="gz_trk_cfg" id="gz_trk_head" t-out="website._gz_trk_head_script(gz_trk_cfg)"/>
+            </t>
+        </xpath>
+        <xpath expr="//body" position="inside">
+            <t t-if="website and not editable and gz_trk_cfg and gz_trk_cfg.get('gtm')">
+                <noscript><iframe t-attf-src="https://www.googletagmanager.com/ns.html?id={{ gz_trk_cfg['gtm'] }}"
+                        height="0" width="0" style="display:none;visibility:hidden"/></noscript>
+            </t>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.BarraLote">
+        <div class="o_gzc_lote d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-top" role="region" aria-label="Batch actions">
+            <span class="fw-medium"><t t-esc="n"/> selected</span>
+            <span class="o_gzc_num text-muted" t-esc="soma"/>
+            <t t-if="abaFeitas">
+                <button type="button" class="btn btn-secondary btn-sm o_gzc_lote_desfazer" t-att-disabled="model.loteEmVoo or (n > 1 and !model.isGestor)"
+                        t-att-title="tituloDesfazer" t-on-click="desfazer">
+                    <i class="fa fa-undo me-1" aria-hidden="true"/>Undo the <t t-esc="n"/>
+                </button>
+            </t>
+            <t t-else="">
+                <button type="button" class="btn btn-primary btn-sm o_gzc_lote_confirmar" t-att-disabled="model.loteEmVoo" t-on-click="confirmar">
+                    <i t-if="model.loteEmVoo" class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>
+                    Confirm the <t t-esc="n"/> <kbd class="ms-1" aria-hidden="true">⇧⏎</kbd>
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" t-att-disabled="model.loteEmVoo" t-on-click="classificar">Classify as…</button>
+                <button type="button" class="btn btn-secondary btn-sm" t-att-disabled="model.loteEmVoo" t-on-click="() => props.onAdiar({ lote: true })">Leave for later</button>
+            </t>
+            <button type="button" class="btn btn-link btn-sm" t-on-click="() => model.limparSelecao()">Clear</button>
+        </div>
+    </t>
+
+    <t t-name="gz_conciliacao.DialogClassificar">
+        <Dialog title.translate="Classify the selected lines" size="'md'">
+            <div t-if="comCandidato" class="alert alert-warning" role="alert">
+                <t t-esc="comCandidato"/> of the selected lines look like payments of open items. Unselect them or match them one by one.
+            </div>
+            <div class="small text-muted mb-2"><t t-esc="props.ids.length"/> line(s)</div>
+            <div class="d-grid gap-2 o_gzc_classificar">
+                <t t-foreach="state.linhas" t-as="l" t-key="l_index">
+                    <div class="border rounded p-2 d-grid gap-2 o_gzc_classificar_linha">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="small text-muted flex-grow-1">Post to</label>
+                            <t t-if="dividido">
+                                <input type="text" inputmode="decimal" class="form-control form-control-sm text-end o_gzc_percentual" style="max-width: 6rem"
+                                       aria-label="Percentage" t-att-value="l.percentual" t-on-change="(ev) => this.onPercentual(l, ev)"/>
+                                <span class="small">%</span>
+                                <button type="button" class="btn btn-sm btn-link text-danger" aria-label="Remove this account" title="Remove" t-on-click="() => this.remover(l_index)"><i class="fa fa-trash" aria-hidden="true"/></button>
+                            </t>
+                        </div>
+                        <RecordSelector resModel="'account.account'" resId="l.account_id" update="(id) => l.account_id = id" placeholder.translate="Account or category"/>
+                        <label class="small text-muted">Partner</label>
+                        <RecordSelector resModel="'res.partner'" resId="l.partner_id" update="(id) => l.partner_id = id" placeholder.translate="Optional"/>
+                        <label class="small text-muted">Analytic</label>
+                        <RecordSelector resModel="'account.analytic.account'" resId="l.analytic_account_id" update="(id) => l.analytic_account_id = id" placeholder.translate="Optional (100%)"/>
+                    </div>
+                </t>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-link px-0 o_gzc_classificar_dividir" t-on-click="adicionar">
+                        <i class="fa fa-plus me-1" aria-hidden="true"/>Split across one more account
+                    </button>
+                    <span t-if="dividido" class="ms-auto small" t-att-class="somaPercentual === 100 ? 'o_gzc_cor_ok' : 'o_gzc_texto_aviso'">
+                        Total <t t-esc="somaPercentual"/>%
+                    </span>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o_gzc_classificar_salvar" t-att-disabled="!valido or state.enviando or comCandidato" t-on-click="salvar">Classify</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

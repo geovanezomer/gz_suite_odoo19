@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- View do wizard de exibição do QR Code para conexão WhatsApp -->
+    <record id="view_wl_qrcode_wizard_form" model="ir.ui.view">
+        <field name="name">wl.qrcode.wizard.form</field>
+        <field name="model">wl.qrcode.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Conectar WhatsApp — Escanear QR Code">
+                <sheet>
+                    <div class="text-center">
+                        <h3>Escanear QR Code com o WhatsApp</h3>
+                        <p class="text-muted">
+                            Abra o WhatsApp no celular → Dispositivos conectados → Conectar dispositivo
+                        </p>
+                    </div>
+                    <group>
+                        <field name="instance_name" readonly="1"/>
+                    </group>
+                    <!-- Exibe a imagem do QR Code centralizada -->
+                    <div class="text-center mt16">
+                        <field name="qr_image" widget="image"
+                               options="{'size': [300, 300]}"
+                               readonly="1"/>
+                    </div>
+                    <div class="text-center mt8 text-muted">
+                        <small>O QR Code expira em ~60 segundos. Feche e clique novamente se precisar de um novo.</small>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Fechar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

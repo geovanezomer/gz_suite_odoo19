@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Obra 2811 (F2.1, conselho ENG-3/ODO-1): um tipo de atividade para TUDO o que o gestor
+         decide no ciclo do contrato. A caixa "Para o gestor" (gestor_caixa_views.xml) é a lista
+         nativa de atividades filtrada por este tipo: um lugar só, sem modelo novo. Sem res_model:
+         serve à ficha, ao vínculo, ao termo, ao pedido e ao registro GES/. -->
+    <record id="mail_activity_type_gestao_contratos" model="mail.activity.type">
+        <field name="name">Gestão de contratos</field>
+        <field name="summary">Gestão de contratos</field>
+        <field name="icon">fa-gavel</field>
+        <field name="delay_count">2</field>
+        <field name="sequence">3</field>
+    </record>
+</odoo>

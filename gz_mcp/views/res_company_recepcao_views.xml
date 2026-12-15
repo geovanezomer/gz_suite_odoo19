@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Cursores de sincronizacao, na aba Focus NFe.
+
+             Ficam neste modulo porque os campos vivem aqui. A aba e do
+             gz_emissao_notas_focus, que este modulo depende: por isso a
+             view e separada, e cada modulo acrescenta o que e seu.
+
+             Sao visiveis e editaveis de proposito. Se as notas forem
+             apagadas e alguem quiser reimportar, e aqui que se zera —
+             sem isso a Focus responde corretamente que nao ha nada novo,
+             e a sincronizacao parece quebrada sem estar.
+             ============================================================ -->
+        <record id="view_company_form_gz_cursores" model="ir.ui.view">
+            <field name="name">res.company.form.gz.cursores</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id"
+                   ref="gz_emissao_notas_focus.view_company_form_inherit_focus"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='focus_nfe']" position="inside">
+                    <!-- B1 (0811r, UX-2): cursores técnicos só no modo desenvolvedor (o
+                         campo continua editável lá; "Recuperar histórico" também). -->
+                    <group string="Sincronização de notas recebidas" groups="base.group_no_one">
+                        <field name="gz_nfe_recebida_versao"/>
+                        <field name="gz_nfse_recebida_versao"/>
+                        <!-- Zerar o campo na mao continua funcionando e e o
+                             caminho para casos pontuais. O botao existe
+                             porque a recuperacao envolve mais do que zerar:
+                             ele varre ate 50 paginas e diz no fim se ainda
+                             falta, coisa que a sincronizacao de rotina
+                             (5 paginas, silenciosa) nao faz. -->
+                        <button name="gz_recuperar_historico_empresa"
+                                type="object"
+                                string="Recuperar histórico de notas"
+                                class="btn-secondary"
+                                confirm="Isso zera os cursores e percorre a coleção da Focus desde o início. Nota já existente é atualizada pela chave, nunca duplicada, e o vínculo com a fatura não é tocado. Em histórico grande pode levar alguns minutos e mais de uma execução. Continuar?"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

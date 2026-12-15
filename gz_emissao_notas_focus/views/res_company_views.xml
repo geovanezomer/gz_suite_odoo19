@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Aba "Focus NFe" no cadastro da empresa.
+
+             Num cenário multiempresa — matriz e filiais — cada CNPJ tem
+             token e inscrição próprios. A tela de Configurações edita
+             apenas a empresa ATIVA, o que esconde justamente o risco de
+             configurar a matriz e esquecer as filiais.
+
+             Aqui cada empresa é editada no seu próprio cadastro, e a
+             lista mostra de relance quais ainda faltam.
+             ============================================================ -->
+        <record id="view_company_form_inherit_focus" model="ir.ui.view">
+            <field name="name">res.company.form.focus.nfe</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Notas Recebidas" name="gz_nfe_recebidas">
+                        <group string="Lançamento automático">
+                            <field name="gz_nfe_lancar_auto"/>
+                            <field name="gz_nfe_lancar_auto_desde"
+                                   required="gz_nfe_lancar_auto"
+                                   invisible="not gz_nfe_lancar_auto"/>
+                        </group>
+                        <div class="text-muted"
+                             invisible="not gz_nfe_lancar_auto">
+                            A fatura nasce em <b>rascunho</b> — alguém
+                            confere e confirma. Com ela existindo, a
+                            conciliação bancária acha o título em vez da
+                            parcela, e o operador só aceita.
+                            <br/>
+                            Notas anteriores à data ficam na lista de
+                            Notas de Entrada, sem virar documento
+                            contábil.
+                        </div>
+                    </page>
+
+                    <page string="Focus NFe" name="focus_nfe">
+                        <div class="alert alert-info" role="alert">
+                            Cada empresa tem token e dados fiscais próprios.
+                            Configure aqui a matriz e cada filial
+                            separadamente.
+                        </div>
+                        <group string="Emissão ao receber">
+                            <field name="gz_nfse_ao_receber"/>
+                        </group>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="not gz_nfse_ao_receber">
+                            Toda fatura de cliente desta empresa, ao ficar
+                            paga, tem a NFS-e emitida em até 5 minutos.
+                            Confira antes se todas as faturas desta empresa
+                            devem gerar nota.
+                        </div>
+                        <group>
+                            <group string="Conexão com a API">
+                                <field name="l10n_br_fiscal_environment"/>
+                                <field name="l10n_br_fiscal_api_token"
+                                       password="True"/>
+                                <field name="l10n_br_fiscal_configurado"
+                                       invisible="1"/>
+                                <button name="action_testar_conexao_focus"
+                                        type="object"
+                                        string="Testar conexão"
+                                        class="btn-secondary"
+                                        icon="fa-plug"
+                                        invisible="not l10n_br_fiscal_api_token"
+                                        help="Faz uma chamada real à Focus para
+                                              conferir se o token corresponde
+                                              ao ambiente e se este CNPJ está
+                                              habilitado na conta."/>
+                                <field name="l10n_br_focus_gatilho_id"
+                                       groups="base.group_system"
+                                       placeholder="Não registrado"/>
+                                <button name="action_gz_registrar_gatilho_focus"
+                                        type="object"
+                                        string="Registrar aviso na Focus"
+                                        class="btn-secondary"
+                                        icon="fa-bell"
+                                        groups="base.group_system"
+                                        invisible="not l10n_br_fiscal_api_token"
+                                        help="Cadastra na Focus o endereço que ela chama quando a nota é autorizada."/>
+                            </group>
+                            <group string="Identificação fiscal">
+                                <field name="vat" string="CNPJ"/>
+                                <field name="l10n_br_inscricao_municipal"/>
+                                <field name="l10n_br_fiscal_send_inscricao_municipal"/>
+                                <field name="l10n_br_city_ibge_code"/>
+                            </group>
+                            <group string="Tributação">
+                                <field name="l10n_br_tax_regime"/>
+                                <field name="l10n_br_regime_apuracao_sn"
+                                       invisible="l10n_br_tax_regime != 'simples'"
+                                       required="l10n_br_tax_regime == 'simples'"/>
+                                <field name="l10n_br_regime_especial"/>
+                                <field name="l10n_br_cnae_default"/>
+                                <field name="l10n_br_dps_serie"/>
+                                <field name="l10n_br_dps_proximo_numero"/>
+                            </group>
+                            <group string="Interface">
+                                <field name="l10n_br_customize_other_info_tab"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Coluna na lista de empresas: mostra quais filiais ainda não
+             têm token, sem precisar abrir uma a uma. -->
+        <record id="view_company_list_inherit_focus" model="ir.ui.view">
+            <field name="name">res.company.list.focus.nfe</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="inside">
+                    <field name="l10n_br_fiscal_configurado"
+                           string="Focus NFe"
+                           widget="boolean_toggle"
+                           readonly="1"
+                           optional="show"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

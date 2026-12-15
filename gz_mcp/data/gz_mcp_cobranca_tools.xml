@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="tool_cobranca_situacao" model="ai.tool">
+            <field name="name">cobranca_situacao</field>
+            <field name="description">Mostra os clientes com titulos em aberto, agrupados: quantos titulos, valor total, maior atraso em dias, qual degrau da regua ja foi enviado, quando foi a ultima cobranca e qual o proximo degrau devido. Titulos com cobranca suspensa aparecem contados a parte. Leitura, nao envia nada.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a principal do usuario"},
+                    "partner_id": {"type": "integer", "description": "Filtra por um cliente"},
+                    "cliente": {"type": "string", "description": "Filtra pelo nome do cliente"},
+                    "incluir_a_vencer": {"type": "boolean", "description": "Inclui titulos ainda nao vencidos (padrao false)"},
+                    "limite": {"type": "integer", "description": "Quantos clientes devolver (padrao 30)"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_cobranca_enviar" model="ai.tool">
+            <field name="name">cobranca_enviar</field>
+            <field name="description">Dispara o proximo degrau da regua de cobranca para um cliente, por e-mail e, se o degrau estiver configurado, tambem por WhatsApp. Envia APENAS um degrau, o menor pendente — a escalada e gradual. Respeita opt-out e teto por hora do WhatsApp.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "partner_id": {"type": "integer", "description": "Id do cliente a cobrar"}
+                },
+                "required": ["partner_id"]
+            }</field>
+        </record>
+
+        <record id="tool_cobranca_suspender" model="ai.tool">
+            <field name="name">cobranca_suspender</field>
+            <field name="description">Tira faturas da regua de cobranca enquanto durar uma negociacao, disputa ou promessa de pagamento. Exige motivo com pelo menos 10 caracteres. Aceita data de retomada, quando a cobranca volta sozinha.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "move_id": {"type": "integer", "description": "Uma fatura"},
+                    "move_ids": {"type": "array", "description": "Varias faturas"},
+                    "partner_id": {"type": "integer", "description": "Alternativa: todas as faturas em aberto deste cliente"},
+                    "motivo": {"type": "string", "description": "Por que a cobranca esta sendo suspensa"},
+                    "retomar_em": {"type": "string", "description": "Data (AAAA-MM-DD) em que a cobranca volta sozinha"}
+                },
+                "required": ["motivo"]
+            }</field>
+        </record>
+
+        <record id="tool_contratos_listar" model="ai.tool">
+            <field name="name">contratos_listar</field>
+            <field name="description">Lista os contratos de faturamento recorrente com valor, proxima fatura, dia de faturamento, indice de reajuste e situacao. Permite filtrar so os com reajuste vencido ou so os suspensos. Nao aplica reajuste — isso exige o indice acumulado publicado pela FGV ou IBGE e e feito pela tela.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a principal do usuario"},
+                    "partner_id": {"type": "integer", "description": "Filtra por cliente"},
+                    "somente_reajuste_vencido": {"type": "boolean", "description": "So contratos cujo aniversario de reajuste passou"},
+                    "somente_suspensos": {"type": "boolean", "description": "So contratos com faturamento suspenso"},
+                    "incluir_encerrados": {"type": "boolean", "description": "Inclui contratos encerrados (padrao false)"},
+                    "limite": {"type": "integer", "description": "Quantos devolver (padrao 50)"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_contrato_previa" model="ai.tool">
+            <field name="name">contrato_previa</field>
+            <field name="description">Mostra o que sera faturado no proximo ciclo de um contrato recorrente: linhas, valores, contas contabeis e se ha reajuste ou suspensao pendente. Nao gera documento nenhum.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "contrato_id": {"type": "integer", "description": "Id do contrato"}
+                },
+                "required": ["contrato_id"]
+            }</field>
+        </record>
+
+    </data>
+</odoo>

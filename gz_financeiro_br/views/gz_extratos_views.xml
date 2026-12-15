@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Extratos importados e a conciliação linha a linha.
+
+    O Community não tem a tela de conciliação assistida — ela vem do
+    account_accountant, que é Enterprise. Sobra a lista crua de linhas,
+    sem sugestão e sem painel de casamento.
+
+    Aqui a lista ganha um menu próprio e um botão que abre, sobre a
+    linha selecionada, as sugestões que a suíte já sabia calcular e
+    ninguém conseguia ver.
+-->
+<odoo>
+
+    <!-- O assistente vem PRIMEIRO no arquivo.
+
+         O botao da lista referencia a acao com
+         %(action_gz_conciliar_wizard)d, e o Odoo resolve isso na
+         ordem em que os records aparecem. Declarar a lista antes
+         da acao funciona por acaso em algumas versoes e falha em
+         outras. -->
+    <!-- ================================================================
+         O assistente de conciliação
+         ================================================================ -->
+    <record id="view_gz_conciliar_wizard" model="ir.ui.view">
+        <field name="name">gz.conciliar.wizard.form</field>
+        <field name="model">gz.conciliar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Conciliar linha de extrato">
+                <group string="A linha do extrato">
+                    <group>
+                        <field name="line_id" invisible="1"/>
+                        <field name="data"/>
+                        <field name="descricao" colspan="2"/>
+                    </group>
+                    <group>
+                        <field name="valor"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="parceiro_extrato"/>
+                        <field name="natureza"/>
+                    </group>
+                </group>
+
+                <!-- TRANSFERÊNCIA VEM PRIMEIRO.
+                     Tem prioridade sobre qualquer outra sugestão: se o
+                     dinheiro só mudou de conta, conciliar contra
+                     despesa ou receita distorce o resultado das DUAS
+                     empresas — uma afunda, a outra infla, e nada
+                     aconteceu de fato. -->
+                <div class="alert alert-warning d-flex align-items-center gap-2"
+                     role="alert" invisible="not e_transferencia">
+                    <field name="e_transferencia" invisible="1"/>
+                    <i class="fa fa-exchange fa-2x me-2"/>
+                    <div class="flex-grow-1">
+                        <b>TRANSFERÊNCIA ENTRE EMPRESAS DO GRUPO.</b>
+                        <br/>
+                        Não é despesa nem receita — o dinheiro mudou de
+                        conta. O assistente lança os dois lados e
+                        concilia as duas linhas.
+                    </div>
+                    <button name="action_transferir" type="object"
+                            string="ABRIR TRANSFERÊNCIA"
+                            class="btn-warning"/>
+                </div>
+
+                <field name="orientacao" nolabel="1" readonly="1"
+                       widget="html"/>
+
+                <group string="Casar com o que já existe">
+                    <field name="sugestao_ids" invisible="1"/>
+                    <field name="line_company_id" invisible="1"/>
+                    <field name="proxima_id" invisible="1"/>
+                    <field name="move_line_id"
+                           options="{'no_create': True}"/>
+                    <field name="conta_id"
+                           options="{'no_create': True}"
+                           placeholder="Só para tarifa, IOF e afins — o que não tem título"/>
+                    <!-- Só aparece quando há título escolhido: antes
+                         disso não há divergência possível. -->
+                    <field name="confirmar_parceiro"
+                           invisible="not move_line_id"/>
+                </group>
+
+                <!-- Nota fiscal pendente que casa pela parcela. Aparece
+                     ANTES de criar fatura: se a nota existe, lançá-la é
+                     o certo — a competência é dela. -->
+                <group string="Lançar a nota fiscal que casa"
+                       invisible="not tem_nota">
+                    <field name="tem_nota" invisible="1"/>
+                    <field name="nota_id" invisible="1"/>
+                    <field name="nota_rotulo" nolabel="1" colspan="2"/>
+                </group>
+
+                <!-- Vários títulos: cliente que pagou três boletos num
+                     PIX. A soma corrente diz o quanto falta. -->
+                <group string="Ou vários títulos de uma vez"
+                       invisible="not candidatos_varios_ids">
+                    <field name="candidatos_varios_ids" invisible="1"/>
+                    <field name="varios_ids" nolabel="1" colspan="2"
+                           widget="many2many_checkboxes"/>
+                    <button name="action_sugerir_combinacao" type="object"
+                            string="Achar a combinação que fecha"
+                            class="btn-link" colspan="2"
+                            icon="fa-magic"/>
+                    <field name="varios_soma" string="Marcados somam"/>
+                    <field name="varios_falta" string="Faltam"
+                           decoration-danger="varios_falta != 0"
+                           decoration-success="varios_falta == 0"/>
+                    <field name="varios_fecha" invisible="1"/>
+                </group>
+
+                <!-- Criar fatura: para o que não tem título nem nota.
+                     Abre o formulário NATIVO já preenchido — ele tem
+                     impostos, parcelas e anexos; aqui só o que evita
+                     digitar de novo. -->
+                <group string="Ou criar uma fatura a partir desta linha">
+                    <field name="fatura_partner_id"
+                           options="{'no_create_edit': True}"/>
+                    <field name="fatura_product_id"
+                           options="{'no_create': True}"
+                           placeholder="A conta contábil vem daqui"/>
+                </group>
+
+                <!-- Adiantamento: pagou hoje por serviço futuro. Vai
+                     para o ATIVO, não para despesa — vira custo quando a
+                     nota chegar. -->
+                <group string="Ou registrar como adiantamento"
+                       invisible="valor >= 0">
+                    <field name="adiantamento_partner_id"
+                           options="{'no_create_edit': True}"
+                           placeholder="Fica no ativo até a nota chegar"/>
+                </group>
+
+                <!-- Semelhantes: mesma assinatura, não mesmo valor.
+                     O valor muda a cada folha; o nome não. -->
+                <div class="alert alert-secondary" role="status"
+                     invisible="semelhantes_qtd == 0 or not conta_id">
+                    <field name="semelhantes_qtd" invisible="1"/>
+                    <field name="semelhantes_ids" invisible="1"/>
+                    Há <field name="semelhantes_qtd" readonly="1"
+                              nolabel="1" class="fw-bold"/>
+                    outra(s) linha(s) com a mesma descrição neste
+                    extrato.
+                </div>
+
+                <footer>
+                    <span class="me-auto text-muted">
+                        <field name="posicao" readonly="1" nolabel="1"/>
+                    </span>
+                    <button name="action_conciliar" type="object"
+                            string="Conciliar e próxima" class="btn-primary"
+                            invisible="not move_line_id and not conta_id"/>
+                    <button name="action_lancar_nota" type="object"
+                            string="Lançar nota e conciliar"
+                            class="btn-primary"
+                            invisible="not tem_nota"/>
+                    <button name="action_conciliar_varios" type="object"
+                            string="Conciliar os marcados"
+                            class="btn-primary"
+                            invisible="not varios_fecha"/>
+                    <button name="action_adiantamento" type="object"
+                            string="Registrar adiantamento"
+                            class="btn-primary"
+                            invisible="not adiantamento_partner_id"/>
+                    <button name="action_abrir_fatura" type="object"
+                            string="Abrir fatura preenchida"
+                            class="btn-primary"
+                            invisible="move_line_id or conta_id or nota_id or adiantamento_partner_id"/>
+                    <button name="action_provisorio_avancar" type="object"
+                            string="Manter em provisório e avançar"
+                            class="btn-secondary"
+                            invisible="move_line_id or conta_id"/>
+                    <button name="action_conciliar_semelhantes"
+                            type="object"
+                            string="Aplicar a todas as semelhantes"
+                            class="btn-primary"
+                            invisible="not conta_id or semelhantes_qtd == 0"/>
+                    <!-- Só com a conta escolhida: regra sem
+                         contrapartida não sugere nada. -->
+                    <button name="action_criar_regra" type="object"
+                            string="Criar regra disto"
+                            class="btn-link"
+                            invisible="not conta_id"/>
+                    <button name="action_pular" type="object"
+                            string="Pular" class="btn-secondary"/>
+                    <button special="cancel" string="Fechar"
+                            class="btn-link"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_conciliar_wizard" model="ir.actions.act_window">
+        <field name="path">financeiro-conciliar-wizard</field>
+        <field name="name">Conciliar</field>
+        <field name="res_model">gz.conciliar.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <!-- Sem binding_model_id.
+
+             A vinculacao faria o assistente aparecer no menu "Acao" da
+             lista, o que e conveniente — mas depende de um external id
+             de modelo (account.model_account_bank_statement_line) cuja
+             existencia varia. O botao "Conciliar" na propria linha ja
+             da o acesso, e nao depende de nada externo.
+
+             Preferir o caminho que nao quebra o carregamento do modulo
+             a ganhar um atalho no menu. -->
+    </record>
+
+    <!-- ================================================================
+         Extratos importados
+         ================================================================ -->
+    <record id="view_gz_extrato_linha_list" model="ir.ui.view">
+        <field name="name">gz.extrato.linha.list</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <!-- Cor por situação:
+                   pendente   → negrito (falta fazer)
+                   rascunho   → laranja (alguém começou, falta confirmar)
+                   conciliada → cinza (feito)
+                 E o valor em verde/vermelho pelo sinal, para o olho
+                 separar entrada de saída antes de ler o número. -->
+            <!-- A FILA — duas colunas, como Xero, Bling e Conta Azul.
+
+                 Esquerda: o que o banco disse. Direita: o que o sistema
+                 sugere, com a confiança e o porquê. Um botão por linha.
+
+                 Verde aceita direto. Amarelo abre o wizard com a
+                 sugestão pré-marcada. Cinza abre o wizard vazio. A cor
+                 vem de gz_sugestao_faixa, calculada na importação —
+                 nada é recalculado ao abrir a tela. -->
+            <list string="Extratos importados" create="false"
+                  decoration-muted="gz_situacao in ('conciliada', 'adiada')"
+                  decoration-it="gz_situacao == 'adiada'"
+                  decoration-warning="gz_situacao == 'rascunho'"
+                  decoration-bf="gz_situacao == 'pendente'">
+                <header>
+                    <!-- O CONCILIAR TODOS do Bling. Só o que está verde
+                         E é título ou conta; nota e transferência mexem
+                         em outros registros e merecem clique próprio. -->
+                    <button name="action_gz_aceitar_todas_verdes"
+                            type="object"
+                            string="Aceitar todas as verdes"
+                            class="btn-success"/>
+                    <button name="action_gz_recalcular_sugestao"
+                            type="object"
+                            string="Recalcular sugestões"
+                            class="btn-secondary"/>
+                </header>
+
+                <!-- ═══ esquerda: o banco ═══ -->
+                <field name="date"/>
+                <field name="journal_id" optional="show"/>
+                <field name="gz_contraparte" string="Contraparte"/>
+                <field name="payment_ref" string="Histórico" optional="hide"/>
+                <field name="partner_id" string="Parceiro" optional="hide"/>
+                <field name="amount" sum="Total"
+                       decoration-success="amount > 0"
+                       decoration-danger="amount &lt; 0"/>
+                <field name="currency_id" column_invisible="1"/>
+
+                <!-- ═══ direita: a sugestão ═══ -->
+                <field name="gz_sugestao_faixa" string="Confiança"
+                       widget="badge"
+                       decoration-success="gz_sugestao_faixa == 'verde'"
+                       decoration-warning="gz_sugestao_faixa == 'amarelo'"
+                       decoration-muted="gz_sugestao_faixa == 'cinza'"/>
+                <field name="gz_sugestao_razao" string="Sugestão"/>
+                <field name="gz_sugestao_confianca" optional="hide"/>
+                <field name="gz_sugestao_acao" optional="hide"/>
+                <field name="gz_situacao" string="Situação"
+                       widget="badge" optional="hide"
+                       decoration-success="gz_situacao == 'conciliada'"
+                       decoration-warning="gz_situacao == 'rascunho'"
+                       decoration-info="gz_situacao == 'pendente'"/>
+                <field name="is_reconciled" column_invisible="1"/>
+
+                <!-- ═══ o botão ═══ -->
+                <field name="gz_sugestao_move_id" column_invisible="1"/>
+                <!-- Verde com fatura em rascunho: o botão diz
+                     CONFERIR, não Aceitar. Abre a fatura para o
+                     operador olhar imposto, vencimento e rateio antes
+                     de confirmar — e ao confirmar, concilia sozinha. -->
+                <!-- Transferência: botão próprio, porque a ação é
+                     outra — abre o assistente que lança os dois lados,
+                     não a conciliação. -->
+                <button name="action_gz_aceitar_sugestao" type="object"
+                        string="Transferir" icon="fa-exchange"
+                        class="btn-info btn-sm"
+                        invisible="is_reconciled or gz_sugestao_acao != 'transferencia'"/>
+                <button name="action_gz_aceitar_sugestao" type="object"
+                        string="Conferir fatura" icon="fa-file-text-o"
+                        class="btn-success btn-sm"
+                        invisible="is_reconciled or gz_sugestao_acao != 'confirmar_fatura'"/>
+                <button name="action_gz_aceitar_sugestao" type="object"
+                        string="Aceitar" icon="fa-check"
+                        class="btn-success btn-sm"
+                        invisible="is_reconciled or gz_sugestao_faixa != 'verde' or gz_sugestao_acao in ('confirmar_fatura', 'transferencia')"/>
+                <button name="action_gz_aceitar_sugestao" type="object"
+                        string="Conferir" icon="fa-search"
+                        class="btn-warning btn-sm"
+                        invisible="is_reconciled or gz_sugestao_faixa != 'amarelo'"/>
+                <field name="company_id" optional="hide"
+                       groups="base.group_multi_company"/>
+                <button name="%(action_gz_conciliar_wizard)d"
+                        type="action" string="Resolver"
+                        icon="fa-link" class="btn-link"
+                        invisible="is_reconciled or gz_sugestao_faixa in ('verde', 'amarelo')"/>
+                <!-- Adiar: sai da fila sem sumir. Reverter: errar tem
+                     que ser barato, senão ninguém corrige. -->
+                <button name="action_gz_adiar" type="object"
+                        string="Adiar" icon="fa-clock-o"
+                        class="btn-link text-muted"
+                        invisible="is_reconciled or gz_situacao == 'adiada'"/>
+                <button name="action_gz_reverter" type="object"
+                        string="Reverter" icon="fa-undo"
+                        class="btn-link text-danger"
+                        invisible="not is_reconciled"
+                        confirm="Desfazer a conciliação desta linha? Ela volta à fila. O título ou lançamento vinculado volta a ficar em aberto."/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_extrato_linha_search" model="ir.ui.view">
+        <field name="name">gz.extrato.linha.search</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <search string="Extratos">
+                <!-- Contraparte primeiro: é como o operador lembra da
+                     linha — "aquela da Dental Brasil", não "aquela do
+                     dia 1". -->
+                <field name="gz_contraparte" string="Contraparte"/>
+                <field name="payment_ref" string="Histórico"/>
+                <!-- Valor: busca por igualdade exata. Digitar 518,64
+                     acha a linha de 518,64 — e a de -518,64, porque
+                     o sinal não importa para quem procura pelo boleto. -->
+                <field name="amount" string="Valor"
+                       filter_domain="['|', ('amount', '=', self), ('amount', '=', -self)]"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <field name="gz_fitid" string="FITID"/>
+                <separator/>
+                <!-- Pendentes em primeiro lugar: é a fila de trabalho,
+                     e o que já foi conciliado só interessa para
+                     conferência. -->
+                <filter name="f_pendentes" string="A conciliar"
+                        domain="[('gz_situacao', '=', 'pendente')]"/>
+                <filter name="f_verdes" string="Prontas para aceitar"
+                        domain="[('gz_situacao', '=', 'pendente'), ('gz_sugestao_faixa', '=', 'verde')]"/>
+                <filter name="f_amarelas" string="Para conferir"
+                        domain="[('gz_situacao', '=', 'pendente'), ('gz_sugestao_faixa', '=', 'amarelo')]"/>
+                <filter name="f_cinzas" string="Sem sugestão"
+                        domain="[('gz_situacao', '=', 'pendente'), ('gz_sugestao_faixa', '=', 'cinza')]"/>
+                <filter name="f_adiadas" string="Adiadas"
+                        domain="[('gz_situacao', '=', 'adiada')]"/>
+                <filter name="f_rascunho" string="Fatura provisória"
+                        domain="[('gz_situacao', '=', 'rascunho')]"/>
+                <filter name="f_conciliadas" string="Conciliadas"
+                        domain="[('gz_situacao', '=', 'conciliada')]"/>
+                <separator/>
+                <filter name="f_entradas" string="Entradas"
+                        domain="[('amount', '&gt;', 0)]"/>
+                <filter name="f_saidas" string="Saídas"
+                        domain="[('amount', '&lt;', 0)]"/>
+                <separator/>
+                <!-- Odoo 19: <group> em search view nao aceita o atributo
+                     "string" e espera conter <field>, nao <filter>. Os
+                     agrupamentos vao SOLTOS dentro do <search>.
+
+                     Isto ja estava documentado em gz_titulos_views.xml,
+                     no mesmo modulo, e eu reintroduzi o erro assim
+                     mesmo. -->
+                <filter name="g_faixa" string="Confiança"
+                        context="{'group_by': 'gz_sugestao_faixa'}"/>
+                <filter name="g_situacao" string="Situação"
+                        context="{'group_by': 'gz_situacao'}"/>
+                <filter name="g_diario" string="Diário"
+                        context="{'group_by': 'journal_id'}"/>
+                <filter name="g_data" string="Data"
+                        context="{'group_by': 'date'}"/>
+                <filter name="g_parceiro" string="Parceiro"
+                        context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_extratos" model="ir.actions.act_window">
+        <field name="path">financeiro-extratos</field>
+        <field name="name">Conciliar Extratos</field>
+        <field name="res_model">account.bank.statement.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_gz_extrato_linha_list"/>
+        <field name="search_view_id" ref="view_gz_extrato_linha_search"/>
+        <field name="context">{'search_default_f_pendentes': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma linha de extrato importada.
+            </p>
+            <p>
+                Use <b>Importar Extrato</b> para trazer o arquivo OFX do
+                banco. Depois volte aqui e concilie linha a linha.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_gz_adiar_linha_wizard" model="ir.ui.view">
+        <field name="name">gz.adiar.linha.wizard.form</field>
+        <field name="model">gz.adiar.linha.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Adiar linha">
+                <group>
+                    <field name="line_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="descricao" colspan="2"/>
+                    <field name="valor"/>
+                    <field name="motivo" colspan="2"
+                           placeholder="Aguardando nota do fornecedor…"/>
+                    <field name="ate"/>
+                </group>
+                <footer>
+                    <button name="action_adiar" type="object"
+                            string="Adiar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         Menus
+         ================================================================ -->
+    <!-- Primeira posição: é a operação mais frequente do menu, e a
+         que trava o fechamento quando fica atrasada.
+
+         "Conciliar Extratos" e não "Extratos importados": este menu
+         abre as LINHAS a conciliar. O nome antigo passou para a tela
+         dos ARQUIVOS, que é onde se desfaz uma importação. -->
+    <menuitem id="menu_gz_extratos"
+              name="Conciliar Extratos"
+              parent="account.menu_finance_entries"
+              action="action_gz_extratos"
+              sequence="0"/>
+
+</odoo>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_prescricao_form" model="ir.ui.view">
+        <field name="name">gz.clinica.prescricao.form</field>
+        <field name="model">gz.clinica.prescricao</field>
+        <field name="arch" type="xml">
+            <form string="Prescrição">
+                <header>
+                    <button name="action_imprimir" type="object"
+                            string="Imprimir Receita" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="paciente_id" options="{'no_create': True}"/>
+                            <field name="profissional_id"/>
+                        </group>
+                        <group>
+                            <field name="consulta_id"/>
+                            <field name="data"/>
+                            <field name="company_id" string="Filial"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Aplicar Modelo Pré-Salvo (opcional)">
+                        <field name="template_id"
+                               placeholder="Selecione um modelo salvo para copiar os medicamentos..."
+                               options="{'no_create_edit': True}"/>
+                    </group>
+                    <field name="item_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="medicamento"/>
+                            <field name="dosagem"/>
+                            <field name="via_administracao"/>
+                            <field name="posologia"/>
+                            <field name="duracao_dias"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="observacoes" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_prescricao_list" model="ir.ui.view">
+        <field name="name">gz.clinica.prescricao.list</field>
+        <field name="model">gz.clinica.prescricao</field>
+        <field name="arch" type="xml">
+            <list string="Prescrições">
+                <field name="name"/>
+                <field name="data"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_prescricao" model="ir.actions.act_window">
+        <field name="path">clinica-prescricao</field>
+        <field name="name">Prescrições</field>
+        <field name="res_model">gz.clinica.prescricao</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma prescrição registrada ainda</p>
+            <p>A prescrição é feita no atendimento: botão Prescrições, no alto da consulta. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

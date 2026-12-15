@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_wl_crm_send_wizard_form" model="ir.ui.view">
+        <field name="name">wl.crm.send.wizard.form</field>
+        <field name="model">wl.crm.send.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Enviar WhatsApp">
+                <sheet>
+                    <group>
+                        <field name="phone" />
+                        <field name="template_id" />
+                        <field name="crm_lead_id" invisible="1" />
+                    </group>
+                    <label for="message_text" string="Mensagem" class="fw-bold d-block mt-2" />
+                    <field name="message_text" nolabel="1"
+                        placeholder="Digite a mensagem..." />
+                    <label for="attachment_ids" string="Anexos" class="mt-3 d-block" />
+                    <field name="attachment_ids" widget="many2many_binary" nolabel="1" />
+                </sheet>
+                <footer>
+                    <button name="action_send" type="object" string="Enviar"
+                        class="btn-primary" />
+                    <button string="Cancelar" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

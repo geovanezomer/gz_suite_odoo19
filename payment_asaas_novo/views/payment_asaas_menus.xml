@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_asaas_root" name="Asaas" sequence="90" web_icon="payment_asaas_novo,static/description/icon.png"/>
+    <menuitem id="menu_asaas_charges" name="Cobranças"
+              parent="menu_asaas_root" action="action_payment_asaas_charge" sequence="10"/>
+    <menuitem id="menu_asaas_subscriptions" name="Assinaturas"
+              parent="menu_asaas_root" action="action_payment_asaas_subscription" sequence="15"/>
+    <menuitem id="menu_asaas_invoices" name="Notas Fiscais"
+              parent="menu_asaas_root" action="action_payment_asaas_invoice" sequence="17"/>
+    <menuitem id="menu_asaas_notifications" name="Notificações"
+              parent="menu_asaas_root" action="action_payment_asaas_notification" sequence="18"/>
+    <menuitem id="menu_asaas_links" name="Links de Pagamento"
+              parent="menu_asaas_root" action="action_payment_asaas_payment_link" sequence="20"/>
+</odoo>

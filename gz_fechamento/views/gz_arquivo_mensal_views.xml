@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_arquivo_mensal_form" model="ir.ui.view">
+            <field name="name">gz.arquivo.mensal.form</field>
+            <field name="model">gz.arquivo.mensal</field>
+            <field name="arch" type="xml">
+                <form string="Arquivo do Mês">
+                    <header>
+                        <button name="action_montar" type="object"
+                                string="Montar pacote" class="btn-primary"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Competência">
+                                <field name="company_id"
+                                       options="{'no_create': True}"/>
+                                <field name="ano"/>
+                                <field name="mes"/>
+                            </group>
+                            <group string="Fechamento">
+                                <field name="fechamento_id" readonly="1"
+                                       options="{'no_create': True}"/>
+                                <field name="fechamento_state" readonly="1"/>
+                                <!-- O número de pendências que impedem
+                                     aparece SEMPRE, não só quando é
+                                     maior que zero: "0" é informação de
+                                     que a conferência foi feita. -->
+                                <field name="pendencias_bloqueantes"
+                                       readonly="1"/>
+                            </group>
+                        </group>
+                        <div class="alert alert-warning" role="alert"
+                             invisible="pendencias_bloqueantes == 0">
+                            Há pendências que impedem o fechamento desta
+                            competência. O pacote pode ser montado assim
+                            mesmo — o aviso vai para o índice —, mas o
+                            conteúdo pode estar incompleto.
+                        </div>
+                        <div class="alert alert-info" role="alert"
+                             invisible="fechamento_id != False">
+                            Não há registro de fechamento desta
+                            competência. Sem ele, nada confere se todo o
+                            movimento do mês foi lançado.
+                        </div>
+                        <group string="Atas e documentos do mês">
+                            <field name="ata_ids" nolabel="1"
+                                   widget="many2many_binary"/>
+                        </group>
+                        <group string="Pacote"
+                               invisible="zip_id == False">
+                            <field name="zip_id" readonly="1"/>
+                            <field name="montado_em" readonly="1"/>
+                            <field name="montado_por" readonly="1"/>
+                        </group>
+                        <notebook invisible="indice == False">
+                            <page string="Índice do pacote"
+                                  name="indice">
+                                <field name="indice" nolabel="1"
+                                       readonly="1"
+                                       widget="text"/>
+                            </page>
+                        </notebook>
+                        <group string="Observação">
+                            <field name="observacao" nolabel="1"
+                                   placeholder="Anotações sobre esta competência..." colspan="2"/>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_arquivo_mensal_list" model="ir.ui.view">
+            <field name="name">gz.arquivo.mensal.list</field>
+            <field name="model">gz.arquivo.mensal</field>
+            <field name="arch" type="xml">
+                <list string="Arquivos mensais"
+                      decoration-warning="pendencias_bloqueantes > 0"
+                      decoration-muted="zip_id == False">
+                    <field name="company_id"/>
+                    <field name="ano"/>
+                    <field name="mes"/>
+                    <field name="fechamento_state"/>
+                    <field name="pendencias_bloqueantes"/>
+                    <field name="montado_em"/>
+                    <field name="montado_por" optional="hide"/>
+                    <field name="zip_id" widget="many2one" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_gz_arquivo_mensal" model="ir.actions.act_window">
+            <field name="path">fechamento-arquivo-mensal</field>
+            <field name="name">Arquivo do Mês</field>
+            <field name="res_model">gz.arquivo.mensal</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhum arquivo mensal montado
+                </p>
+                <p>
+                    Junta num pacote só as notas de entrada e saída, o
+                    livro-caixa, o extrato, o relatório de conciliação e
+                    o balancete da competência — com um índice que diz
+                    <b>o que entrou e o que faltou</b>.
+                </p>
+                <p>
+                    As atas e outros documentos que não nascem no
+                    sistema você anexa ao registro, e eles entram na
+                    pasta <code>07_atas</code> do pacote.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_gz_arquivo_mensal"
+                  name="Arquivo do Mês"
+                  parent="account.account_audit_menu"
+                  action="action_gz_arquivo_mensal"
+                  sequence="7"/>
+
+    </data>
+</odoo>

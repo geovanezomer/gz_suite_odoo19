@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- U1: one entry point to reconcile. Hide the kit's "N to Reconcile" and
+         "Import" buttons on the journal dashboard (base_accounting_kit is not modified). -->
+    <record id="account_journal_dashboard_kanban_view" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.kanban.gz.conciliacao.kit</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="base_accounting_kit.account_journal_dashboard_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='bank_cash_buttons']//button[@name='action_open_reconcile']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='bank_cash_buttons']//button[@name='action_import_wizard']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

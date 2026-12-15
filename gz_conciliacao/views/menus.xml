@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="conciliar" model="ir.actions.client">
+        <field name="name">Reconcile</field>
+        <field name="tag">gz_conciliacao.conciliar</field>
+        <field name="path">conciliar</field>
+    </record>
+
+    <!-- V1: directly under the app root, before "Accounting" (sequence 4). -->
+    <menuitem id="menu_gzc_conciliar"
+              name="Reconcile"
+              parent="account.menu_finance"
+              action="conciliar"
+              sequence="3"
+              groups="group_gzc_operador"/>
+
+    <!-- Configuration: audit lists, Manager only. -->
+    <menuitem id="menu_gzc_config"
+              name="Bank Reconciliation"
+              parent="account.menu_finance_configuration"
+              sequence="40"
+              groups="group_gzc_gestor">
+        <menuitem id="menu_gzc_decisao" action="action_gzc_decisao" sequence="10"/>
+        <menuitem id="menu_gzc_importacao" action="action_gzc_importacao" sequence="20"/>
+        <menuitem id="menu_gzc_padrao" action="action_gzc_padrao" sequence="30"/>
+        <menuitem id="menu_gzc_par_empresa" action="action_gzc_par_empresa" sequence="40"/>
+    </menuitem>
+</odoo>

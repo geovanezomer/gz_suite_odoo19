@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_solicitacao_list" model="ir.ui.view">
+        <field name="name">gz.clinica.solicitacao.cadastro.list</field>
+        <field name="model">gz.clinica.solicitacao.cadastro</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="estado == 'pendente'"
+                  decoration-muted="estado == 'recusada'">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="tipo"/>
+                <field name="convenio_id"/>
+                <field name="numero_identificacao" string="Carteirinha/UC"/>
+                <field name="create_date" string="Pedido em"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_aprovar" type="object" string="Aprovar"
+                        class="btn-link text-success"
+                        invisible="estado != 'pendente'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_solicitacao_form" model="ir.ui.view">
+        <field name="name">gz.clinica.solicitacao.cadastro.form</field>
+        <field name="model">gz.clinica.solicitacao.cadastro</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_aprovar" type="object"
+                            string="Aprovar" class="btn-primary"
+                            confirm="Confira a carteirinha ou a UC contra o documento antes de aprovar. Com o número errado, o desconto do convênio não é aplicado — e só se descobre semanas depois."
+                            invisible="estado != 'pendente'"/>
+                    <button name="action_recusar" type="object"
+                            string="Recusar" class="btn-secondary"
+                            invisible="estado != 'pendente'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="paciente_id"/>
+                            <field name="solicitante_id"/>
+                            <field name="tipo"/>
+                        </group>
+                        <group>
+                            <field name="convenio_id"/>
+                            <field name="numero_identificacao"/>
+                        </group>
+                    </group>
+                    <field name="descricao"/>
+                    <group string="Recusa" invisible="estado != 'recusada'">
+                        <field name="motivo_recusa" nolabel="1"
+                               placeholder="O paciente lê isto no portal." colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Busca própria (integrador da onda 2): a ação abria com
+         `search_default_pendente`, filtro que não existia — a lista vinha
+         com TUDO, aprovadas e recusadas misturadas às pendentes. -->
+    <record id="view_solicitacao_search" model="ir.ui.view">
+        <field name="name">gz.clinica.solicitacao.cadastro.search</field>
+        <field name="model">gz.clinica.solicitacao.cadastro</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id"/>
+                <field name="numero_identificacao"/>
+                <field name="convenio_id"/>
+                <filter string="Aguardando conferência" name="pendente"
+                        domain="[('estado', '=', 'pendente')]"/>
+                <filter string="Recusadas" name="recusada"
+                        domain="[('estado', '=', 'recusada')]"/>
+                <separator/>
+                <filter string="Tipo" name="g_tipo"
+                        context="{'group_by': 'tipo'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_solicitacao" model="ir.actions.act_window">
+        <field name="path">clinica-solicitacao</field>
+        <field name="name">Solicitações do Portal</field>
+        <field name="res_model">gz.clinica.solicitacao.cadastro</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_solicitacao_search"/>
+        <field name="context">{'search_default_pendente': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma solicitação pendente</p>
+            <p>
+                Quando o paciente informa convênio ou UC pelo portal, o
+                pedido chega aqui. Confira contra o documento antes de
+                aprovar — com a carteirinha errada, o desconto do
+                convênio não é aplicado, e só se descobre semanas depois.
+            </p>
+            <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+        </field>
+    </record>
+
+</odoo>

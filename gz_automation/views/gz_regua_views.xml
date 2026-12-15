@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_regua_form" model="ir.ui.view">
+        <field name="name">gz.regua.form</field>
+        <field name="model">gz.regua</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_envios" type="object"
+                                class="oe_stat_button" icon="fa-paper-plane">
+                            <field name="envio_count" widget="statinfo"
+                                   string="Envios"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Arquivada"
+                            bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name" placeholder="Ex.: Confirmação de consulta (véspera)"/>
+                        <field name="active" invisible="1"/>
+                        <field name="fonte"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group>
+                        <group string="Quando disparar">
+                            <field name="offset_horas"/>
+                            <field name="janela_horas"/>
+                        </group>
+                        <group string="Horário permitido">
+                            <field name="hora_inicio" widget="float_time"/>
+                            <field name="hora_fim" widget="float_time"/>
+                            <field name="dias_uteis"/>
+                        </group>
+                    </group>
+                    <group string="Mensagem">
+                        <field name="canal"/>
+                        <field name="template_wa_id"
+                               invisible="canal != 'whatsapp'"/>
+                        <field name="atividade_user_id"
+                               invisible="canal != 'atividade'"/>
+                        <field name="aguarda_resposta"
+                               invisible="canal == 'atividade'"/>
+                        <field name="corpo" nolabel="1" colspan="2"
+                               placeholder="Olá {nome}! Confirmando sua consulta em {data} às {hora}. Responda SIM para confirmar ou NÃO para remarcar."/>
+                    </group>
+                    <div class="text-muted">
+                        Marcadores sempre disponíveis:
+                        <code>{nome}</code>, <code>{data}</code>, <code>{hora}</code>.
+                        <br/>
+                        Cada evento pode oferecer marcadores próprios —
+                        a cobrança de nota do RH, por exemplo, aceita
+                        <code>{valor}</code>, <code>{competencia}</code>,
+                        <code>{tomador}</code> e <code>{cnpj}</code>.
+                        Marcador que o evento não conhece faz a mensagem
+                        sair sem substituição (fica registrado no log).
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_regua_list" model="ir.ui.view">
+        <field name="name">gz.regua.list</field>
+        <field name="model">gz.regua</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="fonte"/>
+                <field name="offset_horas"/>
+                <field name="canal"/>
+                <field name="envio_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_regua_envio_list" model="ir.ui.view">
+        <field name="name">gz.regua.envio.list</field>
+        <field name="model">gz.regua.envio</field>
+        <field name="arch" type="xml">
+            <list create="false"
+                  decoration-danger="state == 'falhou'"
+                  decoration-success="state == 'respondido'">
+                <field name="create_date" string="Enviado em"/>
+                <field name="regua_id"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="state" widget="badge"/>
+                <field name="resposta" optional="show"/>
+                <field name="erro" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gz_regua" model="ir.actions.act_window">
+        <field name="path">automacao-regua</field>
+        <field name="name">Réguas de Automação</field>
+        <field name="res_model">gz.regua</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crie sua primeira régua
+            </p>
+            <p>
+                Uma régua reage a um evento e envia uma mensagem: confirmar
+                consulta na véspera, perguntar a satisfação depois do
+                atendimento, lembrar de um retorno.
+            </p>
+            <p class="text-muted">
+                O envio respeita horário permitido, opt-in e não repete
+                para o mesmo registro.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_gz_regua_envio" model="ir.actions.act_window">
+        <field name="path">automacao-regua-envio</field>
+        <field name="name">Envios das Réguas</field>
+        <field name="res_model">gz.regua.envio</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

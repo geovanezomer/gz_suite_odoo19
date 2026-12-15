@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_exame_form" model="ir.ui.view">
+        <field name="name">gz.clinica.exame.form</field>
+        <field name="model">gz.clinica.exame</field>
+        <field name="arch" type="xml">
+            <form string="Exame">
+                <header>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="solicitado,agendado,realizado,resultado_disponivel"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="paciente_id" options="{'no_create': True}"/>
+                            <field name="profissional_id"/>
+                            <field name="consulta_id"/>
+                        </group>
+                        <group>
+                            <field name="tipo_exame"/>
+                            <field name="categoria"/>
+                            <field name="data_solicitacao"/>
+                            <field name="data_resultado"/>
+                        </group>
+                    </group>
+                    <group string="Resultado">
+                        <field name="resultado_texto"/>
+                        <field name="resultado_arquivo" filename="resultado_arquivo_nome"/>
+                        <field name="resultado_arquivo_nome" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="observacoes"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_exame_list" model="ir.ui.view">
+        <field name="name">gz.clinica.exame.list</field>
+        <field name="model">gz.clinica.exame</field>
+        <field name="arch" type="xml">
+            <list string="Exames" decoration-success="estado == 'resultado_disponivel'">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="tipo_exame"/>
+                <field name="categoria"/>
+                <field name="data_solicitacao"/>
+                <field name="estado" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_exame" model="ir.actions.act_window">
+        <field name="name">Exames</field>
+        <field name="res_model">gz.clinica.exame</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum exame solicitado ainda
+            </p>
+        </field>
+    </record>
+
+</odoo>

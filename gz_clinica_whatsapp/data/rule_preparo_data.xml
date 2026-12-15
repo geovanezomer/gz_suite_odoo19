@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Preparo dos exames por WhatsApp (26/09/2026).
+
+         Dispara quando a consulta em que exames foram pedidos é FINALIZADA,
+         e só se algum deles tiver preparo no catálogo. Cita os exames:
+         conteúdo CLÍNICO — só vai a quem deu o consentimento clínico.
+
+         Nasce DESATIVADA: a clínica confere o texto (e preenche o preparo
+         no catálogo, conforme a tabela do laboratório) antes de ligar.
+         noupdate: o texto ajustado pela clínica não volta ao original. -->
+    <data noupdate="1">
+        <record id="rule_preparo_exames" model="gz.clinica.whatsapp.rule">
+            <field name="name">Preparo dos exames</field>
+            <field name="sequence">60</field>
+            <field name="trigger_mode">evento</field>
+            <field name="trigger_estado">finalizada</field>
+            <field name="recipient_type">paciente</field>
+            <field name="requires_opt_in" eval="True"/>
+            <field name="is_clinical_content" eval="True"/>
+            <field name="somente_com_preparo" eval="True"/>
+            <field name="body">Olá {primeiro_nome}! 🧪
+
+Seguem as orientações de preparo para os exames que você vai fazer:
+
+{preparo}
+
+Leve a solicitação impressa ao laboratório. Em caso de dúvida, é só responder esta mensagem.
+
+{clinica}</field>
+            <field name="active" eval="False"/>
+        </record>
+    </data>
+</odoo>

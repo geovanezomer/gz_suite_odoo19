@@ -1,0 +1,898 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        TEMPLATES DO PORTAL.
+
+        Tudo herda `portal.portal_layout` e usa as classes do Bootstrap
+        que o tema do site define. Cor, fonte e espaçamento vêm do tema —
+        nada é fixado aqui.
+
+        Isso significa que trocar o tema do site troca a aparência do
+        portal junto, e o Website Builder edita estas páginas como
+        qualquer outra.
+    -->
+
+    <!-- Itens no menu lateral do portal -->
+    <template id="portal_my_home_menu_clinica"
+              name="Portal layout: clínica"
+              inherit_id="portal.portal_breadcrumbs" priority="40">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'consultas'"
+                t-attf-class="breadcrumb-item #{'active' if not consulta else ''}">
+                <a t-if="consulta" t-attf-href="/my/consultas">Consultas</a>
+                <t t-else="">Consultas</t>
+            </li>
+            <li t-if="page_name == 'agendar'" class="breadcrumb-item active">
+                Agendar
+            </li>
+            <li t-if="page_name == 'dependentes'" class="breadcrumb-item active">
+                Dependentes
+            </li>
+            <li t-if="page_name == 'pontos'" class="breadcrumb-item active">
+                Meus pontos
+            </li>
+            <li t-if="page_name == 'dados'" class="breadcrumb-item active">
+                Meus dados
+            </li>
+        </xpath>
+    </template>
+
+    <!-- Cartões na home do portal -->
+    <template id="portal_my_home_clinica" name="Portal: clínica"
+              inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/gz_clinica/static/description/icon.png'"/>
+                <t t-set="title">Minhas consultas</t>
+                <t t-set="url" t-value="'/my/consultas'"/>
+                <t t-set="text">Ver, agendar e cancelar</t>
+                <t t-set="placeholder_count" t-value="'consulta_count'"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Meus dados</t>
+                <t t-set="url" t-value="'/my/dados'"/>
+                <t t-set="text">Contato, foto e convênio</t>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Meus dependentes</t>
+                <t t-set="url" t-value="'/my/dependentes'"/>
+                <t t-set="text">Cadastrar e gerenciar</t>
+            </t>
+            <t t-call="portal.portal_docs_entry"
+               t-if="request.env.company.gz_referral_ativo">
+                <t t-set="title">Meus pontos</t>
+                <t t-set="url" t-value="'/my/pontos'"/>
+                <t t-set="text">Indique e troque por exames</t>
+                <t t-set="placeholder_count" t-value="'pontos_saldo'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ══ CONSULTAS ══ -->
+
+    <template id="portal_consultas" name="Minhas consultas">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">Minhas consultas</h3>
+                <a href="/my/agendar" class="btn btn-primary">
+                    <i class="fa fa-calendar-plus-o me-1"/>Agendar
+                </a>
+            </div>
+
+            <t t-if="not proximas and not anteriores">
+                <div class="alert alert-info">
+                    Você ainda não tem consultas.
+                    <a href="/my/agendar">Agende a primeira</a>.
+                </div>
+            </t>
+
+            <t t-if="proximas">
+                <h5 class="mt-4">Próximas</h5>
+                <div class="list-group mb-4">
+                    <a t-foreach="proximas" t-as="c"
+                       t-attf-href="/my/consulta/#{c.id}"
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong t-esc="c.gz_portal_quando()"/>
+                                <div class="text-muted small">
+                                    <span t-field="c.profissional_id"/>
+                                    <t t-if="c.paciente_id != request.env.user.partner_id">
+                                        · <span t-field="c.paciente_id"/>
+                                    </t>
+                                </div>
+                            </div>
+                            <span class="badge text-bg-primary align-self-center"
+                                  t-field="c.estado"/>
+                        </div>
+                    </a>
+                </div>
+            </t>
+
+            <t t-if="anteriores">
+                <h5>Anteriores</h5>
+                <div class="list-group">
+                    <a t-foreach="anteriores" t-as="c"
+                       t-attf-href="/my/consulta/#{c.id}"
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between">
+                            <span t-esc="c.gz_portal_quando()"/>
+                            <span class="badge text-bg-secondary"
+                                  t-field="c.estado"/>
+                        </div>
+                    </a>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!--
+        ÂNCORA da T7 (`agenda_ics_templates.xml`): o `<t t-call=
+        "portal.portal_layout">` raiz deste template recebe, no fim, os
+        botões "Salvar na minha agenda". Reorganize o cartão à vontade,
+        mas mantenha esse t-call na raiz (`test_portal_mostra_os_botoes`).
+    -->
+    <template id="portal_consulta_detalhe" name="Consulta">
+        <t t-call="portal.portal_layout">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <!-- Hora no relógio da FILIAL (`gz_portal_quando`), não
+                         no fuso do navegador do paciente. -->
+                    <h5 class="mb-0" t-esc="consulta.gz_portal_quando()"/>
+                    <span class="badge text-bg-primary" t-field="consulta.estado"/>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Paciente</dt>
+                        <dd class="col-sm-8"><span t-field="consulta.paciente_id"/></dd>
+                        <dt class="col-sm-4">Profissional</dt>
+                        <dd class="col-sm-8">
+                            <span t-field="consulta.profissional_id"/>
+                            <t t-if="consulta.profissional_id.especialidade_id">
+                                · <span t-esc="consulta.profissional_id.especialidade_id.name"/>
+                            </t>
+                        </dd>
+                        <dt class="col-sm-4">Unidade</dt>
+                        <dd class="col-sm-8">
+                            <span t-esc="consulta.company_id.gz_agenda_nome_publico or consulta.company_id.name"/>
+                        </dd>
+                        <t t-if="consulta.endereco_consultorio_display">
+                            <dt class="col-sm-4">Endereço</dt>
+                            <dd class="col-sm-8 o_gz_endereco">
+                                <span t-esc="consulta.endereco_consultorio_display"/>
+                            </dd>
+                        </t>
+                        <dt class="col-sm-4" t-if="consulta.consultorio_id">Sala</dt>
+                        <dd class="col-sm-8" t-if="consulta.consultorio_id">
+                            <span t-field="consulta.consultorio_id"/>
+                        </dd>
+                    </dl>
+                    <!--
+                        O portal NÃO mostra prontuário. Expõe agendamento
+                        e pontos; registro clínico se lê no consultório.
+                    -->
+                </div>
+                <div class="card-footer"
+                     t-if="consulta.estado in ('agendada', 'sala_espera')">
+                    <!--
+                        Confirmar presença substitui a ligação que a
+                        recepção faz uma a uma — a tarefa mais
+                        repetitiva do dia dela. Grava o selo único
+                        (`gz_confirmada`, canal portal).
+                    -->
+                    <t t-if="consulta.estado == 'agendada'">
+                        <span t-if="consulta.gz_confirmada == 'confirmada'"
+                              class="badge text-bg-success me-2">
+                            <i class="fa fa-check me-1"/>Presença confirmada
+                        </span>
+                        <t t-else="">
+                            <span t-if="consulta.gz_confirmada == 'desmarcou'"
+                                  class="text-muted small me-2">
+                                Você avisou que não vem. Mudou de ideia?
+                            </span>
+                            <form t-attf-action="/my/consulta/#{consulta.id}/confirmar"
+                                  method="post" class="d-inline">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fa fa-check me-1"/>Confirmar presença
+                                </button>
+                            </form>
+                        </t>
+                        <a t-attf-href="/my/consulta/#{consulta.id}/reagendar"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fa fa-calendar me-1"/>Remarcar
+                        </a>
+                    </t>
+                    <hr/>
+                    <!--
+                        Cancelar: lista curta na língua do paciente. Os
+                        códigos vão para `gz_cancelar` (relatório agrupa
+                        igual ao da recepção). "Quero outra data" leva à
+                        tela de remarcar em vez de cancelar.
+                    -->
+                    <form t-if="pode_cancelar"
+                          t-attf-action="/my/consulta/#{consulta.id}/cancelar"
+                          method="post" class="o_gz_cancelar">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <label class="form-label small" for="gz_motivo_cancelamento">
+                            Não vai poder vir? Conte o motivo:
+                        </label>
+                        <select name="motivo" id="gz_motivo_cancelamento"
+                                class="form-select mb-2" required="required">
+                            <option value="">Escolha uma opção</option>
+                            <option t-foreach="motivos" t-as="m"
+                                    t-att-value="m[0]"><t t-esc="m[1]"/></option>
+                        </select>
+                        <input type="text" name="observacao" class="form-control mb-2"
+                               maxlength="200"
+                               placeholder="Quer contar mais? (opcional)"/>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Enviar
+                        </button>
+                    </form>
+                    <div t-else="" class="alert alert-light border small mb-0">
+                        <t t-esc="aviso_cancelar"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ══ AGENDAR ══ -->
+
+    <template id="portal_agendar" name="Agendar consulta">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-4">Agendar consulta</h3>
+
+            <form action="/my/agendar" method="get" class="row g-2 mb-4">
+                <!-- Para quem: o titular e os dependentes da família dele
+                     (conferido de novo no servidor ao confirmar). -->
+                <div class="col-md-3" t-if="len(para_quem) &gt; 1">
+                    <label class="form-label small" for="gz_paciente_id">Para quem</label>
+                    <select name="paciente_id" id="gz_paciente_id" class="form-select">
+                        <option t-foreach="para_quem" t-as="p"
+                                t-att-value="p.id"
+                                t-att-selected="p.id == paciente.id">
+                            <t t-esc="p.name"/><t t-if="p.id == parceiro.id"> (você)</t>
+                        </option>
+                    </select>
+                </div>
+                <input t-else="" type="hidden" name="paciente_id"
+                       t-att-value="paciente.id"/>
+                <div class="col-md-4">
+                    <label class="form-label small" for="gz_profissional_id">Profissional</label>
+                    <select name="profissional_id" id="gz_profissional_id"
+                            class="form-select">
+                        <option value="">Escolha o profissional</option>
+                        <optgroup t-foreach="unidades" t-as="unidade"
+                                  t-att-label="unidade['nome']">
+                            <option t-foreach="unidade['profissionais']" t-as="p"
+                                    t-att-value="p.id"
+                                    t-att-selected="p.id == profissional_id">
+                                <t t-esc="p.name"/>
+                                <t t-if="p.especialidade_id"> — <t t-esc="p.especialidade_id.name"/></t>
+                            </option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small" for="gz_data">Dia</label>
+                    <input type="date" name="data" id="gz_data" class="form-control"
+                           t-att-value="data"/>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-secondary w-100">
+                        Ver vagas
+                    </button>
+                </div>
+            </form>
+
+            <!-- A grade é a LISTA PLANA de `gz_horarios_disponiveis`: o
+                 botão mostra `hora_local` (relógio da filial) e grava
+                 `inicio` (UTC). -->
+            <t t-if="vagas">
+                <p class="text-muted">
+                    Horários livres em <strong t-esc="data_rotulo"/> com
+                    <strong t-esc="profissional.name"/> para
+                    <strong t-esc="paciente.name"/>:
+                </p>
+                <div class="row g-2 o_gz_vagas">
+                    <div t-foreach="vagas" t-as="vaga" class="col-6 col-md-3">
+                        <form action="/my/agendar/confirmar" method="post">
+                            <input type="hidden" name="csrf_token"
+                                   t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="profissional_id"
+                                   t-att-value="profissional_id"/>
+                            <input type="hidden" name="paciente_id"
+                                   t-att-value="paciente.id"/>
+                            <input type="hidden" name="data_hora"
+                                   t-att-value="vaga['inicio']"/>
+                            <button type="submit"
+                                    class="btn btn-outline-primary w-100"><t t-esc="vaga['hora_local']"/></button>
+                        </form>
+                    </div>
+                </div>
+            </t>
+            <div t-elif="profissional_id and data" class="alert alert-warning o_gz_sem_vaga">
+                <strong>Nenhuma vaga</strong> em <t t-esc="data_rotulo"/>.
+                <t t-if="motivo_sem_vaga"><t t-esc="motivo_sem_vaga"/></t>
+                <t t-else="">A agenda deste dia já está completa.</t>
+                Tente outra data.
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_agendar_erro" name="Erro ao agendar">
+        <t t-call="portal.portal_layout">
+            <div class="alert alert-danger">
+                <h5>Não foi possível agendar</h5>
+                <p t-esc="erro"/>
+            </div>
+            <a t-attf-href="/my/agendar?paciente_id=#{paciente.id if paciente else ''}"
+               class="btn btn-secondary">Tentar outro horário</a>
+        </t>
+    </template>
+
+    <!-- ══ DEPENDENTES ══ -->
+
+    <template id="portal_dependentes" name="Meus dependentes">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-4">Meus dependentes</h3>
+
+            <div class="alert alert-info">
+                Você pode incluir quem quiser na sua família — cada pessoa
+                entra na mensalidade cobrada na sua conta de energia.
+                Substituir alguém que saiu tem limite no ano, e quem entra
+                começa o próprio prazo para uso do desconto.
+            </div>
+
+            <div t-if="request.params.get('erro') == 'sem_convenio'"
+                 class="alert alert-danger">
+                Não encontramos um convênio ativo no seu nome como titular.
+                Fale com a recepção para incluir dependentes.
+            </div>
+            <div t-elif="request.params.get('erro')" class="alert alert-danger">
+                <t t-esc="request.params.get('erro')"/>
+            </div>
+
+            <div t-if="request.params.get('ok')" class="alert alert-success">
+                Dependente cadastrado. A recepção confirma e os pontos
+                entram no seu saldo.
+            </div>
+
+            <!-- C9 (O2E): tirar dependente é um PEDIDO. A pessoa só sai do convênio quando o
+                 titular assina o termo de exclusão; até lá, nada muda. -->
+            <t t-set="saida" t-value="request.params.get('saida')"/>
+            <div t-if="saida == 'papel'" class="alert alert-success">
+                Pedido de saída registrado. A pessoa só sai do convênio depois que você
+                assinar o termo de exclusão na recepção da sua unidade, com um documento com
+                foto. Até lá, nada muda, nem a mensalidade.
+            </div>
+            <div t-elif="saida == 'link'" class="alert alert-success">
+                Pedido de saída registrado. Enviamos o termo de exclusão para você assinar no
+                celular. A pessoa só sai do convênio depois que você assinar. Até lá, nada
+                muda, nem a mensalidade.
+            </div>
+            <div t-elif="saida == 'pedido'" class="alert alert-success">
+                Pedido de saída registrado. A recepção da sua unidade vai falar com você para
+                assinar o termo de exclusão. Até lá, nada muda, nem a mensalidade.
+            </div>
+            <div t-elif="saida == 'ja_pedido'" class="alert alert-info">
+                A saída desta pessoa já foi pedida e está esperando a sua assinatura no termo
+                de exclusão.
+            </div>
+
+            <div class="list-group mb-4" t-if="dependentes">
+                <div t-foreach="dependentes" t-as="d"
+                     class="list-group-item d-flex justify-content-between align-items-center">
+                    <span t-field="d.name"/>
+                    <div>
+                        <a t-attf-href="/my/agendar?paciente_id=#{d.id}"
+                           class="btn btn-sm btn-outline-primary">Agendar</a>
+                        <!--
+                            C9 (O2E): PEDIR a saída, não tirar. A pessoa sai
+                            quando o titular assina o termo de exclusão (e a
+                            cooperativa é avisada); o cadastro e o prontuário
+                            ficam (guarda de vinte anos).
+                        -->
+                        <span t-if="d in (saida_pedida or [])"
+                              class="badge text-bg-warning ms-1">
+                            Saída pedida: falta a sua assinatura
+                        </span>
+                        <form t-else="" t-attf-action="/my/dependentes/#{d.id}/desvincular"
+                              method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token"
+                                   t-att-value="request.csrf_token()"/>
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    onclick="return confirm('Pedir a saída desta pessoa do convênio? Ela só sai depois que você assinar o termo de exclusão. Até lá, nada muda.');">
+                                Pedir a saída
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Cadastrar dependente</div>
+                <div class="card-body">
+                    <p class="text-muted" t-if="referral_ativo">
+                        Cada dependente cadastrado gera pontos que você
+                        troca por exames e descontos.
+                    </p>
+                    <form action="/my/dependentes/novo" method="post">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <div class="mb-2">
+                            <input type="text" name="nome" class="form-control"
+                                   placeholder="Nome completo" required="required"/>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <input type="tel" name="telefone"
+                                       class="form-control" placeholder="Telefone"/>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="email" name="email"
+                                       class="form-control" placeholder="E-mail"/>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            Cadastrar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ══ PONTOS ══ -->
+
+    <template id="portal_pontos" name="Meus pontos">
+        <t t-call="portal.portal_layout">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <div class="display-4"><t t-esc="saldo"/></div>
+                            <div class="text-muted">pontos disponíveis</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6" t-if="a_expirar">
+                    <!--
+                        Vencimento em destaque: é o número que faz o
+                        titular usar o programa. Sem aviso, o ponto vence
+                        e a clínica ganha um cliente ressentido em vez de
+                        um resgate.
+                    -->
+                    <div class="alert alert-warning h-100 mb-0">
+                        <strong><t t-esc="a_expirar"/> ponto(s)</strong>
+                        vencem nos próximos 30 dias. Use antes que expirem.
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="texto" class="mb-4">
+                <div t-field="texto"/>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">Seu link de indicação</div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Quem se cadastrar por este link conta como sua
+                        indicação.
+                    </p>
+                    <div class="input-group">
+                        <input type="text" class="form-control" readonly="readonly"
+                               t-att-value="link" id="gz_link_indicacao"/>
+                        <button class="btn btn-outline-secondary" type="button"
+                                onclick="navigator.clipboard.writeText(document.getElementById('gz_link_indicacao').value); this.textContent='Copiado';">
+                            Copiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <h5>Trocar pontos</h5>
+            <div class="row g-3 mb-4">
+                <div t-foreach="catalogo" t-as="item" class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h6 t-field="item['recompensa'].name"/>
+                            <div t-field="item['recompensa'].descricao"
+                                 class="small text-muted"/>
+                            <div class="mt-2">
+                                <span class="badge text-bg-primary">
+                                    <t t-esc="item['recompensa'].pontos"/> pontos
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <form t-if="item['pode']"
+                                  t-attf-action="/my/pontos/resgatar/#{item['recompensa'].id}"
+                                  method="post">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    Resgatar
+                                </button>
+                            </form>
+                            <div t-else="" class="small text-muted">
+                                <t t-esc="item['motivo']"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h5>Extrato</h5>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Data</th><th>Descrição</th><th class="text-end">Pontos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="extrato" t-as="m">
+                        <td><span t-field="m.data"/></td>
+                        <td><span t-field="m.descricao"/></td>
+                        <td class="text-end"
+                            t-attf-class="text-end #{'text-success' if m.pontos > 0 else 'text-danger'}">
+                            <t t-esc="m.pontos"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </t>
+    </template>
+
+    <template id="portal_pontos_erro" name="Erro no resgate">
+        <t t-call="portal.portal_layout">
+            <div class="alert alert-warning">
+                <h5>Resgate não concluído</h5>
+                <p t-esc="erro"/>
+            </div>
+            <a href="/my/pontos" class="btn btn-secondary">Voltar</a>
+        </t>
+    </template>
+
+    <template id="portal_voucher" name="Voucher">
+        <t t-call="portal.portal_layout">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 t-field="resgate.recompensa_id.name"/>
+                    <div class="display-6 my-3 font-monospace"
+                         t-field="resgate.name"/>
+                    <p class="text-muted">
+                        Apresente este código na recepção até
+                        <strong t-field="resgate.valido_ate"/>.
+                    </p>
+                    <span class="badge text-bg-success" t-field="resgate.estado"/>
+                </div>
+            </div>
+            <a href="/my/pontos" class="btn btn-secondary mt-3">Voltar</a>
+        </t>
+    </template>
+
+    <!-- ══ LINK PÚBLICO ══ -->
+
+    <template id="portal_indicacao_convite" name="Convite de indicação">
+        <t t-call="website.layout">
+            <div class="container my-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-6 text-center">
+                        <h2>
+                            <span t-field="indicador.name"/> indicou você
+                        </h2>
+                        <div t-if="texto" class="my-4" t-field="texto"/>
+                        <a href="/web/signup" class="btn btn-primary btn-lg">
+                            Criar minha conta
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_indicacao_invalida" name="Link inválido">
+        <t t-call="website.layout">
+            <div class="container my-5 text-center">
+                <h3>Link de indicação não encontrado</h3>
+                <p class="text-muted">
+                    Confira o endereço com quem enviou.
+                </p>
+                <a href="/" class="btn btn-secondary">Ir para o início</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- ══ BLOQUEIO EXPLICADO ══ -->
+    <template id="portal_consulta_bloqueio" name="Ação não permitida">
+        <t t-call="portal.portal_layout">
+            <!--
+                Recusar seco faz o paciente ligar — que é o que o portal
+                existe para evitar. A mensagem diz O QUE FAZER, e o
+                botão de contato está logo ali.
+            -->
+            <div class="alert alert-warning">
+                <h5>Não foi possível concluir pelo portal</h5>
+                <p t-esc="aviso"/>
+            </div>
+            <a t-attf-href="/my/consulta/#{consulta.id}"
+               class="btn btn-secondary">Voltar à consulta</a>
+        </t>
+    </template>
+
+    <!-- ══ REAGENDAR ══ -->
+    <template id="portal_reagendar" name="Remarcar consulta">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-2">Remarcar consulta</h3>
+            <p class="text-muted">
+                Atual: <strong t-esc="consulta.gz_portal_quando()"/>
+                com <span t-field="consulta.profissional_id"/>
+            </p>
+
+            <form t-attf-action="/my/consulta/#{consulta.id}/reagendar"
+                  method="get" class="row g-2 mb-4">
+                <div class="col-md-8">
+                    <input type="date" name="data" class="form-control"
+                           t-att-value="data"/>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-secondary w-100">
+                        Ver vagas
+                    </button>
+                </div>
+            </form>
+
+            <!-- Mesma grade única do agendar (lista plana), com a duração
+                 desta consulta. -->
+            <div class="row g-2 o_gz_vagas" t-if="vagas">
+                <div t-foreach="vagas" t-as="vaga" class="col-6 col-md-3">
+                    <form t-attf-action="/my/consulta/#{consulta.id}/reagendar/confirmar"
+                          method="post">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="data_hora"
+                               t-att-value="vaga['inicio']"/>
+                        <button type="submit"
+                                class="btn btn-outline-primary w-100"><t t-esc="vaga['hora_local']"/></button>
+                    </form>
+                </div>
+            </div>
+            <div t-elif="data" class="alert alert-warning o_gz_sem_vaga">
+                <strong>Nenhuma vaga</strong> em <t t-esc="data_rotulo"/>.
+                <t t-if="motivo_sem_vaga"><t t-esc="motivo_sem_vaga"/></t>
+                <t t-else="">A agenda deste dia já está completa.</t>
+                Tente outra data.
+            </div>
+        </t>
+    </template>
+
+    <!-- ══ MEUS DADOS ══ -->
+    <template id="portal_dados" name="Meus dados">
+        <t t-call="portal.portal_layout">
+            <h3 class="mb-4">Meus dados</h3>
+
+            <div t-if="request.params.get('ok')" class="alert alert-success">
+                Dados atualizados.
+            </div>
+            <div t-if="request.params.get('solicitado')"
+                 class="alert alert-info">
+                Solicitação enviada. A recepção confere o documento no
+                seu próximo atendimento.
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">Contato</div>
+                <div class="card-body">
+                    <!--
+                        Nome, CPF e nascimento aparecem SÓ PARA LEITURA.
+                        Identificam o paciente no prontuário — atestados
+                        e receitas já emitidos ficariam com o nome
+                        antigo. A LGPD garante retificação, e retificação
+                        passa por quem confere documento.
+                    -->
+                    <div class="alert alert-light border">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted d-block">Nome</small>
+                                <span t-field="parceiro.name"/>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted d-block">Nascimento</small>
+                                <span t-field="parceiro.data_nascimento"/>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2">
+                            Para corrigir nome, CPF ou data de nascimento,
+                            fale com a recepção — é preciso apresentar
+                            documento.
+                        </small>
+                    </div>
+
+                    <!--
+                        Celular e e-mail SÓ PARA LEITURA (Q11, obra 0811).
+                        Recebem os códigos, os links de assinatura e o
+                        "Esqueci a senha": trocar por aqui, sem prova,
+                        entregava a conta a quem tivesse a sessão aberta.
+                        Só mudam na recepção, pelo "Atualizar contato"
+                        (documento conferido e código no contato novo).
+                        O texto é o do PRD §5 A6
+                        (`_gz_portal_texto_contato`).
+                    -->
+                    <div class="alert alert-light border" id="gz_contato_so_leitura">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted d-block">Celular</small>
+                                <span t-if="parceiro.phone" t-out="parceiro.phone"/>
+                                <span t-else="">Sem celular</span>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted d-block">E-mail</small>
+                                <span t-if="parceiro.email" class="text-break"
+                                      t-out="parceiro.email"/>
+                                <span t-else="">Sem e-mail</span>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2" t-out="texto_contato"/>
+                    </div>
+
+                    <form action="/my/dados/salvar" method="post"
+                          enctype="multipart/form-data" t-if="permite_editar">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <div class="row g-2">
+                            <!-- Telefone e e-mail SAÍRAM do formulário
+                                 (Q11, obra 0811): o contato está acima,
+                                 só para leitura. (O campo "Celular",
+                                 `res.partner.mobile`, já tinha saído em
+                                 30/08/2026: não existe no Odoo 19.) -->
+                            <div class="col-md-8 mb-2">
+                                <label class="form-label small">Endereço</label>
+                                <input type="text" name="street" class="form-control"
+                                       t-att-value="parceiro.street or ''"/>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                                <label class="form-label small">CEP</label>
+                                <input type="text" name="zip" class="form-control"
+                                       t-att-value="parceiro.zip or ''"/>
+                            </div>
+                            <div class="col-md-12 mb-3" t-if="permite_foto">
+                                <label class="form-label small">Foto</label>
+                                <input type="file" name="image_1920"
+                                       accept="image/*" class="form-control"/>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            Salvar
+                        </button>
+                    </form>
+                    <div t-else="" class="alert alert-secondary mb-0">
+                        A edição pelo portal está desligada. Fale com a
+                        recepção.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4" t-if="permite_convenio">
+                <div class="card-header">Convênio</div>
+                <div class="card-body">
+                    <div class="list-group mb-3" t-if="meus_convenios">
+                        <div t-foreach="meus_convenios" t-as="c"
+                             class="list-group-item d-flex justify-content-between">
+                            <span t-field="c.convenio_id"/>
+                            <span class="text-muted"
+                                  t-field="c.numero_identificacao"/>
+                        </div>
+                    </div>
+                    <p class="text-muted small">
+                        Informe o convênio e o número da carteirinha — ou
+                        da UC, se for a cooperativa. A recepção confere o
+                        documento no seu próximo atendimento.
+                    </p>
+                    <form action="/my/dados/convenio" method="post"
+                          class="row g-2">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <div class="col-md-5">
+                            <select name="convenio_id" class="form-select"
+                                    required="required">
+                                <option value="">Convênio</option>
+                                <option t-foreach="convenios" t-as="c"
+                                        t-att-value="c.id">
+                                    <t t-esc="c.name"/>
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <input type="text" name="numero_identificacao"
+                                   class="form-control"
+                                   placeholder="Carteirinha ou UC"
+                                   required="required"/>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit"
+                                    class="btn btn-secondary w-100">
+                                Enviar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card" t-if="solicitacoes">
+                <div class="card-header">Suas solicitações</div>
+                <div class="list-group list-group-flush">
+                    <div t-foreach="solicitacoes" t-as="s"
+                         class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <span t-field="s.convenio_id"/>
+                                <span class="text-muted"
+                                      t-field="s.numero_identificacao"/>
+                            </div>
+                            <span t-attf-class="badge #{'text-bg-success' if s.estado == 'aprovada' else ('text-bg-danger' if s.estado == 'recusada' else 'text-bg-secondary')}"
+                                  t-field="s.estado"/>
+                        </div>
+                        <!--
+                            O motivo da recusa aparece aqui. "Recusado"
+                            sem explicação gera exatamente a ligação que
+                            a solicitação existia para evitar.
+                        -->
+                        <small class="text-danger" t-if="s.motivo_recusa"
+                               t-field="s.motivo_recusa"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ══ CONTA PADRÃO DO PORTAL (/my/account) — Q11 e SEG-1, obra 0811 ══
+         O formulário do Odoo ("Detalhes do contato") grava, pelo /my/address/submit, nome,
+         e-mail, telefone e CPF do próprio contato. Para quem tem campos travados — celular e
+         e-mail de todo paciente e de quem é titular; nome e CPF de todo paciente — eles ficam
+         só para leitura, com o texto do PRD §5 A6. `gz_travados` e os textos vêm de
+         `controllers/portal_conta.py` (`_prepare_address_form_values`); o servidor recusa o
+         que vier diferente (`_validate_address_values`). Sem `gz_travados` (endereço novo,
+         contato comum do site, outra tela que use este formulário), o formulário é o do Odoo. -->
+    <template id="portal_conta_campos_travados" inherit_id="portal.address_form_fields"
+              name="Conta do portal: contato e identidade só na recepção">
+        <xpath expr="//input[@name='name']" position="attributes">
+            <attribute name="t-att-readonly">'1' if gz_travados and 'name' in gz_travados else None</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_name']" position="inside">
+            <small t-if="gz_travados and 'name' in gz_travados" id="gz_texto_identidade"
+                   class="form-text text-muted" t-out="gz_texto_identidade"/>
+        </xpath>
+        <xpath expr="//input[@name='email']" position="attributes">
+            <attribute name="t-att-readonly">'1' if gz_travados and 'email' in gz_travados else None</attribute>
+        </xpath>
+        <xpath expr="//input[@name='phone']" position="attributes">
+            <attribute name="t-att-readonly">'1' if gz_travados and 'phone' in gz_travados else None</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_phone']" position="after">
+            <div t-if="gz_travados and 'phone' in gz_travados" id="gz_div_contato_travado"
+                 class="col-12 mb-2">
+                <small class="form-text text-muted" t-out="gz_texto_contato"/>
+            </div>
+        </xpath>
+        <!-- O CPF já ficava só para leitura no endereço que não é o principal e com documento
+             emitido (a expressão do Odoo, mantida); soma-se o do paciente. -->
+        <xpath expr="//input[@name='vat']" position="attributes">
+            <attribute name="t-att-readonly">'1' if (not is_commercial_address or vat_warning or (gz_travados and 'vat' in gz_travados)) else None</attribute>
+        </xpath>
+        <!-- O e-mail que a pessoa não pode mudar não é exigido (o servidor também tira:
+             `_validate_address_values`). -->
+        <xpath expr="//input[@name='required_fields']" position="attributes">
+            <attribute name="t-att-value">'name' if gz_travados and 'email' in gz_travados else 'name,email'</attribute>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- BALANÇO PATRIMONIAL NOVO (21/09/2026)
+
+             Substitui a árvore do kit, que estava QUEBRADA: os nós
+             "Ativos" e "Passivo" escolhiam contas do tipo `income_other`
+             (Outras receitas) — o campo virou escolha única na adaptação
+             do kit para o Odoo 17+, e os nós migrados ficaram com esse
+             valor. O relatório mostrava tudo, menos o patrimônio.
+
+             Estrutura da Lei 6.404, art. 178. Mesmo mecanismo do DRE
+             IFRS 18: contas por PREFIXO de código, nós residuais para que
+             conta nova entre sozinha e nenhuma suma, e alarmes "(!)" que
+             devem ficar zerados.
+
+             SINAIS: ativo com sinal 1 (saldo devedor positivo); passivo
+             e PL com -1 (saldo credor positivo). A RAIZ soma os dois
+             lados em valor bruto — ativo positivo, passivo e PL
+             negativo —, e por isso ela É a conferência: zero quando o
+             balanço fecha. Impressa por último, abaixo dos totais.
+
+             Gere SEM data inicial: balanço é posição acumulada na data
+             final, não movimento do período. -->
+
+        <record id="gz_balanco_raiz" model="account.financial.report">
+            <field name="name">Conferência do balanço: Ativo − (Passivo + PL) — deve ficar zerada</field>
+            <field name="type">sum</field>
+            <field name="sign">1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">1</field>
+            <field name="gz_subtotal_abaixo" eval="True"/>
+        </record>
+        <record id="gz_balanco_ativo" model="account.financial.report">
+            <field name="name">Total do Ativo</field>
+            <field name="parent_id" ref="gz_balanco_raiz"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">1</field>
+        </record>
+        <record id="gz_balanco_ac" model="account.financial.report">
+            <field name="name">Total do Ativo Circulante</field>
+            <field name="parent_id" ref="gz_balanco_ativo"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+        </record>
+        <record id="gz_balanco_disp" model="account.financial.report">
+            <field name="name">Disponível (caixa, bancos e valores em trânsito)</field>
+            <field name="parent_id" ref="gz_balanco_ac"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.01.01</field>
+        </record>
+        <record id="gz_balanco_clientes" model="account.financial.report">
+            <field name="name">Clientes e contas a receber</field>
+            <field name="parent_id" ref="gz_balanco_ac"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.01.02.01,1.01.02.02</field>
+        </record>
+        <record id="gz_balanco_mut_ac" model="account.financial.report">
+            <field name="name">Mútuos com partes relacionadas</field>
+            <field name="parent_id" ref="gz_balanco_ac"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.01.02.03.92</field>
+        </record>
+        <record id="gz_balanco_trib_rec" model="account.financial.report">
+            <field name="name">Tributos a recuperar e a compensar</field>
+            <field name="parent_id" ref="gz_balanco_ac"/>
+            <field name="sequence">40</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.01.02.03</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_ac_outros" model="account.financial.report">
+            <field name="name">Demais ativos circulantes</field>
+            <field name="parent_id" ref="gz_balanco_ac"/>
+            <field name="sequence">50</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.01</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_anc" model="account.financial.report">
+            <field name="name">Total do Ativo Não Circulante</field>
+            <field name="parent_id" ref="gz_balanco_ativo"/>
+            <field name="sequence">20</field>
+            <field name="type">sum</field>
+            <field name="sign">1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+        </record>
+        <record id="gz_balanco_mut_anc" model="account.financial.report">
+            <field name="name">Mútuos com partes relacionadas (longo prazo)</field>
+            <field name="parent_id" ref="gz_balanco_anc"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.02.01.01.03</field>
+        </record>
+        <record id="gz_balanco_rlp" model="account.financial.report">
+            <field name="name">Demais realizáveis a longo prazo</field>
+            <field name="parent_id" ref="gz_balanco_anc"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.02.01</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_invest" model="account.financial.report">
+            <field name="name">Investimentos</field>
+            <field name="parent_id" ref="gz_balanco_anc"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.02.02</field>
+        </record>
+        <record id="gz_balanco_imob" model="account.financial.report">
+            <field name="name">Imobilizado (líquido de depreciação)</field>
+            <field name="parent_id" ref="gz_balanco_anc"/>
+            <field name="sequence">40</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.02.03</field>
+        </record>
+        <record id="gz_balanco_intang" model="account.financial.report">
+            <field name="name">Intangível</field>
+            <field name="parent_id" ref="gz_balanco_anc"/>
+            <field name="sequence">50</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.02.04</field>
+        </record>
+        <record id="gz_balanco_anc_outros" model="account.financial.report">
+            <field name="name">Demais ativos não circulantes</field>
+            <field name="parent_id" ref="gz_balanco_anc"/>
+            <field name="sequence">60</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">1.02</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_ativo_nc" model="account.financial.report">
+            <field name="name">(!) Contas de ativo não classificadas — deve ficar zerado</field>
+            <field name="parent_id" ref="gz_balanco_ativo"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">5</field>
+            <field name="gz_prefixos">1</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_ppl" model="account.financial.report">
+            <field name="name">Total do Passivo e Patrimônio Líquido</field>
+            <field name="parent_id" ref="gz_balanco_raiz"/>
+            <field name="sequence">20</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">1</field>
+        </record>
+        <record id="gz_balanco_pc" model="account.financial.report">
+            <field name="name">Total do Passivo Circulante</field>
+            <field name="parent_id" ref="gz_balanco_ppl"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+        </record>
+        <record id="gz_balanco_fornec" model="account.financial.report">
+            <field name="name">Fornecedores e contas a pagar</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.03</field>
+        </record>
+        <record id="gz_balanco_trab" model="account.financial.report">
+            <field name="name">Obrigações trabalhistas (salários, INSS, FGTS, consignados)</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.01</field>
+        </record>
+        <record id="gz_balanco_parc" model="account.financial.report">
+            <field name="name">Parcelamentos de tributos</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.09.09,2.01.01.09.10</field>
+        </record>
+        <record id="gz_balanco_trib_pag" model="account.financial.report">
+            <field name="name">Obrigações tributárias</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">40</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.09</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_emp_pc" model="account.financial.report">
+            <field name="name">Empréstimos e financiamentos</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">50</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.07</field>
+        </record>
+        <record id="gz_balanco_mut_pc" model="account.financial.report">
+            <field name="name">Mútuos com partes relacionadas</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">60</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.17.03</field>
+        </record>
+        <record id="gz_balanco_div" model="account.financial.report">
+            <field name="name">Lucros e dividendos a distribuir</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">70</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01.01.17.13</field>
+        </record>
+        <record id="gz_balanco_pc_outros" model="account.financial.report">
+            <field name="name">Demais passivos circulantes</field>
+            <field name="parent_id" ref="gz_balanco_pc"/>
+            <field name="sequence">80</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.01</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_pnc" model="account.financial.report">
+            <field name="name">Total do Passivo Não Circulante</field>
+            <field name="parent_id" ref="gz_balanco_ppl"/>
+            <field name="sequence">20</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+        </record>
+        <record id="gz_balanco_mut_pnc" model="account.financial.report">
+            <field name="name">Mútuos com partes relacionadas (longo prazo)</field>
+            <field name="parent_id" ref="gz_balanco_pnc"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.02.01.11.03</field>
+        </record>
+        <record id="gz_balanco_emp_pnc" model="account.financial.report">
+            <field name="name">Empréstimos e financiamentos (longo prazo)</field>
+            <field name="parent_id" ref="gz_balanco_pnc"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.02.01.07</field>
+        </record>
+        <record id="gz_balanco_pnc_outros" model="account.financial.report">
+            <field name="name">Demais passivos não circulantes</field>
+            <field name="parent_id" ref="gz_balanco_pnc"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.02</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_pl" model="account.financial.report">
+            <field name="name">Total do Patrimônio Líquido</field>
+            <field name="parent_id" ref="gz_balanco_ppl"/>
+            <field name="sequence">30</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+        </record>
+        <record id="gz_balanco_capital" model="account.financial.report">
+            <field name="name">Capital social</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.03.01</field>
+        </record>
+        <record id="gz_balanco_reservas" model="account.financial.report">
+            <field name="name">Reservas</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.03.02</field>
+        </record>
+        <record id="gz_balanco_lucros_acum" model="account.financial.report">
+            <field name="name">Lucros acumulados</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.03.04.01.01</field>
+        </record>
+        <record id="gz_balanco_retiradas" model="account.financial.report">
+            <field name="name">(−) Lucros distribuídos antecipadamente (retiradas do sócio)</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">40</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.03.04.01.02</field>
+        </record>
+        <record id="gz_balanco_corte" model="account.financial.report">
+            <field name="name">(−) Aberturas e obrigações anteriores ao corte de 01/09/2026 (999999)</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">50</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">999999</field>
+        </record>
+        <!-- Resultado pela DRE IFRS 18: ela tem o pega-tudo do grupo 3,
+             então nenhuma conta de resultado fica fora do lucro. Com a
+             data inicial em branco (balanço é posição), é o resultado
+             acumulado ainda não transferido ao PL, incluindo o período. -->
+        <record id="gz_balanco_resultado" model="account.financial.report">
+            <field name="name">Resultado do exercício e acumulado não apropriado</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">60</field>
+            <field name="type">account_report</field>
+            <field name="account_report_id" ref="gz_dre_ifrs18_raiz"/>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">4</field>
+        </record>
+        <record id="gz_balanco_pl_outros" model="account.financial.report">
+            <field name="name">Demais contas do patrimônio líquido</field>
+            <field name="parent_id" ref="gz_balanco_pl"/>
+            <field name="sequence">70</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">2.03</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+        <record id="gz_balanco_ppl_nc" model="account.financial.report">
+            <field name="name">(!) Contas de passivo não classificadas — deve ficar zerado</field>
+            <field name="parent_id" ref="gz_balanco_ppl"/>
+            <field name="sequence">40</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">5</field>
+            <field name="gz_prefixos">2</field>
+            <field name="gz_residual" eval="True"/>
+        </record>
+
+        <!-- ── MENUS ───────────────────────────────────────────── -->
+        <record id="action_gz_balanco_novo" model="ir.actions.act_window">
+            <field name="path">financeiro-balanco-novo</field>
+            <field name="name">Balanço Patrimonial Novo</field>
+            <field name="res_model">financial.report</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="base_accounting_kit.financial_report_view_form"/>
+            <field name="target">new</field>
+            <field name="context" eval="{'default_account_report_id': ref('gz_balanco_raiz')}"/>
+        </record>
+
+        <menuitem id="menu_gz_balanco_novo" name="Balanço Patrimonial Novo"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_balanco_novo" sequence="2"/>
+
+        <!-- Menu PRÓPRIO para a DRE contábil. Renomear o menu do kit não
+             funcionou: o nome foi gravado em inglês e a tradução
+             pt_BR do kit continuou valendo — por isso ele seguia
+             aparecendo como "Demonstração do Resultado (DRE)". Registro
+             nosso não tem tradução antiga por cima. -->
+        <menuitem id="menu_gz_dre_ifrs18" name="DRE contábil (IFRS 18)"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="base_accounting_kit.action_profit_and_loss_report"
+                  sequence="1"/>
+
+        <!-- MENUS ANTIGOS DESATIVADOS, não apagados. Apagar registro do
+             kit é inútil (volta na próxima atualização dele) e
+             irreversível; desativado some da tela e volta com um clique
+             em Configurações → Técnico → Menus, se preciso. -->
+        <record id="base_accounting_kit.account_financial_reports_profit_loss" model="ir.ui.menu">
+            <field name="active" eval="False"/>
+        </record>
+        <record id="base_accounting_kit._account_financial_reports_balance_sheet" model="ir.ui.menu">
+            <field name="active" eval="False"/>
+        </record>
+        <record id="base_accounting_kit.menu_account_cash_flow_report" model="ir.ui.menu">
+            <field name="active" eval="False"/>
+        </record>
+
+        <function model="account.financial.report" name="gz_sincronizar_todos"/>
+    </data>
+</odoo>

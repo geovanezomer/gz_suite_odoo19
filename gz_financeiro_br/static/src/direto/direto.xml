@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="gz_financeiro_br.FluxoDireto">
+    <div class="o_gz_fluxo o_gz_fluxo--direto">
+
+        <header class="gz-topo">
+            <div>
+                <h1 class="gz-titulo">Fluxo de caixa — método direto</h1>
+                <p class="gz-subtitulo">
+                    Entradas e saídas efetivas de caixa, classificadas por atividade.
+                    <t t-if="state.dados">
+                        <span class="gz-selo" t-esc="state.dados.empresa"/>
+                        <span class="gz-selo gz-selo--fraco">Atualizado <t t-esc="state.dados.atualizado_em"/></span>
+                    </t>
+                </p>
+            </div>
+
+            <div class="gz-controles">
+                <select class="gz-select" t-on-change="(ev) => this.trocarAno(ev)"
+                        aria-label="Ano de referência">
+                    <option t-foreach="state.dados ? state.dados.anos_disponiveis : [state.ano]"
+                            t-as="ano" t-key="ano" t-att-value="ano"
+                            t-att-selected="ano === state.ano" t-esc="ano"/>
+                </select>
+
+                <div class="gz-periodo" role="group" aria-label="Granularidade">
+                    <button t-foreach="['mensal', 'trimestral', 'anual']" t-as="g" t-key="g"
+                            class="gz-periodo__btn"
+                            t-att-class="{ 'is-ativo': state.granularidade === g }"
+                            t-att-aria-pressed="state.granularidade === g"
+                            t-on-click="() => this.trocarGranularidade(g)">
+                        <t t-esc="g === 'mensal' ? 'Mensal' : (g === 'trimestral' ? 'Trimestral' : 'Anual')"/>
+                    </button>
+                </div>
+
+                <button class="gz-toggle" t-att-class="{ 'is-ativo': state.incluirPrevisto }"
+                        t-att-aria-pressed="state.incluirPrevisto"
+                        t-on-click="() => this.alternarPrevisto()">
+                    <span class="gz-toggle__marca"/> Incluir previsto
+                </button>
+            </div>
+        </header>
+
+        <div t-if="state.erro" class="gz-erro">
+            <span class="gz-erro__marca">Falha ao calcular</span>
+            <span t-esc="state.erro"/>
+            <button class="gz-btn-texto" t-on-click="() => this.carregar()">Tentar de novo</button>
+        </div>
+
+        <div t-if="state.carregando" class="gz-carregando">
+            <div class="gz-skeleton gz-skeleton--bloco"/>
+        </div>
+
+        <t t-if="!state.carregando and state.dados">
+
+            <!-- Contas ainda sem linha da DFC definida -->
+            <div t-if="state.dados.pendencias" class="gz-aviso">
+                <span class="gz-aviso__marca">Classificação incompleta</span>
+                <t t-esc="state.dados.pendencias"/> conta(s) ainda sem linha da DFC.
+                Enquanto isso, elas caem em "(?) Contas sem linha da DFC definida" —
+                e custos fixos e variáveis não se separam. O menu
+                <strong>Fluxo de Caixa → Contas sem linha da DFC</strong> lista quais são.
+            </div>
+
+            <!-- Conferência: a DFC tem que amarrar com o extrato -->
+            <div t-if="state.dados.conferencia.aplicavel and state.dados.conferencia.diferenca"
+                 class="gz-alerta">
+                <span class="gz-alerta__marca">Não amarra</span>
+                A variação da demonstração difere do movimento real das contas de caixa em
+                <strong t-esc="fmt(state.dados.conferencia.diferenca)"/>. Há lançamento de caixa
+                fora do período ou conta de caixa sem contrapartida.
+            </div>
+
+            <!-- Tabela DFC -->
+            <section class="gz-cartao">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Demonstração do fluxo de caixa</h2>
+                    <p>
+                        <t t-if="state.incluirPrevisto">
+                            Realizado até hoje mais títulos em aberto com vencimento no período.
+                        </t>
+                        <t t-else="">
+                            Somente movimentações efetivas de caixa.
+                        </t>
+                    </p>
+                </div>
+
+                <div class="gz-tabela-rolagem">
+                    <table class="gz-tabela gz-dfc">
+                        <thead>
+                            <tr>
+                                <th class="gz-tabela__descricao">Linha</th>
+                                <th t-foreach="state.dados.colunas" t-as="col" t-key="col_index"
+                                    t-att-class="{ 'is-futuro': col.futuro, 'is-corrente': col.corrente }">
+                                    <t t-esc="col.rotulo"/>
+                                    <small t-if="col.futuro">previsto</small>
+                                </th>
+                                <th class="gz-dfc__total">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="gz-linha--saldo">
+                                <td class="gz-tabela__descricao">Saldo inicial</td>
+                                <td t-foreach="state.dados.saldo_inicial.valores" t-as="v" t-key="v_index"
+                                    t-att-class="classe(v)" t-esc="fmt(v)"/>
+                                <td class="gz-dfc__total" t-att-class="classe(state.dados.saldo_inicial.total)"
+                                    t-esc="fmt(state.dados.saldo_inicial.total)"/>
+                            </tr>
+
+                            <t t-foreach="state.dados.secoes" t-as="secao" t-key="secao.chave">
+                                <tr class="gz-linha--secao">
+                                    <td class="gz-tabela__descricao" t-esc="secao.titulo"/>
+                                    <td t-foreach="state.dados.colunas" t-as="col" t-key="col_index"/>
+                                    <td class="gz-dfc__total"/>
+                                </tr>
+
+                                <tr t-if="!secao.linhas.length" class="gz-linha--filha">
+                                    <td class="gz-tabela__descricao gz-linha--sem-dado">
+                                        Sem movimento no período
+                                    </td>
+                                    <td t-foreach="state.dados.colunas" t-as="col" t-key="col_index">–</td>
+                                    <td class="gz-dfc__total">–</td>
+                                </tr>
+
+                                <tr t-foreach="secao.linhas" t-as="linha" t-key="linha.chave"
+                                    class="gz-linha--filha">
+                                    <td class="gz-tabela__descricao" t-esc="linha.rotulo"/>
+                                    <td t-foreach="linha.valores" t-as="v" t-key="v_index"
+                                        t-att-class="classe(v)" t-esc="fmt(v)"/>
+                                    <td class="gz-dfc__total" t-att-class="classe(linha.total)"
+                                        t-esc="fmt(linha.total)"/>
+                                </tr>
+
+                                <tr class="gz-linha--subtotal">
+                                    <td class="gz-tabela__descricao" t-esc="secao.subtotal.rotulo"/>
+                                    <td t-foreach="secao.subtotal.valores" t-as="v" t-key="v_index"
+                                        t-att-class="classe(v)" t-esc="fmt(v)"/>
+                                    <td class="gz-dfc__total" t-att-class="classe(secao.subtotal.total)"
+                                        t-esc="fmt(secao.subtotal.total)"/>
+                                </tr>
+                            </t>
+
+                            <tr class="gz-linha--variacao">
+                                <td class="gz-tabela__descricao">(=) Variação de caixa</td>
+                                <td t-foreach="state.dados.variacao.valores" t-as="v" t-key="v_index"
+                                    t-att-class="classe(v)" t-esc="fmt(v)"/>
+                                <td class="gz-dfc__total" t-att-class="classe(state.dados.variacao.total)"
+                                    t-esc="fmt(state.dados.variacao.total)"/>
+                            </tr>
+                            <tr class="gz-linha--final">
+                                <td class="gz-tabela__descricao">(=) Saldo final</td>
+                                <td t-foreach="state.dados.saldo_final.valores" t-as="v" t-key="v_index"
+                                    t-att-class="classe(v)" t-esc="fmt(v)"/>
+                                <td class="gz-dfc__total" t-att-class="classe(state.dados.saldo_final.total)"
+                                    t-esc="fmt(state.dados.saldo_final.total)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="gz-nota">
+                    Método direto sobre movimentação de caixa. Não reflete variações de estoque
+                    nem ajustes de capital de giro contábil — para diagnóstico operacional é suficiente.
+                    A classificação por atividade usa o tipo da conta de contrapartida; casos que o
+                    tipo não distingue (empréstimos de curto prazo, impostos, folha, despesas
+                    financeiras) seguem os prefixos de conta configurados.
+                </p>
+            </section>
+
+            <!-- Curva do saldo -->
+            <section class="gz-cartao">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Saldo de caixa ao longo do ano</h2>
+                    <p>Saldo ao fim de cada período, encadeado a partir da abertura</p>
+                </div>
+
+                <div t-if="curva" class="gz-curva">
+                    <svg t-att-viewBox="'0 0 ' + curva.largura + ' ' + curva.altura"
+                         class="gz-curva__svg" role="img" aria-label="Saldo de caixa por período">
+                        <defs>
+                            <linearGradient id="gzGradienteDireto" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="var(--gz-linha)" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="var(--gz-linha)" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+
+                        <g class="gz-curva__grade">
+                            <t t-foreach="curva.grade" t-as="l" t-key="l_index">
+                                <line t-att-x1="l.x1" t-att-x2="l.x2" t-att-y1="l.y" t-att-y2="l.y"/>
+                                <text t-att-x="l.x1 - 12" t-att-y="l.y" text-anchor="end"
+                                      dominant-baseline="middle" t-esc="l.rotulo"/>
+                            </t>
+                        </g>
+
+                        <line t-if="curva.zeroY" class="gz-curva__zero"
+                              t-att-x1="curva.grade[0].x1" t-att-x2="curva.grade[0].x2"
+                              t-att-y1="curva.zeroY" t-att-y2="curva.zeroY"/>
+
+                        <path class="gz-curva__area" t-att-d="curva.area"/>
+                        <path class="gz-curva__linha" t-att-d="curva.linha"/>
+
+                        <t t-foreach="curva.marcadores" t-as="m" t-key="m_index">
+                            <circle t-att-cx="m.cx" t-att-cy="m.cy" r="4"
+                                    class="gz-curva__ponto"
+                                    t-att-class="{ 'is-negativo': m.negativo, 'is-futuro': m.futuro }">
+                                <title t-esc="m.rotulo"/>
+                            </circle>
+                        </t>
+
+                        <g class="gz-curva__datas">
+                            <text t-foreach="curva.datas" t-as="d" t-key="d_index"
+                                  t-att-x="d.x" t-att-y="curva.altura - 10"
+                                  text-anchor="middle" t-esc="d.rotulo"/>
+                        </g>
+                    </svg>
+                </div>
+                <div t-else="" class="gz-vazio">Sem dados suficientes para traçar a curva.</div>
+
+                <div class="gz-legenda" t-if="curva and curva.temNegativo">
+                    <span><i class="gz-ponto gz-ponto--saida"/> Caixa negativo</span>
+                </div>
+            </section>
+
+        </t>
+    </div>
+</t>
+
+</templates>

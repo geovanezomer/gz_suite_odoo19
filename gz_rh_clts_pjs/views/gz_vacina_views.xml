@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_vacina_list" model="ir.ui.view">
+        <field name="name">gz.rh.vacina.list</field>
+        <field name="model">gz.rh.vacina</field>
+        <field name="arch" type="xml">
+            <list string="Vacinação"
+                  decoration-danger="situacao == 'vencida'"
+                  decoration-warning="situacao == 'atencao'">
+                <field name="employee_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="tipo" widget="badge"/>
+                <field name="dose"/>
+                <field name="data"/>
+                <field name="validade"/>
+                <field name="situacao" widget="badge"
+                       decoration-success="situacao in ('vigente', 'sem_validade')"
+                       decoration-warning="situacao == 'atencao'"
+                       decoration-danger="situacao == 'vencida'"/>
+                <field name="lote" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_vacina_form" model="ir.ui.view">
+        <field name="name">gz.rh.vacina.form</field>
+        <field name="model">gz.rh.vacina</field>
+        <field name="arch" type="xml">
+            <form string="Vacinação">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Vacina">
+                            <field name="employee_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="tipo"/>
+                            <field name="tipo_outro"
+                                   invisible="tipo != 'outra'"
+                                   placeholder="Nome da vacina"/>
+                            <field name="dose"/>
+                        </group>
+                        <group string="Aplicação">
+                            <field name="data"/>
+                            <field name="validade"/>
+                            <field name="lote" placeholder="Lote"/>
+                            <field name="local"
+                                   placeholder="UBS, clínica, farmácia"/>
+                        </group>
+                    </group>
+                    <group string="Comprovante">
+                        <field name="anexo_ids" widget="many2many_binary"
+                               nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_vacina_search" model="ir.ui.view">
+        <field name="name">gz.rh.vacina.search</field>
+        <field name="model">gz.rh.vacina</field>
+        <field name="arch" type="xml">
+            <search string="Vacinação">
+                <field name="employee_id"/>
+                <separator/>
+                <filter name="f_hepatite" string="Hepatite B"
+                        domain="[('tipo', '=', 'hepatite_b')]"/>
+                <filter name="f_vencida" string="Vencida"
+                        domain="[('situacao', '=', 'vencida')]"/>
+                <separator/>
+                <filter name="g_funcionario" string="Funcionário"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="g_tipo" string="Tipo"
+                        context="{'group_by': 'tipo'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_vacina" model="ir.actions.act_window">
+        <field name="path">rh-vacina</field>
+        <field name="name">Vacinação</field>
+        <field name="res_model">gz.rh.vacina</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gz_vacina_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma vacina registrada.
+            </p>
+            <p>
+                Hepatite B é obrigatória para trabalhador da saúde
+                (NR-32). Registre as doses e anexe o comprovante.
+            </p>
+        </field>
+    </record>
+
+</odoo>

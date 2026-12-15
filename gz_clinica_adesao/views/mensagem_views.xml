@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Mensagens ao associado por unidade × momento (decisão 8; decisao_admin §2.3, §2.8) e a
+         situação de cada mensagem no pedido (aba "Mensagens", faixa e filtro "Aviso não
+         entregue"). AD1M, 15/10/2026. As heranças do pedido usam âncoras estáveis (//sheet,
+         //notebook, //search): o formulário é reescrito pela AD2G na onda a2. -->
+
+    <record id="gz_clinica_adesao_mensagem_view_list" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.mensagem.list</field>
+        <field name="model">gz.clinica.adesao.mensagem</field>
+        <field name="arch" type="xml">
+            <!-- Os códigos (`codigo`, `codigo_edicao`) saem sempre: sem eles a pessoa não passa
+                 da tela (AD2A decisão 2). O "Ligado" deles não aparece nem se muda (INTA2). -->
+            <list string="Mensagens ao associado" create="0" delete="0"
+                  decoration-muted="not ativo and momento not in ('codigo', 'codigo_edicao')">
+                <field name="momento"/>
+                <field name="quando"/>
+                <field name="ativo" widget="boolean_toggle"
+                       invisible="momento in ('codigo', 'codigo_edicao')"
+                       readonly="momento in ('codigo', 'codigo_edicao')"/>
+                <field name="personalizado" string="Texto próprio"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_mensagem_view_form" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.mensagem.form</field>
+        <field name="model">gz.clinica.adesao.mensagem</field>
+        <field name="arch" type="xml">
+            <form string="Mensagem ao associado" create="0" delete="0">
+                <header>
+                    <button name="action_comecar_do_padrao" type="object"
+                            string="Começar do texto padrão" invisible="texto_whatsapp"/>
+                    <button name="action_restaurar_padrao" type="object" string="Restaurar o padrão"
+                            invisible="not personalizado"
+                            confirm="Os textos deste momento, nesta unidade, voltam ao padrão do código. Confirma?"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status">
+                        Unidade: <strong><field name="company_id" readonly="1" nolabel="1"
+                                                class="oe_inline" options="{'no_open': True}"/></strong>
+                        — para configurar outra unidade, troque a empresa no seletor (canto superior direito).
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="momento" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <field name="quando"/>
+                        <field name="ativo" widget="boolean_toggle"
+                               invisible="momento in ('codigo', 'codigo_edicao')"
+                               readonly="momento in ('codigo', 'codigo_edicao')"/>
+                        <field name="personalizado" invisible="1"/>
+                    </group>
+                    <div class="alert alert-secondary small" role="status"
+                         invisible="momento not in ('codigo', 'codigo_edicao')">
+                        Sempre ligado: o código sai na hora, mesmo que este momento fosse desligado —
+                        sem ele a pessoa não passa da tela. Aqui se ajusta só o texto.
+                    </div>
+                    <group string="WhatsApp">
+                        <field name="texto_whatsapp" colspan="2" nolabel="1"
+                               placeholder="Vazio: vale o texto padrão (veja a prévia abaixo)."/>
+                        <field name="variaveis_ajuda" colspan="2"/>
+                        <div class="text-muted small" colspan="2">
+                            O rodapé ("Não responda…" e a recepção desta unidade) entra sozinho em toda
+                            mensagem do processo e não se edita aqui. Nos lembretes de quem parou no meio
+                            e no convite, entra a linha "responda SAIR".
+                        </div>
+                    </group>
+                    <group string="Tela" invisible="momento not in ('recebido', 'em_aprovacao')">
+                        <field name="tela_titulo" placeholder="Vazio: o título padrão."/>
+                        <field name="tela_texto" colspan="2" placeholder="Vazio: o texto padrão."/>
+                        <div class="text-muted small" colspan="2">
+                            Número do pedido, prazo, o que falta, os passos e os botões vêm do pedido e
+                            não se editam. Na tela não vale variável de link.
+                        </div>
+                    </group>
+                    <group string="Prévia (dados de exemplo, rodapé real desta unidade)">
+                        <field name="previa" colspan="2" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_adesao_mensagens" model="ir.actions.act_window">
+        <field name="name">Mensagens ao associado</field>
+        <field name="res_model">gz.clinica.adesao.mensagem</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('company_id', '=', allowed_company_ids[0])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Nenhuma mensagem nesta unidade</p>
+            <p>Abra pelo botão "Mensagens ao associado" em Definições › Contratos › Autoatendimento do
+               convênio: as mensagens da unidade ativa nascem com o texto padrão. Lista vazia quase
+               sempre é outra unidade no seletor de empresas.</p>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_envio_view_list" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.envio.list</field>
+        <field name="model">gz.clinica.adesao.envio</field>
+        <field name="arch" type="xml">
+            <list string="Mensagens do autoatendimento" create="0" edit="0" delete="0"
+                  decoration-danger="estado == 'falhou'" decoration-success="estado == 'enviado'"
+                  decoration-muted="estado in ('cancelado', 'desligado', 'teste', 'bloqueado', 'restrito')">
+                <field name="create_date" string="Registrada em"/>
+                <field name="adesao_id"/>
+                <field name="momento"/>
+                <field name="destinatario"/>
+                <field name="user_id" optional="show"/>
+                <field name="estado" widget="badge"
+                       decoration-danger="estado == 'falhou'" decoration-success="estado == 'enviado'"
+                       decoration-warning="estado in ('pendente', 'limitado')"/>
+                <field name="tentativas" optional="hide"/>
+                <field name="tentativas_conexao" optional="hide"/>
+                <field name="proxima_em" optional="show"/>
+                <field name="enviado_em"/>
+                <field name="destino_final" optional="hide"/>
+                <field name="erro"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_view_form_mensagens" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.form.mensagens</field>
+        <field name="model">gz.clinica.adesao</field>
+        <field name="inherit_id" ref="gz_clinica_adesao_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger mb-0" role="alert" invisible="not aviso_falhou">
+                    <field name="aviso_falhou" invisible="1"/>
+                    <strong>Aviso não entregue:</strong> uma mensagem ao associado não saiu pelo WhatsApp.
+                    Ligue para a família (a aba Mensagens mostra qual e o motivo).
+                    <!-- Onda c1 (FC3, 17/10/2026; A3): reenviar pela mesma fila, sem sair do pedido. -->
+                    <button name="action_gz_reenviar_nao_entregues" type="object" class="btn-link"
+                            string="Reenviar mensagens não entregues"
+                            confirm="As mensagens que não chegaram e ainda valem vão de novo pelo WhatsApp, agora. Se não chegarem de novo, o aviso volta. Confirma?"/>
+                    <button name="action_gz_aviso_resolvido" type="object" class="btn-link"
+                            string="Já falei com a família"/>
+                </div>
+                <!-- FW1: o modo restrito do WhatsApp reteve uma mensagem automática (discreto). -->
+                <div class="alert alert-secondary mb-0 py-1" role="status"
+                     invisible="not gz_wa_retida or aviso_falhou">
+                    <field name="gz_wa_retida" invisible="1"/>
+                    Mensagem automática não enviada (WhatsApp restrito). Use Reenviar se precisar.
+                    <button name="action_gz_reenviar_nao_entregues" type="object" class="btn-link"
+                            string="Reenviar"
+                            confirm="A mensagem que não saiu (e ainda vale) vai agora pelo WhatsApp, como envio manual. Confirma?"/>
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Mensagens" name="mensagens">
+                    <field name="envio_ids" readonly="1">
+                        <list decoration-danger="estado == 'falhou'" decoration-success="estado == 'enviado'"
+                              decoration-muted="estado in ('cancelado', 'desligado', 'teste', 'bloqueado', 'restrito')">
+                            <field name="create_date" string="Registrada em"/>
+                            <field name="momento"/>
+                            <field name="destinatario"/>
+                            <field name="user_id" optional="show"/>
+                            <field name="estado" widget="badge"
+                                   decoration-danger="estado == 'falhou'"
+                                   decoration-success="estado == 'enviado'"
+                                   decoration-warning="estado in ('pendente', 'limitado')"/>
+                            <field name="tentativas" optional="hide"/>
+                            <field name="tentativas_conexao" optional="hide"/>
+                            <field name="proxima_em" optional="show"/>
+                            <field name="enviado_em"/>
+                            <field name="destino_final" optional="hide"/>
+                            <field name="erro"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_view_search_mensagens" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.search.mensagens</field>
+        <field name="model">gz.clinica.adesao</field>
+        <field name="inherit_id" ref="gz_clinica_adesao_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="f_aviso_falhou" string="Aviso não entregue"
+                        domain="[('aviso_falhou', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

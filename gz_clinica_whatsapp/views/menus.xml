@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Em Configurações → Comunicação (26/09/2026). Sem submenu próprio:
+         dentro da seção seriam quatro níveis, e o menu suspenso do Odoo
+         mostra três. -->
+    <menuitem id="menu_wa_rules"
+              name="Regras do WhatsApp"
+              parent="gz_clinica.menu_config_sec_comunicacao"
+              action="action_gz_whatsapp_rule"
+              sequence="10"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_wa_messages"
+              name="Mensagens do WhatsApp"
+              parent="gz_clinica.menu_config_sec_comunicacao"
+              action="action_gz_whatsapp_message"
+              sequence="20"
+              groups="base.group_system"/>
+
+</odoo>

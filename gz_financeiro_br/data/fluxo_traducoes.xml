@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!--
+          post_init_hook roda SOMENTE na instalacao.
+          Este <function> reaplica os nomes pt_BR em cada -u do modulo.
+        -->
+        <function model="ir.module.module" name="_gz_fluxo_aplicar_traducoes"/>
+    </data>
+</odoo>

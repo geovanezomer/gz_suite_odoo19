@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- View standalone — não herda a página global de Settings.
+         Usa o padrão de blocos largos (o_setting_box) do próprio Odoo
+         em vez de <group> estreito de 2 colunas — evita que botões e
+         alertas fiquem espremidos. -->
+    <record id="view_wl_config_settings_form" model="ir.ui.view">
+        <field name="name">wl.config.settings.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="arch" type="xml">
+            <form string="Whats MKT — Configurações" class="oe_form_configuration">
+                <header>
+                    <button string="Salvar" type="object" name="execute" class="btn-primary" />
+                    <button string="Cancelar" type="object" name="cancel"
+                        class="btn-secondary" special="cancel" />
+                </header>
+                <sheet>
+                    <h2>Whats MKT — Configurações</h2>
+
+                    <!-- ═══ FW1: modo de envio (o interruptor do dono) ══════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Envios de WhatsApp</span>
+                            <div class="text-muted">
+                                Vale para as cinco empresas. No modo restrito só saem o código de
+                                validação da assinatura e os envios manuais (Enviar / Reenviar).
+                            </div>
+                            <div class="mt16">
+                                <field name="gz_whatsapp_modo_envio" widget="radio" />
+                            </div>
+                            <div class="alert alert-warning mt8" role="alert"
+                                invisible="gz_whatsapp_modo_envio != 'restrito'">
+                                Modo RESTRITO: lembretes, avisos automáticos, campanhas, sequências e
+                                respostas automáticas NÃO mandam WhatsApp (as rotinas continuam
+                                rodando; os e-mails seguem normais). O que não saiu fica como
+                                "Não enviado — WhatsApp em modo restrito" e pode ser reenviado à mão.
+                                Ao voltar para Normal, o retido não sai de uma vez.
+                            </div>
+                            <div class="mt16" groups="base.group_no_one">
+                                <label for="gz_whatsapp_disjuntor_minutos" class="o_light_label" />
+                                <field name="gz_whatsapp_disjuntor_minutos" class="oe_inline ms-2" />
+                                <div class="text-muted">
+                                    O código de validação vai SEMPRE por e-mail (primeiro) e pelo
+                                    WhatsApp. Se o WhatsApp falhar ou demorar mais de 5 segundos, ele
+                                    fica "indisponível" por estes minutos, sem novas tentativas: o
+                                    código segue só pelo e-mail.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Provedor de envio ═══════════════════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Provedor de Envio</span>
+                            <div class="text-muted">
+                                Escolha qual serviço será usado para enviar as mensagens.
+                            </div>
+                            <div class="mt16">
+                                <field name="wl_provider_type" widget="radio" />
+                            </div>
+                            <div class="mt8">
+                                <button type="object" name="action_test_connection"
+                                    string="Testar conexão" class="btn btn-secondary" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Evolution API ═══════════════════════════════ -->
+                    <div class="o_setting_box" invisible="wl_provider_type != 'evolution'">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Evolution API (self-hosted)</span>
+                            <div class="content-group mt16">
+                                <div class="row">
+                                    <label for="evolution_api_url" class="col-lg-3 o_light_label" />
+                                    <field name="evolution_api_url"
+                                        class="col-lg-6" placeholder="http://localhost:8080" />
+                                </div>
+                                <div class="row mt8">
+                                    <label for="evolution_api_key" class="col-lg-3 o_light_label" />
+                                    <field name="evolution_api_key"
+                                        class="col-lg-6" password="True" />
+                                </div>
+                                <div class="row mt8">
+                                    <label for="evolution_instance" class="col-lg-3 o_light_label" />
+                                    <field name="evolution_instance"
+                                        class="col-lg-6" placeholder="minha-instancia" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="evolution_callback_url" class="col-lg-3 o_light_label" />
+                                    <field name="evolution_callback_url" class="col-lg-6"
+                                        placeholder="http://host.docker.internal:8069" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="evolution_webhook_secret" class="col-lg-3 o_light_label" />
+                                    <field name="evolution_webhook_secret" class="col-lg-6" readonly="1"
+                                        placeholder="Gerado automaticamente ao criar a instância" />
+                                </div>
+                            </div>
+                            <div class="mt16 d-flex gap-2 flex-wrap">
+                                <button type="object" name="action_create_evolution_instance"
+                                    string="+ Criar Instância" class="btn btn-warning" />
+                                <button type="object" name="action_connect_whatsapp"
+                                    string="Conectar / QR Code" class="btn btn-primary" />
+                                <button type="object" name="action_disconnect_whatsapp"
+                                    string="Desconectar" class="btn btn-danger"
+                                    confirm="Deseja desconectar o WhatsApp desta instância?" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Meta Cloud API ══════════════════════════════ -->
+                    <div class="o_setting_box" invisible="wl_provider_type != 'meta'">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Meta Cloud API (oficial)</span>
+                            <div class="content-group mt16">
+                                <div class="row">
+                                    <label for="meta_access_token" class="col-lg-3 o_light_label" />
+                                    <field name="meta_access_token" class="col-lg-6" password="True" />
+                                </div>
+                                <div class="row mt8">
+                                    <label for="meta_phone_number_id" class="col-lg-3 o_light_label" />
+                                    <field name="meta_phone_number_id" class="col-lg-6" />
+                                </div>
+                                <div class="row mt8">
+                                    <label for="meta_business_account_id" class="col-lg-3 o_light_label" />
+                                    <field name="meta_business_account_id" class="col-lg-6" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="meta_api_version" class="col-lg-3 o_light_label" />
+                                    <field name="meta_api_version" class="col-lg-3" />
+                                </div>
+                                <!-- Webhook: sem ele a API oficial funciona
+                                     só de saída — opt-out do cliente não
+                                     chega, janela de 24h não atualiza e
+                                     status de entrega não volta. -->
+                                <div class="row mt16" groups="base.group_no_one">
+                                    <div class="col-lg-12 text-muted">
+                                        <strong>Webhook</strong> — cadastre no painel da Meta:
+                                        <code>https://SEU_DOMINIO/wl/webhook/meta</code>
+                                    </div>
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="meta_verify_token" class="col-lg-3 o_light_label" />
+                                    <field name="meta_verify_token" class="col-lg-6" password="True" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="meta_app_secret" class="col-lg-3 o_light_label" />
+                                    <field name="meta_app_secret" class="col-lg-6" password="True" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="meta_webhook_verify_token" class="col-lg-3 o_light_label" />
+                                    <field name="meta_webhook_verify_token" class="col-lg-6" />
+                                </div>
+                            </div>
+                            <div class="alert alert-info mt16" role="alert">
+                                A API oficial da Meta exige que o número esteja cadastrado
+                                no WhatsApp Business Platform. Mensagens de texto livre só
+                                funcionam dentro de 24h após o último contato do cliente —
+                                fora disso, é preciso usar um modelo de mensagem (template)
+                                pré-aprovado.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Comportamento de envio ══════════════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Comportamento de Envio</span>
+                            <div class="content-group mt16">
+                                <div class="row" groups="base.group_no_one">
+                                    <label for="wl_send_delay_seconds" class="col-lg-4 o_light_label" />
+                                    <field name="wl_send_delay_seconds" class="col-lg-2" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="wl_max_retries" class="col-lg-4 o_light_label" />
+                                    <field name="wl_max_retries" class="col-lg-2" />
+                                </div>
+                                <div class="row mt8">
+                                    <label for="wl_test_mode" class="col-lg-4 o_light_label" />
+                                    <field name="wl_test_mode" class="col-lg-4" />
+                                </div>
+                                <div class="alert alert-warning mt8" role="alert" invisible="not wl_test_mode">
+                                    Modo teste LIGADO: todo WhatsApp do sistema vai para o número de
+                                    teste abaixo, e nenhuma pessoa real recebe.
+                                </div>
+                                <div class="row mt8">
+                                    <label for="wl_test_phone" class="col-lg-4 o_light_label" />
+                                    <field name="wl_test_phone" class="col-lg-4"
+                                        placeholder="5548999998888" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="wl_group_max_size" class="col-lg-4 o_light_label" />
+                                    <field name="wl_group_max_size" class="col-lg-2" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="wl_batch_size" class="col-lg-4 o_light_label" />
+                                    <field name="wl_batch_size" class="col-lg-2" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="wl_max_per_hour" class="col-lg-4 o_light_label" />
+                                    <field name="wl_max_per_hour" class="col-lg-2" />
+                                </div>
+                            </div>
+                            <div class="alert alert-warning mt16" role="alert" groups="base.group_no_one">
+                                Intervalos muito curtos entre mensagens aumentam o risco
+                                de bloqueio da conta pelo WhatsApp.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Compliance (opt-in / opt-out) ═══════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Consentimento (Opt-in / Opt-out)</span>
+                            <div class="content-group mt16">
+                                <div class="row">
+                                    <label for="wl_require_opt_in" class="col-lg-6 o_light_label" />
+                                    <field name="wl_require_opt_in" />
+                                </div>
+                                <div class="row mt8" groups="base.group_no_one">
+                                    <label for="wl_opt_out_keywords" class="col-lg-4 o_light_label" />
+                                    <field name="wl_opt_out_keywords" class="col-lg-6" />
+                                </div>
+                            </div>
+                            <label for="wl_opt_out_auto_reply" class="fw-bold d-block mt-3" groups="base.group_no_one">
+                                Resposta automática ao opt-out
+                            </label>
+                            <field name="wl_opt_out_auto_reply" nolabel="1" widget="text" groups="base.group_no_one" />
+                            <div class="row mt16">
+                                <label for="wl_auto_create_crm_lead" class="col-lg-6 o_light_label" />
+                                <field name="wl_auto_create_crm_lead" />
+                            </div>
+                            <div class="alert alert-info mt16" role="alert">
+                                A política da Meta e a LGPD exigem consentimento para
+                                mensagens de marketing. Ative "Exigir opt-in explícito"
+                                para que campanhas só alcancem números com consentimento
+                                registrado — acesse Whats MKT ▸ Consentimentos para
+                                gerenciar os registros.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- B1 (0811r, UX-2): o técnico (atraso, tentativas, lote, teto por hora,
+                         disjuntor, palavras de saída, resposta automática, versão da API e tokens
+                         do webhook) só no modo desenvolvedor; o valor gravado continua valendo. -->
+                    <div class="o_setting_box" groups="!base.group_no_one">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Avançado</span>
+                            <div class="text-muted">
+                                Atraso entre mensagens, tentativas, lote, teto por hora, disjuntor
+                                do código, palavras de saída e a resposta a elas, versão da API e
+                                tokens do webhook. Os padrões servem para a maioria.
+                            </div>
+                            <a role="button" class="btn btn-link p-0 mt8"
+                               href="/odoo/whatsapp-wl-config-settings?debug=1">Mostrar o avançado</a>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wl_config_settings" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-config-settings</field>
+        <field name="name">Configurações — Whats MKT</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_id" ref="view_wl_config_settings_form" />
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'whatsapp_mkt'}</field>
+    </record>
+</odoo>

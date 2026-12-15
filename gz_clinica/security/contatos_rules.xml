@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Regras dos contatos a fazer — tarefa R2 do upgrade clínico (§3.6).
+
+     Visão SQL não herda a regra das tabelas de origem: sem a regra global,
+     quem lê a lista veria os contatos das cinco filiais. O aniversário não
+     tem filial (é do paciente) e aparece para todas. A leitura é da
+     recepção e do gestor (ACL); o registro do contato não se apaga. -->
+<odoo>
+    <record id="rule_contato_pendente_empresa" model="ir.rule">
+        <field name="name">Contatos a fazer: multi-empresa (aniversário sem filial)</field>
+        <field name="model_id" ref="model_gz_clinica_contato_pendente"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_contato_registro_empresa" model="ir.rule">
+        <field name="name">Contato feito: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_contato_registro"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

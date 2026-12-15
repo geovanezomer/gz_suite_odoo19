@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- V-A switch-over (decisao_admin §2.1): the old reconciliation menus of gz_financeiro_br are
+     hidden. Record inheritance only: nothing is deleted, the uninstall hook gives them back.
+     A "-u gz_financeiro_br" (whose <menuitem> rewrites active=True) also upgrades this bridge,
+     which depends on it, so this file is applied again right after. -->
+<odoo>
+    <!-- Conciliar Extratos (queue list + wizard) -->
+    <record id="gz_financeiro_br.menu_gz_extratos" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <!-- Classificar em Massa (cash coding grid) -->
+    <record id="gz_financeiro_br.menu_gz_cash_coding" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <!-- Importar Extrato (OFX): the workspace has its own importer (three-level dedupe) -->
+    <record id="gz_financeiro_br.menu_gz_importar_ofx" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <!-- Extratos importados: replaced by gzc.importacao -->
+    <record id="gz_financeiro_br.menu_gz_extrato_importado" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <!-- Importar Extrato (CSV/XLSX) through base_accounting_kit: bypasses the dedupe -->
+    <record id="gz_financeiro_br.menu_gz_importar_extrato" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <!-- Old auto-match report (gz_resolucao): replaced by the gzc.decisao metrics -->
+    <record id="gz_financeiro_br.menu_gz_automatch" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <!-- gz.regras.conciliacao assistant: replaced by the BR rules assistant (T11) -->
+    <record id="gz_financeiro_br.menu_gz_regras_conciliacao" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

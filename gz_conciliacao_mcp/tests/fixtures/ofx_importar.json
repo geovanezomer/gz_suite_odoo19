@@ -1,0 +1,27 @@
+{
+ "importar": {
+  "aninhadas": {
+   "diario": [
+    "id",
+    "nome"
+   ],
+   "linhas[]": [
+    "data",
+    "descricao",
+    "id",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "diario",
+   "erros",
+   "linhas",
+   "linhas_criadas",
+   "linhas_criadas_ids",
+   "linhas_puladas_duplicadas",
+   "proximo_passo",
+   "sucesso",
+   "sugestoes_calculadas"
+  ]
+ }
+}

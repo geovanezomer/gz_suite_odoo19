@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- De hora em hora, não diário: a janela de tolerância da
+             régua é medida em horas, e um cron diário faria a
+             confirmação de -24h sair com até um dia de erro. -->
+        <record id="cron_gz_regua_processar" model="ir.cron">
+            <field name="name">GZ Réguas: processar eventos</field>
+            <field name="model_id" ref="model_gz_regua"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_processar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Diário basta: escalonamento é medido em dias. -->
+        <record id="cron_gz_alerta_escalonar" model="ir.cron">
+            <field name="name">GZ Alertas: escalonar sem tratamento</field>
+            <field name="model_id" ref="model_gz_alerta"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_escalonar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

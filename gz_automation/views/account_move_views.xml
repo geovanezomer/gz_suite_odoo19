@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_move_form_gz_cobranca" model="ir.ui.view">
+            <field name="name">account.move.form.gz.cobranca</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <!-- Âncora no <div name="due_date">, não no campo.
+                     Na view_move_form do Odoo 19 o invoice_date_due está
+                     dentro desse div, e o xpath direto para o campo não o
+                     localiza. É a âncora que o gz_emissao_notas_focus usa
+                     e que roda nesta base. -->
+                <xpath expr="//div[@name='due_date']" position="after">
+                    <field name="gz_cobranca_bloqueada"
+                           invisible="move_type not in ('out_invoice', 'out_refund')"/>
+                    <field name="gz_cobranca_motivo"
+                           invisible="not gz_cobranca_bloqueada"
+                           required="gz_cobranca_bloqueada"
+                           placeholder="Negociação em andamento, promessa de pagamento, disputa..."/>
+                    <field name="gz_cobranca_ate"
+                           invisible="not gz_cobranca_bloqueada"
+                           placeholder="Volta à régua nesta data"/>
+                    <field name="gz_followup_level_id"
+                           invisible="not gz_followup_level_id"/>
+                    <field name="gz_followup_data"
+                           invisible="not gz_followup_level_id"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             Herança da lista de faturas.
+
+             Duas escolhas feitas a partir do que já roda nesta base, e não
+             de suposição:
+
+             **account.view_move_tree**, não account.view_invoice_tree. O
+             gz_emissao_notas_focus herda esta view com sucesso hoje; a
+             outra não é herdada por ninguém no portfólio.
+
+             **Âncora em `state`**, não em `payment_state`. A primeira
+             tentativa usou payment_state e a carga falhou com "o elemento
+             não pode ser localizado na visualização principal" — o campo
+             não está nessa list. `state` é a âncora que o
+             gz_emissao_notas_focus usa e que comprovadamente existe.
+             ============================================================ -->
+        <record id="view_move_list_gz_cobranca" model="ir.ui.view">
+            <field name="name">account.move.list.gz.cobranca</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='state']" position="after">
+                    <field name="gz_followup_level_id" optional="hide"/>
+                    <field name="gz_cobranca_bloqueada" optional="hide"
+                           widget="boolean_toggle"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

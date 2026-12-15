@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rules = native account.reconcile.model (decisao_admin §2.2, D10, T11). -->
+    <record id="view_account_reconcile_model_tree_gzc" model="ir.ui.view">
+        <field name="name">account.reconcile.model.list.inherit.gz_conciliacao</field>
+        <field name="model">account.reconcile.model</field>
+        <field name="inherit_id" ref="account.view_account_reconcile_model_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_gzc_regras_br" type="object" display="always"
+                            string="Activate ready-made rules for Brazilian banks"
+                            groups="gz_conciliacao.group_gzc_operador"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='trigger']" position="after">
+                <field name="gzc_sentido" optional="show"/>
+                <field name="gzc_destino" optional="show"/>
+                <field name="gzc_aprovada_por_id" optional="hide"/>
+                <field name="gzc_usa_imposto" string="Taxes (Phase 2)" widget="boolean"
+                       optional="show" decoration-warning="gzc_usa_imposto"/>
+                <field name="gzc_disparos_30d" optional="show"/>
+                <field name="gzc_precisao_30d" optional="show"
+                       decoration-danger="gzc_disparos_30d and gzc_precisao_30d &lt; 98"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_reconcile_model_form_gzc" model="ir.ui.view">
+        <field name="name">account.reconcile.model.form.inherit.gz_conciliacao</field>
+        <field name="model">account.reconcile.model</field>
+        <field name="inherit_id" ref="account.view_account_reconcile_model_form"/>
+        <field name="arch" type="xml">
+            <!-- Automatic application is a Manager decision (the model also enforces it). -->
+            <xpath expr="//button[@name='action_set_auto_reconcile']" position="attributes">
+                <attribute name="groups">gz_conciliacao.group_gzc_gestor</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_set_manual']" position="attributes">
+                <attribute name="groups">gz_conciliacao.group_gzc_gestor</attribute>
+            </xpath>
+            <!-- Audit N-1 (V29): a Manager approves rules created or changed by others. -->
+            <xpath expr="//button[@name='action_set_manual']" position="after">
+                <button name="action_gzc_aprovar" type="object" string="Approve rule"
+                        groups="gz_conciliacao.group_gzc_gestor" invisible="gzc_aprovada_por_id"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="alert" invisible="not gzc_usa_imposto">
+                    This rule uses taxes. Taxes on direct posting arrive in Phase 2: until then the
+                    Reconcile screen ignores this rule. Remove the taxes to use it now.
+                </div>
+            </xpath>
+            <xpath expr="//group[@id='filters_left_column']" position="inside">
+                <field name="gzc_sentido"/>
+                <field name="gzc_documento" placeholder="Any CNPJ/CPF"/>
+            </xpath>
+            <xpath expr="//group[@id='counterpart_entry_right_column']" position="inside">
+                <field name="gzc_destino"/>
+                <field name="gzc_aprovada_por_id"/>
+                <field name="gzc_usa_imposto" invisible="1"/>
+                <field name="gzc_disparos_30d"/>
+                <field name="gzc_precisao_30d" invisible="not gzc_disparos_30d"/>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='account_id']" position="after">
+                <field name="gzc_product_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_reconcile_model_search_gzc" model="ir.ui.view">
+        <field name="name">account.reconcile.model.search.inherit.gz_conciliacao</field>
+        <field name="model">account.reconcile.model</field>
+        <field name="inherit_id" ref="account.view_account_reconcile_model_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='withtax']" position="after">
+                <filter string="Ignored: uses taxes (Phase 2)" name="gzc_usa_imposto"
+                        domain="[('gzc_usa_imposto', '=', True)]"/>
+                <filter string="Ready" name="gzc_pronto" domain="[('gzc_destino', '=', 'pronto')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_gzc_regras"
+              name="Rules"
+              parent="menu_gzc_config"
+              action="account.action_account_reconcile_model"
+              sequence="5"/>
+</odoo>

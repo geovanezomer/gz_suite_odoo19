@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Promover memoria a regra nativa do Odoo.
+
+             A memoria aprende observando o operador, mas so atua onde a
+             chamamos: importacao de NF-e e marcacao em lote.
+
+             O account.analytic.distribution.model do Odoo atua em TODA
+             linha contabil criada, inclusive nas telas padrao que nao
+             conhecem nosso codigo.
+
+             Promover o que a memoria aprendeu para uma regra nativa muda
+             o alcance sem duplicar a logica.
+             ============================================================ -->
+        <record id="action_gz_promover_analitica" model="ir.actions.server">
+            <field name="name">Promover a Regra do Odoo</field>
+            <field name="model_id" ref="model_gz_analitica_memoria"/>
+            <field name="binding_model_id" ref="model_gz_analitica_memoria"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_gz_promover_a_regra()</field>
+        </record>
+
+        <!-- ============================================================
+             Caminho inverso: trazer as regras ja cadastradas no Odoo
+             para a memoria.
+
+             Sem isso a memoria aprende do zero um padrao que ja estava
+             cadastrado, e passa a sugerir o que a regra nativa ja
+             aplica — duas fontes dizendo a mesma coisa e nenhuma sabendo
+             da outra.
+             ============================================================ -->
+        <record id="action_gz_importar_regras_analiticas"
+                model="ir.actions.server">
+            <field name="name">Importar Regras do Odoo</field>
+            <field name="model_id" ref="model_gz_analitica_memoria"/>
+            <field name="state">code</field>
+            <field name="code">
+resultado = env['gz.analitica.memoria'].gz_importar_regras_nativas()
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'title': 'Distribuição analítica',
+        'message': '%s regra(s) do Odoo importada(s) para a memória.' % resultado.get('importadas', 0),
+        'type': 'success',
+    },
+}
+            </field>
+        </record>
+
+    </data>
+</odoo>

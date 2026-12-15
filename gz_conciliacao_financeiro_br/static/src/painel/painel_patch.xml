@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dashboard shortcuts of gz_financeiro_br open the new reconciliation workspace.
+     "Conciliar" used to open base_accounting_kit's "Add a Transaction" dialog (inventário §3);
+     "Importar Extrato" opened the old OFX wizard: the workspace has the importer. -->
+<templates xml:space="preserve">
+    <t t-inherit="gz_financeiro_br.Painel" t-inherit-mode="extension">
+        <xpath expr="//button[contains(@t-on-click, 'action_bank_statement_line_form_bank_reconcile_widget')]" position="attributes">
+            <attribute name="t-on-click">() => this.abrirAcao('gz_conciliacao.conciliar', {}, 'Conciliar')</attribute>
+        </xpath>
+        <xpath expr="//button[contains(@t-on-click, 'gz_financeiro_br.action_gz_importar_ofx')]" position="attributes">
+            <attribute name="t-on-click">() => this.abrirAcao('gz_conciliacao.conciliar', {}, 'Importar Extrato')</attribute>
+        </xpath>
+    </t>
+</templates>

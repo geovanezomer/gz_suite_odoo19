@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Convênio: a área de atendimento do autoatendimento. -->
+    <record id="view_partner_form_convenio_adesao" model="ir.ui.view">
+        <field name="name">res.partner.form.convenio.adesao</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='conv_aviso']" position="after">
+                <page string="Autoatendimento" name="conv_autoatendimento">
+                    <group>
+                        <group>
+                            <field name="gz_adesao_ativo" widget="boolean_toggle"/>
+                            <field name="gz_adesao_cidade_id" options="{'no_create': True}"/>
+                            <field name="convenio_company_id" string="Unidade que atende"/>
+                        </group>
+                        <group>
+                            <field name="gz_adesao_nome" placeholder="Ex.: Cermoful"/>
+                            <field name="gz_adesao_slug" placeholder="Ex.: cermoful"/>
+                            <field name="gz_adesao_chamada"
+                                   placeholder="Ex.: Consultas médicas para família"/>
+                            <!-- Só para quem configura o site (FF2, OBS-1 da auditoria funcional
+                                 da 1910b): esta ficha é a de TODO contato, e o cliente web manda o
+                                 many2many vazio ao criar um registro novo (`record.js`,
+                                 `_getChanges`); o ORM confere a leitura de `website.page`
+                                 (`fields_relational.py`, Many2many.write_real) — a recepção e o
+                                 Administrador da Clínica não salvavam paciente novo. -->
+                            <field name="gz_adesao_pagina_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   groups="website.group_website_designer"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        A página de autoatendimento pergunta o convênio (pelo nome para o
+                        público) e o CPF: os convênios ligados aqui aparecem na lista. A cidade é
+                        só informativa e não restringe nada (o convênio pode atender pedaços de
+                        outras cidades; o endereço do associado é livre). A solicitação vai para
+                        a unidade que atende. Com endereço curto, a página também abre em
+                        /adesao/&lt;endereço&gt; já com este convênio marcado.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_interesse_view_list" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.interesse.list</field>
+        <field name="model">gz.clinica.adesao.interesse</field>
+        <field name="arch" type="xml">
+            <list string="Interesse de outras cidades" create="0">
+                <field name="create_date" string="Quando"/>
+                <field name="cidade"/>
+                <field name="nome"/>
+                <field name="telefone"/>
+            </list>
+        </field>
+    </record>
+    <record id="gz_clinica_adesao_interesse_view_search" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.interesse.search</field>
+        <field name="model">gz.clinica.adesao.interesse</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="cidade"/>
+                <field name="nome"/>
+                <group>
+                    <filter name="g_cidade" string="Cidade" context="{'group_by': 'cidade'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_gz_clinica_adesao_interesse" model="ir.actions.act_window">
+        <field name="name">Interesse de outras cidades</field>
+        <field name="path">clinica-interesse-cidades</field>
+        <field name="res_model">gz.clinica.adesao.interesse</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_g_cidade': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ninguém de outra cidade ainda</p>
+            <p>Quem escolhe "Minha cidade não está na lista" no autoatendimento
+               aparece aqui, agrupado por cidade: a demanda para expandir.</p>
+        </field>
+    </record>
+    <menuitem id="menu_gz_clinica_adesao_interesse" name="Interesse de outras cidades"
+              parent="gz_clinica.menu_referral" action="action_gz_clinica_adesao_interesse"
+              sequence="6" groups="gz_clinica.group_gestor"/>
+</odoo>

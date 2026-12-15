@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             APLICAR CONTA A TODOS OS ITENS
+
+             Uma nota de material com 123 itens vai toda para a mesma
+             conta — material de manutenção é material de manutenção,
+             tenha 3 ou 300 itens. Trocar linha a linha é inviável, e o
+             operador acaba aceitando o que veio.
+
+             BOTÃO NO HEADER, e não campo dentro da aba de linhas:
+             `//header` é XPath comprovado nesta view (o
+             gz_emissao_notas_focus já o usa). XPath para dentro do
+             `line_ids` depende da estrutura interna da view do account,
+             que muda entre versões — e quando quebra, derruba a
+             instalação inteira com erro que não diz o arquivo.
+
+             O botão abre um assistente pequeno. Um clique a mais que o
+             campo inline, e sobrevive a upgrade do Odoo.
+             ============================================================ -->
+        <record id="view_move_form_gz_conta_lote" model="ir.ui.view">
+            <field name="name">account.move.form.gz.conta.lote</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_gz_conta_todas_linhas"
+                            type="object"
+                            string="Aplicar conta a todos os itens"
+                            invisible="state != 'draft'"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_gz_conta_lote_wizard_form" model="ir.ui.view">
+            <field name="name">gz.conta.lote.wizard.form</field>
+            <field name="model">gz.conta.lote.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Aplicar conta a todos os itens">
+                    <group>
+                        <!-- `move_id` invisível MAS presente: o default
+                             vem do contexto e o campo é required. Sem
+                             ele no formulário, o valor não chega ao
+                             registro e a gravação falha. -->
+                        <field name="move_id" invisible="1"/>
+                        <field name="quantidade_linhas" readonly="1"/>
+                        <field name="account_id"
+                               options="{'no_create': True}"
+                               domain="[('account_type', 'in',
+                                         ('expense', 'expense_direct_cost',
+                                          'income', 'income_other'))]"/>
+                    </group>
+                    <p class="text-muted">
+                        A conta escolhida vai para TODOS os itens desta
+                        fatura. As parcelas e os impostos não são
+                        tocados.
+                    </p>
+                    <footer>
+                        <button name="action_aplicar" type="object"
+                                string="Aplicar" class="btn-primary"/>
+                        <button string="Cancelar" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_frequencia_form" model="ir.ui.view">
+        <field name="name">gz.clinica.frequencia.form</field>
+        <field name="model">gz.clinica.frequencia</field>
+        <field name="arch" type="xml">
+            <form string="Frequência">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="profissional_id"/>
+                            <field name="data"/>
+                        </group>
+                        <group>
+                            <field name="hora_entrada" widget="float_time"/>
+                            <field name="hora_saida" widget="float_time"/>
+                            <field name="horas_trabalhadas" widget="float_time" readonly="1"/>
+                            <field name="pacientes_atendidos" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="observacoes" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_frequencia_list" model="ir.ui.view">
+        <field name="name">gz.clinica.frequencia.list</field>
+        <field name="model">gz.clinica.frequencia</field>
+        <field name="arch" type="xml">
+            <list string="Frequência" editable="bottom">
+                <field name="profissional_id"/>
+                <field name="data"/>
+                <field name="hora_entrada" widget="float_time"/>
+                <field name="hora_saida" widget="float_time"/>
+                <field name="horas_trabalhadas" widget="float_time" readonly="1"/>
+                <field name="pacientes_atendidos" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_frequencia_search" model="ir.ui.view">
+        <field name="name">gz.clinica.frequencia.search</field>
+        <field name="model">gz.clinica.frequencia</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="profissional_id"/>
+                <field name="data"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_frequencia" model="ir.actions.act_window">
+        <field name="path">clinica-frequencia</field>
+        <field name="name">Frequência de Profissionais</field>
+        <field name="res_model">gz.clinica.frequencia</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum registro de frequência ainda</p>
+            <p>A presença dos profissionais nos dias de atendimento aparece aqui. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

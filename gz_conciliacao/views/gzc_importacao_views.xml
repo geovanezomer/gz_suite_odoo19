@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gzc_importacao_view_list" model="ir.ui.view">
+        <field name="name">gzc.importacao.list</field>
+        <field name="model">gzc.importacao</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="estado == 'desfeita'">
+                <field name="create_date" string="Imported on"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="journal_id"/>
+                <field name="nome_arquivo"/>
+                <field name="formato"/>
+                <field name="data_inicio"/>
+                <field name="data_fim"/>
+                <field name="n_arquivo"/>
+                <field name="n_novas"/>
+                <field name="n_dup_fitid" optional="show"/>
+                <field name="n_dup_chave" optional="show"/>
+                <field name="n_forcadas" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="estado" widget="badge" decoration-success="estado == 'importada'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gzc_importacao_view_form" model="ir.ui.view">
+        <field name="name">gzc.importacao.form</field>
+        <field name="model">gzc.importacao</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nome_arquivo"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="statement_id"/>
+                            <field name="attachment_id"/>
+                            <field name="formato"/>
+                            <field name="sha256"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="data_inicio"/>
+                            <field name="data_fim"/>
+                            <field name="saldo_inicial_arquivo"/>
+                            <field name="saldo_final_arquivo"/>
+                        </group>
+                    </group>
+                    <group string="Counts">
+                        <group>
+                            <field name="n_arquivo"/>
+                            <field name="n_novas"/>
+                            <field name="n_linhas"/>
+                        </group>
+                        <group>
+                            <field name="n_dup_fitid"/>
+                            <field name="n_dup_chave"/>
+                            <field name="n_forcadas"/>
+                            <field name="n_ignoradas"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Statement lines" name="linhas">
+                            <field name="linha_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="payment_ref"/>
+                                    <field name="partner_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="amount"/>
+                                    <field name="gzc_estado"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="gzc_importacao_view_search" model="ir.ui.view">
+        <field name="name">gzc.importacao.search</field>
+        <field name="model">gzc.importacao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nome_arquivo"/>
+                <field name="journal_id"/>
+                <field name="sha256"/>
+                <filter name="filtro_importadas" string="Imported" domain="[('estado', '=', 'importada')]"/>
+                <filter name="filtro_desfeitas" string="Undone" domain="[('estado', '=', 'desfeita')]"/>
+                <group>
+                    <filter name="agrupar_diario" string="Journal" context="{'group_by': 'journal_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gzc_importacao" model="ir.actions.act_window">
+        <field name="name">Statement imports</field>
+        <field name="res_model">gzc.importacao</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">gzc-importacoes</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No statement file imported yet</p>
+            <p>OFX and CSV files imported from the Reconcile screen are listed here, with their duplicate counts.</p>
+        </field>
+    </record>
+</odoo>

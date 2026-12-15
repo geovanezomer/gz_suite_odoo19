@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gzc_revisar_transferencia_view_list" model="ir.ui.view">
+        <field name="name">gzc.revisar.transferencia.list</field>
+        <field name="model">gzc.revisar.transferencia</field>
+        <field name="arch" type="xml">
+            <list string="Transfers to review" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="journal_id"/>
+                <field name="tipo"/>
+                <field name="move_id"/>
+                <field name="ref"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'" decoration-success="state == 'posted'"/>
+                <field name="linhas_banco"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="valor_banco" sum="Total"/>
+                <button name="action_abrir_lancamento" type="object" string="Open entry"
+                        icon="fa-external-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gzc_revisar_transferencia_view_search" model="ir.ui.view">
+        <field name="name">gzc.revisar.transferencia.search</field>
+        <field name="model">gzc.revisar.transferencia</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="move_id"/>
+                <field name="journal_id"/>
+                <filter name="f_antigas" string="Old group transfers"
+                        domain="[('tipo', '=', 'transferencia_antiga')]"/>
+                <filter name="f_rascunho" string="Draft statement entries"
+                        domain="[('tipo', '=', 'extrato_rascunho')]"/>
+                <group>
+                    <filter name="g_tipo" string="Kind" context="{'group_by': 'tipo'}"/>
+                    <filter name="g_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gzc_revisar_transferencia" model="ir.actions.act_window">
+        <field name="name">Transfers to review</field>
+        <field name="res_model">gzc.revisar.transferencia</field>
+        <field name="view_mode">list</field>
+        <field name="path">conciliar-transferencias-revisar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No transfer to review</p>
+            <p>
+                Group transfers posted by the old transfer wizard moved the bank account
+                directly, so the statement line moved it a second time; some statement
+                entries were left in draft with two bank lines. They are listed here for the
+                Manager to reverse and post again. Nothing is corrected automatically.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gzc_revisar_transferencia"
+              action="action_gzc_revisar_transferencia"
+              parent="gz_conciliacao.menu_gzc_config"
+              sequence="90"
+              groups="gz_conciliacao.group_gzc_gestor"/>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Fechamento da agenda — a ÚNICA rotina de falta (upgrade
+             clínico, 12/10/2026; o cron diário `cron_marcar_faltas` saiu).
+             Só age nas filiais com a opção ligada. De hora em hora: a
+             tolerância é por filial, e rodar só à noite atrasaria o limite
+             de faltas em até um dia. Quem avisou que não vem vira
+             cancelamento pelo paciente; profissional ausente, cancelamento
+             pela clínica. Teto de 500 consultas por rodada: o que sobrar
+             entra na próxima. -->
+        <record id="cron_gz_marcar_faltas" model="ir.cron">
+            <field name="name">GZ Clínica: marcar faltas (fechamento da agenda)</field>
+            <field name="model_id" ref="model_gz_clinica_consulta"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_marcar_faltas(limite=500)</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+        </record>
+    </data>
+</odoo>

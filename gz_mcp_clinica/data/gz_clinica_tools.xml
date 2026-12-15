@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ferramentas da OPERAÇÃO da clínica (26/09/2026). Agenda, fila,
+         indicadores e convênio do paciente — sem conteúdo clínico.
+         Agendar, remarcar e cancelar exigem consentimento: avisam o
+         paciente pelo WhatsApp. -->
+
+    <record id="tool_agenda_horarios_livres" model="ai.tool">
+        <field name="name">agenda_horarios_livres</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Horarios livres de um profissional (ou de todos os de uma especialidade) numa data, ja descontando feriados, ausencias, consultas marcadas e a limpeza da sala. E o mesmo calculo da recepcao e do portal. Horarios no fuso da filial do profissional, prontos para agenda_agendar. A vaga tem a duracao do servico (o informado ou o padrao do profissional).</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "data": {"type": "string", "description": "AAAA-MM-DD"},
+                "profissional_id": {"type": "integer"},
+                "especialidade_id": {"type": "integer", "description": "Alternativa ao profissional: lista todos os da especialidade"},
+                "tipo_consulta_id": {"type": "integer", "description": "Servico pretendido: define a duracao da vaga. Padrao: o servico padrao do profissional"},
+                "duracao_minutos": {"type": "integer", "description": "Manda sobre a duracao do servico"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["data"]
+        }</field>
+    </record>
+
+    <record id="tool_agenda_consultar" model="ai.tool">
+        <field name="name">agenda_consultar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Agenda de um periodo: paciente, profissional, data e hora (fuso da clinica), situacao, tipo e consultorio. Filtra por profissional, paciente ou estado (agendada, sala_espera, falta, cancelada, finalizada...). So dados de agenda, nunca o prontuario.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "data_inicio": {"type": "string", "description": "AAAA-MM-DD"},
+                "data_fim": {"type": "string", "description": "AAAA-MM-DD (padrao: igual ao inicio)"},
+                "profissional_id": {"type": "integer"},
+                "paciente_id": {"type": "integer"},
+                "estado": {"type": "string"},
+                "limite": {"type": "integer", "description": "Padrao 100, maximo 500"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["data_inicio"]
+        }</field>
+    </record>
+
+    <record id="tool_fila_situacao" model="ai.tool">
+        <field name="name">fila_situacao</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Quem esta esperando agora na filial: etapa, hora de chegada, minutos de espera, profissional e se e preferencial. Resumo por etapa e maior espera. Sem alerta clinico do paciente.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {"company_id": {"type": "integer"}}
+        }</field>
+    </record>
+
+    <record id="tool_clinica_indicadores" model="ai.tool">
+        <field name="name">clinica_indicadores</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Numeros da operacao num periodo, sem dado de prontuario: agendamentos por situacao, realizadas, taxa de faltas, resultado por profissional e pacientes novos. Por filial.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "data_inicio": {"type": "string", "description": "AAAA-MM-DD"},
+                "data_fim": {"type": "string", "description": "AAAA-MM-DD"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["data_inicio", "data_fim"]
+        }</field>
+    </record>
+
+    <record id="tool_convenio_situacao_paciente" model="ai.tool">
+        <field name="name">convenio_situacao_paciente</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Vinculos do paciente com convenios: convenio, plano, carteirinha, titularidade, titular, situacao, ativo, adesao e validade. O que a recepcao confere no balcao.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "paciente_id": {"type": "integer"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["paciente_id"]
+        }</field>
+    </record>
+
+    <record id="tool_agenda_agendar" model="ai.tool">
+        <field name="name">agenda_agendar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Agenda um atendimento (canal: Assistente). data_hora no horario da filial do profissional (AAAA-MM-DD HH:MM) — descubra com agenda_horarios_livres. Passa pelas mesmas validacoes da tela (disponibilidade, feriado, ausencia, conflito de horario e de sala). Sem servico, vale o padrao do profissional; sem duracao, a do servico; convenio e filial saem do paciente e do profissional. Encaixe fora da agenda exige encaixe_motivo. Exige consentimento: dispara a confirmacao ao paciente.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "paciente_id": {"type": "integer"},
+                "profissional_id": {"type": "integer"},
+                "tipo_consulta_id": {"type": "integer", "description": "Servico. Padrao: o servico padrao do profissional"},
+                "data_hora": {"type": "string", "description": "AAAA-MM-DD HH:MM, horario da filial do profissional"},
+                "duracao_minutos": {"type": "integer", "description": "Padrao: a duracao do servico"},
+                "consultorio_id": {"type": "integer"},
+                "tipo_visita": {"type": "string", "enum": ["consulta", "retorno", "urgencia", "encaixe", "teleatendimento", "sessao"], "description": "Tipo de agendamento. Padrao consulta. teleatendimento nao usa sala; sessao = sessao de procedimento"},
+                "encaixe_motivo": {"type": "string", "description": "So para encaixe fora da disponibilidade"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["paciente_id", "profissional_id", "data_hora", "company_id"]
+        }</field>
+    </record>
+
+    <record id="tool_agenda_remarcar" model="ai.tool">
+        <field name="name">agenda_remarcar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Remarca um atendimento pela mesma regra da tela: registra o motivo no historico, cancela avisos pendentes e atualiza o calendario. nova_data_hora no horario da filial da consulta. Agendada: muda a propria consulta. Falta ou cancelada: cria uma consulta NOVA (a original continua no historico) — a resposta traz a consulta agendada (use o consulta_id dela daqui em diante). Exige consentimento.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "consulta_id": {"type": "integer"},
+                "nova_data_hora": {"type": "string", "description": "AAAA-MM-DD HH:MM, horario da filial da consulta"},
+                "motivo": {"type": "string"},
+                "encaixe_motivo": {"type": "string", "description": "So para encaixe fora da disponibilidade"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["consulta_id", "nova_data_hora", "motivo", "company_id"]
+        }</field>
+    </record>
+
+    <record id="tool_agenda_cancelar" model="ai.tool">
+        <field name="name">agenda_cancelar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Cancela um atendimento pela mesma regra da tela (canal: Assistente). motivo: paciente_desmarcou (imprevisto), paciente_resolveu (melhorou ou resolveu em outro lugar), profissional_ausente, clinica_desmarcou (agenda reorganizada), erro_agendamento ou outro (detalhe em observacao). Quem cancelou sai do motivo; so no outro informe quem. Exige consentimento: avisa o paciente.</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "consulta_id": {"type": "integer"},
+                "motivo": {"type": "string", "enum": ["paciente_desmarcou", "paciente_resolveu", "profissional_ausente", "clinica_desmarcou", "erro_agendamento", "outro"]},
+                "quem": {"type": "string", "enum": ["paciente", "clinica", "profissional"], "description": "So no motivo outro: de quem partiu o cancelamento (padrao clinica)"},
+                "observacao": {"type": "string"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["consulta_id", "motivo", "company_id"]
+        }</field>
+    </record>
+
+    <!-- As ferramentas de TERMOS (termos_ler, termo_nova_versao,
+         termo_publicar) moram na ponte gz_contratos_clinica_mcp desde o
+         upgrade clinico (A4, 12/10/2026): este modulo nao depende mais do
+         gz_contratos_clinica. Os xmlids foram TRANSFERIDOS (pre-10 desta
+         versao), nao recriados: o consentimento configurado nelas fica. -->
+</odoo>

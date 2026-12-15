@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Regras de repasse e assistente "Copiar regras" — tarefa T9.
+
+     As regras se editam aqui (Configurações → Financeiro) ou na aba
+     "Repasse" da ficha do profissional. Quem não tem escrita na regra (só a
+     Configuração da Clínica tem) vê a lista sem os botões de criar e
+     editar: o Odoo tira os botões pela ACL. A trava é a ACL, não a tela. -->
+<odoo>
+
+    <record id="view_repasse_regra_list" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.regra.list</field>
+        <field name="model">gz.clinica.repasse.regra</field>
+        <field name="arch" type="xml">
+            <list string="Regras de repasse">
+                <field name="profissional_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="procedimento_id" placeholder="Regra geral"/>
+                <field name="modo"/>
+                <field name="valor_fixo" invisible="modo != 'fixo'"/>
+                <field name="percentual" invisible="modo != 'percentual'"/>
+                <field name="base_percentual" invisible="modo != 'percentual'"/>
+                <field name="vigencia_inicio"/>
+                <field name="vigencia_fim"/>
+                <field name="observacao" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_repasse_regra_form" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.regra.form</field>
+        <field name="model">gz.clinica.repasse.regra</field>
+        <field name="arch" type="xml">
+            <form string="Regra de repasse">
+                <sheet>
+                    <widget name="web_ribbon" title="Arquivada" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group string="De quem e do quê">
+                            <field name="profissional_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="procedimento_id" placeholder="Vazio: regra geral"
+                                   options="{'no_create': True}"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Quanto">
+                            <field name="modo" widget="radio"/>
+                            <field name="valor_fixo" invisible="modo != 'fixo'"/>
+                            <field name="percentual" invisible="modo != 'percentual'"/>
+                            <field name="base_percentual" widget="radio"
+                                   invisible="modo != 'percentual'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Vigência">
+                            <field name="vigencia_inicio"/>
+                            <field name="vigencia_fim"/>
+                        </group>
+                        <group string="Observação">
+                            <field name="observacao" nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info mb-0" role="status">
+                        A regra do procedimento vence a regra geral. Mudar o combinado é
+                        encerrar esta regra ("Vale até") e criar outra a partir do dia
+                        seguinte: o que já foi gerado não muda.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_repasse_regra_search" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.regra.search</field>
+        <field name="model">gz.clinica.repasse.regra</field>
+        <field name="arch" type="xml">
+            <search string="Regras de repasse">
+                <field name="profissional_id"/>
+                <field name="procedimento_id"/>
+                <field name="company_id" string="Unidade"/>
+                <filter name="f_vigentes" string="Vigentes hoje"
+                        domain="[('vigencia_inicio', '&lt;=', context_today().strftime('%Y-%m-%d')), '|', ('vigencia_fim', '=', False), ('vigencia_fim', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_gerais" string="Regras gerais"
+                        domain="[('procedimento_id', '=', False)]"/>
+                <separator/>
+                <filter name="f_arquivadas" string="Arquivadas"
+                        domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="g_profissional" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter name="g_procedimento" string="Procedimento"
+                            context="{'group_by': 'procedimento_id'}"/>
+                    <filter name="g_modo" string="Como calcular"
+                            context="{'group_by': 'modo'}"/>
+                    <filter name="g_unidade" string="Unidade"
+                            context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_regras_repasse" model="ir.actions.act_window">
+        <field name="name">Regras de repasse</field>
+        <field name="res_model">gz.clinica.repasse.regra</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_repasse_regra_search"/>
+        <field name="context">{'search_default_g_profissional': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma regra de repasse cadastrada</p>
+            <p>Sem regra cadastrada, o repasse é R$ 0,00. Cada profissional tem o seu
+               combinado: valor fixo por item ou percentual sobre o cobrado (antes do
+               voucher) ou sobre a tabela, por procedimento ou geral.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_regras_repasse" name="Regras de repasse"
+              parent="gz_clinica.menu_config_sec_financeiro" sequence="20"
+              action="action_regras_repasse"
+              groups="gz_clinica.group_configuracao,base.group_system"/>
+
+    <!-- ── Assistente "Copiar regras" ─────────────────────────────────── -->
+    <record id="view_repasse_copiar_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.copiar.wizard.form</field>
+        <field name="model">gz.clinica.repasse.copiar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Copiar regras de repasse">
+                <group>
+                    <field name="origem_id" options="{'no_create': True}"/>
+                    <field name="destino_id" options="{'no_create': True}"/>
+                    <field name="quantidade" invisible="not origem_id"/>
+                </group>
+                <p class="text-muted">
+                    Copia as regras ATIVAS, com as mesmas vigências. Ajuste depois o que
+                    for diferente no combinado do novo profissional.
+                </p>
+                <footer>
+                    <button name="action_copiar" type="object" string="Copiar"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancelar" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

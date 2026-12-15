@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_asaas_subscription_card_wizard_form" model="ir.ui.view">
+        <field name="name">payment.asaas.subscription.card.wizard.form</field>
+        <field name="model">payment.asaas.subscription.card.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Trocar Cartão da Assinatura">
+                <field name="subscription_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    Essa troca não gera cobrança imediata — vale a partir da
+                    próxima cobrança que a assinatura gerar.
+                </div>
+                <group>
+                    <group>
+                        <field name="holder_name"/>
+                        <field name="card_number"/>
+                        <field name="expiry_month"/>
+                        <field name="expiry_year"/>
+                        <field name="ccv" password="True"/>
+                    </group>
+                    <group>
+                        <field name="holder_email"/>
+                        <field name="holder_cpf_cnpj"/>
+                        <field name="holder_postal_code"/>
+                        <field name="holder_address_number"/>
+                        <field name="holder_phone"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_update_card" type="object"
+                            string="Trocar Cartão" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

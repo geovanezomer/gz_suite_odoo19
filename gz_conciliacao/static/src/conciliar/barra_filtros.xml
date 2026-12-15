@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.BarraFiltros">
+        <div class="o_gzc_filtros d-flex flex-wrap align-items-end gap-2 px-3 pt-2" role="search">
+            <t t-if="!recolhido">
+            <label class="o_gzc_filtro d-flex flex-column small">
+                <span class="text-muted">Accounts</span>
+                <SelectMenu choices="escolhasDiarios" value="model.filtros.journal_ids" multiSelect="true"
+                            onSelect.bind="onDiarios" class="'o_gzc_filtro_diarios'" required="!model.filtros.journal_ids.length">
+                    <t t-esc="rotuloDiarios"/>
+                </SelectMenu>
+            </label>
+            <div class="o_gzc_filtro o_gzc_periodo d-flex flex-column small">
+                <span class="text-muted">Period</span>
+                <div class="d-flex align-items-center gap-1">
+                    <DateTimeInput type="'date'" value="de" placeholder.translate="From" onChange="(v) => this.onData('de', v)"/>
+                    <span class="text-muted" aria-hidden="true">–</span>
+                    <DateTimeInput type="'date'" value="ate" placeholder.translate="To" onChange="(v) => this.onData('ate', v)"/>
+                </div>
+            </div>
+            </t>
+            <div class="o_gzc_filtro o_gzc_busca d-flex flex-column small flex-grow-1">
+                <label class="text-muted" for="gzc_busca">Search</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text" aria-hidden="true"><i class="fa fa-search"/></span>
+                    <input id="gzc_busca" t-ref="busca" type="search" class="form-control o_gzc_busca_input"
+                           placeholder="Bank text, amount, tax ID (G)"
+                           t-att-value="state.busca" t-on-input="onBusca" t-on-keydown="onBuscaTecla"/>
+                    <button t-if="ui.isSmall" type="button" class="btn btn-secondary o_gzc_filtros_toggle"
+                            t-att-aria-expanded="state.aberto ? 'true' : 'false'" t-on-click="() => state.aberto = !state.aberto">
+                        <i class="fa fa-filter" aria-hidden="true"/> Filters<t t-if="nFiltros"> (<t t-esc="nFiltros"/>)</t>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

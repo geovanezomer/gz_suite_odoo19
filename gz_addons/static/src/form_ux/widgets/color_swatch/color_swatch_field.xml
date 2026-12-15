@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="baha_form_ux.ColorSwatchField">
+        <div class="o_baha_color o_input d-flex align-items-center gap-2"
+             t-att-class="{ 'o_baha_color_readonly': props.readonly }"
+             t-att-id="props.id"
+             t-att-tabindex="props.readonly ? null : 0"
+             role="button"
+             t-ref="root">
+            <span class="o_baha_color_swatch flex-shrink-0" t-attf-style="{{ swatchStyle }}"/>
+            <span class="o_baha_color_label text-truncate flex-grow-1"
+                  t-att-class="{ 'text-muted': !pickerState.selectedColor }"
+                  t-esc="label"/>
+            <t t-if="!props.readonly">
+                <button t-if="pickerState.selectedColor"
+                        class="o_baha_color_clear btn btn-link p-0 border-0"
+                        type="button"
+                        title="Clear"
+                        t-on-click="clear">
+                    <i class="fa fa-times"/>
+                </button>
+                <span class="o_baha_color_caret flex-shrink-0"/>
+            </t>
+        </div>
+    </t>
+
+</templates>

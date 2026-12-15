@@ -1,0 +1,731 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_consulta_form" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <form string="Consulta">
+                <header>
+                    <button name="action_fazer_checkin" type="object"
+                            string="Fazer Check-in" class="btn-primary"
+                            invisible="estado != 'agendada'"/>
+                    <button name="action_chamar_paciente" type="object"
+                            string="Chamar Paciente" class="btn-primary"
+                            invisible="estado != 'aguardando_medico'"/>
+                    <button name="action_finalizar_atendimento" type="object"
+                            string="Finalizar Atendimento" class="btn-primary"
+                            invisible="estado != 'em_atendimento'"
+                            confirm="⚠️ Tem certeza que deseja finalizar esta etapa?&#10;&#10;Ela não poderá ser desfeita ou retornar ao procedimento anterior — apenas cancelada."/>
+                    <button name="action_voltar_etapa" type="object"
+                            string="↩ Voltar Etapa"
+                            invisible="estado in ('agendada', 'cancelada', 'falta', 'finalizada')"/>
+                    <button name="action_marcar_falta" type="object"
+                            string="Marcar Falta"
+                            invisible="estado not in ('agendada', 'sala_espera', 'aguardando_triagem', 'aguardando_medico')"/>
+                    <button name="%(action_reagendar_wizard)d" type="action"
+                            string="🔄 Reagendar" class="btn-secondary"
+                            invisible="estado not in ('agendada', 'cancelada', 'falta')"
+                            context="{'default_consulta_id': id}"/>
+                    <button name="%(action_cancelar_consulta_wizard)d" type="action"
+                            string="Cancelar Atendimento"
+                            invisible="estado in ('finalizada', 'cancelada')"
+                            context="{'active_id': id}"/>
+                    <button name="action_reabrir" type="object"
+                            string="Reabrir"
+                            invisible="estado not in ('cancelada', 'falta')"/>
+                    <!-- Consulta FINALIZADA: só pelo assistente, que pede o motivo e guarda a
+                         versão do prontuário (`gz_prontuario_imutavel.action_gz_reabrir_com_registro`).
+                         `groups` = quem o ACL do assistente deixa criar
+                         (`access_gz_reabrir_consulta_wizard`, `..._sysadmin`): a médica não vê o
+                         botão que daria "Acesso negado" (H2-M1, 2010b). -->
+                    <button name="action_gz_reabrir_com_registro" type="object"
+                            string="Reabrir com justificativa" icon="fa-unlock"
+                            invisible="estado != 'finalizada'"
+                            groups="gz_clinica.group_gestor,base.group_system"/>
+                <!--
+                    Cancelamento deixava a vaga morrer: ninguém avisado,
+                    horário vazio na agenda de um profissional que está
+                    na clínica de qualquer forma.
+
+                    O contador no botão mostra quantos poderiam ocupar —
+                    zero candidatos e a recepção não perde tempo
+                    clicando.
+                -->
+                <button name="action_gz_oferecer_vaga" type="object"
+                        string="Oferecer vaga" class="btn-primary"
+                        invisible="estado not in ('cancelada','falta') or gz_candidatos_espera == 0"/>
+                <field name="gz_candidatos_espera" invisible="1"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="agendada,sala_espera,aguardando_triagem,em_triagem,aguardando_medico,em_atendimento,finalizada"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert"
+                 invisible="not gz_convenio_alerta">
+                <strong>Convênio:</strong>
+                <field name="gz_convenio_alerta" readonly="1" class="d-inline"/>
+            </div>
+            <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_prescricoes" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="prescricao_count" widget="statinfo" string="Prescrições"/>
+                        </button>
+                        <button name="action_ver_exames" type="object"
+                                class="oe_stat_button" icon="fa-flask">
+                            <field name="exame_count" widget="statinfo" string="Exames"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="paciente_id"
+                                   readonly="estado not in ('agendada',)"
+                                   options="{'no_create': True}"/>
+                            <field name="profissional_id"
+                                   readonly="estado not in ('agendada',)"/>
+                            <field name="tipo_profissional" invisible="1"/>
+                            <field name="consultorio_id"/>
+                            <!-- Só aparece quando há sobreposição a
+                                 autorizar. Campo sempre visível vira
+                                 caixinha que alguém marca por reflexo,
+                                 e aí deixa de ser decisão. -->
+                            <field name="gz_remarcacoes" readonly="1"
+                                   invisible="gz_remarcacoes == 0"
+                                   string="Já remarcada"
+                                   decoration-warning="gz_remarcacoes >= 3"/>
+                            <field name="gz_sobreposicao_ok"
+                                   string="Autorizar sala compartilhada"
+                                   widget="boolean_toggle"
+                                   invisible="not consultorio_id"/>
+                            <field name="gz_sobreposicao_por" readonly="1"
+                                   invisible="not gz_sobreposicao_ok"/>
+                            <field name="gz_carteirinha_id"
+                                   invisible="not paciente_id"
+                                   options="{'no_create_edit': True}"/>
+                            <field name="gz_convenio_conferir" invisible="1"/>
+                            <field name="convenio_id"/>
+                            <field name="company_id" string="Filial"
+                                   groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="data_hora"/>
+                            <field name="duracao_minutos" widget="integer"/>
+                            <field name="data_hora_fim" readonly="1"/>
+                            <field name="is_encaixe"/>
+                            <field name="encaixe_motivo"
+                                   invisible="not is_encaixe"
+                                   required="is_encaixe"
+                                   placeholder="Ex: urgência, retorno rápido"/>
+                            <div class="alert alert-warning mb-0" role="alert"
+                                 colspan="2" invisible="not is_encaixe">
+                                <b>Encaixe:</b> pode haver outro paciente no
+                                mesmo horário deste profissional. O motivo fica
+                                registrado para o gestor.
+                            </div>
+                            <field name="tipo_visita"/>
+                            <field name="tipo_consulta_id"/>
+                            <field name="calendar_event_id" invisible="1"/>
+                            <field name="hora_checkin" readonly="1"
+                                   invisible="not hora_checkin"/>
+                            <field name="hora_chamada" readonly="1"
+                                   invisible="not hora_chamada"/>
+                            <field name="hora_finalizacao" readonly="1"
+                                   invisible="not hora_finalizacao"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Triagem" name="triagem"
+                              invisible="not tem_triagem">
+                            <field name="tem_triagem" invisible="1"/>
+                            <field name="triagem_id" readonly="1">
+                                <list>
+                                    <field name="pressao_sistolica"/>
+                                    <field name="pressao_diastolica"/>
+                                    <field name="frequencia_cardiaca"/>
+                                    <field name="temperatura"/>
+                                    <field name="saturacao_o2"/>
+                                    <field name="peso"/>
+                                    <field name="altura"/>
+                                    <field name="imc"/>
+                                    <field name="queixa_inicial"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Prontuário (SOAP)" name="soap">
+
+                            <!-- ══ CONTEXTO CLÍNICO — sempre visível pro médico ══ -->
+                            <div class="alert alert-danger mt-1"
+                                 role="alert"
+                                 invisible="not triagem_tem_alerta">
+                                <strong>⚠️ ALERTAS DA TRIAGEM</strong>
+                                <field name="triagem_alertas" nolabel="1" readonly="1"/>
+                            </div>
+                            <field name="triagem_tem_alerta" invisible="1"/>
+
+                            <div class="alert alert-warning mt-1"
+                                 role="alert"
+                                 invisible="not paciente_alergias and not paciente_medicacoes and not paciente_info_criticas">
+                                <div invisible="not paciente_alergias">
+                                    <strong>🌡️ Alergias:</strong>
+                                    <field name="paciente_alergias" nolabel="1" readonly="1"
+                                           class="d-inline"/>
+                                </div>
+                                <div invisible="not paciente_medicacoes">
+                                    <strong>💊 Medicações em uso:</strong>
+                                    <field name="paciente_medicacoes" nolabel="1" readonly="1"
+                                           class="d-inline"/>
+                                </div>
+                                <div invisible="not paciente_info_criticas">
+                                    <strong>❗ Informações críticas:</strong>
+                                    <field name="paciente_info_criticas" nolabel="1" readonly="1"
+                                           class="d-inline"/>
+                                </div>
+                            </div>
+
+                            <!-- Sinais vitais coletados na triagem, resumidos -->
+                            <div class="alert alert-info mt-1"
+                                 role="alert"
+                                 invisible="not tem_triagem">
+                                <strong>Sinais vitais (triagem):</strong>
+                                <span invisible="not triagem_pa_sistolica">
+                                    PA <field name="triagem_pa_sistolica" nolabel="1" readonly="1" class="d-inline"/>/<field name="triagem_pa_diastolica" nolabel="1" readonly="1" class="d-inline"/> mmHg
+                                </span>
+                                <span invisible="not triagem_temperatura">
+                                    | Temp <field name="triagem_temperatura" nolabel="1" readonly="1" class="d-inline"/>°C
+                                </span>
+                                <span invisible="not triagem_freq_cardiaca">
+                                    | FC <field name="triagem_freq_cardiaca" nolabel="1" readonly="1" class="d-inline"/> bpm
+                                </span>
+                                <span invisible="not triagem_saturacao">
+                                    | SpO2 <field name="triagem_saturacao" nolabel="1" readonly="1" class="d-inline"/>%
+                                </span>
+                                <div class="mt-1" invisible="not triagem_queixa">
+                                    <strong>Queixa da triagem:</strong>
+                                    <field name="triagem_queixa" nolabel="1" readonly="1" class="d-inline"/>
+                                </div>
+                            </div>
+
+                            <group>
+                                <field name="queixa_principal" placeholder="Motivo da consulta..." colspan="2"/>
+                            </group>
+                            <group>
+                                <field name="soap_s" placeholder="Sintomas relatados pelo paciente..." colspan="2"/>
+                            </group>
+                            <group>
+                                <field name="soap_o" placeholder="Achados do exame físico..." colspan="2"/>
+                            </group>
+                            <group>
+                                <field name="soap_a" placeholder="Diagnóstico / hipóteses..." colspan="2"/>
+                            </group>
+                            <group>
+                                <field name="soap_p" placeholder="Conduta, tratamento, orientações..." colspan="2"/>
+                            </group>
+                            <group>
+                                <field name="cid_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+
+                        <page string="Relato do Paciente" name="relato_paciente"
+                              invisible="estado == 'agendada'">
+                            <div class="text-muted mb-2">
+                                Registro livre do profissional. Cada edição é gravada com
+                                data, hora e IP do equipamento no chatter.
+                            </div>
+                            <field name="relato_paciente" nolabel="1"
+                                   placeholder="Registre aqui o relato do paciente, observações clínicas, intercorrências ou qualquer informação relevante ao atendimento..."/>
+                        </page>
+
+                        <!-- ══════════════════════════════════════════
+                             ODONTOGRAMA — só em consulta odontológica.
+                             Em consulta médica a aba nem aparece.
+                             ══════════════════════════════════════════ -->
+                        <page string="🦷 Odontograma" name="odontograma"
+                              invisible="not is_odontologica or estado == 'agendada'">
+                            <field name="is_odontologica" invisible="1"/>
+
+                            <div class="alert alert-info" role="alert"
+                                 invisible="odontograma_id">
+                                <strong>Odontograma não iniciado.</strong>
+                                Clique no botão abaixo para gerar o mapa
+                                dentário desta consulta — os 32 dentes são
+                                criados automaticamente, prontos para marcar.
+                            </div>
+
+                            <div class="mb-3">
+                                <button name="action_abrir_odontograma"
+                                        type="object"
+                                        class="btn btn-primary"
+                                        string="🦷 Abrir Odontograma"/>
+                                <button name="action_criar_plano_tratamento"
+                                        type="object"
+                                        class="btn btn-secondary ms-2"
+                                        string="📋 Criar Plano de Tratamento"
+                                        invisible="not odontograma_id"/>
+                                <button name="action_ver_planos_tratamento"
+                                        type="object"
+                                        class="btn btn-link ms-2"
+                                        string="Ver Planos"
+                                        invisible="plano_tratamento_count == 0"/>
+                                <field name="plano_tratamento_count" invisible="1"/>
+                            </div>
+
+                            <field name="odontograma_id" invisible="1"/>
+                            <field name="odontograma_ids" nolabel="1" readonly="1">
+                                <list string="Odontograma">
+                                    <field name="data"/>
+                                    <field name="denticao"/>
+                                    <field name="total_cariados" string="Cariados"/>
+                                    <field name="total_restaurados" string="Restaurados"/>
+                                    <field name="total_ausentes" string="Ausentes"/>
+                                    <field name="indice_cpod" string="CPO-D"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- PRD-8 (11/11/2026): a aba fica à vista mesmo com o financeiro
+                             desligado — cada parte de cobrança tem a sua condição e, no lugar
+                             delas, o aviso diz por que não aparecem e onde ligar. -->
+                        <page string="Faturamento" name="faturamento">
+                            <!--
+                                Durante o atendimento o contexto já
+                                existe — paciente, convênio, profissional.
+                                Abrir o formulário preenchido é a
+                                diferença entre registrar e deixar para
+                                depois.
+                            -->
+                            <div class="mb-3">
+                                <button name="action_gz_novo_consentimento"
+                                        type="object" class="btn btn-secondary"
+                                        icon="fa-file-text-o"
+                                        string="Novo termo de consentimento"/>
+                                <button name="action_gz_nova_autorizacao"
+                                        type="object" class="btn btn-secondary"
+                                        icon="fa-check-square-o"
+                                        string="Solicitar autorização"
+                                        invisible="not convenio_id"/>
+                            </div>
+                            <field name="gz_consentimento_ids" readonly="1"
+                                   invisible="not gz_consentimento_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="descricao"/>
+                                    <field name="data_assinatura"/>
+                                    <field name="estado" widget="badge"/>
+                                </list>
+                            </field>
+                            <field name="gz_autorizacao_ids" readonly="1"
+                                   invisible="not gz_autorizacao_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="convenio_id"/>
+                                    <field name="numero_autorizacao"/>
+                                    <field name="validade"/>
+                                    <field name="estado" widget="badge"/>
+                                </list>
+                            </field>
+                            <field name="financeiro_habilitado" invisible="1"/>
+                            <!-- PRD-8 (11/11/2026): com a chave desligada, a lista de
+                                 procedimentos e o "Gerar fatura" somem — sem isto, a recepção
+                                 de uma unidade nova não acha onde lançar e não sabe por quê. -->
+                            <div class="alert alert-info mb-2" role="status"
+                                 invisible="financeiro_habilitado">
+                                Cobrança desligada nesta unidade: os procedimentos e a fatura
+                                não aparecem aqui. Para ligar: Configurações › Clínica ›
+                                Controle financeiro.
+                            </div>
+
+                            <!-- PROCEDIMENTOS EXECUTADOS.
+                                 Os valores são congelados na criação —
+                                 readonly de propósito: mudar o preço de
+                                 um atendimento passado faria o histórico
+                                 divergir da fatura que o associado tem
+                                 na mão. Para corrigir, apague a linha e
+                                 lance de novo. -->
+                            <separator string="Procedimentos executados"
+                                       invisible="not financeiro_habilitado"/>
+                            <field name="procedimento_ids"
+                                   invisible="not financeiro_habilitado">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="procedimento_id"/>
+                                    <field name="quantidade"/>
+                                    <field name="tipo_valor" readonly="1"/>
+                                    <field name="valor_particular" readonly="1"
+                                           optional="show"/>
+                                    <field name="valor_associado" readonly="1"/>
+                                    <field name="valor_beneficio" readonly="1"
+                                           optional="show"/>
+                                    <field name="total" readonly="1" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="observacao" optional="hide"/>
+                                    <field name="gz_voucher_id" readonly="1"
+                                           optional="hide"/>
+                                    <!-- Aplicar voucher é ATO, com
+                                         validação e mensagem própria.
+                                         Campo editável convidaria a
+                                         colar um código e salvar sem
+                                         conferir. -->
+                                    <button name="action_gz_aplicar_voucher"
+                                            type="object" icon="fa-ticket"
+                                            title="Aplicar voucher"
+                                            invisible="gz_voucher_id or not valor_associado"/>
+                                </list>
+                            </field>
+
+                            <group invisible="not financeiro_habilitado">
+                                <group string="Cobrança">
+                                    <field name="faturar_para_id"/>
+                                    <field name="valor_total"/>
+                                    <field name="valor_beneficio_total"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                                <group string="Fatura">
+                                    <field name="isento_fatura"/>
+                                    <field name="fatura_id" readonly="1"/>
+                                    <field name="gz_tem_a_faturar" invisible="1"/>
+                                    <div class="alert alert-info mb-1" role="alert"
+                                         colspan="2"
+                                         invisible="not faturar_para_id or faturar_para_id == paciente_id">
+                                        A fatura sai no nome do <b>titular da
+                                        família</b>; o atendido vai na linha.
+                                    </div>
+                                    <div class="alert alert-warning mb-1" role="alert"
+                                         colspan="2"
+                                         invisible="not fatura_id or not gz_tem_a_faturar or isento_fatura">
+                                        <b>Há procedimento fora da fatura.</b>
+                                        "Gerar fatura" o inclui no rascunho ou,
+                                        se a fatura já foi confirmada, cria uma
+                                        fatura complementar.
+                                    </div>
+                                    <button name="action_gerar_fatura"
+                                            type="object" string="Gerar fatura"
+                                            class="btn-primary"
+                                            invisible="isento_fatura or not gz_tem_a_faturar"
+                                            confirm="A fatura será criada em RASCUNHO no nome do titular. Confira antes de confirmar."/>
+                                    <button name="action_abrir_fatura"
+                                            type="object" string="Abrir fatura"
+                                            invisible="not fatura_id"/>
+                                    <!-- Recebimento pelo fluxo normal do
+                                         `account`: a recepcionista
+                                         escolhe dinheiro, PIX ou cartão.
+                                         O botão só encurta o caminho —
+                                         eram três telas. -->
+                                    <button name="action_gz_receber"
+                                            type="object" string="Receber"
+                                            class="btn-primary"
+                                            invisible="not fatura_id or fatura_id_state != 'posted' or fatura_paga"/>
+                                    <field name="fatura_id_state" invisible="1"/>
+                                    <field name="fatura_paga" invisible="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    <!-- Retorno: só faz sentido depois de atender. Antes
+                         disso, "volta em 30 dias" é campo que ninguém
+                         preenche e que polui a tela de agendamento. -->
+                    <group string="Avaliação do paciente"
+                           invisible="not gz_nps_em">
+                        <field name="gz_nps" readonly="1"/>
+                        <field name="gz_nps_faixa" readonly="1" widget="badge"
+                               decoration-success="gz_nps_faixa == 'promotor'"
+                               decoration-warning="gz_nps_faixa == 'neutro'"
+                               decoration-danger="gz_nps_faixa == 'detrator'"/>
+                        <field name="gz_nps_comentario" readonly="1"
+                               invisible="not gz_nps_comentario" colspan="2"/>
+                        <field name="gz_nps_em" readonly="1"/>
+                        <field name="gz_nps_tratado" widget="boolean_toggle"
+                               invisible="gz_nps_faixa != 'detrator'"/>
+                    </group>
+
+                    <group string="Retorno" invisible="estado != 'finalizada'">
+                        <field name="gz_retorno_previsto"/>
+                        <field name="gz_retorno_motivo"
+                               placeholder="Ex.: reavaliação da pressão"
+                               invisible="not gz_retorno_previsto"/>
+                        <field name="gz_retorno_pendente" invisible="1"/>
+                        <field name="gz_retorno_agendado_id" readonly="1"
+                               invisible="not gz_retorno_agendado_id"/>
+                        <button name="action_gz_agendar_retorno" type="object"
+                                string="Agendar retorno" class="btn-primary"
+                                icon="fa-calendar-plus-o"
+                                invisible="not gz_retorno_previsto or gz_retorno_agendado_id"/>
+                    </group>
+
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consulta_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Consultas" decoration-muted="estado in ('cancelada', 'falta')"
+                  decoration-success="estado == 'finalizada'"
+                  decoration-info="estado == 'em_atendimento'"
+                  decoration-warning="is_preferencial and estado not in ('finalizada', 'cancelada', 'falta')">
+                <field name="name" string="Código"/>
+                <field name="paciente_id"/>
+                <field name="data_hora" string="Data/Hora"/>
+                <field name="queixa_principal" string="Queixa Principal"/>
+                <field name="profissional_id"/>
+                <field name="consultorio_id" optional="hide"/>
+                <field name="tipo_visita"/>
+                <field name="convenio_id" optional="hide"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+                <field name="estado" widget="badge"/>
+                <field name="is_preferencial" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════ Visão dedicada: "Consultas" a partir do cadastro do
+         paciente ══════════
+         Mais enxuta que a lista administrativa geral: sem coluna
+         Paciente (redundante, já estamos dentro do cadastro dele) e
+         com Endereço no lugar do link/convênio, pra dar ao paciente
+         (ou à recepção olhando o histórico dele) uma visão rápida de
+         onde e com quem foi cada atendimento. -->
+    <record id="view_consulta_list_paciente" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list.paciente</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Consultas" decoration-muted="estado in ('cancelada', 'falta')"
+                  decoration-success="estado == 'finalizada'"
+                  decoration-info="estado == 'em_atendimento'">
+                <field name="data_hora" string="Data/Horário"/>
+                <field name="consultorio_id" string="Consultório"/>
+                <field name="profissional_id" string="Médico/Dentista"/>
+                <field name="endereco_consultorio_display" string="Endereço" optional="show"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+                <field name="estado" string="Status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_consulta_form_paciente" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.paciente</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="view_consulta_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='consultorio_id']" position="after">
+                <field name="endereco_consultorio_display" string="Endereço"
+                       readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Agenda (upgrade clínico, T1b). Só recursos nativos do calendário
+         do Odoo 19 (calendar_arch_parser.js / calendar_model.js):
+         * cor fixa por TIPO de agendamento (gz_cor_agenda, inteiro
+           calculado) e legenda/filtro lateral por tipo, que herda a cor;
+         * filtro lateral por profissional (com foto) e por sala;
+         * hachurado = agendada sem confirmação; riscado = falta. O JS lê
+           is_hatched/is_striked do registro: por isso estão no arch,
+           invisíveis no balão;
+         * feriados e recessos sombreados (get_unusual_days);
+         * título "Paciente · Tipo" vem da chave gz_agenda_titulo no
+           contexto da ação, não daqui. -->
+    <record id="view_consulta_calendar" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.calendar</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <calendar string="Agenda" date_start="data_hora" date_stop="data_hora_fim"
+                      color="gz_cor_agenda" mode="week" scales="day,week,month"
+                      quick_create="0" show_unusual_days="1">
+                <field name="is_hatched" invisible="1"/>
+                <field name="is_striked" invisible="1"/>
+                <field name="tipo_visita" filters="1"/>
+                <field name="profissional_id" filters="1" avatar_field="avatar_128"/>
+                <field name="consultorio_id" filters="1"/>
+                <field name="gz_confirmada"/>
+                <field name="estado"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_consulta_search" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.search</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="name"/>
+                <!-- Padrão da agenda (T1b): some só a cancelada. Quem fez
+                     check-in continua ocupando o horário e a falta fica
+                     riscada. Em grupo próprio, para somar (E) com os
+                     filtros abaixo em vez de virar OU. -->
+                <filter string="Não canceladas" name="filter_nao_canceladas"
+                        domain="[('estado', '!=', 'cancelada')]"/>
+                <separator/>
+                <filter string="Agendadas" name="filter_agendadas" domain="[('estado', '=', 'agendada')]"/>
+                <filter string="Aguardando Médico" name="filter_aguardando" domain="[('estado', '=', 'aguardando_medico')]"/>
+                <filter string="Finalizadas" name="filter_finalizadas" domain="[('estado', '=', 'finalizada')]"/>
+                <filter string="Minhas Consultas" name="filter_minhas" domain="[('profissional_id.user_id', '=', uid)]"/>
+                            <separator/>
+                <!-- A lista de trabalho da recepção: quem o médico
+                     mandou voltar e ninguém marcou. É receita que se
+                     perde em silêncio quando ninguém olha. -->
+                <filter string="Retorno pendente" name="filter_retorno_pendente"
+                        domain="[('gz_retorno_pendente', '=', True)]"/>
+                <filter string="Retorno vencido" name="filter_retorno_vencido"
+                        domain="[('gz_retorno_pendente', '=', True),
+                                 ('gz_retorno_previsto', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Já remarcadas" name="filter_remarcadas"
+                        domain="[('gz_remarcacoes', '>', 0)]"/>
+                <filter string="Remarcadas 3x ou mais"
+                        name="filter_remarcadas_muitas"
+                        domain="[('gz_remarcacoes', '>=', 3)]"/>
+                            <separator/>
+                <!-- Antes de faturar: a operadora glosa o que não tem
+                     carteirinha válida registrada, e descobrir isso na
+                     glosa é tarde. -->
+                <filter string="Convênio a conferir" name="filter_conv_conferir"
+                        domain="[('gz_convenio_conferir', '=', True)]"/>
+                            <separator/>
+                <!-- Nota baixa sem retorno é reclamação que ninguém
+                     respondeu — e o paciente percebe. -->
+                <filter string="Detratores a tratar" name="filter_detrator"
+                        domain="[('gz_nps_faixa', '=', 'detrator'),
+                                 ('gz_nps_tratado', '=', False)]"/>
+                <filter string="Avaliadas" name="filter_avaliadas"
+                        domain="[('gz_nps_em', '!=', False)]"/>
+                <!-- Sem expand: não é atributo válido de <group> no RNG de
+                     search do Odoo 19. O erro de validação diz
+                     "Element search has extra content: field", que
+                     aponta para outro elemento — custou duas
+                     tentativas até eu validar contra a gramática
+                     real em vez de deduzir da mensagem. -->
+                <group name="group_by">
+                    <filter string="Faixa de satisfação" name="group_faixa"
+                            context="{'group_by': 'gz_nps_faixa'}"/>
+                </group>
+                            <!-- Havia aqui um segundo filtro "Meus pacientes", com o
+                     MESMO name="filter_minhas" do que já existe acima.
+                     Dois filtros de mesmo nome: o último vence, em
+                     silêncio.
+
+                     E era redundante de qualquer forma — a ir.rule
+                     rule_consulta_profissional já impede o médico de VER
+                     a consulta do colega. Filtrar um conjunto já
+                     restringido não acrescenta nada. -->
+            </search>
+        </field>
+    </record>
+
+    <record id="action_consulta" model="ir.actions.act_window">
+        <field name="path">clinica-consulta</field>
+        <field name="name">Consultas</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agende a primeira consulta</p>
+            <p>Aqui ficam todas as consultas da unidade; marque pela agenda ou pelo botão Novo. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- Filtradas por departamento — usadas nos menus de
+         Consultório e Odontologia, pra cada um ver só o que é seu. -->
+    <record id="action_consulta_medico" model="ir.actions.act_window">
+        <field name="path">clinica-consulta-medico</field>
+        <field name="name">Consultas</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('tipo_profissional', '!=', 'dentista')]</field>
+        <field name="context">{'default_tipo_profissional': 'medico', 'gz_agenda_titulo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agende a primeira consulta médica</p>
+            <p>Aqui ficam as consultas médicas da unidade; marque pela agenda. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_consulta_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-consulta-odonto</field>
+        <field name="name">Consultas Odontológicas</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('tipo_profissional', '=', 'dentista')]</field>
+        <field name="context">{'default_tipo_profissional': 'dentista', 'gz_agenda_titulo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Agende a primeira consulta odontológica</p>
+            <p>Aqui ficam as consultas odontológicas da unidade; marque pela agenda. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- A agenda da recepção. Abria com "Agendadas": quem fazia check-in
+         sumia e o horário parecia livre. Agora some só a cancelada (T1b).
+         gz_agenda_titulo: título "Paciente · Tipo" no calendário. -->
+    <record id="action_agendar_consulta" model="ir.actions.act_window">
+        <field name="path">clinica-agendar-consulta</field>
+        <field name="name">Agendar Consulta</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="context">{'search_default_filter_nao_canceladas': 1, 'gz_agenda_titulo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma consulta neste período</p>
+            <p>Clique num horário da agenda para marcar. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_minhas_consultas_hoje" model="ir.actions.act_window">
+        <field name="path">clinica-minhas-consultas-hoje</field>
+        <field name="name">Meus Atendimentos Hoje</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="context">{'search_default_filter_minhas': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma consulta sua hoje</p>
+            <p>Os pacientes marcados com você hoje aparecem aqui. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+
+    <!-- Consultas do dia — visão tipo fila, mostra tudo em andamento hoje -->
+    <record id="action_consultas_dia_consultorio" model="ir.actions.act_window">
+        <field name="path">clinica-consultas-dia-consultorio</field>
+        <field name="name">Consultas do Dia</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_fila_recepcao_list"/>
+        <field name="domain">[
+            ('estado', 'not in', ('agendada', 'cancelada', 'falta')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma consulta em andamento hoje</p>
+            <p>O paciente aparece aqui depois do check-in. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- Aqui havia uma SEGUNDA declaração de action_consulta_medico, com
+         `search_default_filter_hoje` — filtro que não existe na busca da
+         consulta. Mesmo xmlid duas vezes: a segunda vencia em silêncio e
+         apagava o contexto da primeira (default_tipo_profissional).
+         Removida na T1b; vale a declaração acima. -->
+
+    <!-- Template de Documentos — lista os relatórios PDF do módulo
+         (receita, atestado, odontograma, plano de tratamento) pra que
+         o gestor possa personalizar layout, texto padrão, etc. -->
+    <record id="action_report_templates" model="ir.actions.act_window">
+        <field name="path">clinica-report-templates</field>
+        <field name="name">Templates de Documentos</field>
+        <field name="res_model">ir.actions.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model', 'like', 'gz.clinica.%')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum modelo de documento encontrado</p>
+            <p>Os modelos de impressão da clínica (receita, atestado, prontuário) aparecem aqui.</p>
+        </field>
+    </record>
+
+</odoo>

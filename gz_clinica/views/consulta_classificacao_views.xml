@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tipo de agendamento, serviço, origem e especialidade — tarefa T3 do
+     upgrade clínico (12/10/2026).
+
+     Tudo por herança: o formulário, a lista e a busca da consulta são de
+     `consulta_views.xml`, e a ficha do profissional é de
+     `hr_employee_views.xml`. Aqui só entra o que é da classificação. -->
+<odoo>
+
+    <!-- ══ Formulário da consulta ═════════════════════════════════════ -->
+    <record id="view_consulta_form_classificacao" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.classificacao</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <!-- "Tipo de agendamento" e "Serviço" sobem para antes do
+                 encaixe: a recepção escolhe o tipo primeiro, e o encaixe
+                 é um dos tipos (D1c). -->
+            <xpath expr="//field[@name='is_encaixe']" position="before">
+                <xpath expr="//field[@name='tipo_visita']" position="move"/>
+                <xpath expr="//field[@name='tipo_consulta_id']" position="move"/>
+            </xpath>
+            <xpath expr="//field[@name='tipo_consulta_id']" position="attributes">
+                <attribute name="options">{'no_create': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tipo_consulta_id']" position="after">
+                <field name="gz_teleatendimento_link" widget="url"
+                       invisible="tipo_visita != 'teleatendimento'"
+                       placeholder="https://… (sala virtual da clínica)"/>
+                <field name="gz_especialidade_id"
+                       options="{'no_create': True}"/>
+                <!-- Preenchida sozinha pela porta de entrada. Editável só
+                     antes de salvar: é onde a recepção registra que a
+                     marcação veio por telefone. -->
+                <field name="gz_canal" readonly="id"/>
+                <field name="gz_remarcada_de_id"
+                       invisible="not gz_remarcada_de_id"/>
+            </xpath>
+            <!-- Teleatendimento não ocupa sala. -->
+            <xpath expr="//field[@name='consultorio_id']" position="attributes">
+                <attribute name="invisible">tipo_visita == 'teleatendimento'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ Lista da consulta ══════════════════════════════════════════ -->
+    <record id="view_consulta_list_classificacao" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list.classificacao</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tipo_visita']" position="after">
+                <field name="tipo_consulta_id" optional="hide"/>
+                <field name="gz_canal" optional="hide"/>
+                <field name="gz_especialidade_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ Busca da consulta ══════════════════════════════════════════ -->
+    <record id="view_consulta_search_classificacao" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.search.classificacao</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_remarcadas_muitas']" position="after">
+                <filter string="Remarcação de falta ou cancelada"
+                        name="filter_remarcada_de"
+                        domain="[('gz_remarcada_de_id', '!=', False)]"/>
+                <separator/>
+                <filter string="Encaixes" name="filter_encaixes"
+                        domain="[('tipo_visita', '=', 'encaixe')]"/>
+                <filter string="Teleatendimentos" name="filter_teleatendimentos"
+                        domain="[('tipo_visita', '=', 'teleatendimento')]"/>
+            </xpath>
+            <xpath expr="//group[@name='group_by']" position="inside">
+                <filter string="Tipo de agendamento" name="group_tipo_visita"
+                        context="{'group_by': 'tipo_visita'}"/>
+                <filter string="Serviço" name="group_servico"
+                        context="{'group_by': 'tipo_consulta_id'}"/>
+                <filter string="Origem" name="group_canal"
+                        context="{'group_by': 'gz_canal'}"/>
+                <filter string="Especialidade" name="group_especialidade"
+                        context="{'group_by': 'gz_especialidade_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ Ficha do profissional: serviço padrão ══════════════════════ -->
+    <record id="view_employee_form_servico_padrao" model="ir.ui.view">
+        <field name="name">hr.employee.form.clinica.servico.padrao</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="gz_clinica.view_employee_form_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='dados_clinicos_profissional']//field[@name='especialidade_id']"
+                   position="after">
+                <field name="gz_tipo_consulta_padrao_id"
+                       options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

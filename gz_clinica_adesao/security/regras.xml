@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cada unidade vê as solicitações dos SEUS convênios. -->
+    <record id="regra_gz_adesao_empresa" model="ir.rule">
+        <field name="name">Autoatendimento: por empresa</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Fundação a0 (15/10/2026; decisao_admin §2.8): regras GLOBAIS das mensagens e dos envios
+         — cada unidade vê as suas (e a secretária, as das unidades marcadas nela: decisão do dono
+         A4, 17/10/2026, pode ser mais de uma). Sem regra por grupo: regra de grupo se soma por OU
+         e restringiria quem também é recepção. -->
+    <record id="regra_gz_adesao_mensagem_empresa" model="ir.rule">
+        <field name="name">Autoatendimento: mensagens por empresa</field>
+        <field name="model_id" ref="model_gz_clinica_adesao_mensagem"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <!-- FW2 (22/10/2026): o registro dos envios de código, por unidade (global, como as outras). -->
+    <record id="regra_gz_adesao_codigo_empresa" model="ir.rule">
+        <field name="name">Autoatendimento: envios de código por empresa</field>
+        <field name="model_id" ref="model_gz_clinica_adesao_codigo"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="regra_gz_adesao_envio_empresa" model="ir.rule">
+        <field name="name">Autoatendimento: envios por empresa</field>
+        <field name="model_id" ref="model_gz_clinica_adesao_envio"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- AD2G (15/10/2026; achado R6 da LGPD): a linha do dependente (CPF, nascimento, foto)
+         segue a empresa do PEDIDO — antes, quem lia o modelo via as linhas de todas as unidades.
+         GLOBAL, como a do pedido: a recepção multiunidade vê as linhas das empresas marcadas no
+         seletor; a secretária, as das unidades dela (A4, 17/10/2026: uma ou mais, nunca as que não
+         estão nas Empresas permitidas — `company_ids` é o que ela marcou, dentro das permitidas). -->
+    <record id="regra_gz_adesao_dependente_empresa" model="ir.rule">
+        <field name="name">Autoatendimento: linhas de dependente por empresa do pedido</field>
+        <field name="model_id" ref="model_gz_clinica_adesao_dependente"/>
+        <field name="domain_force">['|', ('adesao_id.company_id', '=', False), ('adesao_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- AC5 (onda a4, 16/10/2026; achado 3 da auditoria independente): a secretária FORA das telas
+         do pedido. Vínculo de convênio e contato não têm empresa própria, e o núcleo deixa todo
+         usuário interno ler os dois — com o usuário mínimo, a secretária da A lia UC, CPF e família
+         da B por RPC.
+
+         Aqui a regra TEM de ser de grupo (uma global restringiria a recepção multiunidade). E regra
+         de grupo se soma por OU entre os grupos do usuário que têm regra no modelo
+         (`ir_rule.py`, `_compute_domain`): por isso cada restrição vem com a sua "equipe" — quem
+         também tem papel da CLÍNICA (recepção, enfermagem, médico, dentista, gestor) ou é admin
+         entra no OU com tudo e continua vendo como antes (a "recepção que também confere" da D1).
+         De propósito, a equipe NÃO inclui Criação de contatos, vendas, faturamento nem contratos:
+         um desses no padrão de usuário novo ("Default access for new users") abriria tudo à
+         secretária sem ninguém notar; assim, quem soma a conferência a um papel de fora da clínica
+         fica restrito (falha fechada, visível) — e a D1 manda a secretária "sem outros papéis".
+         Ninguém implica `group_conferencia` (conferido em 16/10/2026). -->
+
+    <!-- Vínculo: o do convênio que a unidade atende; o de convênio "válido em todas" (sem
+         unidade) só da pessoa que está num pedido ou vínculo da unidade
+         (`res.partner.gz_conferencia_empresa_ids`, models/partner_conferencia.py). -->
+    <record id="regra_vinculo_conferencia_unidade" model="ir.rule">
+        <field name="name">Vínculos: a conferência vê só os da unidade</field>
+        <field name="model_id" ref="gz_clinica.model_gz_clinica_paciente_convenio"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">['|', ('convenio_id.convenio_company_id', 'in', company_ids), '&amp;', ('convenio_id.convenio_company_id', '=', False), '|', ('paciente_id.gz_conferencia_empresa_ids', 'in', company_ids), ('titular_id.gz_conferencia_empresa_ids', 'in', company_ids)]</field>
+    </record>
+    <record id="regra_vinculo_equipe" model="ir.rule">
+        <field name="name">Vínculos: a equipe vê todos (par da regra da conferência)</field>
+        <field name="model_id" ref="gz_clinica.model_gz_clinica_paciente_convenio"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Contato: a equipe interna (usuários), os convênios que a unidade atende (ou válidos em
+         todas) e as pessoas da unidade — titulares e dependentes dos pedidos, pessoas dos vínculos
+         dos convênios da unidade e o contato da própria empresa. O resto (os pacientes das outras
+         unidades, com CPF) fica fora. -->
+    <record id="regra_contato_conferencia_unidade" model="ir.rule">
+        <field name="name">Contatos: a conferência vê só os da unidade</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">['|', '|', ('partner_share', '=', False), '&amp;', ('is_convenio', '=', True), '|', ('convenio_company_id', '=', False), ('convenio_company_id', 'in', company_ids), ('gz_conferencia_empresa_ids', 'in', company_ids)]</field>
+    </record>
+    <record id="regra_contato_equipe" model="ir.rule">
+        <field name="name">Contatos: a equipe vê como antes (par da regra da conferência)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- INTA4 (onda a4, 16/10/2026; pedidos_inta4 A.6): a secretária FORA do Whats MKT. Os ACLs de
+         `base.group_user` do whatsapp_mkt (sem regra de grupo nenhuma; conferido no banco) deixavam o
+         usuário mínimo da conferência ler leads, envios, listas e consentimentos (telefones e nomes de
+         todas as unidades), criar e disparar campanha e listas (1,1,1,1) e abrir os assistentes que
+         falam com o provedor (QR code, buscar grupos, envio em massa). Ela não tem papel no Whats MKT:
+         nega TODOS os modelos dele (o papel dela é deste módulo, que depende do whatsapp_mkt). Mesmo
+         desenho das regras da AC5 acima: a regra que nega é do grupo da conferência e cada uma tem o
+         par da "equipe" (admin e os 5 papéis da clínica), porque regras de grupo se somam por OU — a
+         recepção que também confere continua como antes. Quem envia (rotinas, webhooks, fila) roda em
+         `sudo`; a checagem de opt-out (`wl.consent.get_state`) passou a ler em `sudo` para não
+         depender de quem envia. Varredura: tests/test_varredura_conferencia.py. -->
+    <record id="regra_wl_broadcast_wizard_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.broadcast.wizard)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_broadcast_wizard"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_broadcast_wizard_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.broadcast.wizard; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_broadcast_wizard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_campaign_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.campaign)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_campaign"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_campaign_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.campaign; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_campaign"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_campaign_recipient_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.campaign.recipient)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_campaign_recipient"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_campaign_recipient_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.campaign.recipient; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_campaign_recipient"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_consent_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.consent)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_consent"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_consent_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.consent; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_consent"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_crm_send_wizard_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.crm.send.wizard)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_crm_send_wizard"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_crm_send_wizard_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.crm.send.wizard; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_crm_send_wizard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_dashboard_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.dashboard)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_dashboard"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_dashboard_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.dashboard; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_dashboard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.group)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.group; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_fetch_wizard_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.group.fetch.wizard)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group_fetch_wizard"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_fetch_wizard_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.group.fetch.wizard; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group_fetch_wizard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_fetch_wizard_line_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.group.fetch.wizard.line)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group_fetch_wizard_line"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_fetch_wizard_line_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.group.fetch.wizard.line; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group_fetch_wizard_line"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_pool_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.group.pool)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group_pool"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_group_pool_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.group.pool; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_group_pool"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_lead_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.lead)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_lead"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_lead_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.lead; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_lead"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_link_tracking_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.link.tracking)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_link_tracking"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_link_tracking_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.link.tracking; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_link_tracking"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_message_template_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.message.template)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_message_template"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_message_template_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.message.template; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_message_template"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_qrcode_wizard_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.qrcode.wizard)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_qrcode_wizard"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_qrcode_wizard_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.qrcode.wizard; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_qrcode_wizard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_recipient_list_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.recipient.list)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_recipient_list"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_recipient_list_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.recipient.list; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_recipient_list"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_recipient_list_line_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.recipient.list.line)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_recipient_list_line"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_recipient_list_line_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.recipient.list.line; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_recipient_list_line"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_send_log_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.send.log)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_send_log"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_send_log_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.send.log; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_send_log"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_sequence_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.sequence)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_sequence"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_sequence_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.sequence; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_sequence"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_sequence_enrollment_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.sequence.enrollment)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_sequence_enrollment"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_sequence_enrollment_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.sequence.enrollment; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_sequence_enrollment"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_sequence_step_conferencia" model="ir.rule">
+        <field name="name">Whats MKT: a conferência não vê (wl.sequence.step)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_sequence_step"/>
+        <field name="groups" eval="[Command.link(ref('group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_wl_sequence_step_equipe" model="ir.rule">
+        <field name="name">Whats MKT: a equipe vê como antes (wl.sequence.step; par da regra da conferência)</field>
+        <field name="model_id" ref="whatsapp_mkt.model_wl_sequence_step"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- FM2 (2110a): o funil por etapa só das unidades marcadas no seletor (sem unidade: todas). -->
+    <record id="regra_gz_adesao_funil_tela_empresa" model="ir.rule">
+        <field name="name">Autoatendimento: funil por etapa das unidades selecionadas</field>
+        <field name="model_id" ref="model_gz_clinica_adesao_funil_tela"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

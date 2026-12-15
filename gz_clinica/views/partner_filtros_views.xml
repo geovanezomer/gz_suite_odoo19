@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- PAINEL LATERAL nos contatos.
+
+     `<searchpanel>` é NATIVO do Odoo — o `muk_contacts` só o
+     configura. Não há motivo para escrever JavaScript.
+
+     Os filtros são os que a clínica usa: a que convênio o contato
+     pertence, em que cidade mora, e qual o papel dele. -->
+<record id="view_partner_search_gz_filtros" model="ir.ui.view">
+    <field name="name">res.partner.search.gz.filtros</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_res_partner_filter"/>
+    <field name="arch" type="xml">
+
+        <!-- Filtros de busca, para o CRUZAMENTO que o painel não faz.
+             O painel mostra o papel principal; quem precisa de "o
+             dentista que também é paciente" usa estes. -->
+        <!-- `<field name="name">` como âncora: é o primeiro campo da
+             search nativa e existe em toda versão.
+
+             `//filter[@name='type_company']` seria mais preciso e é
+             suposição — nome de filtro muda entre versões, e xpath que
+             não casa ABORTA a instalação. O `gz_addons` já herda esta
+             view usando `group_by`, que é o outro alvo seguro. -->
+        <xpath expr="//field[@name='name']" position="after">
+            <separator/>
+            <!-- **Só o que o painel NÃO faz.**
+                 Pacientes, Funcionários e Comissionados saíram: o
+                 painel de Papéis já os oferece, e com contador. Filtro
+                 duplicado ocupa espaço no menu e faz o usuário se
+                 perguntar se os dois são a mesma coisa.
+
+                 "Associados ativos" fica porque é uma pergunta que o
+                 painel não responde: ele filtra POR convênio, não
+                 "tem algum". -->
+            <filter string="Associados ativos" name="gz_associados"
+                    domain="[('gz_convenio_id', '!=', False)]"/>
+            <filter string="Sem convênio" name="gz_sem_convenio"
+                    domain="[('is_paciente', '=', True),
+                             ('gz_convenio_id', '=', False)]"/>
+        </xpath>
+
+        <!-- O PAINEL.
+
+             **Quatro seções, todas expandidas.** São cinco convênios,
+             cinco cidades e cinco categorias — cabem abertas.
+
+             O argumento de recolher (`expand="0"`) vale para lista
+             longa: painel que abre com trinta linhas empurra a lista
+             para fora da tela. Não é o caso aqui, e recolhido a seção
+             parecia não existir. -->
+        <xpath expr="//search" position="inside">
+            <searchpanel>
+                <!-- PAPEL, não categoria.
+
+                     Many2many: o funcionário que se consulta aqui
+                     aparece em "Pacientes" E em "Funcionários". Com
+                     `Selection` ele aparecia num só, e sumia do filtro
+                     mais usado.
+
+                     `expand="1"` para mostrar todos os papéis, mesmo
+                     os sem contato — papel ausente faz quem administra
+                     concluir que o filtro não existe. -->
+                <field name="gz_papel_ids" icon="fa-users"
+                       expand="1" select="multi" enable_counters="1"/>
+                <!-- **`domain` NA VIEW**, não no campo.
+                     O `searchpanel` ignora o domain da definição do
+                     campo e lista todos os registros do comodel — por
+                     isso apareciam os treze contatos em vez dos cinco
+                     convênios. -->
+                <field name="gz_convenio_id" icon="fa-id-card-o"
+                       expand="1" select="multi" enable_counters="1"
+                       domain="[('is_convenio', '=', True)]"/>
+                <!-- CIDADE: só as que têm contatos NA LISTA (expand="0").
+                     Com expand="1" a seção listava todas as cidades
+                     cadastradas, a maioria sem ninguém. -->
+                <field name="gz_cidade_id" icon="fa-map-marker"
+                       expand="0" select="multi" enable_counters="1"/>
+                <!-- "Tipo de contrato" saiu (26/09/2026): CLT e PJ
+                     viraram papéis, e a lista de tipos do RH (Permanente,
+                     Temporário...) só poluía o painel. -->
+                <field name="company_id" icon="fa-building"
+                       expand="1" select="multi" enable_counters="1"
+                       groups="base.group_multi_company"/>
+            </searchpanel>
+        </xpath>
+    </field>
+</record>
+
+
+<!-- PAINEL PRÓPRIO DOS PACIENTES (26/09/2026).
+
+     A busca de contatos nativa serve TODA lista de contatos; o painel
+     dela (com Papéis e RH) aparecia em Pacientes. Esta busca deriva da
+     nativa e SUBSTITUI o painel: Convênio, Cidade e Empresa. A ação de
+     Pacientes já filtra is_paciente, então a Cidade (expand="0") mostra
+     só as cidades de quem é paciente, com a contagem de pacientes. -->
+<record id="view_paciente_search_painel" model="ir.ui.view">
+    <field name="name">res.partner.search.paciente.painel</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_res_partner_filter"/>
+    <field name="mode">primary</field>
+    <field name="priority">90</field>
+    <field name="arch" type="xml">
+        <xpath expr="//searchpanel" position="replace">
+            <searchpanel>
+                <field name="gz_convenio_id" icon="fa-id-card-o"
+                       expand="1" select="multi" enable_counters="1"
+                       domain="[('is_convenio', '=', True)]"/>
+                <field name="gz_cidade_id" icon="fa-map-marker"
+                       expand="0" select="multi" enable_counters="1"/>
+                <field name="company_id" icon="fa-building"
+                       expand="1" select="multi" enable_counters="1"
+                       groups="base.group_multi_company"/>
+            </searchpanel>
+        </xpath>
+    </field>
+</record>
+
+<record id="action_paciente" model="ir.actions.act_window">
+    <field name="path">clinica-paciente</field>
+    <field name="search_view_id" ref="view_paciente_search_painel"/>
+</record>
+
+</odoo>

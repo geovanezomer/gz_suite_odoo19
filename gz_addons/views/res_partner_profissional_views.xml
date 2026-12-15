@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        DE QUEM É ESTE CNPJ.
+
+        A comissão vai para a PJ do médico. A maioria usa o próprio nome
+        na empresa, mas alguns não — e "Vitalis Participações Ltda" não
+        diz nada a quem confere o fechamento.
+
+        O campo aparece nas três telas onde a pergunta surge:
+        o cadastro do contato, a lista de representantes, e a
+        liquidação.
+    -->
+
+    <record id="view_partner_form_profissional" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.profissional</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!--
+                Ancorado no `vat`, que é onde a OCA também põe a caixa
+                "Representante" — as duas informações ficam juntas, e
+                quem marca uma vê a outra.
+            -->
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="gz_profissionais_nomes"
+                       invisible="not gz_profissionais_nomes"
+                       readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_profissional" model="ir.ui.view">
+        <field name="name">res.partner.list.gz.profissional</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <!--
+                `optional="hide"`: a coluna existe e não estorva.
+
+                Em Contatos a maioria não é PJ de médico, e uma coluna
+                vazia em cem linhas é ruído. Quem confere comissão
+                liga uma vez e o Odoo lembra.
+            -->
+            <xpath expr="//field[@name='display_name']" position="after">
+                <field name="gz_profissionais_nomes"
+                       string="Profissional"
+                       optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

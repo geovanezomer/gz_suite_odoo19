@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      Ancora em //field[@name='account_type']: existe nas duas views desde
+      sempre e nao depende de estrutura de grupo, que muda entre versoes.
+      xpath fragil aborta a instalacao do modulo inteiro.
+    -->
+
+    <record id="view_account_form_gz_dfc" model="ir.ui.view">
+        <field name="name">account.account.form.gz.dfc</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_type']" position="after">
+                <field name="gz_linha_dfc"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_list_gz_dfc" model="ir.ui.view">
+        <field name="name">account.account.list.gz.dfc</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_type']" position="after">
+                <field name="gz_linha_dfc" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Atalho: contas que ainda precisam de decisao humana -->
+    <record id="action_contas_sem_linha_dfc" model="ir.actions.act_window">
+        <field name="path">financeiro-contas-sem-linha-dfc</field>
+        <field name="name">Contas sem linha da DFC</field>
+        <field name="res_model">account.account</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('gz_linha_dfc', '=', False), ('account_type', 'in', ['income', 'income_other', 'expense', 'expense_direct_cost', 'asset_fixed', 'asset_non_current', 'liability_non_current', 'equity'])]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma conta pendente</p>
+            <p>Todas as contas relevantes ja tem linha da DFC definida.</p>
+        </field>
+    </record>
+
+    <!-- Fica ao lado dos painéis, dentro de Faturamento > Fluxo de Caixa.
+         Antes pendia do app raiz que foi removido na 19.0.4.0.0, e por
+         isso não aparecia para quem chegava pela contabilidade — que é
+         justamente quem precisa dela: sem classificar as contas, a DFC
+         pelo método direto usa o account_type como aproximação. -->
+    <menuitem id="menu_contas_sem_linha_dfc"
+              name="Accounts without DFC line"
+              parent="menu_gz_fluxo_em_account_root"
+              action="action_contas_sem_linha_dfc"
+              sequence="90"/>
+
+</odoo>

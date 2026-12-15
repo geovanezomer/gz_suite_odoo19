@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Layouts de e-mail da Convsul (03/10/2026), no visual do template do
+         CRM "Confirmação Formulário Incluir Família". Um template de e-mail
+         guarda só o MIOLO; o layout (campo "Layout" do template) o veste
+         com a marca, o fundo e o rodapé. Mudar aqui muda todos os e-mails.
+         Variáveis que o Odoo entrega: body (o miolo), record, company. -->
+
+    <!-- Para o ASSOCIADO: a marca completa. -->
+    <template id="layout_email_associado" name="Convsul: e-mail para o associado">
+        <div style="margin:0;padding:0;background-color:#f5f5f7;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="border-collapse:collapse;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;">
+                <tr><td align="center" style="padding:40px 16px;background-color:#f5f5f7;">
+                    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                           style="border-collapse:collapse;max-width:600px;width:100%;">
+                        <tr><td align="center" style="padding:0 0 28px 0;">
+                            <div style="font-size:28px;font-weight:700;letter-spacing:4px;color:#1d1d1f;">CONVSUL</div>
+                            <div style="font-size:13px;letter-spacing:3px;color:#86868b;padding-top:4px;">CENTRO MÉDICO</div>
+                        </td></tr>
+                        <tr><td style="background-color:#ffffff;border-radius:22px;padding:44px 40px;font-size:16px;line-height:25px;color:#1d1d1f;">
+                            <t t-out="body"/>
+                        </td></tr>
+                        <tr><td align="center" style="padding:32px 24px 0 24px;">
+                            <p style="margin:0 0 6px 0;font-size:12px;line-height:18px;color:#86868b;">
+                                Convsul Convênios e Descontos · Desde 2018
+                                <t t-if="company and company.phone"> · <t t-out="company.phone"/></t>
+                            </p>
+                            <p style="margin:0 0 16px 0;font-size:12px;line-height:18px;color:#86868b;">Convênio de consultas e descontos. Não é plano de saúde.</p>
+                            <p style="margin:0 auto;max-width:440px;font-size:11px;line-height:17px;color:#a1a1a6;">Esta é uma mensagem automática: respostas a este endereço não são lidas. Para falar com a gente, use o WhatsApp ou o telefone da sua clínica.</p>
+                        </td></tr>
+                    </table>
+                </td></tr>
+            </table>
+        </div>
+    </template>
+
+    <!-- AVISO INTERNO, para a equipe: a mesma marca, sem divulgação. -->
+    <template id="layout_email_interno" name="Convsul: aviso interno">
+        <div style="margin:0;padding:0;background-color:#f5f5f7;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="border-collapse:collapse;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;">
+                <tr><td align="center" style="padding:28px 16px;background-color:#f5f5f7;">
+                    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                           style="border-collapse:collapse;max-width:600px;width:100%;">
+                        <tr><td style="padding:0 0 16px 4px;">
+                            <span style="font-size:15px;font-weight:700;letter-spacing:3px;color:#1d1d1f;">CONVSUL</span>
+                            <span style="font-size:12px;color:#1f8a93;font-weight:600;padding-left:8px;">aviso interno</span>
+                        </td></tr>
+                        <tr><td style="background-color:#ffffff;border-radius:16px;padding:32px 32px;font-size:15px;line-height:23px;color:#1d1d1f;">
+                            <t t-out="body"/>
+                        </td></tr>
+                        <tr><td style="padding:16px 4px 0 4px;font-size:11px;line-height:17px;color:#a1a1a6;">
+                            Aviso automático do Odoo<t t-if="company"> · <t t-out="company.name"/></t>.
+                        </td></tr>
+                    </table>
+                </td></tr>
+            </table>
+        </div>
+    </template>
+</odoo>

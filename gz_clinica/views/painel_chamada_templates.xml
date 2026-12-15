@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="painel_chamada_template" name="Painel de Chamada">
+        <html lang="pt-BR">
+        <head>
+            <meta charset="utf-8"/>
+            <!-- Sem meta refresh — atualização via AJAX a cada 8s,
+                 sem cortar marquee, vídeo ou animações -->
+            <title>Painel de Chamada — Clínica</title>
+            <link rel="stylesheet" href="/gz_clinica/static/src/css/painel_chamada.css"/>
+        </head>
+        <body t-attf-style="--gz-cor-fundo: #{cor_fundo}; --gz-cor-cabecalho: #{cor_cabecalho}; --gz-cor-destaque: #{cor_destaque}; --gz-cor-texto: #{cor_texto}; #{cores_extras}">
+
+            <div class="gz-painel">
+
+                <!-- ══ COLUNA ESQUERDA: vídeo (topo) + logo/imagem (baixo) ══ -->
+                <div class="gz-coluna-esquerda">
+
+                    <t t-if="youtube_url">
+                        <div class="gz-video">
+                            <!-- controls=1 mostra controles completos do YouTube -->
+                            <iframe t-att-src="youtube_url"
+                                    frameborder="0"
+                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                    allowfullscreen="allowfullscreen"/>
+                        </div>
+                    </t>
+
+                    <div class="gz-logo-area" t-attf-class="#{'gz-logo-area-full' if not youtube_url else 'gz-logo-area-bottom'}">
+                        <t t-if="logo_base64">
+                            <img class="gz-logo-img"
+                                 t-att-src="logo_base64"/>
+                        </t>
+                        <t t-if="frase">
+                            <div class="gz-logo-frase" t-esc="frase"/>
+                        </t>
+                    </div>
+
+                </div>
+
+                <!-- ══ COLUNA DIREITA: fila de pacientes ══ -->
+                <!-- ══ COLUNA DIREITA: duas filas lado a lado ══ -->
+                <div class="gz-coluna-direita" style="display:flex; flex-direction:column; gap:8px;">
+
+                    <!-- ── Fila Consultório Médico ── -->
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <div class="gz-fila-titulo">🩺 <t t-esc="titulo_medico"/></div>
+                        <div class="gz-tabela-cabecalho">
+                            <span class="gz-col-seq">SEQ.</span>
+                            <span class="gz-col-paciente">PACIENTE</span>
+                            <span class="gz-col-etapa">ETAPA</span>
+                        </div>
+                        <div class="gz-tabela-corpo" id="gz-fila-medico">
+                            <t t-if="chamado_medico">
+                                <div class="gz-linha gz-linha-chamada">
+                                    <span class="gz-col-seq" t-esc="chamado_medico['seq']"/>
+                                    <span class="gz-col-paciente">
+                                        <t t-esc="chamado_medico['paciente']"/>
+                                        <t t-if="chamado_medico.get('is_preferencial')">
+                                            <span class="gz-badge-pref">(preferencial)</span>
+                                        </t>
+                                    </span>
+                                    <span class="gz-col-etapa" t-esc="chamado_medico['etapa_label']"/>
+                                </div>
+                            </t>
+                            <t t-foreach="hist_medicos" t-as="item">
+                                <div class="gz-linha">
+                                    <span class="gz-col-seq" t-esc="item['seq']"/>
+                                    <span class="gz-col-paciente">
+                                        <t t-esc="item['paciente']"/>
+                                        <t t-if="item.get('is_preferencial')">
+                                            <span class="gz-badge-pref">(preferencial)</span>
+                                        </t>
+                                    </span>
+                                    <span class="gz-col-etapa" t-esc="item['etapa_label']"/>
+                                </div>
+                            </t>
+                            <t t-if="not chamado_medico and not hist_medicos">
+                                <div class="gz-linha" style="opacity:0.4;text-align:center">
+                                    <span>Nenhum paciente na fila</span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Separador visual -->
+                    <div style="border-top:2px solid var(--gz-cor-destaque, #7fd8c9); opacity:0.4;"></div>
+
+                    <!-- ── Fila Consultório Odontológico ── -->
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <div class="gz-fila-titulo">🦷 <t t-esc="titulo_odonto"/></div>
+                        <div class="gz-tabela-cabecalho">
+                            <span class="gz-col-seq">SEQ.</span>
+                            <span class="gz-col-paciente">PACIENTE</span>
+                            <span class="gz-col-etapa">ETAPA</span>
+                        </div>
+                        <div class="gz-tabela-corpo" id="gz-fila-odonto">
+                            <t t-if="chamado_odonto">
+                                <div class="gz-linha gz-linha-chamada">
+                                    <span class="gz-col-seq" t-esc="chamado_odonto['seq']"/>
+                                    <span class="gz-col-paciente">
+                                        <t t-esc="chamado_odonto['paciente']"/>
+                                        <t t-if="chamado_odonto.get('is_preferencial')">
+                                            <span class="gz-badge-pref">(preferencial)</span>
+                                        </t>
+                                    </span>
+                                    <span class="gz-col-etapa" t-esc="chamado_odonto['etapa_label']"/>
+                                </div>
+                            </t>
+                            <t t-foreach="hist_odonto" t-as="item">
+                                <div class="gz-linha">
+                                    <span class="gz-col-seq" t-esc="item['seq']"/>
+                                    <span class="gz-col-paciente">
+                                        <t t-esc="item['paciente']"/>
+                                        <t t-if="item.get('is_preferencial')">
+                                            <span class="gz-badge-pref">(preferencial)</span>
+                                        </t>
+                                    </span>
+                                    <span class="gz-col-etapa" t-esc="item['etapa_label']"/>
+                                </div>
+                            </t>
+                            <t t-if="not chamado_odonto and not hist_odonto">
+                                <div class="gz-linha" style="opacity:0.4;text-align:center">
+                                    <span>Nenhum paciente na fila</span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ══ RODAPÉ: frase rolante + relógio ══ -->
+            <footer class="gz-footer">
+                <div class="gz-footer-marquee">
+                    <span t-esc="rodape or 'AGUARDANDO! FIQUE ATENTO E ACOMPANHE O PAINEL — VOCÊ SERÁ CHAMADO PRIMEIRO PARA A TRIAGEM E DEPOIS PARA A CONSULTA'"/>
+                </div>
+                <div id="gz-conexao" style="display:none; align-items:center; padding:0 16px; background:#8a1f1f; color:#fff; font-weight:700; white-space:nowrap;">SEM CONEXÃO</div>
+                <div class="gz-footer-relogio" id="gz-relogio"></div>
+            </footer>
+
+            <div id="gz-dados"
+                 t-att-data-som="som_base64"
+                 t-att-data-voz="voz"
+                 t-att-data-chamadas="chamadas_json"
+                 t-att-data-company-id="company_id"
+                 t-att-data-token="painel_token"
+                 style="display:none;"></div>
+
+            <div id="gz-ativar" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:50; align-items:center; justify-content:center; flex-direction:column; gap:16px; font-family:inherit;">
+                <button id="gz-btn-ativar" style="font:inherit; font-size:28px; font-weight:700; padding:22px 44px; border:0; border-radius:14px; cursor:pointer; background:var(--gz-cor-destaque, #7fd8c9); color:var(--gz-cor-fundo, #0b1f33);">Ativar som e voz</button>
+                <div style="color:#fff; font-size:18px;">O navegador só permite som depois de um toque na tela.</div>
+            </div>
+
+            <script type="text/javascript">
+            //<![CDATA[
+            /* Painel de chamada — script revisto em 26/09/2026, mesma tela.
+               Correções: a atualização montava o endereço com "&amp;" literal
+               (o token se perdia e a TV sem login congelava); a chamada era
+               detectada pelo NOME abreviado (dois "João S." não tocavam, e
+               chamar de novo não tocava) — agora pela chave da chamada; as
+               linhas eram montadas como HTML com o nome do paciente (código
+               num nome seria executado) — agora tudo entra como TEXTO.
+               Novo: chamada por VOZ, depois do alarme (Configurações). */
+            (function () {
+                var dados = document.getElementById('gz-dados');
+                var empresa = dados.getAttribute('data-company-id') || '';
+                var token = dados.getAttribute('data-token') || '';
+                var som = dados.getAttribute('data-som') || '';
+                var vozLigada = dados.getAttribute('data-voz') === '1';
+                var CHAVE = 'gz_painel_anunciadas_' + empresa;
+                var liberado = false, ocupado = false, fila = [], falhas = 0;
+                var anunciadas = {};
+                try { anunciadas = JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch (e) { anunciadas = {}; }
+
+                /* Relógio */
+                function relogio() {
+                    var el = document.getElementById('gz-relogio');
+                    if (el) el.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                }
+                relogio(); setInterval(relogio, 1000);
+
+                /* Uma fila (médica ou odonto), montada com TEXTO */
+                function span(classe, texto) {
+                    var s = document.createElement('span');
+                    if (classe) s.className = classe;
+                    if (texto !== undefined) s.textContent = texto;
+                    return s;
+                }
+                function linha(item, chamada) {
+                    var div = document.createElement('div');
+                    div.className = 'gz-linha' + (chamada ? ' gz-linha-chamada' : '');
+                    div.appendChild(span('gz-col-seq', item.seq));
+                    var p = span('gz-col-paciente', item.paciente);
+                    if (item.is_preferencial) p.appendChild(span('gz-badge-pref', '(preferencial)'));
+                    div.appendChild(p);
+                    div.appendChild(span('gz-col-etapa', item.etapa_label));
+                    return div;
+                }
+                function renderFila(id, chamado, historico) {
+                    var el = document.getElementById(id);
+                    if (!el) return;
+                    el.textContent = '';
+                    if (chamado) el.appendChild(linha(chamado, true));
+                    (historico || []).forEach(function (i) { el.appendChild(linha(i, false)); });
+                    if (!chamado && !(historico || []).length) {
+                        var v = document.createElement('div');
+                        v.className = 'gz-linha'; v.style.opacity = '0.4'; v.style.textAlign = 'center';
+                        v.appendChild(span('', 'Nenhum paciente na fila'));
+                        el.appendChild(v);
+                    }
+                }
+
+                /* Alarme — 3 toques com 2 s de intervalo, como antes */
+                function tocar(depois) {
+                    if (!som) { depois(); return; }
+                    var vezes = 0;
+                    (function um() {
+                        try { var a = new Audio('data:audio/wav;base64,' + som); var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+                        vezes += 1;
+                        setTimeout(vezes < 3 ? um : depois, 2000);
+                    })();
+                }
+                /* Voz do navegador, em português, duas vezes */
+                function vozPtBr() {
+                    var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+                    return vs.filter(function (v) { return /^pt[-_]BR/i.test(v.lang); })[0]
+                        || vs.filter(function (v) { return /^pt/i.test(v.lang); })[0] || null;
+                }
+                function falar(texto, depois) {
+                    if (!vozLigada || !window.speechSynthesis || !texto) { depois(); return; }
+                    var vezes = 0;
+                    (function uma() {
+                        var u = new SpeechSynthesisUtterance(texto);
+                        u.lang = 'pt-BR'; u.rate = 0.9;
+                        var v = vozPtBr(); if (v) u.voice = v;
+                        /* Trava: alguns navegadores não avisam o fim da fala */
+                        var feito = false, trava = setTimeout(fim, 10000);
+                        function fim() {
+                            if (feito) return; feito = true; clearTimeout(trava);
+                            vezes += 1;
+                            if (vezes < 2) setTimeout(uma, 1200); else depois();
+                        }
+                        u.onend = u.onerror = fim;
+                        speechSynthesis.speak(u);
+                    })();
+                }
+                /* Uma chamada por vez: alarme, depois voz */
+                function proxima() {
+                    if (ocupado || !liberado || !fila.length) return;
+                    var c = fila.shift(); ocupado = true;
+                    tocar(function () {
+                        falar(c.voz, function () { setTimeout(function () { ocupado = false; proxima(); }, 800); });
+                    });
+                }
+                function registrar(chave) {
+                    anunciadas[chave] = Date.now();
+                    var limite = Date.now() - 6 * 3600 * 1000;
+                    Object.keys(anunciadas).forEach(function (k) { if (anunciadas[k] < limite) delete anunciadas[k]; });
+                    try { localStorage.setItem(CHAVE, JSON.stringify(anunciadas)); } catch (e) {}
+                }
+                function novasChamadas(chamadas, abertura) {
+                    (chamadas || []).slice().reverse().forEach(function (c) {
+                        if (anunciadas[c.chave]) return;
+                        registrar(c.chave);
+                        /* Ao abrir a tela, só anuncia o que é realmente recente */
+                        if (abertura && c.segundos > 60) return;
+                        fila.push(c);
+                    });
+                    proxima();
+                }
+
+                /* Atualização a cada 8 s, sem recarregar a página */
+                function atualizar() {
+                    var url = '/clinica/painel/poll?' + new URLSearchParams({ company_id: empresa, token: token }).toString();
+                    fetch(url, { cache: 'no-store' })
+                        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                        .then(function (d) {
+                            falhas = 0;
+                            var aviso = document.getElementById('gz-conexao');
+                            if (aviso) aviso.style.display = 'none';
+                            renderFila('gz-fila-medico', d.chamado_medico, d.hist_medicos);
+                            renderFila('gz-fila-odonto', d.chamado_odonto, d.hist_odonto);
+                            novasChamadas(d.chamadas, false);
+                        })
+                        .catch(function () {
+                            falhas += 1;
+                            var aviso = document.getElementById('gz-conexao');
+                            if (aviso && falhas >= 3) aviso.style.display = 'flex';
+                        });
+                }
+
+                /* O navegador só toca som depois de um toque na tela */
+                function liberar() {
+                    liberado = true;
+                    document.getElementById('gz-ativar').style.display = 'none';
+                    try { if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
+                    proxima();
+                }
+                document.getElementById('gz-btn-ativar').addEventListener('click', liberar);
+                (function () {
+                    if (!som && !vozLigada) { liberado = true; return; }
+                    try {
+                        var Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx && new Ctx().state === 'running') { liberado = true; return; }
+                    } catch (e) {}
+                    document.getElementById('gz-ativar').style.display = 'flex';
+                })();
+
+                try { novasChamadas(JSON.parse(dados.getAttribute('data-chamadas') || '[]'), true); } catch (e) {}
+                setInterval(atualizar, 8000);
+            })();
+            //]]>
+            </script>
+
+        </body>
+        </html>
+    </template>
+
+</odoo>

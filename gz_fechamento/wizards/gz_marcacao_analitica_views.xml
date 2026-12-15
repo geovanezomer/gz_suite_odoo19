@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_marcacao_analitica_form" model="ir.ui.view">
+            <field name="name">gz.marcacao.analitica.form</field>
+            <field name="model">gz.marcacao.analitica</field>
+            <field name="arch" type="xml">
+                <form string="Marcação Analítica em Lote">
+                    <group>
+                        <group string="O que aplicar">
+                            <field name="analytic_account_id"
+                                   options="{'no_create': True}"/>
+                            <field name="percentual"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Onde procurar">
+                            <field name="data_de"/>
+                            <field name="data_ate"/>
+                            <field name="partner_id"
+                                   options="{'no_create': True}"/>
+                            <field name="apenas_sem_analitica"/>
+                        </group>
+                    </group>
+
+                    <div class="text-center mb-2">
+                        <button name="action_buscar" type="object"
+                                string="Buscar Despesas"
+                                class="btn-primary"/>
+                    </div>
+
+                    <div class="alert alert-info" role="alert"
+                         invisible="linha_ids">
+                        <p class="mb-0">
+                            Informe a conta analítica e o período, e clique
+                            em <b>Buscar Despesas</b>. Filtrar por fornecedor
+                            é o caminho mais rápido — as notas de um mesmo
+                            fornecedor costumam ter a mesma classificação.
+                        </p>
+                    </div>
+
+                    <div invisible="not linha_ids">
+                        <div class="d-flex justify-content-between mb-2">
+                            <div>
+                                <button name="action_marcar_sugeridas"
+                                        type="object" class="btn-secondary btn-sm"
+                                        string="Marcar as sugeridas"
+                                        help="Marca onde o histórico aponta esta conta, e desmarca onde aponta outra ou onde o fornecedor não costuma ser reembolsável."/>
+                                <button name="action_marcar_todas"
+                                        type="object" class="btn-link btn-sm"
+                                        string="Marcar todas"/>
+                                <button name="action_desmarcar_todas"
+                                        type="object" class="btn-link btn-sm"
+                                        string="Limpar seleção"/>
+                            </div>
+                            <div class="text-end">
+                                <b><field name="quantidade_selecionada"
+                                          readonly="1" nolabel="1"
+                                          class="d-inline"/> selecionada(s) —
+                                <field name="total_selecionado" readonly="1"
+                                       nolabel="1" class="d-inline"/></b>
+                            </div>
+                        </div>
+
+                        <field name="linha_ids" nolabel="1">
+                            <list create="false" delete="false"
+                                  editable="bottom"
+                                  decoration-success="marcar"
+                                  decoration-muted="sem_analitica_habitual and not marcar"
+                                  decoration-warning="sugere_outra">
+                                <field name="marcar" widget="boolean_toggle"/>
+                                <field name="data"/>
+                                <field name="documento" readonly="1"/>
+                                <field name="partner_id" readonly="1"/>
+                                <field name="descricao" readonly="1"/>
+                                <field name="conta_id" readonly="1"
+                                       optional="show"/>
+                                <field name="analitica_atual" readonly="1"
+                                       optional="show"/>
+                                <field name="sugestao" readonly="1"
+                                       optional="show"/>
+                                <field name="valor" readonly="1" sum="Total"/>
+                                <field name="sugere_outra"
+                                       column_invisible="1"/>
+                                <field name="sem_analitica_habitual"
+                                       column_invisible="1"/>
+                                <field name="currency_id"
+                                       column_invisible="1"/>
+                            </list>
+                        </field>
+
+                        <div class="text-muted mt-2" style="font-size:12px;">
+                            <p class="mb-1">
+                                <span class="text-success">■</span>
+                                selecionada &#160;
+                                <span class="text-warning">■</span>
+                                o histórico aponta outra conta &#160;
+                                <span class="text-muted">■</span>
+                                fornecedor que não costuma ser reembolsável
+                            </p>
+                            <p class="mb-0">
+                                A marcação é por <b>linha</b>, não por nota:
+                                uma nota do posto pode ter combustível da
+                                cooperativa e lanche que não é. E o que for
+                                marcado aqui <b>alimenta a memória</b> — as
+                                próximas notas do mesmo fornecedor vêm
+                                sugeridas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <footer>
+                        <button name="action_aplicar" type="object"
+                                string="Aplicar Marcação" class="btn-primary"
+                                invisible="not quantidade_selecionada"
+                                confirm="A distribuição analítica será gravada nas linhas selecionadas. Faturas já lançadas serão alteradas — a analítica não é campo contábil e pode ser corrigida depois. Confirma?"/>
+                        <button string="Fechar" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_marcacao_analitica" model="ir.actions.act_window">
+            <field name="path">fechamento-marcacao-analitica</field>
+            <field name="name">Marcação Analítica em Lote</field>
+            <field name="res_model">gz.marcacao.analitica</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_gz_marcacao_analitica"
+                  name="Marcação Analítica em Lote"
+                  parent="account.account_audit_menu"
+                  action="action_gz_marcacao_analitica"
+                  sequence="2"/>
+
+    </data>
+</odoo>

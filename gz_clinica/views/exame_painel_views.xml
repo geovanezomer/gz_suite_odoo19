@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<record id="view_exame_painel_list" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.painel.list</field>
+    <field name="model">gz.clinica.exame.painel</field>
+    <field name="arch" type="xml">
+        <list string="Painéis de exames">
+            <field name="sequence" widget="handle"/>
+            <field name="name"/>
+            <field name="categoria_id" optional="show"/>
+            <field name="descricao"/>
+            <field name="especialidade_id" optional="hide"/>
+            <field name="exame_ids" widget="many2many_tags"
+                   optional="show"/>
+            <field name="gz_uso_12m" optional="show"/>
+            <field name="gz_ultimo_uso" optional="hide"/>
+            <field name="active" widget="boolean_toggle" optional="hide"/>
+        </list>
+    </field>
+</record>
+
+<record id="view_exame_painel_form" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.painel.form</field>
+    <field name="model">gz.clinica.exame.painel</field>
+    <field name="arch" type="xml">
+        <form string="Painel de exames">
+            <sheet>
+                <div class="oe_title">
+                    <label for="name"/>
+                    <h1><field name="name"
+                               placeholder="Check-up básico do adulto"/></h1>
+                </div>
+                <group>
+                    <group>
+                        <field name="categoria_id"
+                               options="{'no_create': True, 'no_open': True}"
+                               placeholder="Área clínica do painel"/>
+                        <field name="descricao"
+                               placeholder="rotina anual, sem queixa específica" colspan="2"/>
+                        <field name="especialidade_id"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="sequence"/>
+                        <field name="company_id"
+                               groups="base.group_multi_company"/>
+                        <field name="active" widget="boolean_toggle"/>
+                        <field name="gz_uso_12m"/>
+                        <field name="gz_ultimo_uso"/>
+                    </group>
+                </group>
+                <!-- É o que transforma oito cliques em um. Todo médico
+                     tem as suas rotinas; a lista fica editável para ele
+                     não precisar de desenvolvedor. -->
+                <group string="Exames deste painel">
+                    <field name="exame_ids" nolabel="1" colspan="2"
+                           widget="many2many_tags"
+                           options="{'no_quick_create': True}"/>
+                </group>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+<!-- Busca dos painéis (26/09/2026): antes não havia tela de busca própria.
+     O painel lateral de categorias é nativo do Odoo — sem JavaScript. -->
+<record id="view_exame_painel_search" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.painel.search</field>
+    <field name="model">gz.clinica.exame.painel</field>
+    <field name="arch" type="xml">
+        <search string="Painéis de exames">
+            <field name="name" string="Painel"
+                   filter_domain="['|', ('name', 'ilike', self), ('descricao', 'ilike', self)]"/>
+            <field name="categoria_id"/>
+            <field name="exame_ids" string="Contém o exame"/>
+            <filter string="Sem categoria" name="sem_categoria"
+                    domain="[('categoria_id', '=', False)]"/>
+            <separator/>
+            <filter string="Arquivados" name="inativos"
+                    domain="[('active', '=', False)]"/>
+            <group>
+                <filter string="Categoria" name="group_categoria"
+                        context="{'group_by': 'categoria_id'}"/>
+                <filter string="Especialidade" name="group_especialidade"
+                        context="{'group_by': 'especialidade_id'}"/>
+            </group>
+            <searchpanel>
+                <field name="categoria_id" icon="fa-folder-open" enable_counters="1"/>
+            </searchpanel>
+        </search>
+    </field>
+</record>
+
+<record id="action_exame_painel" model="ir.actions.act_window">
+    <field name="path">clinica-exame-painel</field>
+    <field name="name">Painéis de exames</field>
+    <field name="res_model">gz.clinica.exame.painel</field>
+    <field name="view_mode">list,form</field>
+    <field name="search_view_id" ref="view_exame_painel_search"/>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Crie o primeiro painel</p>
+        <p>
+            Um painel é um conjunto de exames pedidos junto — o check-up
+            de rotina, o pré-natal, o pré-operatório.
+        </p>
+        <p>
+            Ao solicitar exames, escolher o painel preenche todos de uma
+            vez. É o que transforma oito cliques em um.
+        </p>
+    </field>
+</record>
+
+<!-- Categorias dos painéis: vocabulário controlado, mantido pelo gestor. -->
+<record id="view_exame_painel_categoria_list" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.painel.categoria.list</field>
+    <field name="model">gz.clinica.exame.painel.categoria</field>
+    <field name="arch" type="xml">
+        <list string="Categorias de painéis" editable="bottom">
+            <field name="sequence" widget="handle"/>
+            <field name="name"/>
+            <field name="painel_count"/>
+            <field name="active" widget="boolean_toggle" optional="hide"/>
+        </list>
+    </field>
+</record>
+
+<record id="action_exame_painel_categoria" model="ir.actions.act_window">
+    <field name="path">clinica-painel-categorias</field>
+    <field name="name">Categorias de painéis</field>
+    <field name="res_model">gz.clinica.exame.painel.categoria</field>
+    <field name="view_mode">list</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Nenhuma categoria de painel</p>
+        <p>Categorias agrupam os painéis de exames (ex.: rotina, pré-operatório).</p>
+    </field>
+</record>
+
+</odoo>

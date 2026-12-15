@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Definições › Contratos, depois do bloco do autoatendimento: a chave e as dicas são da
+         UNIDADE ativa no seletor de empresas (como o resto do autoatendimento); o tempo de sessão
+         vale para as cinco.
+         Obra 2811 (F4.1, ENG-7/PRD-8): à mostra fica só o que o dono decide — a assinatura
+         eletrônica da saída (chave dormente, decidir até 28/12/2026). A chave mestra (ligada nas
+         cinco) e o tempo de sessão (o padrão, 120, nas cinco) vão para o modo desenvolvedor: nada
+         se apaga e o valor gravado continua valendo. -->
+    <record id="res_config_settings_view_form_gz_recepcao" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz_recepcao</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica_adesao.res_config_settings_view_form_gz_adesao"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_clinica_autoatendimento']" position="after">
+                <block title="Gestão de Contratos (recepção) — nesta unidade"
+                       name="gz_portal_recepcao" groups="base.group_system">
+                    <setting string="Gestão de Contratos ligada" groups="base.group_no_one" company_dependent="1"
+                             help="Ligada: a recepcionista com acesso a esta unidade vê os pedidos daqui em /recepcao/contratos. Desligada: a área não mostra nada desta unidade. Quem dá o acesso: Configurações › Usuários e empresas › Gestão de Contratos (recepção).">
+                        <field name="gz_rc_ligada"/>
+                    </setting>
+                    <setting string="Links por token da página de termos desligados" groups="base.group_no_one" company_dependent="1"
+                             help="Desligada (o padrão): os links por token da página de termos e a Gestão de Contratos convivem. Ligada: a página por token não mostra mais nada desta unidade (&quot;Esta página foi substituída pela Gestão de Contratos&quot;) e os links só desta unidade deixam de valer. Nada é apagado; desligar devolve os links. Antes de ligar: a recepção já usa a Gestão de Contratos e os Contratos parados estão no CRM.">
+                        <field name="gz_rc_links_desligados"/>
+                    </setting>
+                    <!-- FR14: UMA chave para as cinco empresas (ir.config_parameter); cada mudança vai
+                         para o registro da área (quem, quando, ligada/desligada) -->
+                    <setting string="Assinatura eletrônica nos termos de exclusão e cancelamento (para TODAS as empresas)"
+                             help="Desligada (o padrão): o termo de exclusão de dependente ou de cancelamento gerado em &quot;Tirar dependente&quot; ou &quot;Cancelar o contrato&quot; é impresso e assinado em papel, na unidade, e o &quot;Editar contrato&quot; não tira dependente. Ligada: a recepção pode também enviar o termo para o titular assinar no celular (só quem tem cadastro). Cada mudança fica registrada. Decidir até 28/12/2026: ligar, ou o caminho eletrônico sai.">
+                        <field name="gz_rc_saida_eletronica"/>
+                    </setting>
+                    <!-- O2E (C9, D8): por UNIDADE, nasce desligada nas cinco; depende do advogado. No "Avançado"
+                         (modo desenvolvedor): fora do orçamento de campos à mostra (UX-8) -->
+                    <setting string="Tirar dependente pelo portal: assinatura no celular (depende de parecer jurídico)" groups="base.group_no_one" company_dependent="1"
+                             help="DEPENDE DE PARECER JURÍDICO (D8): não ligue sem o OK do advogado. Desligada (o padrão): quando o titular pede no portal a saída de um dependente, o termo de exclusão fica esperando a assinatura em papel, na recepção desta unidade. Ligada: o termo vai ao titular pelo link de assinatura (WhatsApp ou e-mail) e o dependente sai quando ele assinar no celular. Em qualquer caso, o portal só pede: ninguém sai sem o termo assinado. O cancelamento do titular continua só presencial. Cada mudança fica registrada.">
+                        <field name="gz_rc_portal_exclusao_eletronica"/>
+                    </setting>
+                    <setting string="Fechar a sessão sem uso" groups="base.group_no_one"
+                             help="Minutos sem uso até a Gestão de Contratos pedir o login de novo (padrão 30). Vale para as cinco unidades e só para quem tem a área.">
+                        <field name="gz_rc_inatividade_minutos"/>
+                    </setting>
+                    <!-- Obra 2811 (F4.2, ODO-5): só a dica do "Para conferir" é da unidade (as cinco
+                         a escreveram); as outras sete estão em branco nas cinco e viraram constante da
+                         suíte — o campo fica, só leitura, e o texto gravado é ignorado (log). -->
+                    <setting string="Dicas perto do rodapé" groups="base.group_no_one" company_dependent="1"
+                             help="A dica do &quot;Para conferir&quot; é desta unidade (em branco: o texto padrão). As outras são fixas da suíte e não mudam por aqui.">
+                        <div class="row mt-1">
+                            <label class="col-4" for="gz_rc_dica_conferir" string="Para conferir"/>
+                            <field name="gz_rc_dica_conferir" class="col-8"/>
+                            <label class="col-4" for="gz_rc_dica_esperando" string="Esperando o associado"/>
+                            <field name="gz_rc_dica_esperando" class="col-8" readonly="1"/>
+                            <label class="col-4" for="gz_rc_dica_ligar" string="Ligar"/>
+                            <field name="gz_rc_dica_ligar" class="col-8" readonly="1"/>
+                            <label class="col-4" for="gz_rc_dica_resolvidos" string="Concluídos"/>
+                            <field name="gz_rc_dica_resolvidos" class="col-8" readonly="1"/>
+                            <label class="col-4" for="gz_rc_dica_conferencia" string="Conferência"/>
+                            <field name="gz_rc_dica_conferencia" class="col-8" readonly="1"/>
+                            <label class="col-4" for="gz_rc_dica_relatorio" string="Relatório de inclusão"/>
+                            <field name="gz_rc_dica_relatorio" class="col-8" readonly="1"/>
+                            <label class="col-4" for="gz_rc_dica_contrato" string="Contrato de Dependentes"/>
+                            <field name="gz_rc_dica_contrato" class="col-8" readonly="1"/>
+                            <label class="col-4" for="gz_rc_dica_auditoria" string="Auditoria"/>
+                            <field name="gz_rc_dica_auditoria" class="col-8" readonly="1"/>
+                        </div>
+                    </setting>
+                    <!-- FR11: os roteiros são GLOBAIS (um texto para as cinco empresas). FR12: caixa de
+                         texto simples que aceita HTML (sem editor visual); na tela, sanitizados. -->
+                    <setting string="Roteiros da tela &quot;Ligar&quot; (para TODAS as empresas)" groups="base.group_no_one"
+                             help="Um texto só, para as cinco empresas. Escreva ou cole o HTML direto na caixa (negrito &lt;b&gt;, itálico &lt;i&gt;, quebra &lt;br&gt;, parágrafo &lt;p&gt;, lista &lt;ul&gt;/&lt;li&gt;). Variáveis: {nome}, {unidade}, {convenio} e {pedido}. Em branco: o texto padrão. O prazo para o pedido parado ir para &quot;Ligar&quot; é o &quot;Termo parado há (dias)&quot; do autoatendimento.">
+                        <div class="mt-1">
+                            <label for="gz_rc_roteiro_atrasado" string="Pedido atrasado — Roteiro (aceita HTML: &lt;b&gt;, &lt;i&gt;, &lt;br&gt;, &lt;p&gt;, &lt;ul&gt;/&lt;li&gt;)"/>
+                            <field name="gz_rc_roteiro_atrasado" widget="text" class="font-monospace"/>
+                            <label for="gz_rc_roteiro_retencao" string="Retenção (cancelamento) — Roteiro (aceita HTML: &lt;b&gt;, &lt;i&gt;, &lt;br&gt;, &lt;p&gt;, &lt;ul&gt;/&lt;li&gt;)"/>
+                            <field name="gz_rc_roteiro_retencao" widget="text" class="font-monospace"/>
+                        </div>
+                    </setting>
+                    <setting string="Motivos de &quot;declinou do contrato&quot;" groups="base.group_no_one" company_dependent="1"
+                             help="Um motivo por linha (até 12). Em branco: Achou caro, Não vai usar agora, Já tem outro plano ou convênio, Mudou de cidade, Não quis dizer, Outro motivo.">
+                        <field name="gz_rc_motivos_declinio"/>
+                    </setting>
+                    <setting string="Auditoria: acompanhar a partir de" groups="base.group_no_one" company_dependent="1"
+                             help="O lembrete &quot;Hoje é dia de enviar o pacote&quot; do Meu dia conta os contratos com dependente &quot;A enviar&quot; a partir desta data (no máximo os últimos 180 dias). Em branco: os últimos 180 dias.">
+                        <field name="gz_rc_coop_desde"/>
+                    </setting>
+                    <setting string="Texto do &quot;Conversar no WhatsApp&quot;" groups="base.group_no_one" company_dependent="1"
+                             help="O texto que já vem escrito na conversa aberta pela conferência. Variáveis: {nome}, {unidade} e {pedido}. Em branco: o texto padrão.">
+                        <field name="gz_rc_whatsapp_texto" placeholder="Olá {nome}, aqui é da recepção da {unidade}. Estamos conferindo o seu cadastro ({pedido}). Posso ajudar em algo?"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- B1 (0811r, UX-4): as colunas deste módulo em "As cinco unidades lado a lado" (gz_clinica). -->
+    <record id="view_company_list_gz_recepcao_unidades" model="ir.ui.view">
+        <field name="name">res.company.list.gz.recepcao.unidades</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="gz_clinica.view_company_list_gz_clinica_unidades"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="gz_rc_ligada" string="Gestão de Contratos ligada" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

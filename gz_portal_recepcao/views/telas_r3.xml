@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As telas do R3 da Gestão de Contratos: Corrigir (associado presente), Devolver ao associado e
+     Editar contrato (aditivo ou inclusão), com os textos do protótipo "Gestão de Contratos"
+     (21/10/2026). Cada valor vem pronto do servidor; a confirmação (antes → depois) é montada pelo
+     SERVIDOR; tudo funciona sem JavaScript (o JS só destaca o campo alterado, pede a foto da conta
+     nova quando a UC muda e acrescenta dependentes). -->
+<odoo>
+    <!-- ── Corrigir dados ─────────────────────────────────────────────── -->
+    <template id="corrigir_form" name="Gestão de Contratos — corrigir dados">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-corrigir">
+                <t t-call="gz_portal_recepcao.topo_do_ato"/>
+                <form id="gz-corrigir" class="gz-cartao gz-cartao-ato" method="post" enctype="multipart/form-data" data-gz-rascunho="1" t-att-data-gz-rascunho-novo="'1' if rascunho_novo else None"
+                      t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/corrigir"
+                      t-att-data-gz-hoje="hoje" t-att-data-gz-uc="form['uc_atual']">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                    <input type="hidden" name="versao" t-att-value="versao"/>
+                    <div>
+                        <p class="gz-sobre">Corrigir</p>
+                        <h1 class="gz-h2">Corrigir dados de <t t-out="ficha['nome']"/></h1>
+                    </div>
+                    <p class="gz-sub">Corrija só o que está errado; o campo alterado fica destacado. Depois o associado confere o que mudou e assina de novo pelo WhatsApp. O termo assinado continua valendo até lá.</p>
+                    <t t-if="form['cadastro']">
+                        <t t-set="t" t-value="form['titular']"/>
+                        <div class="gz-grade">
+                            <div class="gz-largo"><label for="gz-c-nome">Nome completo</label><input id="gz-c-nome" name="nome" class="gz-campo" maxlength="120" t-att-value="t.get('nome')" t-att-data-gz-orig="t.get('nome')" required="required" autocomplete="off" spellcheck="false" autocapitalize="words"/></div>
+                            <div><label for="gz-c-nasc">Nascimento</label><input id="gz-c-nasc" name="nascimento" type="date" class="gz-campo" t-att-max="hoje" t-att-value="t.get('nascimento')" t-att-data-gz-orig="t.get('nascimento')" required="required"/></div>
+                            <div><label for="gz-c-uc">UC (unidade consumidora)</label><input id="gz-c-uc" name="uc" class="gz-campo" inputmode="numeric" maxlength="20" t-att-value="t.get('uc')" t-att-data-gz-orig="t.get('uc')" required="required" data-gz-uc-campo="1" autocomplete="off"/></div>
+                            <div class="gz-largo"><label for="gz-c-rua">Rua</label><input id="gz-c-rua" name="endereco" class="gz-campo" maxlength="120" t-att-value="t.get('endereco')" t-att-data-gz-orig="t.get('endereco')" required="required" autocomplete="off"/></div>
+                            <div><label for="gz-c-num">Número</label><input id="gz-c-num" name="numero" class="gz-campo" maxlength="20" t-att-value="t.get('numero')" t-att-data-gz-orig="t.get('numero')" required="required" autocomplete="off"/></div>
+                            <div><label for="gz-c-compl">Complemento</label><input id="gz-c-compl" name="complemento" class="gz-campo" maxlength="60" t-att-value="t.get('complemento')" t-att-data-gz-orig="t.get('complemento')" autocomplete="off"/></div>
+                            <div><label for="gz-c-bairro">Bairro</label><input id="gz-c-bairro" name="bairro" class="gz-campo" maxlength="60" t-att-value="t.get('bairro')" t-att-data-gz-orig="t.get('bairro')" autocomplete="off"/></div>
+                            <div><label for="gz-c-cep">CEP</label><input id="gz-c-cep" name="cep" class="gz-campo" inputmode="numeric" maxlength="9" t-att-value="t.get('cep')" t-att-data-gz-orig="t.get('cep')" required="required" autocomplete="off"/></div>
+                            <div><label for="gz-c-cidade">Cidade</label><input id="gz-c-cidade" name="cidade" class="gz-campo" maxlength="60" t-att-value="t.get('cidade')" t-att-data-gz-orig="t.get('cidade')" required="required" autocomplete="off"/></div>
+                            <div><label for="gz-c-uf">UF</label><input id="gz-c-uf" name="uf" class="gz-campo gz-campo-uf" maxlength="2" autocapitalize="characters" t-att-value="t.get('uf')" t-att-data-gz-orig="t.get('uf')" required="required" autocomplete="off"/></div>
+                        </div>
+                        <div class="gz-uc-nova" data-gz-uc-nova="1">
+                            <span class="gz-forte">A UC mudou? Tire a foto da conta de luz nova (no nome do titular) antes de gerar o termo. Ela muda quem paga.</span>
+                            <label t-attf-class="gz-chip gz-foto-chip #{'gz-chip-on' if foto_b64 else ''}" data-gz-foto-chip="foto_conta"
+                                   data-gz-tirada="Foto da conta nova recebida" data-gz-tirar="Tirar foto da conta nova">
+                                <input type="file" name="foto_conta" accept="image/*,application/pdf" capture="environment" class="gz-arquivo-chip"/>
+                                <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'camera'"/><t t-set="classe" t-value="'gz-ic-sm gz-foto-chip-ic'"/></t>
+                                <span class="gz-foto-chip-txt" t-out="'Foto da conta nova recebida' if foto_b64 else 'Tirar foto da conta nova'"/>
+                            </label>
+                            <input type="hidden" name="foto_conta_b64" t-att-value="foto_b64 or ''"/>
+                        </div>
+                    </t>
+                    <!-- O7: celular e e-mail do pedido ainda não assinado (R-SEG preenche) -->
+                    <t t-call="gz_portal_recepcao.slot_corrigir_contato"/>
+                    <div class="gz-trava">
+                        <span class="gz-forte">CPF do titular</span>
+                        <span class="gz-sub">Não pode ser alterado aqui (CPF <t t-out="ficha['cpf'] or '—'"/>).</span>
+                    </div>
+                    <div class="gz-corrigir-deps">
+                        <span class="gz-rotulo-campo">Dependentes</span>
+                        <div t-foreach="form['dependentes']" t-as="d" class="gz-grade gz-dep-bloco">
+                            <input type="hidden" name="dep_id" t-att-value="d['id']"/>
+                            <div class="gz-largo"><label>Nome<input name="dep_nome" class="gz-campo" maxlength="120" t-att-value="d['nome']" t-att-data-gz-orig="d['nome']" autocomplete="off" spellcheck="false" autocapitalize="words"/></label></div>
+                            <div><label>Nascimento<input name="dep_data_nascimento" type="date" class="gz-campo gz-dep-nasc" t-att-max="hoje" t-att-value="d['data_nascimento']" t-att-data-gz-orig="d['data_nascimento']"/></label></div>
+                            <div><label><span class="gz-dep-cpf-rotulo">CPF</span><input name="dep_cpf" class="gz-campo gz-dep-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" t-att-value="d['cpf']" t-att-data-gz-orig="d['cpf']" autocomplete="off" spellcheck="false"/></label>
+                                <small class="gz-dep-cpf-dica"/></div>
+                        </div>
+                        <span t-if="not form['dependentes']" class="gz-sub">Só o titular.</span>
+                    </div>
+                    <div t-if="form.get('pedir_sem_email')" class="gz-trava">
+                        <span class="gz-forte">Este pedido não tem e-mail</span>
+                        <span class="gz-sub">Para seguir, registre que a pessoa não tem e-mail e por quê; se ela tiver, informa pelo link do pedido.</span>
+                        <label class="gz-marca-linha"><input type="checkbox" checked="checked" disabled="disabled"/> Não tem e-mail</label>
+                        <input name="motivo_email" id="gz-c-motivo-email" class="gz-campo" maxlength="200" required="required" aria-label="Motivo de não ter e-mail" placeholder="Motivo (ex.: idoso, não usa e-mail)" t-att-value="motivo_email or ''"/>
+                    </div>
+                    <div class="gz-campo-bloco">
+                        <label for="gz-como" class="gz-rotulo-campo">Como você confirmou o dado certo?</label>
+                        <select id="gz-como" name="como" class="gz-campo" required="required">
+                            <option value="">Escolha</option>
+                            <option t-foreach="opcoes_como" t-as="o" t-att-value="o[0]" t-att-selected="como == o[0] or None" t-out="o[1]"/>
+                        </select>
+                    </div>
+                    <p class="gz-sub gz-sem-mudanca" hidden="hidden">Altere pelo menos um campo para continuar. Ex.: corrija o sobrenome.</p>
+                    <div class="gz-dialogo-botoes">
+                        <!-- BF-01: o envio é o 1º submit (o do Enter); "Voltar" é link -->
+                        <button type="submit" name="etapa" value="revisar" class="gz-btn gz-ordem-2" data-gz-revisar-correcao="1">Revisar a correção</button>
+                        <a class="gz-btn gz-btn-contorno gz-ordem-1" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/algo">Voltar</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="corrigir_confirmar" name="Gestão de Contratos — confirmar a correção">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-corrigir">
+                <t t-call="gz_portal_recepcao.topo_do_ato"/>
+                <form class="gz-cartao gz-cartao-ato" method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/corrigir">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <t t-foreach="ocultos" t-as="par"><input type="hidden" t-att-name="par[0]" t-att-value="par[1]"/></t>
+                    <input type="hidden" name="foto_conta_b64" t-att-value="foto_b64 or ''"/>
+                    <h1 class="gz-h2">Corrigir os dados e gerar um novo termo?</h1>
+                    <t t-call="gz_portal_recepcao.antes_depois"><t t-set="lista" t-value="mudancas"/></t>
+                    <p>O termo assinado será <b>substituído</b> quando o associado assinar o novo. Ele recebe no WhatsApp o que mudou e precisa assinar de novo com um código. Até lá, o termo atual continua valendo.</p>
+                    <p class="gz-sub">Confirmado por: <t t-out="como_texto"/></p>
+                    <div class="gz-dialogo-botoes">
+                        <!-- BF-01: a ação principal é o 1º submit; "Voltar e editar" fica à esquerda pela ordem do CSS -->
+                        <button type="submit" name="etapa" value="confirmar" class="gz-btn gz-ordem-2" data-gz-uma-vez="1">Corrigir e mandar assinar</button>
+                        <button type="submit" name="etapa" value="editar" class="gz-btn gz-btn-contorno gz-ordem-1">Voltar e editar</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="antes_depois" name="Gestão de Contratos — antes e depois">
+        <div class="gz-diff">
+            <div t-foreach="lista" t-as="m" class="gz-diff-linha">
+                <span class="gz-diff-rotulo"><t t-if="m.get('quem') and m.get('quem') != 'Titular'"><t t-out="m['quem']"/>: </t><t t-out="m.get('rotulo')"/></span>
+                <span class="gz-diff-valores">
+                    <s class="gz-antes" t-out="m.get('antes') or '(vazio)'"/>
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'seguir'"/><t t-set="classe" t-value="'gz-ic-sm gz-diff-seta'"/></t>
+                    <span class="gz-pular-leitor"> passa a ser </span>
+                    <span class="gz-depois" t-out="m.get('depois') or '(vazio)'"/>
+                </span>
+            </div>
+        </div>
+    </template>
+
+    <!-- ── Devolver ao associado ─────────────────────────────────────── -->
+    <template id="devolver" name="Gestão de Contratos — devolver ao associado">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-corrigir">
+                <t t-call="gz_portal_recepcao.topo_do_ato"/>
+                <form class="gz-cartao gz-cartao-ato" method="post" t-attf-action="/recepcao/contratos/pedido/#{ficha['id']}/devolver">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                    <input type="hidden" name="versao" t-att-value="versao"/>
+                    <div>
+                        <p class="gz-sobre">Devolver</p>
+                        <h1 class="gz-h2">Devolver para o associado corrigir</h1>
+                    </div>
+                    <p>O associado recebe um link no WhatsApp, corrige os dados pelo celular e assina de novo. Use quando ele não está no balcão.</p>
+                    <div class="gz-campo-bloco">
+                        <label for="gz-dev" class="gz-rotulo-campo">O que ele precisa corrigir?</label>
+                        <textarea id="gz-dev" name="motivo" rows="3" class="gz-campo" minlength="10" maxlength="300" required="required" placeholder="Ex.: o número da casa está faltando" t-out="motivo"/>
+                    </div>
+                    <p class="gz-sub">O termo assinado continua valendo até ele assinar o novo.</p>
+                    <div t-if="previa" class="gz-previa">
+                        <div class="gz-mini">Mensagem que o associado recebe (o texto da unidade)</div>
+                        <span t-out="previa"/>
+                    </div>
+                    <div class="gz-dialogo-botoes">
+                        <button type="submit" class="gz-btn gz-ordem-2" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'enviar'"/></t>Enviar link ao associado</button>
+                        <a class="gz-btn gz-btn-contorno gz-ordem-1" t-attf-href="/recepcao/contratos/pedido/#{ficha['id']}/algo">Voltar</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- ── Editar contrato (aditivo ou inclusão) ─────────────────────── -->
+    <!-- OP (dono, 25/11): o campo de busca das portas "Contrato de dependentes" e "Alterar dependentes ou
+         editar contrato" (um só). Contexto: `busca_destino`, `busca_rotulo`, `texto`. -->
+    <template id="busca_titular_form" name="Gestão de Contratos — campo de busca por nome, CPF ou UC">
+        <form class="gz-cartao gz-filtros gz-busca-titular" method="post" t-attf-action="#{busca_destino}" role="search">
+            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+            <div class="gz-busca-titular-campo">
+                <label for="gz-dep-q" class="gz-rotulo-campo" t-out="busca_rotulo"/>
+                <input id="gz-dep-q" name="q" type="search" class="gz-campo" maxlength="100" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Nome, CPF ou UC" t-att-value="texto or ''" required="required"/>
+            </div>
+            <button type="submit" class="gz-btn"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'busca'"/></t>Buscar</button>
+        </form>
+    </template>
+
+    <!-- ── Contrato de dependentes: a busca de CONTRATOS (OP, dono 25/11: achar o contrato para baixar ou
+         enviar uma cópia, sem mudar nada). O resultado são as linhas dos "Concluídos" (`linha_concluido`):
+         Editar contrato (→ a ficha da família), Baixar e Notas. ── -->
+    <template id="dependentes_busca" name="Gestão de Contratos — Contrato de dependentes (busca de contratos)">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-dependentes gz-tela-contratos-achados">
+                <div class="gz-cab">
+                    <div>
+                        <p class="gz-sobre">Contratos</p>
+                        <h1 class="gz-tit">Contrato de dependentes</h1>
+                        <p class="gz-sub">Ache o contrato de uma família para baixar ou enviar uma cópia. Para mudar algo, use "Editar contrato".</p>
+                    </div>
+                </div>
+                <t t-call="gz_portal_recepcao.busca_titular_form">
+                    <t t-set="busca_destino" t-value="'/recepcao/contratos/dependentes'"/>
+                    <t t-set="busca_rotulo" t-value="'Buscar o contrato pelo nome, CPF ou UC'"/>
+                </t>
+                <t t-if="busca">
+                    <p t-if="busca['tipo'] == 'curto'" class="gz-aviso gz-aviso-info" role="status">Digite pelo menos 3 letras do nome, o CPF inteiro ou 4 números da UC.</p>
+                    <t t-else="">
+                        <!-- as MESMAS linhas dos Concluídos (as classes da lista dão as mesmas colunas) -->
+                        <div t-if="achados['linhas']" class="gz-tela-lista gz-tela-resolvidos">
+                            <div class="gz-cartao gz-lista gz-lista-contratos" aria-label="Contratos encontrados">
+                                <div class="gz-lin-cab" aria-hidden="true"><span>Titular</span><span>Dados</span><span>Resultado</span><span>Situação</span><span>Ações</span></div>
+                                <t t-foreach="achados['linhas']" t-as="linha"><t t-call="gz_portal_recepcao.linha_concluido"/></t>
+                            </div>
+                        </div>
+                        <div t-else="" class="gz-vazio-cartao" role="status">Nenhum contrato com este nome, CPF ou UC nesta unidade.</div>
+                        <p t-if="achados['pedidos']" class="gz-mini">Achamos também <t t-out="achados['pedidos']"/> pedido(s) em andamento, ainda sem contrato: veja na busca do topo.</p>
+                        <p t-if="busca.get('mais')" class="gz-mini">Mostrando os primeiros resultados: digite mais do nome para achar.</p>
+                    </t>
+                </t>
+                <div class="gz-aviso gz-aviso-info" role="note">
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'info'"/></t>
+                    <span>Pessoa nova, sem contrato? Use <a href="/recepcao/contratos/contrato/novo">Contrato novo</a>.</span>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ── Alterar dependentes ou editar contrato (OP, dono 25/11): a MESMA busca e o MESMO resultado da busca
+         do topo (`busca_resultados`); o "Editar contrato" leva à ficha da família ("O que a pessoa quer
+         fazer?"). O `/saida` sem pessoa vem para cá. ── -->
+    <template id="alterar_busca" name="Gestão de Contratos — Alterar dependentes ou editar contrato">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-dependentes gz-tela-lista gz-tela-alterar">
+                <div class="gz-cab">
+                    <div>
+                        <p class="gz-sobre">Contratos</p>
+                        <h1 class="gz-tit">Alterar dependentes ou editar contrato</h1>
+                        <p class="gz-sub">Busque a pessoa. Em "Editar contrato" você escolhe o que ela quer fazer: incluir ou tirar dependente, atualizar dados, trocar a conta de luz ou cancelar.</p>
+                    </div>
+                </div>
+                <t t-call="gz_portal_recepcao.busca_titular_form">
+                    <t t-set="busca_destino" t-value="'/recepcao/contratos/alterar'"/>
+                    <t t-set="busca_rotulo" t-value="'Buscar a pessoa pelo nome, CPF ou UC'"/>
+                </t>
+                <t t-if="busca" t-call="gz_portal_recepcao.busca_resultados"/>
+                <!-- os termos de saída da unidade (estavam na tela da saída sem pessoa) -->
+                <div class="gz-tela-saida gz-pilha"><t t-call="gz_portal_recepcao.saida_listas"/></div>
+            </div>
+        </t>
+    </template>
+
+    <template id="editar_form" name="Gestão de Contratos — Editar contrato (formulário)">
+        <t t-call="gz_portal_recepcao.layout">
+            <t t-set="t" t-value="form['titular']"/>
+            <t t-set="partes" t-value="[x for x in (t.get('nome') or '').split() if x[:1].isalpha()]"/>
+            <div class="gz-tela gz-tela-dependentes">
+                <a class="gz-voltar" href="/recepcao/contratos/alterar"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'voltar'"/></t>Buscar outra pessoa</a>
+                <div class="gz-cab">
+                    <div>
+                        <p class="gz-sobre">Contratos</p>
+                        <h1 class="gz-tit">Editar contrato</h1>
+                        <p class="gz-sub">Incluir, trocar ou tirar dependentes, trocar a UC ou corrigir dados. Ao enviar, o titular assina de novo no celular dele; o contrato atual vale até lá.</p>
+                    </div>
+                    <t t-call="gz_portal_recepcao.dica"/>
+                </div>
+                <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                <form id="gz-editar" class="gz-dep-colunas" method="post" enctype="multipart/form-data" t-attf-action="/recepcao/contratos/editar/#{vinculo_id}" data-gz-rascunho="1" t-att-data-gz-rascunho-novo="'1' if rascunho_novo else None"
+                      t-att-data-gz-hoje="hoje" t-att-data-gz-filiacao="'1' if filiacao else '0'" t-att-data-gz-pessoas="1 + len(form['dependentes'])">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                    <input type="hidden" name="versao" t-att-value="versao"/>
+                    <div class="gz-dep-principal gz-pilha">
+                        <!-- o titular: contato SÓ LEITURA (item 8) + os slots do contato e do gestor -->
+                        <section class="gz-cartao gz-titular-cartao" aria-labelledby="gz-titular-nome">
+                            <div class="gz-cartao-cab">
+                                <span class="gz-pessoa">
+                                    <span class="gz-ini" aria-hidden="true" t-out="''.join(p[:1] for p in partes[:1] + partes[1:][-1:]).upper() or '?'"/>
+                                    <span><b id="gz-titular-nome" t-out="t.get('nome')"/><small>Titular · UC <t t-out="form['uc'] or '—'"/> · <t t-out="form['convenio']"/></small></span>
+                                </span>
+                                <span class="gz-selo gz-selo-ok"><span class="gz-ponto" aria-hidden="true"/>Contrato assinado<t t-if="form['original']"> · <t t-out="form['original']"/></t></span>
+                            </div>
+                            <div class="gz-titular-corpo">
+                                <dl class="gz-dados">
+                                    <div><dt>Celular</dt><dd t-out="form.get('celular') or form['celular_final'] or '—'"/></div>
+                                    <div><dt>E-mail</dt><dd class="gz-quebra"><t t-if="t.get('email')" t-out="t['email']"/><t t-else="">Sem e-mail no cadastro</t></dd></div>
+                                </dl>
+                                <div class="gz-trava">
+                                    <span class="gz-forte">CPF, celular e e-mail do titular</span>
+                                    <span class="gz-sub">Não podem ser alterados aqui. Para trocar, use Atualizar contato.</span>
+                                </div>
+                                <div class="gz-cab-acoes">
+                                    <t t-call="gz_portal_recepcao.slot_titular_contato"/>
+                                    <t t-call="gz_portal_recepcao.slot_titular_gestor"/>
+                                </div>
+                                <!-- cadastro sem e-mail: o motivo (o servidor pede; R4e traz o último registrado) -->
+                                <div t-if="not t.get('email')" class="gz-campo-bloco">
+                                    <label for="gz-motivo-email" class="gz-rotulo-campo">Por que não tem e-mail?</label>
+                                    <input name="motivo_email" id="gz-motivo-email" class="gz-campo" maxlength="200" required="required" placeholder="Motivo (ex.: idoso, não usa e-mail)" t-att-value="t.get('motivo_email')" autocomplete="off"/>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- a família: cada dependente numa linha (Excluir / Trocar com JS; sem JS, o select) -->
+                        <section class="gz-cartao gz-secao" aria-labelledby="gz-familia-tit">
+                            <h2 id="gz-familia-tit">Dependentes de hoje</h2>
+                            <p t-if="form['dependentes']" class="gz-sub">Tirar alguém: "Tirar dependente". Pôr outra pessoa no lugar: "Pôr outra pessoa no lugar" (não edite o nome e o CPF para trocar a pessoa). Corrigir um dado: "Corrigir os dados".</p>
+                            <div class="gz-deps">
+                                <div t-foreach="form['dependentes']" t-as="d" t-attf-class="gz-dep gz-dep-bloco gz-dep-atual #{'gz-dep-sai-on' if d.get('sai') else ''}">
+                                    <input type="hidden" name="ex_vid" t-att-value="d['vid']"/>
+                                    <div class="gz-dep-topo">
+                                        <span class="gz-dep-quem">
+                                            <b class="gz-dep-nome" t-out="d['nome']"/>
+                                            <small><t t-if="d.get('cpf')">CPF <t t-out="d['cpf']"/></t><t t-else="">Sem CPF</t></small>
+                                        </span>
+                                        <span class="gz-dep-botoes">
+                                            <span class="gz-selo gz-selo-alerta gz-dep-selo" hidden="hidden"><span class="gz-ponto" aria-hidden="true"/>Vai sair do contrato</span>
+                                            <t t-if="not d['bloqueio']">
+                                                <button type="button" class="gz-btn-mini gz-btn-contorno" data-gz-excluir-dep="1" hidden="hidden">Tirar dependente</button>
+                                                <button type="button" class="gz-btn-mini gz-btn-contorno" data-gz-trocar-dep="1" t-att-data-gz-nome="d['nome']" hidden="hidden"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'trocar'"/><t t-set="classe" t-value="'gz-ic-sm'"/></t>Pôr outra pessoa no lugar</button>
+                                                <button type="button" class="gz-btn-mini gz-btn-contorno" data-gz-desfazer-dep="1" hidden="hidden"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'desfazer'"/><t t-set="classe" t-value="'gz-ic-sm'"/></t>Desfazer</button>
+                                            </t>
+                                            <t t-call="gz_portal_recepcao.slot_dependente_acoes"/>
+                                        </span>
+                                    </div>
+                                    <details class="gz-dep-corrigir">
+                                        <summary>Corrigir os dados de <t t-out="(d['nome'] or '').split(' ')[0]"/></summary>
+                                        <div class="gz-grade">
+                                            <div class="gz-largo"><label>Nome completo<input name="ex_nome" class="gz-campo" maxlength="120" t-att-value="d['nome']" t-att-data-gz-orig="d['nome']" autocomplete="off" spellcheck="false" autocapitalize="words"/></label></div>
+                                            <div><label>Nascimento<input name="ex_data_nascimento" type="date" class="gz-campo gz-dep-nasc" t-att-max="hoje" t-att-value="d['data_nascimento']" t-att-data-gz-orig="d['data_nascimento']"/></label></div>
+                                            <div><label><span class="gz-dep-cpf-rotulo">CPF</span><input name="ex_cpf" class="gz-campo gz-dep-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" t-att-value="d['cpf']" t-att-data-gz-orig="d['cpf']" autocomplete="off" spellcheck="false"/></label>
+                                                <small class="gz-dep-cpf-dica"/></div>
+                                            <div><label>Nome da mãe<input name="ex_nome_mae" class="gz-campo" maxlength="120" t-att-value="d['nome_mae']" t-att-data-gz-orig="d['nome_mae']" autocomplete="off" spellcheck="false" autocapitalize="words"/></label></div>
+                                            <div><label>Nome do pai<input name="ex_nome_pai" class="gz-campo" maxlength="120" t-att-value="d['nome_pai']" t-att-data-gz-orig="d['nome_pai']" autocomplete="off" spellcheck="false" autocapitalize="words"/></label></div>
+                                        </div>
+                                    </details>
+                                    <div class="gz-dep-sai">
+                                        <t t-if="d['bloqueio']">
+                                            <input type="hidden" name="ex_sai" value=""/>
+                                            <span class="gz-sub">Para tirar do contrato: procure o gestor (<t t-out="d['bloqueio']"/>).</span>
+                                            <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'isencao_multa'"/></t>
+                                        </t>
+                                        <t t-elif="not form.get('exclusao_aqui')">
+                                            <input type="hidden" name="ex_sai" value=""/>
+                                        </t>
+                                        <label t-else="" class="gz-dep-motivo">Continua no contrato? (se sai: por que sai?)
+                                            <select name="ex_sai" class="gz-campo" data-gz-sai="1">
+                                                <option value="" t-att-selected="not d.get('sai') or None">Continua no contrato</option>
+                                                <option t-foreach="form['motivos_saida']" t-as="m" t-att-value="m[0]" t-att-selected="d.get('sai') == m[0] or None">Tirar dependente: <t t-out="m[1].lower()"/></option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <p t-if="not form['dependentes']" class="gz-sub">Só o titular, hoje.</p>
+                            <p t-if="form['dependentes'] and form.get('exclusao_em_papel')" class="gz-sub">Com exclusão, o titular assina em papel, aqui na unidade (a revisão mostra).</p>
+                        </section>
+
+                        <!-- incluir (o mesmo bloco do Contrato novo) -->
+                        <section class="gz-cartao gz-secao" aria-labelledby="gz-incluir-tit">
+                            <h2 id="gz-incluir-tit">Incluir dependentes <span class="gz-mini">(opcional)</span></h2>
+                            <p class="gz-sub">CPF: obrigatório a partir de 18 anos. Para menores, é opcional (costuma estar na certidão de nascimento).<t t-if="filiacao"> Nesta unidade, o nome da mãe e do pai é obrigatório (se não souber, escreva "Não declarado").</t></p>
+                            <div id="gz-deps" class="gz-pilha">
+                                <t t-foreach="dependentes or []" t-as="d">
+                                    <t t-call="gz_portal_recepcao.contrato_dependente"><t t-set="n" t-value="d_index + 1"/></t>
+                                </t>
+                            </div>
+                            <div id="gz-dep-modelo" hidden="hidden">
+                                <t t-call="gz_portal_recepcao.contrato_dependente"><t t-set="d" t-value="{}"/><t t-set="n" t-value="0"/><t t-set="modelo" t-value="True"/></t>
+                            </div>
+                            <noscript>
+                                <t t-foreach="range(len(dependentes or []), 2)" t-as="extra">
+                                    <t t-call="gz_portal_recepcao.contrato_dependente"><t t-set="d" t-value="{}"/><t t-set="n" t-value="extra + 1"/></t>
+                                </t>
+                            </noscript>
+                            <button type="button" class="gz-btn gz-btn-contorno gz-auto-inicio" data-gz-add-dep="1" hidden="hidden"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'mais'"/></t>Incluir dependente</button>
+                        </section>
+
+                        <!-- os dados do titular e o endereço (corrigir = aditivo) -->
+                        <section class="gz-cartao gz-secao" aria-labelledby="gz-dados-tit">
+                            <h2 id="gz-dados-tit">Dados do titular e endereço</h2>
+                            <p class="gz-sub">Corrigir um dado ou trocar a UC gera um aditivo; a permanência não muda.</p>
+                            <div class="gz-grade">
+                                <div class="gz-largo"><label for="gz-e-nome">Nome completo (como no documento)</label><input id="gz-e-nome" name="nome" class="gz-campo" maxlength="120" t-att-value="t.get('nome')" t-att-data-gz-orig="t.get('nome')" required="required" autocomplete="off" spellcheck="false" autocapitalize="words"/></div>
+                                <div><label for="gz-e-nasc">Nascimento</label><input id="gz-e-nasc" name="nascimento" type="date" class="gz-campo" t-att-max="hoje" t-att-value="t.get('nascimento')" t-att-data-gz-orig="t.get('nascimento')" required="required"/></div>
+                                <div><label for="gz-e-sexo">Sexo</label>
+                                    <!-- V4 (PRD-2): o cadastro sem sexo não vira "Feminino" calado -->
+                                    <select id="gz-e-sexo" name="sexo" class="gz-campo" t-att-data-gz-orig="t.get('sexo')" required="required">
+                                        <option value="" t-att-selected="not t.get('sexo') or None">Selecione</option>
+                                        <option value="F" t-att-selected="t.get('sexo') == 'F' or None">Feminino</option>
+                                        <option value="M" t-att-selected="t.get('sexo') == 'M' or None">Masculino</option>
+                                        <option value="O" t-att-selected="t.get('sexo') == 'O' or None">Outro</option>
+                                    </select></div>
+                                <div><label for="gz-cep">CEP</label>
+                                    <span class="gz-linha-campo"><input id="gz-cep" name="cep" class="gz-campo" inputmode="numeric" maxlength="9" placeholder="00000-000" t-att-value="t.get('cep')" t-att-data-gz-orig="t.get('cep')" required="required" autocomplete="off"/><button type="button" class="gz-btn-mini gz-btn-contorno" data-gz-cep="1" hidden="hidden">Buscar</button></span></div>
+                                <div><label for="gz-e-uc">UC (unidade consumidora)</label><input id="gz-e-uc" name="uc" class="gz-campo" inputmode="numeric" maxlength="30" t-att-value="t.get('uc')" t-att-data-gz-orig="form['uc']" required="required" data-gz-uc-campo="1" autocomplete="off"/></div>
+                                <div class="gz-largo"><label for="gz-rua">Rua</label><input id="gz-rua" name="endereco" class="gz-campo" maxlength="120" t-att-value="t.get('endereco')" t-att-data-gz-orig="t.get('endereco')" required="required" autocomplete="off"/></div>
+                                <div><label for="gz-num">Número</label><input id="gz-num" name="numero" class="gz-campo" maxlength="20" t-att-value="t.get('numero')" t-att-data-gz-orig="t.get('numero')" required="required" autocomplete="off"/></div>
+                                <div><label for="gz-compl">Complemento</label><input id="gz-compl" name="complemento" class="gz-campo" maxlength="60" t-att-value="t.get('complemento')" t-att-data-gz-orig="t.get('complemento')" autocomplete="off"/></div>
+                                <div><label for="gz-bairro">Bairro</label><input id="gz-bairro" name="bairro" class="gz-campo" maxlength="60" t-att-value="t.get('bairro')" t-att-data-gz-orig="t.get('bairro')" autocomplete="off"/></div>
+                                <div><label for="gz-cidade">Cidade</label><input id="gz-cidade" name="cidade" class="gz-campo" maxlength="60" t-att-value="t.get('cidade')" t-att-data-gz-orig="t.get('cidade')" required="required" autocomplete="off"/></div>
+                                <div><label for="gz-uf">UF</label><input id="gz-uf" name="uf" class="gz-campo gz-campo-uf" maxlength="2" autocapitalize="characters" t-att-value="t.get('uf') or 'SC'" t-att-data-gz-orig="t.get('uf')" required="required" autocomplete="off"/></div>
+                            </div>
+                            <div class="gz-uc-nova" data-gz-uc-nova="1">
+                                <span class="gz-forte">Mudou de casa? A UC nova precisa da foto da conta de luz nova, no nome do titular. A família toda passa para a UC nova quando ele assinar; o plano, a permanência e os prazos continuam iguais, sem multa.</span>
+                                <label t-attf-class="gz-chip gz-foto-chip #{'gz-chip-on' if foto_b64 else ''}" data-gz-foto-chip="foto_conta"
+                                       data-gz-tirada="Foto da conta nova recebida" data-gz-tirar="Tirar foto da conta nova">
+                                    <input type="file" name="foto_conta" accept="image/*,application/pdf" capture="environment" class="gz-arquivo-chip"/>
+                                    <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'camera'"/><t t-set="classe" t-value="'gz-ic-sm gz-foto-chip-ic'"/></t>
+                                    <span class="gz-foto-chip-txt" t-out="'Foto da conta nova recebida' if foto_b64 else 'Tirar foto da conta nova'"/>
+                                </label>
+                                <input type="hidden" name="foto_conta_b64" t-att-value="foto_b64 or ''"/>
+                                <label class="gz-marca-linha"><input type="checkbox" name="conta_no_nome" value="1" t-att-checked="conta_no_nome or None" data-gz-conta-no-nome="1"/> Conferi: a conta de luz nova está no nome do titular</label>
+                                <span class="gz-sub">Conta no nome de outra pessoa, ou mudou para outra cooperativa: fale com o gestor.</span>
+                                <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'conta_luz'"/></t>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- "O que vai acontecer": sem JS, o texto fixo; com JS, ao vivo (correcao.js). A prévia que
+                         VALE é a da confirmação, calculada pelo servidor. -->
+                    <aside class="gz-dep-lateral">
+                        <section class="gz-cartao gz-secao gz-o-que-vai" aria-labelledby="gz-ovai-tit">
+                            <h2 id="gz-ovai-tit">O que vai acontecer</h2>
+                            <p class="gz-sub">Revise antes de enviar: a confirmação mostra os termos, as vagas de substituição e a mensalidade, calculados pelo sistema.</p>
+                            <div class="gz-deps" data-gz-previa-viva="1" aria-live="polite">
+                                <div class="gz-dep" data-gz-previa-vazia="1">
+                                    <span class="gz-pilha-curta"><b>Nada a mudar ainda</b><small>Inclua, troque ou exclua alguém, ou corrija um dado.</small></span>
+                                    <span class="gz-selo gz-selo-neutro">Sem mudança</span>
+                                </div>
+                            </div>
+                            <dl class="gz-dados">
+                                <div class="gz-dados-largo"><dt>Pessoas no contrato</dt><dd data-gz-pessoas-texto="1"><t t-out="1 + len(form['dependentes'])"/></dd></div>
+                            </dl>
+                            <p t-if="form['dependentes']" class="gz-mini"><t t-if="form['quarentena']">Quem sai só pode voltar depois de <t t-out="form['quarentena']"/> dia(s), e a volta usa uma vaga de substituição.</t><t t-else="">Se quem sair voltar depois, a volta usa uma vaga de substituição.</t> A saída vale quando o titular assinar o termo de exclusão.</p>
+                            <button type="submit" name="etapa" value="revisar" class="gz-btn gz-btn-largo" data-gz-revisar-editar="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'seguir'"/></t>Revisar e enviar para nova assinatura</button>
+                            <hr class="gz-sep"/>
+                            <p class="gz-mini">Falecimento de alguém da família: registre para o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'falecimento'"/></t></p>
+                            <p class="gz-mini">Dependente adulto que quer sair sem o titular: só o titular assina a saída; registre para o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'separacao'"/></t></p>
+                        </section>
+                    </aside>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="editar_confirmar" name="Gestão de Contratos — confirmar o Contrato de dependentes">
+        <t t-call="gz_portal_recepcao.layout">
+            <t t-set="t" t-value="form['titular']"/>
+            <div class="gz-tela gz-tela-dependentes">
+                <form class="gz-cartao gz-cartao-ato" method="post" t-attf-action="/recepcao/contratos/editar/#{vinculo_id}">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <t t-foreach="ocultos" t-as="par"><input type="hidden" t-att-name="par[0]" t-att-value="par[1]"/></t>
+                    <!-- onda 3, T2: a versão da família que esta prévia viu (a gravação confere) -->
+                    <input type="hidden" name="versao_familia" t-att-value="previa.get('versao_familia') or ''"/>
+                    <div>
+                        <p class="gz-sobre">Editar contrato</p>
+                        <h1 class="gz-h2">Confira os dados antes de enviar</h1>
+                    </div>
+                    <!-- FR15: o que vai acontecer, em palavras (o sistema deduz os termos) -->
+                    <div class="gz-aviso gz-aviso-info gz-o-que-acontece" role="note">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'info'"/></t>
+                        <div class="gz-pilha-curta">
+                            <b>O que vai acontecer:</b>
+                            <ul class="gz-lista-simples">
+                                <li t-foreach="previa.get('termos') or []" t-as="tx" t-out="tx"/>
+                                <!-- O3T3A (D2): o dado livre muda na hora, sem termo -->
+                                <li t-if="previa.get('sem_termo')">Endereço, sexo ou grafia do nome: mudam agora, sem termo e sem assinatura (fica o registro do antes e depois).</li>
+                                <li t-if="previa.get('trocas')">Usa <t t-out="previa['trocas']"/> vaga(s) de substituição do período<t t-if="previa.get('vagas')"> · <t t-out="previa['vagas']"/></t>.</li>
+                                <li t-if="previa.get('mensalidade_muda')">Mensalidade na conta de luz: <t t-out="previa['mensalidade_antes']"/> → <b><t t-out="previa['mensalidade_depois']"/></b> por mês, depois da assinatura.</li>
+                            </ul>
+                            <span t-if="previa.get('termos')">O contrato atual vale até o titular assinar. Nada muda na cobrança antes disso.</span>
+                            <span t-else="">Nada vai para o titular assinar e nenhuma mensagem é enviada.</span>
+                        </div>
+                    </div>
+                    <div class="gz-revisao">
+                        <span><b>Tipo:</b> Contrato de dependentes · <t t-out="form['convenio']"/></span>
+                        <span><b>Titular:</b> <t t-out="t.get('nome')"/> · contrato <t t-out="form['original']"/></span>
+                        <span t-if="previa['novos']"><b>Dependentes a incluir:</b> <t t-out="', '.join(previa['novos'])"/></span>
+                        <span t-if="previa['saem']"><b>Saem do contrato:</b> <t t-out="', '.join(previa['saem'])"/></span>
+                    </div>
+                    <t t-if="previa['resumo_aditivo']">
+                        <p class="gz-forte gz-o-que-muda">O que muda (aditivo):</p>
+                        <t t-call="gz_portal_recepcao.antes_depois"><t t-set="lista" t-value="previa['resumo_aditivo']"/></t>
+                        <p class="gz-aviso-aditivo">Isto gera um <b>aditivo</b> ao contrato assinado. O contrato atual continua valendo até <t t-out="(t.get('nome') or '').split(' ')[0]"/> assinar o aditivo; a permanência não muda.</p>
+                        <p t-if="previa['uc']" class="gz-aviso-aditivo">Trocar a conta de luz: UC <b><t t-out="previa['uc']['de']"/> → <t t-out="previa['uc']['para']"/></b>. A família toda passa para a UC nova quando o titular assinar, sem multa e sem recomeçar a permanência. Depois da assinatura, a lista mostra o lembrete para você avisar a cooperativa.</p>
+                    </t>
+                    <t t-if="previa['saem']">
+                        <p class="gz-forte gz-o-que-muda">Termo de exclusão:</p>
+                        <p class="gz-aviso-aditivo"><t t-out="', '.join(previa['saem'])"/> sai(em) do contrato quando o titular assinar o termo de exclusão. <t t-if="previa['quarentena']">Quem sai só pode voltar depois de <t t-out="previa['quarentena']"/> dia(s), e a volta conta como troca.</t><t t-else="">Se voltar depois, a volta conta como troca.</t></p>
+                    </t>
+                    <t t-if="previa.get('sem_termo')">
+                        <p class="gz-forte gz-o-que-muda">Muda agora, sem termo:</p>
+                        <t t-call="gz_portal_recepcao.antes_depois"><t t-set="lista" t-value="previa['sem_termo']"/></t>
+                        <p class="gz-aviso-aditivo">Estes dados não precisam da assinatura do titular: gravam ao salvar, e o antes e o depois ficam no histórico do contrato.</p>
+                    </t>
+                    <input t-if="foto_b64" type="hidden" name="foto_conta_b64" t-att-value="foto_b64"/>
+                    <t t-if="previa.get('termos')">
+                    <p class="gz-forte">Como o titular vai assinar?</p>
+                    <p t-if="previa.get('papel_obrigatorio')" class="gz-aviso-aditivo">Este envio tem exclusão de dependente: ele é assinado em <b>papel, aqui na unidade</b>, com documento com foto.</p>
+                    <p t-elif="previa.get('sem_celular')" class="gz-aviso-aditivo">O titular está sem celular com WhatsApp no cadastro: assine em <b>papel, aqui na unidade</b>.</p>
+                    <p t-else="">No celular: <t t-out="(t.get('nome') or '').split(' ')[0]"/> recebe no WhatsApp <t t-out="form.get('celular') or form['celular_final']"/> o link, confirma com o código e assina. Está aqui no balcão? Imprima e ele assina no papel.</p>
+                    <label class="gz-marca-linha"><input type="checkbox" name="titular_aqui" value="1"/> Para assinar em papel: conferi o documento com foto do titular, que está aqui.</label>
+                    <p class="gz-sub">Até a assinatura, o pedido fica em "Esperando o associado" (dá para editar). Assinado, vai para "Para conferir".</p>
+                    <div class="gz-dialogo-botoes">
+                        <!-- BF-01: as ações vêm antes no código; "Voltar e editar" fica à esquerda pela ordem do CSS -->
+                        <button t-if="not previa.get('papel_obrigatorio') and not previa.get('sem_celular')" type="submit" name="etapa" value="confirmar" class="gz-btn gz-ordem-3" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'enviar'"/></t>Enviar para o celular do titular</button>
+                        <button type="submit" name="modo" value="papel" t-attf-formaction="/recepcao/contratos/editar/#{vinculo_id}?etapa=confirmar" class="gz-btn gz-btn-contorno gz-ordem-2" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'imprimir'"/></t>Titular está aqui: imprimir para assinar</button>
+                        <button type="submit" name="etapa" value="editar" class="gz-btn gz-btn-fant gz-ordem-1">Voltar e editar</button>
+                    </div>
+                    </t>
+                    <div t-else="" class="gz-dialogo-botoes">
+                        <!-- O3T3A (D2): só dado livre — salva na hora e volta à ficha -->
+                        <button type="submit" name="etapa" value="confirmar" class="gz-btn gz-ordem-3" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'concluido'"/></t>Salvar os dados</button>
+                        <button type="submit" name="etapa" value="editar" class="gz-btn gz-btn-fant gz-ordem-1">Voltar e editar</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A família do titular (28/09/2026): todos os dependentes numa lista. -->
+    <record id="view_gz_familia_list" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.familia.list</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Família" create="0" edit="0"
+                  decoration-warning="aguardando_aprovacao" decoration-muted="not ativo and not aguardando_aprovacao">
+                <field name="paciente_id" string="Dependente"/>
+                <field name="convenio_id"/>
+                <field name="numero_identificacao" optional="hide"/>
+                <field name="data_adesao" string="Desde"/>
+                <field name="plano_id" optional="hide"/>
+                <field name="aguardando_aprovacao" widget="boolean" optional="show"/>
+                <field name="ativo" widget="boolean_toggle" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_familia_search" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.familia.search</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id" string="Dependente"/>
+                <filter name="f_familia" string="Na família (ativos e aguardando)"
+                        domain="['|', ('ativo', '=', True), ('aguardando_aprovacao', '=', True)]"/>
+                <filter name="f_aguardando" string="Aguardando aprovação"
+                        domain="[('aguardando_aprovacao', '=', True)]"/>
+                <filter name="f_excluidos" string="Excluídos"
+                        domain="[('ativo', '=', False), ('aguardando_aprovacao', '=', False)]"/>
+                <group>
+                    <filter name="g_convenio" string="Convênio" context="{'group_by': 'convenio_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_partner_form_familia" model="ir.ui.view">
+        <field name="name">res.partner.form.familia</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_gz_ver_familia" type="object" class="oe_stat_button"
+                        icon="fa-users" invisible="not is_paciente or is_company or not gz_familia_count">
+                    <field name="gz_familia_count" widget="statinfo" string="Família"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

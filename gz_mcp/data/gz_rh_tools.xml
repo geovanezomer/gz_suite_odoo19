@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="tool_rh_situacao" model="ai.tool">
+            <field name="name">rh_situacao</field>
+            <field name="implementation">builtin</field>
+            <field name="description">O que falta no RH da competência: pontos abertos (e com batidas ímpares), espelhos aguardando assinatura, folhas pendentes/divergentes, títulos não gerados, PJs sem nota fiscal, alertas legais do banco de horas. Responde "como está o RH de setembro?".</field>
+            <field name="input_schema">{"type": "object", "properties": {"competencia": {"type": "string", "description": "AAAA-MM (padrão: mês atual)"}, "company_id": {"type": "integer"}}}</field>
+        </record>
+        <record id="tool_rh_assinaturas_pendentes" model="ai.tool">
+            <field name="name">rh_assinaturas_pendentes</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Quem ainda não assinou o espelho de ponto, ordenado por dias de espera. Use para cobrar assinaturas antes do fechamento da folha.</field>
+            <field name="input_schema">{"type": "object", "properties": {}}</field>
+        </record>
+        <record id="tool_rh_ponto_apurar" model="ai.tool">
+            <field name="name">rh_ponto_apurar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Apura o ponto de um fechamento: importa batidas e afastamentos do Secullum daquele funcionário e recalcula os dias. Mesmo efeito do botão "Apurar o mês".</field>
+            <field name="input_schema">{"type": "object", "properties": {"fechamento_id": {"type": "integer"}}, "required": ["fechamento_id"]}</field>
+        </record>
+        <record id="tool_rh_folha_conferir" model="ai.tool">
+            <field name="name">rh_folha_conferir</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Marca folhas CLT como Conferida (libera geração de título). Mesmas travas da tela: Divergente, Férias e Afastado não passam em lote.</field>
+            <field name="input_schema">{"type": "object", "properties": {"folha_ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["folha_ids"]}</field>
+        </record>
+        <record id="tool_pj_custo_profissional" model="ai.tool">
+            <field name="name">pj_custo_profissional</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Custo real de um profissional PJ nos últimos 12 meses: faturas de fornecedor pagas à empresa dele (repasses e comissões), total e mês a mês. Responde "quanto o Dr. Fulano custou este ano?".</field>
+            <field name="input_schema">{"type": "object", "properties": {"employee_id": {"type": "integer"}}, "required": ["employee_id"]}</field>
+        </record>
+    </data>
+</odoo>

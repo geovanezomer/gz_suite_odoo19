@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         TELA CENTRALIZADA: NF Focus
+         Menu: Faturamento > Configuração > NF Focus
+         Abas: Configuração Geral | Perfis Fiscais
+         ════════════════════════════════════════════════════════════ -->
+
+    <record id="nf_focus_config_form" model="ir.ui.view">
+        <field name="name">nf.focus.config.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="NF Focus — Emissão Fiscal Nacional"
+                       name="nf_focus_settings">
+                    <setting string="Conexão com a API" company_dependent="1"
+                             help="Credenciais e ambiente da Focus NFe.">
+                        <div class="content-group">
+                            <div class="row mt-2">
+                                <label for="l10n_br_fiscal_environment"
+                                       class="col-lg-4 o_light_label"
+                                       string="Ambiente"/>
+                                <field name="l10n_br_fiscal_environment"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_fiscal_api_token"
+                                       class="col-lg-4 o_light_label"
+                                       string="Token da API"/>
+                                <field name="l10n_br_fiscal_api_token"
+                                       password="True"/>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-lg-4"/>
+                                <button name="action_testar_conexao_focus"
+                                        type="object"
+                                        string="Testar conexão"
+                                        class="btn-secondary"
+                                        icon="fa-plug"
+                                        help="Testa o token da empresa ATIVA."/>
+                                <button name="action_gz_registrar_gatilho_focus"
+                                        type="object"
+                                        string="Registrar aviso na Focus"
+                                        class="btn-secondary ms-2"
+                                        icon="fa-bell"
+                                        groups="base.group_system"
+                                        help="Cadastra na Focus o endereço que ela chama quando a nota é autorizada — sem ele, a autorização só chega pela consulta periódica, com atraso. Vale para a empresa ATIVA."/>
+                            </div>
+                            <!-- Esta tela edita apenas a empresa ativa. Num
+                                 cenário com matriz e filiais, cada CNPJ tem
+                                 token próprio — daí o atalho para o cadastro,
+                                 onde todas ficam visíveis. -->
+                            <div class="row mt-2">
+                                <div class="col-lg-4"/>
+                                <button name="%(base.action_res_company_form)d"
+                                        type="action"
+                                        string="Configurar todas as empresas"
+                                        class="btn-link ps-0"
+                                        icon="fa-arrow-right"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_customize_other_info_tab"
+                                       class="col-lg-4 o_light_label"
+                                       string='Personalizar aba "Outras Informações"'/>
+                                <field name="l10n_br_customize_other_info_tab"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Dados do Prestador" company_dependent="1"
+                             help="Informações fiscais da empresa emissora da NFS-e.">
+                        <div class="content-group">
+                            <div class="row mt-2">
+                                <label for="l10n_br_city_ibge_code"
+                                       class="col-lg-4 o_light_label"
+                                       string="Código IBGE Município"/>
+                                <field name="l10n_br_city_ibge_code"
+                                       placeholder="Ex: 4204251 (Cocal do Sul)"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_cnae_default"
+                                       class="col-lg-4 o_light_label"
+                                       string="CNAE Principal"/>
+                                <field name="l10n_br_cnae_default"
+                                       placeholder="Ex: 1813001"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_dps_serie"
+                                       class="col-lg-4 o_light_label"
+                                       string="Iniciar série em"/>
+                                <field name="l10n_br_dps_serie"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_dps_proximo_numero"
+                                       class="col-lg-4 o_light_label"
+                                       string="Número da próxima nota"/>
+                                <field name="l10n_br_dps_proximo_numero"/>
+                            </div>
+                            <div class="row">
+                                <div class="col-lg-12 text-muted small">
+                                    Numeração da DPS, que é a que cabe ao
+                                    emitente. O número da NFS-e é atribuído
+                                    pelo Ambiente Nacional e não se
+                                    configura aqui. Cada série tem contador
+                                    próprio — trocar de série recomeça a
+                                    numeração.
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_tax_regime"
+                                       class="col-lg-4 o_light_label"
+                                       string="Regime Tributário"/>
+                                <field name="l10n_br_tax_regime"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_inscricao_municipal"
+                                       class="col-lg-4 o_light_label"
+                                       string="Inscrição Municipal"/>
+                                <field name="l10n_br_inscricao_municipal"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_fiscal_send_inscricao_municipal"
+                                       class="col-lg-4 o_light_label"
+                                       string="Enviar IM na NFS-e"/>
+                                <field name="l10n_br_fiscal_send_inscricao_municipal"
+                                       help="Desmarque se a prefeitura rejeitar com erro de IM não cadastrada no CNC."/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="l10n_br_regime_especial"
+                                       class="col-lg-4 o_light_label"
+                                       string="Regime Especial"/>
+                                <field name="l10n_br_regime_especial"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Perfis Fiscais (Templates)"
+                             help="Cadastre templates reutilizáveis de dados fiscais e vincule-os aos seus Produtos/Serviços.">
+                        <div class="content-group mt-2">
+                            <button name="%(action_fiscal_service_profile)d"
+                                    type="action"
+                                    string="Gerenciar Perfis Fiscais"
+                                    class="btn-link"
+                                    icon="fa-arrow-right"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

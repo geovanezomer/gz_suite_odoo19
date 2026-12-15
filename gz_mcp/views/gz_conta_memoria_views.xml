@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_conta_memoria_list" model="ir.ui.view">
+            <field name="name">gz.conta.memoria.list</field>
+            <field name="model">gz.conta.memoria</field>
+            <field name="arch" type="xml">
+                <list string="Classificação habitual" create="false"
+                      decoration-muted="not ativo"
+                      decoration-success="confiavel">
+                    <header>
+                        <button name="action_aprender_do_historico"
+                                type="object"
+                                string="Aprender do histórico (12 meses)"
+                                class="btn-primary"
+                                confirm="Vamos ler as faturas de fornecedor postadas nos últimos 12 meses e registrar como cada fornecedor foi classificado. Nada é alterado na contabilidade. Confirma?"/>
+                    </header>
+                    <field name="partner_id"/>
+                    <field name="ncm" optional="show"/>
+                    <field name="codigo_servico" optional="hide"/>
+                    <field name="padrao_item"/>
+                    <field name="account_id"/>
+                    <field name="ocorrencias"/>
+                    <field name="valor_medio" optional="hide"/>
+                    <field name="ultima_vez"/>
+                    <field name="move_type" optional="hide"/>
+                    <field name="origem" optional="hide"/>
+                    <field name="confiavel" widget="boolean_toggle" readonly="1"/>
+                    <field name="ativo" widget="boolean_toggle"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="company_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_conta_memoria_form" model="ir.ui.view">
+            <field name="name">gz.conta.memoria.form</field>
+            <field name="model">gz.conta.memoria</field>
+            <field name="arch" type="xml">
+                <form string="Classificação habitual" create="false">
+                    <sheet>
+                        <widget name="web_ribbon" title="Inativa"
+                                bg_color="text-bg-secondary" invisible="ativo"/>
+                        <group>
+                            <group string="Quando aparece">
+                                <field name="partner_id" readonly="1"/>
+                                <field name="padrao_item" readonly="1"
+                                       placeholder="(todo o fornecedor)"/>
+                                <field name="exemplo" readonly="1"/>
+                                <field name="move_type" readonly="1"/>
+                            </group>
+                            <group string="Classificação aprendida">
+                                <field name="account_id"/>
+                                <field name="ocorrencias" readonly="1"/>
+                                <field name="valor_medio" readonly="1"/>
+                                <field name="ultima_vez" readonly="1"/>
+                                <field name="confiavel" readonly="1"/>
+                                <field name="origem" readonly="1"/>
+                                <field name="ativo"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                        <div class="text-muted">
+                            <p>
+                                Esta classificação foi <b>aprendida dos
+                                lançamentos já postados</b>, não cadastrada
+                                como regra. Ela preenche a conta na importação
+                                de XML e informa a triagem da caixa de
+                                entrada — e nunca lança sozinha.
+                            </p>
+                            <p>
+                                Corrigir a conta aqui muda a sugestão daqui
+                                para frente. Corrigir na própria fatura
+                                também ensina: cada postagem reforça a
+                                classificação usada.
+                            </p>
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_conta_memoria_search" model="ir.ui.view">
+            <field name="name">gz.conta.memoria.search</field>
+            <field name="model">gz.conta.memoria</field>
+            <field name="arch" type="xml">
+                <search string="Classificação habitual">
+                    <field name="partner_id"/>
+                    <field name="account_id"/>
+                    <field name="padrao_item"/>
+                    <filter name="f_confiavel" string="Confiáveis"
+                            domain="[('confiavel', '=', True)]"/>
+                    <filter name="f_por_fornecedor" string="Do fornecedor inteiro"
+                            domain="[('padrao_item', '=', False)]"/>
+                    <!-- Linha com codigo aprende por algo que o emissor
+                         nao reescreve; sem codigo, depende do texto. -->
+                    <filter name="f_por_codigo" string="Por NCM ou codigo"
+                            domain="['|', ('ncm', '!=', False), ('codigo_servico', '!=', False)]"/>
+                    <filter name="f_por_item" string="Por item"
+                            domain="[('padrao_item', '!=', False)]"/>
+                    <separator/>
+                    <filter name="f_inativas" string="Inativas"
+                            domain="[('ativo', '=', False)]"/>
+                    <!-- Filtros de agrupamento soltos — ver comentário
+                         em gz_conciliacao_memoria_views.xml. -->
+                    <separator/>
+                    <filter name="g_parceiro" string="Fornecedor"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_conta" string="Conta"
+                            context="{'group_by': 'account_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_conta_memoria" model="ir.actions.act_window">
+            <field name="path">mcp-conta-memoria</field>
+            <field name="name">Classificação Habitual</field>
+            <field name="res_model">gz.conta.memoria</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_conta_memoria_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Ainda não há classificações aprendidas
+                </p>
+                <p>
+                    Cada fatura postada registra em que conta aquele
+                    fornecedor foi classificado. A partir de três
+                    ocorrências, a conta passa a vir preenchida sozinha na
+                    importação de XML.
+                </p>
+                <p>
+                    Para não esperar, use <b>Aprender do histórico</b>: as
+                    faturas do último ano já contêm a classificação que o
+                    seu contador aceitou.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_gz_conta_memoria"
+                  name="Classificação Habitual"
+                  parent="account.menu_finance_configuration"
+                  action="action_gz_conta_memoria"
+                  sequence="92"/>
+
+    </data>
+</odoo>

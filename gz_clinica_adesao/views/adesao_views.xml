@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gz_clinica_adesao_view_list" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.list</field>
+        <field name="model">gz.clinica.adesao</field>
+        <field name="arch" type="xml">
+            <list string="Pedidos do site" create="0"
+                  decoration-danger="atrasada or aviso_falhou"
+                  decoration-warning="estado == 'pendente' and not atrasada and not aviso_falhou"
+                  decoration-muted="estado in ('cancelada', 'identificando')">
+                <field name="create_date" string="Quando"/>
+                <field name="name"/>
+                <field name="titular_id"/>
+                <field name="tipo" optional="show"/>
+                <field name="convenio_id" optional="show"/>
+                <field name="dependente_ids" widget="many2many_tags" string="Dependentes" optional="show"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'concluida'" decoration-warning="estado == 'pendente'"
+                       decoration-info="estado == 'aguardando_assinatura'"/>
+                <field name="termo_alerta" widget="badge" decoration-warning="termo_alerta"
+                       optional="show"/>
+                <field name="aviso_falhou" string="Aviso não entregue" widget="boolean_icon"
+                       options="{'icon': 'fa-exclamation-triangle'}" invisible="not aviso_falhou"
+                       optional="show"/>
+                <field name="parado_ha" optional="show"/>
+                <field name="prazo_em" optional="hide"/>
+                <field name="atrasada" column_invisible="1"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="contrato_estado" optional="hide"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_view_form" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.form</field>
+        <field name="model">gz.clinica.adesao</field>
+        <field name="arch" type="xml">
+            <form string="Pedido do site" create="0">
+                <!-- Upgrade do autoatendimento (AD2G, 15/10/2026): a mesma tela serve à recepção
+                     e à secretária da unidade (D1). Para quem não lê o módulo de contratos, os
+                     termos vêm em `termos_html` (com o link de baixar pela rota própria); CRM,
+                     vínculo e IP ficam só para a equipe (recepção, gestor, admin). MANTER
+                     <sheet> e <notebook>: são as âncoras da faixa "Aviso não entregue" e da aba
+                     Mensagens (mensagem_views.xml). -->
+                <header>
+                    <button name="action_aprovar" type="object" string="Aprovar"
+                            class="btn-primary" invisible="estado != 'pendente' or termo_alerta or gz_titular_divergente or gz_troca_a_confirmar"
+                            confirm="Conferiu os dados, os documentos e o termo assinado? Quem está aguardando entra no convênio, e o associado é avisado pelo WhatsApp."/>
+                    <!-- Onda c1 (FC1, A1; integração INTC1): o nome digitado não confere com o do
+                         cadastro que tem o CPF. O Aprovar comum recusa; este é o mesmo Aprovar com
+                         a confirmação da equipe registrada (`action_gz_confirmar_titular`). -->
+                    <button name="action_gz_confirmar_titular" type="object"
+                            string="É a mesma pessoa — aprovar" class="btn-primary"
+                            invisible="estado != 'pendente' or termo_alerta or not gz_titular_divergente"
+                            confirm="Conferiu o documento e a selfie, e é a mesma pessoa do cadastro (o nome mudou)? O pedido é aprovado com o cadastro que já existe, e a sua confirmação fica registrada no histórico do pedido e do cadastro."/>
+                    <!-- 1710c (FC5; auditoria de segurança da c1, C1-1): a inclusão feita com um
+                         celular que não é o do cadastro do titular só ganha o termo depois que a
+                         equipe confirma a troca com ele. O Aprovar comum some (recusaria). -->
+                    <button name="action_gz_confirmar_troca" type="object"
+                            string="Troca de celular confirmada" class="btn-primary"
+                            invisible="estado not in ('aguardando_assinatura', 'pendente') or not gz_troca_a_confirmar"
+                            confirm="O TITULAR está presente, você conferiu o documento original com foto e ele confirmou que o celular novo do pedido é dele? O celular entra no cadastro, o termo vai para ele assinar por esse número, e a sua confirmação fica registrada no histórico."/>
+                    <!-- O2D (D5, dono 24/11 19:09): a multa de contrato anterior em aberto não
+                         barra a readesão; o gestor registra quitada, parcelada ou perdoada. -->
+                    <button name="action_gz_multa_em_aberto" type="object"
+                            string="Multa de contrato anterior"
+                            groups="gz_clinica.group_gestor,base.group_system"
+                            invisible="not gz_multa_em_aberto or estado in ('concluida', 'cancelada')"/>
+                    <field name="gz_multa_em_aberto" invisible="1"/>
+                    <!-- FE3 (Ce2-M2): também para o termo que não saiu (o aviso "Termo não
+                         gerado" manda usá-lo depois de corrigido o dado da unidade). -->
+                    <field name="gz_termo_nao_saiu" invisible="1"/>
+                    <button name="action_novo_termo" type="object" string="Gerar novo termo"
+                            class="btn-primary"
+                            invisible="not (termo_alerta or gz_termo_nao_saiu) or estado in ('concluida', 'cancelada')"
+                            confirm="Um termo novo vai para o associado assinar, e o pedido segue na conferência. Confirma?"/>
+                    <button name="%(action_pedir_documento)d" type="action" string="Pedir documento"
+                            context="{'active_id': id}"
+                            invisible="tipo != 'cadastro' or estado in ('concluida', 'cancelada')"/>
+                    <button name="%(action_recusar)d" type="action" string="Recusar com motivo"
+                            context="{'active_id': id, 'default_acao': 'recusar'}"
+                            invisible="estado in ('concluida', 'cancelada')"/>
+                    <button name="%(action_recusar)d" type="action" string="Encerrar"
+                            context="{'active_id': id, 'default_acao': 'cancelar'}"
+                            invisible="estado in ('concluida', 'cancelada')"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="identificada,aguardando_assinatura,pendente,concluida"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not termo_alerta">
+                        <strong><field name="termo_alerta" nolabel="1" class="d-inline"/>:</strong>
+                        o pedido voltou para a conferência sem a assinatura. Fale com a família e use
+                        "Gerar novo termo", ou encerre o pedido com o motivo.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not gz_titular_divergente">
+                        <strong>Nome não confere:</strong>
+                        <field name="gz_titular_divergente" nolabel="1" class="d-inline"/>
+                        Confira o documento e a selfie. Se for outra pessoa (CPF digitado errado),
+                        use "Encerrar". Se for a mesma pessoa (o nome mudou), use "É a mesma pessoa
+                        — aprovar".
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not gz_troca_a_confirmar">
+                        <strong>Troca de celular — confirme com o titular antes:</strong>
+                        <field name="gz_troca_a_confirmar" nolabel="1" class="d-inline"/>
+                        Ligue para o titular (pelo telefone do cadastro) ou fale com ele na recepção.
+                        É dele: use "Troca de celular confirmada" — o celular entra no cadastro e o
+                        termo vai para ele assinar. Não é dele: use "Encerrar".
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not atrasada">
+                        Conferência fora do prazo: o associado está esperando. Resolva e clique em Aprovar.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not motivo_pendencia">
+                        <field name="motivo_pendencia" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not alertas">
+                        <strong>Para conferir:</strong>
+                        <field name="alertas" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group string="Titular">
+                            <field name="tipo"/>
+                            <field name="titular_id"/>
+                            <field name="cadastro_existente_id" invisible="not cadastro_existente_id"
+                                   groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+                            <field name="convenio_id"/>
+                            <field name="titular_vinculo_id" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+                            <field name="celular"/>
+                            <!-- FW2: o código confirmado chegou só por e-mail -->
+                            <field name="celular_nao_confirmado" invisible="not celular_nao_confirmado"
+                                   widget="boolean_toggle" readonly="1"
+                                   string="Celular não confirmado (código chegou só por e-mail)"/>
+                            <field name="troca_celular" invisible="not troca_celular"/>
+                            <field name="troca_confirmada_em" invisible="not troca_confirmada_em"/>
+                            <field name="troca_confirmada_por_id" invisible="not troca_confirmada_em"/>
+                            <field name="documentos_pendentes" invisible="not documentos_pendentes"/>
+                            <field name="lead_id" invisible="not lead_id" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+                            <field name="celular_final" string="Código enviado ao celular final"/>
+                            <field name="codigo_canais" invisible="not codigo_canais"/>
+                        </group>
+                        <group string="Andamento">
+                            <field name="identificada_em"/>
+                            <field name="primeiro_envio_em" invisible="not primeiro_envio_em"/>
+                            <field name="enviada_em"/>
+                            <field name="aceite_em"/>
+                            <field name="assinada_em" invisible="not assinada_em"/>
+                            <field name="autenticado_em" invisible="not autenticado_em"/>
+                            <field name="docs_escolha" invisible="not docs_escolha"/>
+                            <field name="funil_etapa" invisible="not funil_etapa"/>
+                            <field name="prazo_em" invisible="estado != 'pendente'"/>
+                            <field name="parado_ha" invisible="estado != 'pendente'"/>
+                            <field name="atrasada" invisible="1"/>
+                            <field name="concluida_em"/>
+                            <field name="contrato_id" groups="gz_contratos.group_gz_contrato_user"/>
+                            <field name="contrato_estado"/>
+                            <field name="alterada_em" invisible="not alterada_em"/>
+                            <field name="alteracoes" invisible="not alteracoes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cadastro do titular" name="cadastro" invisible="tipo != 'cadastro'">
+                            <group>
+                                <group string="Dados">
+                                    <field name="t_nome"/>
+                                    <field name="t_nascimento"/>
+                                    <field name="t_sexo"/>
+                                    <field name="t_email"/>
+                                    <field name="t_sem_email_motivo" invisible="not t_sem_email_motivo"/>
+                                    <field name="t_uc"/>
+                                </group>
+                                <group string="Endereço">
+                                    <field name="t_cep"/>
+                                    <field name="t_endereco"/>
+                                    <field name="t_numero"/>
+                                    <field name="t_complemento"/>
+                                    <field name="t_bairro"/>
+                                    <field name="t_cidade"/>
+                                    <field name="t_uf"/>
+                                </group>
+                            </group>
+                            <!-- 2010c (FJ2): o PDF no visualizador de PDF do Odoo (`pdf_viewer`), a
+                                 imagem como antes (`image`) — dois nós do mesmo campo, um visível
+                                 por vez pelo tipo do arquivo (vazio = imagem: até a 19.0.5.15.0 só
+                                 foto era aceita). O documento: o tipo, a frente e o verso lado a
+                                 lado (o verso aparece com RG ou quando chegou).
+                                 FK3 (2010c): "Capturar" ao lado de cada um, só para a equipe
+                                 (recepção, gestor, admin) e antes da aprovação — abre a câmera
+                                 guiada do gz_clinica no modo do campo; quem grava é o servidor
+                                 (`gz_capturar_foto`, models/captura_balcao.py), que confere
+                                 tudo de novo. O verso, só com RG. -->
+                            <field name="foto_conta_tipo" invisible="1"/>
+                            <field name="foto_documento_tipo" invisible="1"/>
+                            <!-- 2611e: no cadastro já aprovado, só o administrador troca o tipo e
+                                 os arquivos (sem termo novo; o anterior fica no histórico) -->
+                            <field name="gz_admin_documentos" invisible="1"/>
+                            <div class="row gz-adesao-documentos">
+                                <div class="col-md-4 mb-3" name="documento_frente">
+                                    <div class="fw-bold mb-1">Documento — frente</div>
+                                    <div class="mb-2">
+                                        <button name="action_gz_capturar_documento" type="object" string="Capturar" icon="fa-camera"
+                                                class="btn btn-secondary btn-sm" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                                                invisible="estado not in ('identificada', 'aguardando_assinatura', 'pendente') and not gz_admin_documentos"/>
+                                    </div>
+                                    <div class="small mb-1">Tipo: <field name="tipo_documento" class="d-inline fw-bold" nolabel="1" readonly="not gz_admin_documentos"/>
+                                        <span class="text-muted" invisible="tipo_documento">não informado (pedido de antes de 20/10/2026)</span></div>
+                                    <field name="foto_documento" widget="image" options="{'size': [320, 0]}"
+                                           invisible="foto_documento_tipo == 'pdf'"/>
+                                    <field name="foto_documento" widget="pdf_viewer" class="gz-adesao-pdf"
+                                           invisible="foto_documento_tipo != 'pdf'"/>
+                                </div>
+                                <div class="col-md-4 mb-3" name="documento_verso"
+                                     invisible="tipo_documento != 'rg' and not foto_documento_verso">
+                                    <div class="fw-bold mb-1">Documento — verso</div>
+                                    <div class="small mb-1 text-muted">RG: o CPF pode estar aqui.</div>
+                                    <div class="mb-2">
+                                        <button name="action_gz_capturar_verso" type="object" string="Capturar" icon="fa-camera"
+                                                class="btn btn-secondary btn-sm" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                                                invisible="(estado not in ('identificada', 'aguardando_assinatura', 'pendente') and not gz_admin_documentos) or tipo_documento != 'rg'"/>
+                                    </div>
+                                    <field name="foto_documento_verso" widget="image" options="{'size': [320, 0]}"/>
+                                    <div class="text-danger small" invisible="foto_documento_verso">O verso ainda não chegou: use "Pedir documento".</div>
+                                </div>
+                                <field name="gz_pedir_selfie" invisible="1"/>
+                                <!-- FM2 (2110a): a selfie só com a chave "Pedir selfie" da unidade, ou
+                                     no pedido antigo que já a tem. -->
+                                <div class="col-md-4 mb-3" name="selfie" invisible="not gz_pedir_selfie and not foto_selfie">
+                                    <div class="fw-bold mb-1">Selfie (compare com o documento)</div>
+                                    <div class="mb-2">
+                                        <button name="action_gz_capturar_selfie" type="object" string="Capturar" icon="fa-camera"
+                                                class="btn btn-secondary btn-sm" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                                                invisible="estado not in ('identificada', 'aguardando_assinatura', 'pendente') and not gz_admin_documentos"/>
+                                    </div>
+                                    <field name="foto_selfie" widget="image" options="{'size': [320, 0]}"/>
+                                </div>
+                                <div class="col-md-8 mb-3" name="conta">
+                                    <div class="fw-bold mb-1">Conta de luz</div>
+                                    <div class="mb-2">
+                                        <button name="action_gz_capturar_conta" type="object" string="Capturar" icon="fa-camera"
+                                                class="btn btn-secondary btn-sm" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"
+                                                invisible="estado not in ('identificada', 'aguardando_assinatura', 'pendente') and not gz_admin_documentos"/>
+                                    </div>
+                                    <field name="foto_conta" widget="image" options="{'size': [320, 0]}"
+                                           invisible="foto_conta_tipo == 'pdf'"/>
+                                    <field name="foto_conta" widget="pdf_viewer" class="gz-adesao-pdf"
+                                           invisible="foto_conta_tipo != 'pdf'"/>
+                                </div>
+                            </div>
+                        </page>
+                        <page string="Dependentes" name="dependentes">
+                            <field name="dependente_ids" readonly="1">
+                                <list>
+                                    <field name="nome"/>
+                                    <field name="data_nascimento"/>
+                                    <!-- Filiação (1910b): conferida como o resto (só leitura). -->
+                                    <field name="nome_mae" optional="show"/>
+                                    <field name="nome_pai" optional="show"/>
+                                    <field name="parentesco"/>
+                                    <field name="cpf"/>
+                                    <field name="situacao" widget="badge"
+                                           decoration-success="situacao == 'incluido'"
+                                           decoration-info="situacao == 'aguardando'"
+                                           decoration-warning="situacao == 'conferencia'"
+                                           decoration-muted="situacao == 'removido'"/>
+                                    <field name="motivo"/>
+                                    <field name="assinar_de_novo" optional="hide"/>
+                                    <field name="partner_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Termos" name="termos" invisible="not termos_html">
+                            <field name="termos_html" nolabel="1" readonly="1"/>
+                            <field name="termo_ids" readonly="1" groups="gz_contratos.group_gz_contrato_user">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="tipo_id"/>
+                                    <field name="estado" widget="badge"
+                                           decoration-success="estado == 'assinado'"
+                                           decoration-muted="estado == 'cancelado'"/>
+                                    <field name="create_date" string="Gerado em"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Origem" name="origem" groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system">
+                            <group>
+                                <field name="pagina"/>
+                                <field name="ip"/>
+                                <field name="website_id"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="gz_clinica_adesao_view_search" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.search</field>
+        <field name="model">gz.clinica.adesao</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="titular_id"/>
+                <field name="cpf"/>
+                <filter name="f_pendente" string="Pendentes de conferência" domain="[('estado', '=', 'pendente')]"/>
+                <filter name="f_cadastro" string="Cadastros novos" domain="[('tipo', '=', 'cadastro')]"/>
+                <filter name="f_atrasada" string="Fora do prazo" domain="[('atrasada', '=', True)]"/>
+                <filter name="f_alterada" string="Alteradas pelo associado" domain="[('alterada_em', '!=', False)]"/>
+                <filter name="f_assinatura" string="Aguardando assinatura" domain="[('estado', '=', 'aguardando_assinatura')]"/>
+                <filter name="f_termo_alerta" string="Termo recusado/vencido" domain="[('termo_alerta', '!=', False)]"/>
+                <filter name="f_concluida" string="Concluídas" domain="[('estado', '=', 'concluida')]"/>
+                <separator/>
+                <filter name="f_uteis" string="Enviadas" domain="[('estado', 'not in', ('identificando', 'identificada', 'cancelada'))]"/>
+                <group>
+                    <filter name="g_estado" string="Situação" context="{'group_by': 'estado'}"/>
+                    <filter name="g_dia" string="Dia" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Obra 2811 (UX-4/UX-5): a lista de pedidos do site no backend é uma só, a de
+         `action_conferencia` (app "Pedidos do site"). Esta ação FICA: os links das mensagens à
+         equipe (/odoo/clinica-autoatendimento), o botão do CRM e os favoritos salvos continuam
+         abrindo; só o menu dela saiu de vista (modo desenvolvedor). -->
+    <record id="action_gz_clinica_adesao" model="ir.actions.act_window">
+        <field name="name">Pedidos do site</field>
+        <field name="path">clinica-autoatendimento</field>
+        <field name="res_model">gz.clinica.adesao</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_uteis': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma solicitação ainda</p>
+            <p>Quando um associado incluir dependentes pela página do site
+               (/adesao, ou o bloco "Autoatendimento" numa landing page), a
+               solicitação aparece aqui.</p>
+            <p>Lista vazia? Confira as unidades marcadas no seletor de empresas (canto superior
+               direito): marque as cinco para ver tudo.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_clinica_adesao" name="Pedidos do site (lista antiga)"
+              parent="gz_clinica.menu_referral" action="action_gz_clinica_adesao" sequence="5"
+              groups="base.group_no_one"/>
+</odoo>

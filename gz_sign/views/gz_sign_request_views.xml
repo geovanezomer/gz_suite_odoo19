@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_sign_request_form" model="ir.ui.view">
+            <field name="name">gz.sign.request.form</field>
+            <field name="model">gz.sign.request</field>
+            <field name="arch" type="xml">
+                <form string="Pedido de assinatura">
+                    <header>
+                        <!-- FW1: o clique é envio MANUAL (sai no modo restrito do WhatsApp) -->
+                        <button name="action_enviar" type="object"
+                                string="Enviar para assinatura"
+                                class="btn-primary" context="{'gz_wa_manual': True}"
+                                invisible="state != 'rascunho'"/>
+                        <button name="action_enviar_copia" type="object"
+                                string="Enviar cópia assinada"
+                                invisible="state != 'assinado'"
+                                help="Envia de novo, a cada signatário, o documento final assinado."/>
+                        <button name="action_reenviar" type="object"
+                                string="Reenviar link" context="{'gz_wa_manual': True}"
+                                invisible="state not in ('enviado', 'vencido')"
+                                help="Gera links novos para quem ainda não assinou e envia de novo. O link anterior deixa de valer."/>
+                        <button name="action_abrir_cancelamento" type="object"
+                                string="Cancelar"
+                                invisible="state in ('assinado', 'cancelado')"/>
+                        <button name="action_reabrir" type="object"
+                                string="Voltar a rascunho"
+                                invisible="state not in ('cancelado', 'recusado')"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="rascunho,enviado,assinado"/>
+                    </header>
+                    <sheet>
+                        <div class="alert alert-warning" role="alert" invisible="state != 'vencido'">
+                            <b>O prazo terminou sem todas as assinaturas.</b>
+                            Para retomar, ajuste "Válido até" e use "Reenviar link".
+                        </div>
+                        <div class="alert alert-secondary" role="alert" invisible="state != 'cancelado' or not motivo_cancelamento">
+                            <b>Cancelado:</b> <field name="motivo_cancelamento" nolabel="1" readonly="1"/>
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="assunto"/>
+                                <field name="responsavel_id" options="{'no_create': True}"/>
+                                <field name="origem_nome" readonly="1"
+                                       invisible="origem_nome == False"/>
+                                <field name="company_id"
+                                       options="{'no_create': True}"/>
+                                <field name="validade"/>
+                                <field name="ordem_assinatura"
+                                       readonly="state != 'rascunho'"/>
+                            </group>
+                            <group>
+                                <field name="documento"
+                                       filename="documento_nome"
+                                       readonly="state != 'rascunho'"/>
+                                <field name="documento_nome" invisible="1"/>
+                                <field name="documento_assinado"
+                                       filename="documento_assinado_nome"
+                                       readonly="1"
+                                       invisible="documento_assinado == False"/>
+                                <field name="documento_assinado_nome"
+                                       invisible="1"/>
+                                <field name="total_assinados"/>
+                                <field name="total_signatarios"/>
+                            </group>
+                        </group>
+                        <!-- O HASH aparece só depois do envio: antes
+                             disso não existe, e mostrá-lo vazio sugere
+                             que algo falhou. -->
+                        <group string="Integridade"
+                               invisible="documento_hash == False">
+                            <field name="documento_hash" readonly="1"/>
+                        </group>
+                        <notebook>
+                            <page string="Signatários" name="signatarios">
+                                <field name="signatario_ids"
+                                       readonly="state not in ('rascunho', 'enviado', 'vencido')">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"
+                                               readonly="parent.state != 'rascunho'"/>
+                                        <field name="nome" readonly="parent.state != 'rascunho'"/>
+                                        <field name="funcao" readonly="parent.state != 'rascunho'"/>
+                                        <field name="papel" optional="hide"
+                                               readonly="parent.state != 'rascunho'"/>
+                                        <field name="documento" readonly="parent.state != 'rascunho'"/>
+                                        <field name="email" readonly="state in ('assinado', 'recusado')"/>
+                                        <field name="telefone" readonly="state in ('assinado', 'recusado')"/>
+                                        <field name="state" readonly="1"/>
+                                        <field name="data_assinatura"
+                                               readonly="1" optional="show"/>
+                                        <field name="ip_assinatura"
+                                               readonly="1" optional="hide"/>
+                                        <button name="action_gz_reenviar" type="object"
+                                                icon="fa-refresh" title="Reenviar o link só para esta pessoa"
+                                                invisible="parent.state != 'enviado' or funcao == 'copia' or state not in ('pendente', 'visualizado')"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Documentos adicionais" name="documentos_extra"
+                                  invisible="state != 'rascunho' and not documento_extra_ids">
+                                <div class="text-muted small mb-2">
+                                    Outros PDFs deste pedido. No envio, tudo vira um único
+                                    documento, assinado de uma vez.
+                                </div>
+                                <field name="documento_extra_ids" readonly="state != 'rascunho'">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="nome"/>
+                                        <field name="arquivo" filename="arquivo_nome"/>
+                                        <field name="arquivo_nome" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Documentos solicitados" name="solicitados"
+                                  invisible="state != 'rascunho' and not anexos_solicitados">
+                                <field name="anexos_solicitados" readonly="state != 'rascunho'"
+                                       placeholder="Um por linha. Ex.:&#10;Documento com foto&#10;Comprovante de residência"/>
+                                <field name="anexos_recebidos_ids" widget="many2many_binary"
+                                       readonly="1" invisible="not anexos_recebidos_ids"/>
+                            </page>
+                            <page string="Mensagem" name="mensagem">
+                                <field name="mensagem"
+                                       placeholder="Texto que o signatário vê na tela de assinatura..."/>
+                            </page>
+                            <page string="Trilha de auditoria" name="trilha">
+                                <field name="log_ids" readonly="1">
+                                    <list>
+                                        <field name="data"/>
+                                        <field name="acao"/>
+                                        <field name="nome"/>
+                                        <field name="ip"/>
+                                        <field name="notas"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_sign_request_list" model="ir.ui.view">
+            <field name="name">gz.sign.request.list</field>
+            <field name="model">gz.sign.request</field>
+            <field name="arch" type="xml">
+                <list string="Assinaturas"
+                      decoration-success="state == 'assinado'"
+                      decoration-danger="state == 'recusado'"
+                      decoration-muted="state == 'cancelado'">
+                    <field name="name"/>
+                    <field name="assunto"/>
+                    <field name="origem_nome" optional="show"/>
+                    <field name="total_assinados" string="Assinados"/>
+                    <field name="total_signatarios" string="Signatários"/>
+                    <field name="validade" optional="hide"/>
+                    <field name="company_id" optional="hide"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_sign_request_search" model="ir.ui.view">
+            <field name="name">gz.sign.request.search</field>
+            <field name="model">gz.sign.request</field>
+            <field name="arch" type="xml">
+                <search string="Assinaturas">
+                    <field name="name"/>
+                    <field name="assunto"/>
+                    <field name="signatario_ids" string="Signatário"/>
+                    <filter name="f_aguardando" string="Aguardando"
+                            domain="[('state', '=', 'enviado')]"/>
+                    <filter name="f_assinado" string="Assinados"
+                            domain="[('state', '=', 'assinado')]"/>
+                    <filter name="f_recusado" string="Recusados"
+                            domain="[('state', '=', 'recusado')]"/>
+                    <separator/>
+                    <filter name="f_vencido" string="Prazo vencido"
+                            domain="[('state', '=', 'vencido')]"/>
+                    <separator/>
+                    <filter name="f_meus" string="Meus pedidos"
+                            domain="[('responsavel_id', '=', uid)]"/>
+                    <filter name="f_parados" string="Parados há mais de 3 dias"
+                            domain="[('state', '=', 'enviado'), ('enviado_em', '&lt;', (context_today() - relativedelta(days=3)).strftime('%Y-%m-%d'))]"/>
+                    <filter name="f_visto" string="Viu e não assinou"
+                            domain="[('state', '=', 'enviado'), ('signatario_ids.state', '=', 'visualizado')]"/>
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="g_modelo" string="Tipo de documento"
+                            context="{'group_by': 'res_model'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_sign_request" model="ir.actions.act_window">
+            <field name="path">assinatura-sign-request</field>
+            <field name="name">Assinaturas</field>
+            <field name="res_model">gz.sign.request</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="search_view_id" ref="view_gz_sign_request_search"/>
+            <!-- Obra 2811 (F5.5, OPS-5): a lista vazia explica o seletor de empresas. -->
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Nenhum pedido de assinatura</p>
+                <p>Os pedidos nascem dos contratos, dos termos e dos espelhos de ponto.</p>
+                <p>Lista vazia? Confira as empresas marcadas no seletor (canto superior direito):
+                   marque as cinco unidades para ver tudo.</p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

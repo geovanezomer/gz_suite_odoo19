@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Regras de acesso do repasse — tarefa T9 do upgrade clínico.
+
+     Decisão 6 do dono: o profissional vê só o próprio repasse. Padrão do
+     núcleo para "próprio × todos" (crm_security.xml): regras de grupo se
+     SOMAM (OU); a global de empresa vale para todos (E).
+
+     * global: empresa — a regra também aceita empresa vazia, como manda o
+       contrato (§3.6), embora a do profissional nunca seja vazia;
+     * médico e dentista: só o próprio (`profissional_id.user_id`), o
+       mesmo caminho de `rule_consulta_profissional` — e não
+       `user.employee_ids`, que se limita às empresas do contexto;
+     * gestor (e, nas regras, a Configuração): tudo da empresa.
+
+     Sem noupdate: o `-u` reescreve o domínio se ele mudar. -->
+<odoo>
+
+    <!-- ── Regra de repasse ─────────────────────────────────────────── -->
+    <record id="rule_repasse_regra_empresa" model="ir.rule">
+        <field name="name">Repasse (regra): multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_regra"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_repasse_regra_profissional" model="ir.rule">
+        <field name="name">Repasse (regra): profissional vê só as próprias</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_regra"/>
+        <field name="domain_force">[('profissional_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_medico')), Command.link(ref('gz_clinica.group_dentista'))]"/>
+    </record>
+
+    <record id="rule_repasse_regra_gestao" model="ir.rule">
+        <field name="name">Repasse (regra): gestor e configuração veem todas</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_regra"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_gestor')), Command.link(ref('gz_clinica.group_configuracao'))]"/>
+    </record>
+
+    <!-- ── Linha de repasse ─────────────────────────────────────────── -->
+    <record id="rule_repasse_linha_empresa" model="ir.rule">
+        <field name="name">Repasse (linha): multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_linha"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_repasse_linha_profissional" model="ir.rule">
+        <field name="name">Repasse (linha): profissional vê só as próprias</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_linha"/>
+        <field name="domain_force">[('profissional_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_medico')), Command.link(ref('gz_clinica.group_dentista'))]"/>
+    </record>
+
+    <record id="rule_repasse_linha_gestor" model="ir.rule">
+        <field name="name">Repasse (linha): gestor vê todas</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_linha"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_gestor'))]"/>
+    </record>
+
+</odoo>

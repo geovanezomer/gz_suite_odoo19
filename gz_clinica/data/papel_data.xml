@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Os papéis do contato na clínica.
+
+         Três de fábrica, porque o compute os procura por `codigo` —
+         sem eles, `gz_papel_ids` fica vazio e o painel não filtra
+         nada.
+
+         `noupdate="1"`: o nome exibido pode ser ajustado pela clínica
+         ("Representantes" ou "Agentes"?) e não volta ao padrão. O
+         `codigo` não deve mudar: é o que o compute usa. -->
+    <data noupdate="1">
+
+        <record id="papel_paciente" model="gz.clinica.papel">
+            <field name="name">Pacientes</field>
+            <field name="codigo">paciente</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- "Comissionado", não "Representante" — decidido em
+             30/08/2026. É quem recebe comissão pelo atendimento, e o
+             termo do mercado é esse. -->
+        <record id="papel_comissionado" model="gz.clinica.papel">
+            <field name="name">Comissionados</field>
+            <field name="codigo">comissionado</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <record id="papel_funcionario" model="gz.clinica.papel">
+            <field name="name">Colaboradores CLT</field>
+            <field name="codigo">clt</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="papel_pj" model="gz.clinica.papel">
+            <field name="name">Colaboradores PJ</field>
+            <field name="codigo">pj</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="papel_fornecedor" model="gz.clinica.papel">
+            <field name="name">Fornecedores</field>
+            <field name="codigo">fornecedor</field>
+            <field name="sequence">50</field>
+        </record>
+
+    </data>
+</odoo>

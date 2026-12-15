@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_reajuste_aviso_dias" model="ir.config_parameter">
+            <field name="key">gz_clinica.reajuste_aviso_dias</field>
+            <field name="value">30</field>
+        </record>
+    </data>
+    <data noupdate="0">
+        <record id="cron_gz_comunicados" model="ir.cron">
+            <field name="name">Clínica: enviar avisos aos associados</field>
+            <field name="model_id" ref="model_gz_clinica_comunicado"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_comunicados()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+        </record>
+        <record id="cron_gz_reajustes" model="ir.cron">
+            <field name="name">Clínica: aplicar reajustes na vigência</field>
+            <field name="model_id" ref="model_gz_clinica_reajuste"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_reajustes()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

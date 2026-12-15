@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR3 (22/10/2026; D-R4 e A4 da Gestão de Contratos): o TERMO ADITIVO de dados do titular e dos
+     dependentes ("Editar contrato"). Só o titular assina; o efeito, ao assinar, é do gz_clinica
+     (`gz_aplicar_aditivo`): plano, permanência, multa e aceite NÃO mudam. noupdate: o texto é da
+     clínica (Contratos › Modelos) depois de instalado. Texto PADRÃO, a validar pelo jurídico
+     (parecer 08 §8.1: "aditivo de retificação que cite o anterior e diga o que muda"). -->
+<odoo>
+    <data noupdate="1">
+        <record id="tipo_termo_aditivo" model="gz.contrato.tipo">
+            <field name="name">Termo aditivo (dados do contrato)</field>
+            <field name="codigo">TADIT</field>
+            <field name="efeito">aditivo</field>
+            <field name="empresa_assina" eval="False"/>
+            <field name="ordem">paralela</field>
+            <field name="sequence">5</field>
+        </record>
+        <record id="modelo_termo_aditivo" model="gz.contrato.modelo">
+            <field name="name">Termo aditivo (dados do contrato)</field>
+            <field name="tipo_id" ref="tipo_termo_aditivo"/>
+        </record>
+        <record id="versao_termo_aditivo" model="gz.contrato.modelo.versao">
+            <field name="modelo_id" ref="modelo_termo_aditivo"/>
+            <field name="numero">1</field>
+            <field name="estado">publicada</field>
+            <field name="publicada_em" eval="time.strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="corpo" type="html">
+<h2>Termo aditivo ao contrato de adesão</h2>
+<p>Termo nº {{ contrato.numero }}. <strong>{{ titular.nome }}</strong>, CPF {{ titular.cpf }}, titular da Unidade Consumidora {{ uc.numero }} no programa de benefícios de {{ empresa.razao_social }}, CNPJ {{ empresa.cnpj }}, retifica os dados do seu contrato de adesão nº {{ aditivo.original_numero }} (de {{ aditivo.original_data }}), conforme o Anexo I — o que muda, com o dado antes e depois.</p>
+<h3>Demais condições mantidas</h3>
+<p>O plano {{ plano.nome }}, a mensalidade, a data de adesão ({{ contrato.data_adesao }}), a permanência mínima (até {{ contrato.permanencia_ate }}) e a multa por saída antecipada <strong>não mudam</strong>. O contrato de adesão continua valendo em tudo o que este aditivo não altera, e vale como está até este aditivo ser assinado.</p>
+<p>As partes reconhecem a validade da assinatura eletrônica realizada por confirmação de código enviado ao celular do signatário, nos termos do art. 10, §2º, da MP 2.200-2/2001.</p>
+<p>{{ empresa.cidade }}, {{ data_documento }}.</p>
+            </field>
+        </record>
+        <record id="anexo_aditivo_mudancas" model="gz.contrato.modelo.anexo">
+            <field name="versao_id" ref="versao_termo_aditivo"/>
+            <field name="sequence">1</field>
+            <field name="titulo">Anexo I — O que muda</field>
+            <field name="gerador">aditivo_mudancas</field>
+        </record>
+        <record id="tipo_termo_aditivo" model="gz.contrato.tipo">
+            <field name="modelo_id" ref="modelo_termo_aditivo"/>
+        </record>
+        <record id="param_termo_aditivo_modelo" model="ir.config_parameter">
+            <field name="key">gz_termos.aditivo_modelo_id</field>
+            <field name="value" eval="str(ref('modelo_termo_aditivo'))"/>
+        </record>
+    </data>
+</odoo>

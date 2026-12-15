@@ -1,0 +1,1030 @@
+{
+ "davi_cpf_completo_e_nome_outra_pessoa": {
+  "erro": "Mudou o CPF e nome de Davi: parece OUTRA pessoa. Para trocar, use \"Pôr outra pessoa no lugar\" (sai Davi, entra a nova). Se é a mesma pessoa com o cadastro errado, fale com o gestor.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "davi_cpf_de_outro_cadastro": {
+  "erro": "O CPF informado para Davi Pereira Dias já está em outro cadastro. Fale com o gestor.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "davi_cpf_do_titular": {
+  "erro": "O CPF de Davi Pereira Dias é o mesmo do titular. Confira.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "davi_nascimento_invalido": {
+  "erro": "Data de nascimento inválida para Davi Pereira Dias.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "davi_so_cpf": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "915.851.260-80",
+    "depois": "733.700.012-09",
+    "quem": "Dependente Davi",
+    "rotulo": "CPF"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "915.851.260-80",
+    "depois": "733.700.012-09",
+    "quem": "Dependente Davi",
+    "rotulo": "CPF"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "dois_erros_em_dois_dependentes": {
+  "erro": "Mudou o nome e nascimento de Lia: parece OUTRA pessoa. Para trocar, use \"Pôr outra pessoa no lugar\" (sai Lia, entra a nova). Se é a mesma pessoa com o cadastro errado, fale com o gestor.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "email_do_formulario_e_ignorado": {
+  "erro": "Nada mudou: inclua um dependente ou corrija um dado para continuar.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "endereco_bairro_e_complemento": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Centro",
+    "depois": "Casa 2 · Vila Nova",
+    "quem": "Titular",
+    "rotulo": "Complemento e bairro"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Centro",
+    "depois": "Casa 2 · Vila Nova",
+    "quem": "Titular",
+    "rotulo": "Complemento e bairro"
+   }
+  ],
+  "termos": [],
+  "trocas": 0,
+  "uc": {}
+ },
+ "exclusao_com_bloqueio": {
+  "erro": "Lia não sai pela Gestão de Contratos: a permanência mínima dele vai até <data>. Procure o gestor da unidade.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "exclusao_da_lia": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 54,00",
+  "mensalidade_muda": true,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (pedido do titular)",
+    "quem": "Dependente Lia",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [
+   "Lia"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de exclusão (Lia)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "exclusao_da_lia_em_papel": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 54,00",
+  "mensalidade_muda": true,
+  "novos": [],
+  "papel_obrigatorio": true,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (mudou de casa ou de cidade)",
+    "quem": "Dependente Lia",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [
+   "Lia"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de exclusão (Lia)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "exclusao_sem_bloqueio_do_outro": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 54,00",
+  "mensalidade_muda": true,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (outro motivo)",
+    "quem": "Dependente Davi",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [
+   "Davi"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de exclusão (Davi)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "grafia_do_nome_da_lia": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "LIA PEREIRA DIAS",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "LIA PEREIRA DIAS",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "termos": [],
+  "trocas": 0,
+  "uc": {}
+ },
+ "grafia_do_nome_do_titular": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Carlos Pereira Dias",
+    "depois": "Carlos Pereira Días",
+    "quem": "Titular",
+    "rotulo": "Nome"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Carlos Pereira Dias",
+    "depois": "Carlos Pereira Días",
+    "quem": "Titular",
+    "rotulo": "Nome"
+   }
+  ],
+  "termos": [],
+  "trocas": 0,
+  "uc": {}
+ },
+ "inclusao_com_cpf_do_titular": {
+  "erro": "O CPF de Ana Clara Pereira é o mesmo do titular. Confira.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "inclusao_de_dois": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 108,00",
+  "mensalidade_muda": true,
+  "novos": [
+   "Theo Pereira Dias",
+   "Ana Clara Pereira"
+  ],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo de inclusão (Theo Pereira Dias, Ana Clara Pereira)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "inclusao_de_um": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 90,00",
+  "mensalidade_muda": true,
+  "novos": [
+   "Theo Pereira Dias"
+  ],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo de inclusão (Theo Pereira Dias)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "lia_cpf_do_titular_e_nome": {
+  "erro": "O CPF de Lia Dias Souza é o mesmo do titular. Confira.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "lia_cpf_vazio_para_completo_e_nome": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia Pereira Dias Souza",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   },
+   {
+    "antes": "",
+    "depois": "733.700.011-10",
+    "quem": "Dependente Lia",
+    "rotulo": "CPF"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia Pereira Dias Souza",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   },
+   {
+    "antes": "",
+    "depois": "733.700.011-10",
+    "quem": "Dependente Lia",
+    "rotulo": "CPF"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "lia_filiacao": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Rosa Pereira Dias",
+    "depois": "Rosa Maria Pereira Dias",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome da mãe"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "Rosa Pereira Dias",
+    "depois": "Rosa Maria Pereira Dias",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome da mãe"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "lia_nome_abreviado": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia P. Dias",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia P. Dias",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "lia_nome_e_nascimento_outra_pessoa": {
+  "erro": "Mudou o nome e nascimento de Lia: parece OUTRA pessoa. Para trocar, use \"Pôr outra pessoa no lugar\" (sai Lia, entra a nova). Se é a mesma pessoa com o cadastro errado, fale com o gestor.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "lia_so_nome": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia Pereira Dias Souza",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia Pereira Dias Souza",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "limite_do_plano": {
+  "erro": "O plano Plano Autoatendimento permite até 2 dependente(s) por família: com esta mudança ficariam 3.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "mensalidade_sai_um_entram_dois": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 90,00",
+  "mensalidade_muda": true,
+  "novos": [
+   "Theo Pereira Dias",
+   "Ana Clara Pereira"
+  ],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (pedido do titular)",
+    "quem": "Dependente Davi",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [
+   "Davi"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de inclusão (Theo Pereira Dias, Ana Clara Pereira)",
+   "Termo de exclusão (Davi)"
+  ],
+  "trocas": 1,
+  "uc": {}
+ },
+ "misto_tudo_junto": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [
+   "Theo Pereira Dias"
+  ],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Rua das Flores, 120",
+    "depois": "Rua das Flores, 999",
+    "quem": "Titular",
+    "rotulo": "Endereço"
+   },
+   {
+    "antes": "123456789",
+    "depois": "987654321",
+    "quem": "Titular",
+    "rotulo": "UC (conta de luz)"
+   },
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia Pereira Dias Souza",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   },
+   {
+    "antes": "No contrato",
+    "depois": "Sai (mudou de casa ou de cidade)",
+    "quem": "Dependente Davi",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "123456789",
+    "depois": "987654321",
+    "quem": "Titular",
+    "rotulo": "UC (conta de luz)"
+   },
+   {
+    "antes": "Lia Pereira Dias",
+    "depois": "Lia Pereira Dias Souza",
+    "quem": "Dependente Lia",
+    "rotulo": "Nome"
+   }
+  ],
+  "saem": [
+   "Davi"
+  ],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Rua das Flores, 120",
+    "depois": "Rua das Flores, 999",
+    "quem": "Titular",
+    "rotulo": "Endereço"
+   }
+  ],
+  "termos": [
+   "Termo aditivo (correção de dados e troca de UC)",
+   "Termo de inclusão (Theo Pereira Dias)",
+   "Termo de exclusão (Davi)"
+  ],
+  "trocas": 1,
+  "uc": {
+   "de": "123456789",
+   "para": "987654321"
+  }
+ },
+ "motivo_forjado": {
+  "erro": "Escolha por que Lia sai do contrato.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "nada_mudou": {
+  "erro": "Nada mudou: inclua um dependente ou corrija um dado para continuar.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "nome_e_nascimento_do_titular": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Carlos Pereira Dias",
+    "depois": "Carlos Pereira Dias Souza",
+    "quem": "Titular",
+    "rotulo": "Nome"
+   },
+   {
+    "antes": "12/04/1985",
+    "depois": "13/04/1985",
+    "quem": "Titular",
+    "rotulo": "Nascimento"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "Carlos Pereira Dias",
+    "depois": "Carlos Pereira Dias Souza",
+    "quem": "Titular",
+    "rotulo": "Nome"
+   },
+   {
+    "antes": "12/04/1985",
+    "depois": "13/04/1985",
+    "quem": "Titular",
+    "rotulo": "Nascimento"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "quarentena_c13": {
+  "erro": "Rui Saiu Pereira saiu desta família em <data> e só pode voltar a partir de <data>.\n\nA regra do plano impede (a quarentena evita o revezamento de pessoas no mesmo benefício). Só o administrador pode abrir exceção (com motivo); se a saída foi engano, o gestor pode desfazê-la (\"Exceções\" no contrato).",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "quarentena_zero_nao_espera": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 90,00",
+  "mensalidade_muda": true,
+  "novos": [
+   "Rui Saiu Pereira"
+  ],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo de inclusão (Rui Saiu Pereira)"
+  ],
+  "trocas": 1,
+  "uc": {}
+ },
+ "sem_email_com_motivo": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Rua das Flores, 120",
+    "depois": "Rua das Flores, 121",
+    "quem": "Titular",
+    "rotulo": "Endereço"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Rua das Flores, 120",
+    "depois": "Rua das Flores, 121",
+    "quem": "Titular",
+    "rotulo": "Endereço"
+   }
+  ],
+  "termos": [],
+  "trocas": 0,
+  "uc": {}
+ },
+ "sem_email_sem_motivo": {
+  "erro": "O titular está sem e-mail no cadastro: escreva por que (o e-mail novo entra pelo \"Atualizar contato\").",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "so_nascimento_do_titular": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "12/04/1985",
+    "depois": "13/04/1985",
+    "quem": "Titular",
+    "rotulo": "Nascimento"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "12/04/1985",
+    "depois": "13/04/1985",
+    "quem": "Titular",
+    "rotulo": "Nascimento"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "so_nome_do_titular": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Carlos Pereira Dias",
+    "depois": "Carlos Pereira Dias Souza",
+    "quem": "Titular",
+    "rotulo": "Nome"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "Carlos Pereira Dias",
+    "depois": "Carlos Pereira Dias Souza",
+    "quem": "Titular",
+    "rotulo": "Nome"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "so_numero_da_casa": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Rua das Flores, 120",
+    "depois": "Rua das Flores, 999",
+    "quem": "Titular",
+    "rotulo": "Endereço"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Rua das Flores, 120",
+    "depois": "Rua das Flores, 999",
+    "quem": "Titular",
+    "rotulo": "Endereço"
+   }
+  ],
+  "termos": [],
+  "trocas": 0,
+  "uc": {}
+ },
+ "so_sexo_do_titular": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "Masculino",
+    "depois": "Feminino",
+    "quem": "Titular",
+    "rotulo": "Sexo"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [],
+  "sem_celular": false,
+  "sem_termo": [
+   {
+    "antes": "Masculino",
+    "depois": "Feminino",
+    "quem": "Titular",
+    "rotulo": "Sexo"
+   }
+  ],
+  "termos": [],
+  "trocas": 0,
+  "uc": {}
+ },
+ "titular_falecido_e_exclusao": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 54,00",
+  "mensalidade_muda": true,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (pedido do titular)",
+    "quem": "Dependente Lia",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [
+   "Lia"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de exclusão (Lia)"
+  ],
+  "trocas": 0,
+  "uc": {}
+ },
+ "titular_falecido_e_inclusao": {
+  "erro": "O titular Carlos Pereira Dias tem falecimento informado: a família não ganha dependente no contrato de quem faleceu. O gestor passa a família a outro titular com \"Transferir titularidade\" no contrato e a inclusão é feita no contrato novo; se o falecimento for engano, o gestor usa \"Não é falecimento\" no cadastro.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "titular_invalido_nascimento_futuro": {
+  "erro": "O titular precisa ser maior de idade.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "troca_com_trocas_esgotadas": {
+  "erro": "Esta família já usou 0 vaga(s) de substituição nos últimos 12 meses, e o plano Plano Autoatendimento permite 0. Incluir alguém A MAIS (sem tirar ninguém) continua possível; trocar, só depois do período.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "troca_dentro_do_limite": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [
+   "Theo Pereira Dias"
+  ],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "No contrato",
+    "depois": "Sai (pedido do titular)",
+    "quem": "Dependente Lia",
+    "rotulo": "Tirar dependente"
+   }
+  ],
+  "resumo_aditivo": [],
+  "saem": [
+   "Lia"
+  ],
+  "sem_celular": false,
+  "termos": [
+   "Termo de inclusão (Theo Pereira Dias)",
+   "Termo de exclusão (Lia)"
+  ],
+  "trocas": 1,
+  "uc": {}
+ },
+ "uc_de_outra_familia_no_mesmo_convenio": {
+  "erro": "Esta UC já tem um titular ativo. Se a pessoa anterior se mudou (casa alugada, por exemplo), ela precisa cancelar o contrato dela para liberar a UC para um novo titular. Fale com o gestor.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "uc_de_outro_convenio": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "123456789",
+    "depois": "444555666",
+    "quem": "Titular",
+    "rotulo": "UC (conta de luz)"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "123456789",
+    "depois": "444555666",
+    "quem": "Titular",
+    "rotulo": "UC (conta de luz)"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados e troca de UC)"
+  ],
+  "trocas": 0,
+  "uc": {
+   "de": "123456789",
+   "para": "444555666"
+  }
+ },
+ "uc_fora_do_formato": {
+  "erro": "Digite a UC nova como está na conta de luz (de 4 a 20 números).",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "uc_igual_em_outro_formato": {
+  "erro": "Nada mudou: inclua um dependente ou corrija um dado para continuar.",
+  "novos": [],
+  "quarentena": 0,
+  "resumo": [],
+  "resumo_aditivo": [],
+  "saem": [],
+  "uc": {}
+ },
+ "uc_nova": {
+  "erro": "",
+  "mensalidade_antes": "R$ 72,00",
+  "mensalidade_depois": "R$ 72,00",
+  "mensalidade_muda": false,
+  "novos": [],
+  "papel_obrigatorio": false,
+  "quarentena": 0,
+  "resumo": [
+   {
+    "antes": "123456789",
+    "depois": "987654321",
+    "quem": "Titular",
+    "rotulo": "UC (conta de luz)"
+   }
+  ],
+  "resumo_aditivo": [
+   {
+    "antes": "123456789",
+    "depois": "987654321",
+    "quem": "Titular",
+    "rotulo": "UC (conta de luz)"
+   }
+  ],
+  "saem": [],
+  "sem_celular": false,
+  "termos": [
+   "Termo aditivo (correção de dados e troca de UC)"
+  ],
+  "trocas": 0,
+  "uc": {
+   "de": "123456789",
+   "para": "987654321"
+  }
+ }
+}

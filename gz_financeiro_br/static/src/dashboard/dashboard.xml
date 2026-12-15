@@ -1,0 +1,398 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="gz_financeiro_br.Dashboard">
+    <div class="o_gz_fluxo o_gz_fluxo--projetado">
+
+        <!-- Cabeçalho -->
+        <header class="gz-topo">
+            <div>
+                <h1 class="gz-titulo">Fluxo de caixa</h1>
+                <p class="gz-subtitulo">
+                    Saldo atual, entradas e saídas projetadas para os próximos dias.
+                    <t t-if="state.dados">
+                        <span class="gz-selo" t-esc="state.dados.empresa"/>
+                        <span class="gz-selo gz-selo--fraco">Atualizado <t t-esc="state.dados.atualizado_em"/></span>
+                    </t>
+                </p>
+            </div>
+            <div class="gz-periodo" role="group" aria-label="Período de projeção">
+                <button t-foreach="[30, 60, 90]" t-as="dias" t-key="dias"
+                        class="gz-periodo__btn"
+                        t-att-class="{ 'is-ativo': state.periodo === dias }"
+                        t-att-aria-pressed="state.periodo === dias"
+                        t-on-click="() => this.trocarPeriodo(dias)">
+                    <t t-esc="dias"/> dias
+                </button>
+            </div>
+        </header>
+
+        <!-- Erro -->
+        <div t-if="state.erro" class="gz-erro">
+            <span class="gz-erro__marca">Falha ao carregar</span>
+            <span t-esc="state.erro"/>
+            <button class="gz-btn-texto" t-on-click="() => this.carregar()">Tentar de novo</button>
+        </div>
+
+        <!-- Carregando -->
+        <div t-if="state.carregando" class="gz-carregando">
+            <div class="gz-skeleton gz-skeleton--kpis"/>
+            <div class="gz-skeleton gz-skeleton--bloco"/>
+        </div>
+
+        <t t-if="!state.carregando and state.dados">
+
+            <!-- KPIs -->
+            <section class="gz-kpis">
+                <article class="gz-kpi">
+                    <span class="gz-kpi__rotulo">Saldo atual</span>
+                    <strong class="gz-kpi__valor" t-esc="fmt(state.dados.kpis.saldo_atual)"/>
+                    <span class="gz-kpi__nota">Bancos e caixa, lançamentos publicados</span>
+                    <span class="gz-kpi__icone gz-kpi__icone--neutro">◧</span>
+                </article>
+
+                <article class="gz-kpi">
+                    <span class="gz-kpi__rotulo">Entradas no período</span>
+                    <strong class="gz-kpi__valor is-entrada" t-esc="fmt(state.dados.kpis.entradas)"/>
+                    <span class="gz-kpi__nota" t-if="state.dados.kpis.atrasado_receber">
+                        Inclui <t t-esc="fmt(state.dados.kpis.atrasado_receber)"/> vencido
+                    </span>
+                    <span class="gz-kpi__nota" t-elif="state.dados.kpis.recorrente_entradas">
+                        Inclui <t t-esc="fmt(state.dados.kpis.recorrente_entradas)"/> de contratos
+                    </span>
+                    <span class="gz-kpi__nota" t-else="">Títulos a receber em aberto</span>
+                    <span class="gz-kpi__icone gz-kpi__icone--entrada">↘</span>
+                </article>
+
+                <article class="gz-kpi">
+                    <span class="gz-kpi__rotulo">Saídas no período</span>
+                    <strong class="gz-kpi__valor is-saida" t-esc="fmt(state.dados.kpis.saidas)"/>
+                    <span class="gz-kpi__nota" t-if="state.dados.kpis.atrasado_pagar">
+                        Inclui <t t-esc="fmt(state.dados.kpis.atrasado_pagar)"/> vencido
+                    </span>
+                    <span class="gz-kpi__nota" t-else="">Títulos a pagar em aberto</span>
+                    <span class="gz-kpi__icone gz-kpi__icone--saida">↗</span>
+                </article>
+
+                <article class="gz-kpi gz-kpi--destaque">
+                    <span class="gz-kpi__rotulo">Saldo projetado</span>
+                    <strong class="gz-kpi__valor"
+                            t-att-class="state.dados.kpis.saldo_projetado &lt; 0 ? 'is-saida' : ''"
+                            t-esc="fmt(state.dados.kpis.saldo_projetado)"/>
+                    <span class="gz-kpi__nota">Ao fim de <t t-esc="state.periodo"/> dias</span>
+                    <span class="gz-kpi__icone gz-kpi__icone--projecao">↗</span>
+                </article>
+
+                <!-- Ponto mínimo: o saldo do fim do período esconde o
+                     furo do meio. Com 50 mil hoje, 200 mil a receber no
+                     dia 28 e 180 mil a pagar no dia 10, o saldo final
+                     parece confortável e no dia 10 o caixa fura. -->
+                <article class="gz-kpi"
+                         t-if="state.dados.ponto_minimo and state.dados.ponto_minimo.data">
+                    <span class="gz-kpi__rotulo">Ponto mínimo de caixa</span>
+                    <strong class="gz-kpi__valor"
+                            t-att-class="state.dados.ponto_minimo.negativo ? 'is-saida' : ''"
+                            t-esc="fmt(state.dados.ponto_minimo.valor)"/>
+                    <span class="gz-kpi__nota">
+                        Em <t t-esc="state.dados.ponto_minimo.data"/>
+                        <t t-if="state.dados.ponto_minimo.dias_ate &gt; 0">
+                            (<t t-esc="state.dados.ponto_minimo.dias_ate"/> dias)
+                        </t>
+                    </span>
+                    <span class="gz-kpi__icone gz-kpi__icone--saida">▼</span>
+                </article>
+
+                <!-- Runway: até quando o caixa dura no ritmo atual.
+                     Quando não fica negativo no horizonte, mostra a folga
+                     em vez de um número — dizer "60 dias de fôlego"
+                     quando não se olhou além seria mentir por omissão. -->
+                <article class="gz-kpi" t-if="state.dados.ponto_minimo">
+                    <span class="gz-kpi__rotulo">Fôlego de caixa</span>
+                    <t t-if="state.dados.ponto_minimo.runway_dias !== null">
+                        <strong class="gz-kpi__valor is-saida">
+                            <t t-esc="state.dados.ponto_minimo.runway_dias"/> dias
+                        </strong>
+                        <span class="gz-kpi__nota">
+                            Saldo fica negativo em
+                            <t t-esc="state.dados.ponto_minimo.runway_data"/>
+                        </span>
+                    </t>
+                    <t t-else="">
+                        <strong class="gz-kpi__valor is-entrada">
+                            &gt; <t t-esc="state.periodo"/> dias
+                        </strong>
+                        <span class="gz-kpi__nota">
+                            O saldo não fica negativo neste horizonte
+                        </span>
+                    </t>
+                    <span class="gz-kpi__icone gz-kpi__icone--neutro">◷</span>
+                </article>
+            </section>
+
+            <!-- Prontidão dos dados: a projeção só vale o que valem os
+                 dados. Vem ANTES dos números de propósito — saber que 12
+                 títulos estão fora da conta muda como se lê o resto. -->
+            <section class="gz-prontidao"
+                     t-if="state.dados.prontidao and state.dados.prontidao.total">
+                <div class="gz-prontidao__cabecalho">
+                    <span class="gz-prontidao__marca"
+                          t-att-class="state.dados.prontidao.tem_alta ? 'is-alta' : ''">
+                        Confiança dos dados
+                    </span>
+                    <span class="gz-prontidao__resumo">
+                        <t t-esc="state.dados.prontidao.total"/>
+                        ponto(s) a verificar antes de decidir pelo número
+                    </span>
+                </div>
+                <ul class="gz-prontidao__lista">
+                    <li t-foreach="state.dados.prontidao.itens" t-as="item"
+                        t-key="item.codigo"
+                        t-att-class="item.gravidade === 'alta' ? 'is-alta' : ''">
+                        <button class="gz-prontidao__item"
+                                t-on-click="() => this.abrirPendencia(item)">
+                            <strong t-esc="item.titulo"/>
+                            <span class="gz-prontidao__detalhe" t-esc="item.detalhe"/>
+                            <span class="gz-prontidao__valor" t-esc="fmt(item.valor)"/>
+                        </button>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Alerta de ruptura de caixa -->
+            <!-- Ruptura: agora com o PONTO MÍNIMO, não com o primeiro
+                 dia negativo. Saber que o caixa fica negativo importa;
+                 saber quanto ele afunda é o que dimensiona a solução. -->
+            <div t-if="state.dados.ponto_minimo and state.dados.ponto_minimo.negativo"
+                 class="gz-alerta">
+                <span class="gz-alerta__marca">Ruptura de caixa</span>
+                O saldo fica negativo em
+                <strong t-esc="state.dados.ponto_minimo.runway_data"/>
+                e chega ao mínimo de
+                <strong t-esc="fmt(state.dados.ponto_minimo.valor)"/>
+                em <strong t-esc="state.dados.ponto_minimo.data"/>.
+            </div>
+
+            <!-- Barras semanais -->
+            <section class="gz-cartao">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Entradas vs saídas por semana</h2>
+                    <p>Dentro do período selecionado</p>
+                </div>
+
+                <div t-if="tetoBarras === 0" class="gz-vazio">
+                    Nenhum título com vencimento neste período. Publique faturas ou
+                    ajuste as datas de vencimento para ver a projeção.
+                </div>
+
+                <div t-else="" class="gz-barras">
+                    <div class="gz-barras__eixo">
+                        <span t-esc="fmtCurto(tetoBarras)"/>
+                        <span t-esc="fmtCurto(tetoBarras * 0.5)"/>
+                        <span t-esc="fmtCurto(0)"/>
+                    </div>
+                    <div class="gz-barras__area">
+                        <div t-foreach="barras" t-as="barra" t-key="barra.rotulo" class="gz-barras__grupo">
+                            <div class="gz-barras__par">
+                                <div class="gz-barra gz-barra--entrada"
+                                     t-att-style="'height:' + barra.alturaEntrada + '%'"
+                                     t-att-title="barra.periodo + ' — entradas ' + fmt(barra.entradas)"/>
+                                <div class="gz-barra gz-barra--saida"
+                                     t-att-style="'height:' + barra.alturaSaida + '%'"
+                                     t-att-title="barra.periodo + ' — saídas ' + fmt(barra.saidas)"/>
+                            </div>
+                            <span class="gz-barras__rotulo" t-esc="barra.rotulo"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gz-legenda">
+                    <span><i class="gz-ponto gz-ponto--entrada"/> Entradas</span>
+                    <span><i class="gz-ponto gz-ponto--saida"/> Saídas</span>
+                </div>
+            </section>
+
+            <!-- Tabela semanal -->
+            <section class="gz-cartao">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Fluxo de caixa semanal</h2>
+                    <p>
+                        Realizadas = já pagas ou recebidas · Previstas = em aberto com vencimento na semana ·
+                        apenas as previstas movem a projeção
+                    </p>
+                </div>
+
+                <div class="gz-tabela-rolagem">
+                    <table class="gz-tabela">
+                        <thead>
+                            <tr>
+                                <th class="gz-tabela__descricao">Descrição</th>
+                                <th t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice">
+                                    <span t-esc="semana.rotulo"/>
+                                    <small t-esc="semana.periodo"/>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="gz-linha--saldo">
+                                <td class="gz-tabela__descricao">Saldo inicial</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-esc="fmt(semana.saldo_inicial)"/>
+                            </tr>
+                            <tr class="gz-linha--filha">
+                                <td class="gz-tabela__descricao">Entradas realizadas</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-att-class="semana.entradas_realizadas ? 'is-entrada' : 'is-zero'"
+                                    t-esc="fmt(semana.entradas_realizadas)"/>
+                            </tr>
+                            <tr class="gz-linha--filha">
+                                <td class="gz-tabela__descricao">Entradas previstas</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-att-class="semana.entradas_previstas ? 'is-entrada' : 'is-zero'"
+                                    t-esc="fmt(semana.entradas_previstas)"/>
+                            </tr>
+                            <tr class="gz-linha--total gz-linha--total-entrada">
+                                <td class="gz-tabela__descricao">▲ Total entradas</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-esc="fmt(semana.total_entradas)"/>
+                            </tr>
+                            <tr class="gz-linha--filha">
+                                <td class="gz-tabela__descricao">Saídas realizadas</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-att-class="semana.saidas_realizadas ? 'is-saida' : 'is-zero'"
+                                    t-esc="fmt(semana.saidas_realizadas)"/>
+                            </tr>
+                            <tr class="gz-linha--filha">
+                                <td class="gz-tabela__descricao">Saídas previstas</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-att-class="semana.saidas_previstas ? 'is-saida' : 'is-zero'"
+                                    t-esc="fmt(semana.saidas_previstas)"/>
+                            </tr>
+                            <tr class="gz-linha--total gz-linha--total-saida">
+                                <td class="gz-tabela__descricao">▼ Total saídas</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-esc="fmt(semana.total_saidas)"/>
+                            </tr>
+                            <tr class="gz-linha--liquido">
+                                <td class="gz-tabela__descricao">Fluxo líquido previsto</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-att-class="classeValor(semana.fluxo_liquido)"
+                                    t-esc="fmt(semana.fluxo_liquido)"/>
+                            </tr>
+                            <tr class="gz-linha--saldo gz-linha--final">
+                                <td class="gz-tabela__descricao">Saldo final</td>
+                                <td t-foreach="state.dados.semanas" t-as="semana" t-key="semana.indice"
+                                    t-att-class="semana.saldo_final &lt; 0 ? 'is-saida' : 'is-entrada'"
+                                    t-esc="fmt(semana.saldo_final)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Curva de projeção -->
+            <section class="gz-cartao">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Evolução do saldo projetado</h2>
+                    <p>Projeção diária considerando os títulos em aberto</p>
+                </div>
+
+                <div t-if="curva" class="gz-curva">
+                    <svg t-att-viewBox="'0 0 ' + curva.largura + ' ' + curva.altura"
+                         class="gz-curva__svg" role="img"
+                         aria-label="Curva do saldo projetado">
+                        <defs>
+                            <linearGradient id="gzGradienteSaldo" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="var(--gz-linha)" stop-opacity="0.34"/>
+                                <stop offset="100%" stop-color="var(--gz-linha)" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+
+                        <g class="gz-curva__grade">
+                            <t t-foreach="curva.grade" t-as="linha" t-key="linha_index">
+                                <line t-att-x1="linha.x1" t-att-x2="linha.x2"
+                                      t-att-y1="linha.y" t-att-y2="linha.y"/>
+                                <text t-att-x="linha.x1 - 10" t-att-y="linha.y"
+                                      text-anchor="end" dominant-baseline="middle"
+                                      t-esc="linha.rotulo"/>
+                            </t>
+                        </g>
+
+                        <line t-if="curva.linhaZero" class="gz-curva__zero"
+                              t-att-x1="curva.grade[0].x1" t-att-x2="curva.grade[0].x2"
+                              t-att-y1="curva.linhaZero" t-att-y2="curva.linhaZero"/>
+
+                        <path class="gz-curva__area" t-att-d="curva.area"/>
+                        <path class="gz-curva__linha" t-att-d="curva.linha"/>
+
+                        <line class="gz-curva__hoje"
+                              t-att-x1="curva.hojeX" t-att-x2="curva.hojeX"
+                              y1="16" t-att-y2="curva.baseY"/>
+                        <circle class="gz-curva__marcador" t-att-cx="curva.hojeX" t-att-cy="curva.hojeY" r="4"/>
+                        <circle class="gz-curva__marcador" t-att-cx="curva.fimX" t-att-cy="curva.fimY" r="4"/>
+
+                        <g class="gz-curva__datas">
+                            <text t-foreach="curva.marcas" t-as="marca" t-key="marca_index"
+                                  t-att-x="marca.x" t-att-y="curva.altura - 8"
+                                  text-anchor="middle" t-esc="marca.rotulo"/>
+                        </g>
+                    </svg>
+                    <span class="gz-curva__etiqueta-hoje">hoje</span>
+                </div>
+
+                <div t-else="" class="gz-vazio">Sem dados suficientes para traçar a curva.</div>
+            </section>
+
+            <!-- Por categoria do catálogo gerencial (21/09/2026) -->
+            <section class="gz-cartao"
+                     t-if="state.dados.por_categoria and state.dados.por_categoria.length">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Em aberto por categoria</h2>
+                    <p>Pela categoria do produto da nota; sem produto, pela conta</p>
+                </div>
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th>Categoria</th><th class="text-end">A receber</th>
+                            <th class="text-end">A pagar</th><th class="text-end">Títulos</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="state.dados.por_categoria" t-as="cat" t-key="cat.sigla">
+                            <td t-esc="cat.rotulo"/>
+                            <td class="text-end is-entrada" t-esc="cat.entradas ? fmt(cat.entradas) : '—'"/>
+                            <td class="text-end is-saida" t-esc="cat.saidas ? fmt(cat.saidas) : '—'"/>
+                            <td class="text-end" t-esc="cat.qtd"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Próximos vencimentos -->
+            <section class="gz-cartao" t-if="state.dados.vencimentos.length">
+                <div class="gz-cartao__cabecalho">
+                    <h2>Próximos vencimentos</h2>
+                    <p>Clique em uma linha para abrir o lançamento</p>
+                </div>
+                <ul class="gz-vencimentos">
+                    <li t-foreach="state.dados.vencimentos" t-as="titulo" t-key="titulo_index"
+                        class="gz-vencimento" tabindex="0" role="button"
+                        t-on-click="() => this.abrirLancamento(titulo.move_id)"
+                        t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.abrirLancamento(titulo.move_id)">
+                        <span class="gz-vencimento__data">
+                            <t t-esc="titulo.data"/>
+                            <em t-if="titulo.atrasado" class="gz-tag-atraso">vencido</em>
+                        </span>
+                        <span class="gz-vencimento__parceiro" t-esc="titulo.parceiro"/>
+                        <span class="gz-vencimento__doc" t-esc="titulo.documento"/>
+                        <span class="gz-vencimento__valor"
+                              t-att-class="titulo.tipo === 'entrada' ? 'is-entrada' : 'is-saida'">
+                            <t t-esc="titulo.tipo === 'entrada' ? '+' : '−'"/>
+                            <t t-esc="fmt(titulo.valor)"/>
+                        </span>
+                    </li>
+                </ul>
+            </section>
+
+        </t>
+    </div>
+</t>
+
+</templates>

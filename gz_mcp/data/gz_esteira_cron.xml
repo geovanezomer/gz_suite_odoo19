@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A ESTEIRA — dois crons novos, ligados aos que já existem.
+
+    Fluxo completo:
+        sincronizar (1h)        já existia
+        ciência + XML (1h)      já existia
+        cadastrar fornecedor    ESTE, diário
+        fatura em rascunho      ESTE, diário
+
+    Um cron por etapa, e não um só, porque cada uma fala com um sistema
+    diferente — Focus, Receita Federal, CNPJá. Um cron único que falha
+    na consulta de CNPJ não lançaria a fatura, e o operador não saberia
+    por quê.
+
+    Diários e não horários: a consulta de CNPJ tem limite de
+    requisições, e cadastro de fornecedor não muda de hora em hora.
+
+    O de rascunho roda DEPOIS do de fornecedor (sequência 2 x 1):
+    fatura precisa de parceiro, e parceiro precisa estar cadastrado.
+-->
+<odoo>
+    <data noupdate="1">
+
+        <record id="cron_gz_cadastrar_fornecedores" model="ir.cron">
+            <field name="name">GZ NF-e: cadastrar e enriquecer fornecedores</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cadastrar_fornecedores()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <!-- 02:30, sem colidir com o cron de documentos do gz_addons (03:10). O de rascunho roda às 04:00:
+                 fatura precisa de parceiro, e o comentário dizendo "roda
+                 depois" não bastava — sem nextcall os dois nasciam com o
+                 mesmo horário e a ordem ficava ao acaso do agendador. Se
+                 o de rascunho fosse primeiro, nenhuma nota teria parceiro
+                 e ele não faria nada. -->
+            <field name="nextcall"
+                   eval="(DateTime.now().replace(hour=2, minute=30, second=0)
+                          + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <record id="cron_gz_lancar_rascunho" model="ir.cron">
+            <field name="name">GZ NF-e: criar faturas em rascunho</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_lancar_rascunho()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall"
+                   eval="(DateTime.now().replace(hour=4, minute=0, second=0)
+                          + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <!-- Ativo, mas INÓCUO até alguém ligar o interruptor na
+                 empresa e informar a data. Sem isso não faz nada. -->
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

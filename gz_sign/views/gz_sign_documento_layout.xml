@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Molde dos PDFs de contratos e assinatura (26/09/2026).
+
+     Sem o layout da empresa (logo e endereço invadiam o conteúdo e se
+     sobrepunham a cada página nova). Faixa escura com o nome da empresa
+     e o CNPJ em texto; corpo em 13 px; rodapé com número e paginação.
+
+     Uso: <t t-call="gz_sign.gz_documento_layout"> com empresa, rotulo e
+     referencia definidos por t-set; o conteúdo vai no corpo da chamada. -->
+<odoo>
+    <record id="paperformat_gz_documento" model="report.paperformat">
+        <field name="name">Documento Convsul (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">26</field>
+        <field name="margin_left">16</field>
+        <field name="margin_right">16</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+        <!-- Sem o encolhimento automático, que reduzia tudo ~25% e deixava
+             a fonte pequena demais. -->
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <template id="gz_documento_layout" name="Molde de documento Convsul">
+        <!-- Rodapé padrão de todo documento: dados da empresa abaixo da
+             linha, discretos, no tamanho do texto; número e paginação. -->
+        <div class="footer" style="font-family: Arial, sans-serif; font-size: 14px; line-height: 1.45; color: #6B7280; border-top: 1px solid #9CA3AF; padding-top: 6px;">
+            <span style="float: right; padding-left: 12px;">Página <span class="page"/> de <span class="topage"/></span>
+            <span t-esc="empresa.gz_rodape_documento()"/> · <span t-esc="referencia"/>
+        </div>
+        <!-- O artigo é emitido aqui, como faz o external_layout do Odoo.
+             NÃO chamar web.basic_layout: ele já chama web.html_container,
+             e os relatórios também — ficava um HTML dentro de outro. -->
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <div class="article" t-att-data-oe-model="o and o._name"
+             t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <div class="page gz-doc">
+                <style>
+                    .gz-doc { font-size: 14px; line-height: 1.55; color: #1F2328; }
+                    .gz-faixa { background: #111418; color: #fff; padding: 12px 16px; border-bottom: 4px solid #FFC20E; margin-bottom: 18px; }
+                    .gz-faixa .sobre { color: #FFC20E; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; }
+                    .gz-faixa .titulo { font-size: 19px; font-weight: bold; margin-top: 3px; }
+                    .gz-faixa .sub { color: #C9CDD3; font-size: 12.5px; margin-top: 1px; }
+                    .gz-doc h1, .gz-doc h2 { font-size: 19px; color: #111418; margin: 18px 0 8px 0; }
+                    .gz-doc h3 { font-size: 15px; color: #111418; border-left: 4px solid #FFC20E; padding-left: 8px; margin: 18px 0 6px 0; text-transform: uppercase; }
+                    .gz-doc p, .gz-doc li { text-align: justify; margin: 0 0 8px 0; }
+                    .gz-doc ul { padding-left: 20px; }
+                    table.ficha { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; page-break-inside: avoid; font-size: 13px; }
+                    table.ficha th { background: #111418; color: #fff; text-align: left; padding: 7px 10px; font-size: 12px; letter-spacing: 1px; }
+                    table.ficha td { border-bottom: 1px solid #D9DCE1; padding: 7px 10px; vertical-align: top; }
+                    table.ficha td.rotulo { background: #F2F3F5; font-weight: bold; width: 36%; color: #374151; }
+                    .anexo { page-break-before: always; }
+                    .anexo h2 { background: #111418; color: #fff; padding: 10px 14px; border-bottom: 4px solid #FFC20E; font-size: 17px; margin: 0 0 14px 0; }
+                    table.gz-tabela { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+                    table.gz-tabela th { background: #111418; color: #fff; text-align: left; padding: 6px 8px; }
+                    table.gz-tabela td { border-bottom: 1px solid #D9DCE1; padding: 6px 8px; vertical-align: top; }
+                </style>
+                <div class="gz-faixa">
+                    <div class="sobre" t-esc="rotulo"/>
+                    <div class="titulo" t-esc="empresa.name"/>
+                    <div class="sub" t-if="empresa.vat">CNPJ <t t-esc="empresa.gz_cnpj_formatado()"/></div>
+                </div>
+                <t t-out="0"/>
+            </div>
+        </div>
+    </template>
+</odoo>

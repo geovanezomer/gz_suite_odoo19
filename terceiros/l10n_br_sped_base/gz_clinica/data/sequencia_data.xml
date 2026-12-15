@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="seq_consulta" model="ir.sequence">
+        <field name="name">Consulta (Clínica)</field>
+        <field name="code">gz.clinica.consulta</field>
+        <field name="prefix">CON/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_prescricao" model="ir.sequence">
+        <field name="name">Prescrição (Clínica)</field>
+        <field name="code">gz.clinica.prescricao</field>
+        <field name="prefix">REC/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_exame" model="ir.sequence">
+        <field name="name">Exame (Clínica)</field>
+        <field name="code">gz.clinica.exame</field>
+        <field name="prefix">EXA/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

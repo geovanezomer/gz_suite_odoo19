@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- obra 0811 · R-FAM — a FICHA DA FAMÍLIA (O2; PRD §2.1; CD-V5) e as janelas que moram nela:
+     "Registrar para o gestor" (item 16a), o protocolo (C7/C5) e "Completar CPF" (Q5). Funciona sem JS:
+     cada janela é uma página; o resultado volta por 303. Só o vocabulário da base (area.css, UIX §3.2)
+     e o escopo `.gz-tela-familia` (telas_familia.css); nada de estilo, script ou evento embutido. O
+     template não lê registro: recebe dicionários de chaves fixas (`gz.recepcao.familia`). -->
+<odoo>
+    <!-- a ficha -->
+    <template id="familia" name="Gestão de Contratos — Ficha da família">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-familia">
+                <a class="gz-voltar" href="/recepcao/contratos">← Voltar</a>
+                <div t-if="feito" class="gz-aviso gz-aviso-ok" role="status" t-out="feito"/>
+                <header class="gz-cab">
+                    <div class="gz-sobre">
+                        <h1 class="gz-tit"><t t-out="f['nome']"/> <span t-attf-class="gz-selo gz-selo-#{f['selo']['tom']}" t-out="f['selo']['texto']"/></h1>
+                        <p class="gz-sub" t-out="f['sub']"/>
+                        <!-- D3: Contato — logo abaixo do nome (dono, 11/11 18:39) -->
+                        <div class="gz-familia-contato" aria-label="Contato">
+                            <dl class="gz-familia-contato-dados">
+                                <div><dt>Celular</dt><dd class="gz-nowrap" t-out="f['contato']['celular'] or 'Sem celular'"/></div>
+                                <div><dt>E-mail</dt><dd t-out="f['contato']['email'] or 'Sem e-mail'"/></div>
+                            </dl>
+                            <p t-if="f['contato']['etiquetas']" class="gz-familia-etiquetas">
+                                <t t-foreach="f['contato']['etiquetas']" t-as="e"><span t-attf-class="gz-selo gz-selo-#{e['tom']}" t-out="e['texto']"/> </t>
+                            </p>
+                            <a t-if="f['contato']['atualizar_url']" class="gz-btn-mini gz-btn-contorno" t-att-href="f['contato']['atualizar_url']">Atualizar contato</a>
+                        </div>
+                    </div>
+                    <div class="gz-cab-acoes">
+                        <a t-if="f['principal']" class="gz-btn" t-att-href="f['principal']['url']" t-out="f['principal']['rotulo']"/>
+                        <a t-if="f['historico_url']" class="gz-btn gz-btn-contorno" t-att-href="f['historico_url']">Histórico e notas</a>
+                        <a class="gz-btn gz-btn-contorno" t-att-href="f['gestor_url']">Registrar para o gestor</a>
+                        <a t-if="f.get('transferir_url')" class="gz-btn gz-btn-contorno" t-att-href="f['transferir_url']">Transferir titularidade</a>
+                    </div>
+                </header>
+                <div class="gz-grade-cartoes gz-familia-cartoes">
+                    <!-- D4: Família -->
+                    <section class="gz-cartao gz-familia-pessoas" aria-labelledby="gz-fam-pessoas">
+                        <div class="gz-cartao-cab"><h2 id="gz-fam-pessoas" class="gz-h3" t-out="f['pessoas_rotulo']"/></div>
+                        <ul class="gz-lista">
+                            <li t-foreach="f['pessoas']" t-as="p" t-attf-class="gz-linha #{'gz-familia-destaque' if p['destaque'] else ''}">
+                                <div class="gz-pessoa">
+                                    <span class="gz-forte" t-out="p['nome']"/>
+                                    <span class="gz-meta"><t t-out="p['relacao']"/><t t-if="p['idade']"> · <t t-out="p['idade']"/></t> · <t t-if="p['cpf']">CPF <span class="gz-nowrap" t-out="p['cpf']"/></t><t t-else="">Sem CPF</t></span>
+                                    <span t-if="p['etiquetas']" class="gz-familia-etiquetas"><t t-foreach="p['etiquetas']" t-as="e"><span t-attf-class="gz-selo gz-selo-#{e['tom']}" t-out="e['texto']"/> </t></span>
+                                </div>
+                                <a t-if="p['cpf_url']" class="gz-btn-mini gz-btn-contorno" t-att-href="p['cpf_url']">Completar CPF</a>
+                            </li>
+                        </ul>
+                    </section>
+                    <!-- E1–E6: Contratos desta família -->
+                    <t t-set="contratos" t-value="f['contratos']"/>
+                    <t t-set="familia_base" t-value="'/recepcao/contratos/familia/%s' % f['id']"/>
+                    <t t-call="gz_portal_recepcao.familia_contratos"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Onda 4: "Cancelar o contrato" e "Voltar a ser associado" moram nos cartões da porta única (O4A,
+         `porta_unica.xml`), que usam as rotas da O4B (`_gz_o4b_cartoes`). Os botões provisórios do topo saíram na
+         integração. -->
+
+    <!-- E1–E6: o cartão dos termos (a ficha da família e o slot da ficha de conferência). Contexto:
+         `contratos` ({"itens", "total", "mostrando", "todos_url"}). -->
+    <template id="familia_contratos" name="Gestão de Contratos — Contratos desta família">
+        <section class="gz-cartao gz-familia-contratos" aria-labelledby="gz-fam-termos">
+            <div class="gz-cartao-cab"><h2 id="gz-fam-termos" class="gz-h3">Contratos desta família (<t t-out="contratos['total']"/>)</h2></div>
+            <ul t-if="contratos['itens']" class="gz-lista">
+                <li t-foreach="contratos['itens']" t-as="c" class="gz-linha gz-familia-termo">
+                    <div class="gz-pessoa">
+                        <span class="gz-forte" t-out="c['nome']"/>
+                        <span class="gz-meta"><t t-out="c['numero']"/><t t-if="c['detalhe']"> · <t t-out="c['detalhe']"/></t></span>
+                        <span t-attf-class="gz-selo gz-selo-#{c['tom']}" t-out="c['selo']"/>
+                    </div>
+                    <div class="gz-familia-acoes">
+                        <a t-if="c['baixar_url']" class="gz-btn-mini gz-btn-contorno" t-att-href="c['baixar_url']">Baixar contrato (PDF)</a>
+                        <t t-if="c['enviar_url']">
+                            <p t-if="c['enviar_bloqueio']" class="gz-dica" t-out="c['enviar_bloqueio']"/>
+                            <form t-else="" method="post" t-att-action="c['enviar_url']">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                                <button type="submit" class="gz-btn-mini gz-btn-contorno" data-gz-uma-vez="1">Enviar ao associado</button>
+                            </form>
+                        </t>
+                        <form t-if="c['nao_pediu_url']" method="post" t-att-action="c['nao_pediu_url']">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <button type="submit" class="gz-btn-mini gz-btn-fant" data-gz-uma-vez="1">Não pediu esta cópia</button>
+                        </form>
+                        <a t-if="c['andamento_url']" class="gz-link" t-att-href="c['andamento_url']">Ver o andamento</a>
+                    </div>
+                </li>
+            </ul>
+            <p t-else="" class="gz-dica">Nenhum termo desta família ainda.</p>
+            <p t-if="contratos['mostrando']" class="gz-mini"><t t-out="contratos['mostrando']"/><t t-if="contratos['todos_url']"> · <a class="gz-link" t-att-href="contratos['todos_url']">Ver todos</a></t></p>
+        </section>
+    </template>
+
+    <!-- C1–C6: a janela "Registrar para o gestor" -->
+    <template id="familia_gestor" name="Gestão de Contratos — Registrar para o gestor">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-familia">
+                <a class="gz-voltar" t-att-href="voltar">← Voltar</a>
+                <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-gestor-tit">
+                    <h1 id="gz-gestor-tit" class="gz-h2">Registrar para o gestor</h1>
+                    <p class="gz-sub"><t t-out="quem"/> · <t t-out="j['unidade']"/></p>
+                    <!-- V4 (conselho V3, PRD-1): sem gestor na unidade o registro vai ao administrador (não desliga) -->
+                    <div t-if="j['vai_ao_administrador']" class="gz-aviso gz-aviso-info" role="note">Esta unidade não tem gestor: o registro vai ao administrador.</div>
+                    <t>
+                        <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                        <form method="post" enctype="multipart/form-data" t-att-action="acao">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <fieldset class="gz-pilha">
+                                <legend class="gz-forte">Sobre o quê?</legend>
+                                <label t-foreach="j['motivos']" t-as="m" class="gz-opcao-cartao">
+                                    <input type="radio" name="motivo" required="required" t-att-value="m['codigo']" t-att-checked="'checked' if m['codigo'] == j['escolhido'] else None"/>
+                                    <span class="gz-forte" t-out="m['titulo']"/>
+                                    <span class="gz-meta" t-out="m['ajuda']"/>
+                                    <span t-if="not m['mensagem']" class="gz-mini">Sem mensagem ao associado: entregue o protocolo.</span>
+                                </label>
+                            </fieldset>
+                            <div class="gz-grade">
+                                <div class="gz-largo">
+                                    <label for="gz-gestor-pessoa">De quem é o assunto?</label>
+                                    <select id="gz-gestor-pessoa" name="pessoa" class="gz-campo">
+                                        <option t-foreach="j['pessoas']" t-as="p" t-att-value="p['id']" t-att-selected="'selected' if v.get('pessoa') == p['id'] else None"><t t-out="p['nome']"/><t t-if="p['titular']"> (titular)</t></option>
+                                    </select>
+                                    <p class="gz-dica">Separação sem o titular: escolha o dependente que quer sair (o titular não entra nesse assunto).</p>
+                                </div>
+                                <div class="gz-largo">
+                                    <label for="gz-gestor-frase">O que a pessoa pediu (uma frase)</label>
+                                    <textarea id="gz-gestor-frase" name="frase" class="gz-campo" maxlength="200" rows="3" t-out="v.get('frase') or ''"/>
+                                </div>
+                                <div>
+                                    <label for="gz-gestor-data">Data do falecimento (só no falecimento)</label>
+                                    <input id="gz-gestor-data" name="data" type="date" class="gz-campo" t-att-max="j['hoje']" t-att-value="v.get('data') or ''"/>
+                                </div>
+                                <div>
+                                    <label for="gz-gestor-certidao">Foto da certidão (se a família trouxe)</label>
+                                    <input id="gz-gestor-certidao" name="certidao" type="file" accept="image/*,application/pdf" class="gz-campo"/>
+                                </div>
+                            </div>
+                            <p class="gz-dica">O gestor responde à pessoa até <t t-out="j['data_resposta']"/>.</p>
+                            <div class="gz-dialogo-botoes">
+                                <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Cancelar</a>
+                                <button type="submit" class="gz-btn" data-gz-uma-vez="1">Registrar</button>
+                            </div>
+                        </form>
+                    </t>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- C7 (e C5 no falecimento): o protocolo -->
+    <template id="familia_gestor_feito" name="Gestão de Contratos — Registrado para o gestor">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-familia">
+                <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-gestor-feito">
+                    <h1 id="gz-gestor-feito" class="gz-h2">Registrado para o gestor</h1>
+                    <p class="gz-familia-protocolo">Protocolo <span class="gz-forte" t-out="r['protocolo']"/></p>
+                    <p class="gz-sub"><t t-out="r['assunto']"/> · resposta até <t t-out="r['data_resposta']"/></p>
+                    <p t-attf-class="gz-aviso #{'gz-aviso-ok' if r['enviado'] else 'gz-aviso-info'}" t-out="r['linha']"/>
+                    <div t-if="r['dizer']" class="gz-aviso gz-aviso-info"><span class="gz-forte">Para dizer à família: </span><t t-out="r['dizer']"/></div>
+                    <div class="gz-dialogo-botoes">
+                        <a class="gz-btn" t-att-href="voltar">Voltar</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- F3–F7: Completar CPF -->
+    <template id="familia_cpf" name="Gestão de Contratos — Completar CPF">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-familia">
+                <a class="gz-voltar" t-att-href="voltar">← Voltar</a>
+                <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-cpf-tit">
+                    <h1 id="gz-cpf-tit" class="gz-h2">Completar o CPF de <t t-out="c['primeiro']"/></h1>
+                    <p class="gz-sub" t-out="c['nome']"/>
+                    <p class="gz-dica" t-out="c['ajuda']"/>
+                    <div t-if="c['tem_cpf']" class="gz-aviso gz-aviso-info">O CPF já está preenchido. Para corrigir um CPF, use o Editar contrato.</div>
+                    <t t-else="">
+                        <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                        <form method="post" enctype="multipart/form-data" t-att-action="acao">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <div class="gz-grade">
+                                <div>
+                                    <label for="gz-cpf-numero">CPF</label>
+                                    <input id="gz-cpf-numero" name="cpf" class="gz-campo" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off" required="required" t-att-value="cpf"/>
+                                </div>
+                                <div>
+                                    <label for="gz-cpf-foto">Foto do documento com o CPF</label>
+                                    <input id="gz-cpf-foto" name="foto" type="file" accept="image/*,application/pdf" capture="environment" class="gz-campo" required="required"/>
+                                </div>
+                            </div>
+                            <label class="gz-check"><input type="checkbox" name="conferiu" value="1" required="required"/> Conferi o documento original: o CPF é de <t t-out="c['primeiro']"/>.</label>
+                            <div class="gz-dialogo-botoes">
+                                <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Cancelar</a>
+                                <button type="submit" class="gz-btn" data-gz-uma-vez="1">Salvar o CPF</button>
+                            </div>
+                        </form>
+                    </t>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- O2B (C5, D7): "Transferir titularidade" — a recepção prepara, o gestor conclui no Odoo -->
+    <template id="familia_transferir" name="Gestão de Contratos — Transferir titularidade">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-familia">
+                <a class="gz-voltar" t-att-href="voltar">← Voltar</a>
+                <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-transf-tit">
+                    <h1 id="gz-transf-tit" class="gz-h2">Transferir titularidade</h1>
+                    <p class="gz-sub">Contrato de <t t-out="t['titular']"/> · o gestor confere e conclui</p>
+                    <div class="gz-aviso gz-aviso-info" role="note">
+                        <span class="gz-forte">O que vai acontecer: </span>
+                        <t t-foreach="t['o_que_acontece']" t-as="frase"><t t-out="frase"/><t t-if="not frase_last"> · </t></t>
+                    </div>
+                    <p t-if="not t['dependentes']" class="gz-dica">Esta família não tem dependente ativo para assumir o contrato.</p>
+                    <t t-else="">
+                        <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                        <form method="post" enctype="multipart/form-data" t-att-action="acao">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <fieldset class="gz-pilha">
+                                <legend class="gz-forte">Por quê?</legend>
+                                <label t-foreach="t['motivos']" t-as="m" class="gz-opcao-cartao">
+                                    <input type="radio" name="motivo" required="required" t-att-value="m['codigo']" t-att-checked="'checked' if m['codigo'] == v.get('motivo') else None"/>
+                                    <span class="gz-forte" t-out="m['titulo']"/>
+                                    <span class="gz-meta" t-out="m['ajuda']"/>
+                                </label>
+                            </fieldset>
+                            <div class="gz-grade">
+                                <div class="gz-largo">
+                                    <label for="gz-transf-novo">Quem passa a ser o titular?</label>
+                                    <select id="gz-transf-novo" name="novo" class="gz-campo" required="required">
+                                        <option t-foreach="t['dependentes']" t-as="d" t-att-value="d['id']" t-att-selected="'selected' if v.get('novo') == d['id'] else None" t-out="d['nome']"/>
+                                    </select>
+                                </div>
+                                <div class="gz-largo">
+                                    <label for="gz-transf-fica">E <t t-out="t['titular']"/>?</label>
+                                    <select id="gz-transf-fica" name="antigo_fica" class="gz-campo">
+                                        <option value="sai" t-att-selected="'selected' if v.get('antigo_fica') != 'dependente' else None">Sai do convênio</option>
+                                        <option value="dependente" t-att-selected="'selected' if v.get('antigo_fica') == 'dependente' else None">Continua como dependente (só na separação)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="gz-transf-prova">Certidão de óbito ou declaração de separação</label>
+                                    <input id="gz-transf-prova" name="prova" type="file" accept="image/*,application/pdf" class="gz-campo" required="required"/>
+                                </div>
+                                <div>
+                                    <label for="gz-transf-termo">Termo assinado pelo novo titular</label>
+                                    <input id="gz-transf-termo" name="termo" type="file" accept="image/*,application/pdf" class="gz-campo" required="required"/>
+                                </div>
+                                <div class="gz-largo">
+                                    <label for="gz-transf-frase">Observação para o gestor (opcional)</label>
+                                    <textarea id="gz-transf-frase" name="frase" class="gz-campo" maxlength="200" rows="2" t-out="v.get('frase') or ''"/>
+                                </div>
+                            </div>
+                            <p class="gz-dica">O novo titular assina ANTES: imprima o termo de adesão, colha a assinatura dele e anexe aqui.</p>
+                            <div class="gz-dialogo-botoes">
+                                <a class="gz-btn gz-btn-contorno" t-att-href="voltar">Não</a>
+                                <button type="submit" class="gz-btn" data-gz-uma-vez="1">Enviar ao gestor</button>
+                            </div>
+                        </form>
+                    </t>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>

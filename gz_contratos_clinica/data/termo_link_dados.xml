@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Página dos termos assinados por token (AD1P, 15/10/2026; decisao_admin §2.8).
+
+     Retenção do registro de acesso: abriu/buscou/baixou 12 meses (o Marco Civil pede 6);
+     recusado e acima do limite, 30 dias. A rotina apaga só o que passou do prazo — o modelo
+     recusa apagar registro dentro do prazo, mesmo pela válvula do expurgo. Teto de 5.000 por
+     ação e rodada; o que sobrar sai no dia seguinte.
+
+     Aviso de vencimento (onda c1, 17/10/2026, achado M11): o link vence calado em 90 dias e a
+     secretária só vê a página neutra. Uma vez por dia, o link que vence nos próximos 7 dias ganha
+     uma atividade para quem gerou o endereço ("O link de Ana vence em 24/10 — Prorrogar");
+     prorrogar a fecha, revogar a apaga. Teto de 200 links por rodada, savepoint por link. -->
+<odoo>
+    <record id="cron_gz_termo_link_expurgo" model="ir.cron">
+        <field name="name">Termos assinados: expurgo do registro de acesso (retenção)</field>
+        <field name="model_id" ref="model_gz_termo_link_log"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expurgo()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+    <record id="atividade_link_vence" model="mail.activity.type">
+        <field name="name">Link dos termos vencendo</field>
+        <field name="summary">Prorrogar o link dos termos</field>
+        <field name="res_model">gz.termo.link</field>
+        <field name="icon">fa-hourglass-half</field>
+    </record>
+
+    <record id="cron_gz_termo_link_aviso_vencimento" model="ir.cron">
+        <field name="name">Termos assinados: aviso de vencimento do link (7 dias antes)</field>
+        <field name="model_id" ref="model_gz_termo_link"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_aviso_vencimento()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

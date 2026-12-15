@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_wl_consent_list" model="ir.ui.view">
+        <field name="name">wl.consent.list</field>
+        <field name="model">wl.consent</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-success="state == 'opted_in'"
+                decoration-danger="state == 'opted_out'" decoration-muted="state == 'unknown'">
+                <field name="phone" />
+                <field name="partner_id" />
+                <field name="state" widget="badge" />
+                <field name="date" />
+                <field name="source" />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wl_consent_form" model="ir.ui.view">
+        <field name="name">wl.consent.form</field>
+        <field name="model">wl.consent</field>
+        <field name="arch" type="xml">
+            <form string="Consentimento WhatsApp">
+                <sheet>
+                    <group>
+                        <field name="phone" />
+                        <field name="partner_id" />
+                        <field name="state" widget="radio" />
+                        <field name="date" />
+                        <field name="source" />
+                    </group>
+                    <label for="notes" string="Observações" class="fw-bold d-block mt-2" />
+                    <field name="notes" nolabel="1" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wl_consent_search" model="ir.ui.view">
+        <field name="name">wl.consent.search</field>
+        <field name="model">wl.consent</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="phone" />
+                <field name="partner_id" />
+                <filter name="opted_in" string="Opt-in" domain="[('state', '=', 'opted_in')]" />
+                <filter name="opted_out" string="Opt-out" domain="[('state', '=', 'opted_out')]" />
+                <filter name="unknown" string="Não solicitado" domain="[('state', '=', 'unknown')]" />
+                <group name="group_by">
+                    <filter name="group_state" string="Situação" context="{'group_by': 'state'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_wl_consent" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-consent</field>
+        <field name="name">Consentimentos</field>
+        <field name="res_model">wl.consent</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum consentimento registrado ainda
+            </p>
+            <p>
+                Registros de opt-in/opt-out são criados automaticamente
+                quando alguém responde uma palavra-chave de saída, ou
+                podem ser cadastrados manualmente aqui.
+            </p>
+        </field>
+    </record>
+</odoo>

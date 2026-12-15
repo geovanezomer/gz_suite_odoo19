@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Carga inicial de procedimentos.
+
+         Dez procedimentos NÃO INVASIVOS que uma clínica de convênio
+         executa na própria unidade — decidido em 30/08/2026. Não
+         entram cirurgias, biópsias nem nada que exija centro
+         cirúrgico: a clínica não faz, e cadastrar o que não se executa
+         convida a agendar o que não se pode atender.
+
+         **`valor` é preço PARTICULAR de referência**, e é ponto de
+         partida, não verdade. A coparticipação do associado vem da
+         tabela do convênio (`gz.clinica.convenio.coparticipacao`), e o
+         `gz_preco_para` a resolve. Estes números existem para a tela
+         não nascer zerada.
+
+         **Cada procedimento vem com seu `product.product`.** O campo
+         é `required=True` no modelo — conferido antes de escrever
+         este arquivo —, e sem o produto a carga inteira falharia na
+         instalação.
+
+         Os produtos nascem SEM conta de receita: ela varia entre as
+         cinco empresas do grupo, e fixá-la aqui prenderia todos à
+         primeira que instalasse. O Odoo usa a conta padrão da
+         categoria até alguém definir.
+
+         Para conferir o que falta antes de faturar, use
+         `produtos_conferir` do gz_mcp.
+
+         `exige_autorizacao` marcado onde faz sentido pedir liberação
+         do supervisor: procedimentos de maior porte, mesmo não sendo
+         invasivos.
+
+         `noupdate="1"`: preço e nome ajustados pela clínica não voltam
+         ao padrão na próxima atualização do módulo. -->
+    <data noupdate="1">
+
+        <!-- ── Cardiologia ───────────────────────────────────────── -->
+        <record id="produto_proc_eletrocardiograma" model="product.product">
+            <field name="name">Eletrocardiograma (ECG)</field>
+            <field name="type">service</field>
+            <field name="list_price">100.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_eletrocardiograma" model="gz.clinica.procedimento">
+            <field name="name">Eletrocardiograma (ECG)</field>
+            <field name="codigo_tuss">40101010</field>
+            <field name="tipo">medico</field>
+            <field name="valor">100.00</field>
+            <field name="descricao">Registro da atividade elétrica do coração em repouso, 12 derivações. Não invasivo, cerca de 10 minutos.</field>
+            <field name="product_id" ref="produto_proc_eletrocardiograma"/>
+        </record>
+
+        <record id="produto_proc_mapa" model="product.product">
+            <field name="name">MAPA — Monitorização Ambulatorial da Pressão Arterial (24h)</field>
+            <field name="type">service</field>
+            <field name="list_price">180.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_mapa" model="gz.clinica.procedimento">
+            <field name="name">MAPA — Monitorização Ambulatorial da Pressão Arterial (24h)</field>
+            <field name="codigo_tuss">40101031</field>
+            <field name="tipo">medico</field>
+            <field name="valor">180.00</field>
+            <field name="exige_autorizacao" eval="True"/>
+            <field name="descricao">Aferição automática da pressão por 24 horas. O aparelho fica com o paciente e precisa ser devolvido — por isso exige liberação.</field>
+            <field name="product_id" ref="produto_proc_mapa"/>
+        </record>
+
+        <record id="produto_proc_holter" model="product.product">
+            <field name="name">Holter 24 horas</field>
+            <field name="type">service</field>
+            <field name="list_price">200.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_holter" model="gz.clinica.procedimento">
+            <field name="name">Holter 24 horas</field>
+            <field name="codigo_tuss">40101028</field>
+            <field name="tipo">medico</field>
+            <field name="valor">200.00</field>
+            <field name="exige_autorizacao" eval="True"/>
+            <field name="descricao">Registro contínuo do ritmo cardíaco por 24 horas. Mesma razão do MAPA: o aparelho sai da clínica.</field>
+            <field name="product_id" ref="produto_proc_holter"/>
+        </record>
+
+        <!-- ── Avaliação funcional ───────────────────────────────── -->
+        <record id="produto_proc_espirometria" model="product.product">
+            <field name="name">Espirometria</field>
+            <field name="type">service</field>
+            <field name="list_price">120.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_espirometria" model="gz.clinica.procedimento">
+            <field name="name">Espirometria</field>
+            <field name="codigo_tuss">40201040</field>
+            <field name="tipo">medico</field>
+            <field name="valor">120.00</field>
+            <field name="descricao">Prova de função pulmonar. Exige colaboração do paciente e cerca de 20 minutos.</field>
+            <field name="product_id" ref="produto_proc_espirometria"/>
+        </record>
+
+        <record id="produto_proc_teste_glicemia" model="product.product">
+            <field name="name">Teste rápido de glicemia capilar</field>
+            <field name="type">service</field>
+            <field name="list_price">15.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_teste_glicemia" model="gz.clinica.procedimento">
+            <field name="name">Teste rápido de glicemia capilar</field>
+            <field name="tipo">medico</field>
+            <field name="valor">15.00</field>
+            <field name="descricao">Aferição por punção digital, resultado imediato.</field>
+            <field name="product_id" ref="produto_proc_teste_glicemia"/>
+        </record>
+
+        <record id="produto_proc_oximetria" model="product.product">
+            <field name="name">Oximetria de pulso</field>
+            <field name="type">service</field>
+            <field name="list_price">20.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_oximetria" model="gz.clinica.procedimento">
+            <field name="name">Oximetria de pulso</field>
+            <field name="tipo">medico</field>
+            <field name="valor">20.00</field>
+            <field name="descricao">Medida da saturação de oxigênio. Não invasiva, resultado imediato.</field>
+            <field name="product_id" ref="produto_proc_oximetria"/>
+        </record>
+
+        <!-- ── Procedimentos de enfermagem ───────────────────────── -->
+        <record id="produto_proc_curativo_simples" model="product.product">
+            <field name="name">Curativo simples</field>
+            <field name="type">service</field>
+            <field name="list_price">40.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_curativo_simples" model="gz.clinica.procedimento">
+            <field name="name">Curativo simples</field>
+            <field name="codigo_tuss">30101018</field>
+            <field name="tipo">medico</field>
+            <field name="valor">40.00</field>
+            <field name="descricao">Limpeza e cobertura de ferida sem necessidade de desbridamento.</field>
+            <field name="product_id" ref="produto_proc_curativo_simples"/>
+        </record>
+
+        <record id="produto_proc_aplicacao_injetavel" model="product.product">
+            <field name="name">Aplicação de medicamento injetável</field>
+            <field name="type">service</field>
+            <field name="list_price">30.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_aplicacao_injetavel" model="gz.clinica.procedimento">
+            <field name="name">Aplicação de medicamento injetável</field>
+            <field name="codigo_tuss">30101026</field>
+            <field name="tipo">medico</field>
+            <field name="valor">30.00</field>
+            <field name="descricao">Aplicação intramuscular ou subcutânea com prescrição. O medicamento não está incluído.</field>
+            <field name="product_id" ref="produto_proc_aplicacao_injetavel"/>
+        </record>
+
+        <record id="produto_proc_retirada_pontos" model="product.product">
+            <field name="name">Retirada de pontos</field>
+            <field name="type">service</field>
+            <field name="list_price">50.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_retirada_pontos" model="gz.clinica.procedimento">
+            <field name="name">Retirada de pontos</field>
+            <field name="codigo_tuss">30101034</field>
+            <field name="tipo">medico</field>
+            <field name="valor">50.00</field>
+            <field name="descricao">Retirada de sutura em ferida cicatrizada.</field>
+            <field name="product_id" ref="produto_proc_retirada_pontos"/>
+        </record>
+
+        <record id="produto_proc_nebulizacao" model="product.product">
+            <field name="name">Nebulização</field>
+            <field name="type">service</field>
+            <field name="list_price">35.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_nebulizacao" model="gz.clinica.procedimento">
+            <field name="name">Nebulização</field>
+            <field name="tipo">medico</field>
+            <field name="valor">35.00</field>
+            <field name="descricao">Inalação com medicação prescrita, acompanhada por enfermagem.</field>
+            <field name="product_id" ref="produto_proc_nebulizacao"/>
+        </record>
+
+        <!-- ── Odontologia não invasiva ──────────────────────────── -->
+        <record id="produto_proc_profilaxia_dentaria" model="product.product">
+            <field name="name">Profilaxia dentária (limpeza)</field>
+            <field name="type">service</field>
+            <field name="list_price">180.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_profilaxia_dentaria" model="gz.clinica.procedimento">
+            <field name="name">Profilaxia dentária (limpeza)</field>
+            <field name="codigo_tuss">81000030</field>
+            <field name="tipo">odontologico</field>
+            <field name="valor">180.00</field>
+            <field name="descricao">Remoção de placa e tártaro, com polimento.</field>
+            <field name="product_id" ref="produto_proc_profilaxia_dentaria"/>
+        </record>
+
+        <record id="produto_proc_aplicacao_fluor" model="product.product">
+            <field name="name">Aplicação tópica de flúor</field>
+            <field name="type">service</field>
+            <field name="list_price">60.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_aplicacao_fluor" model="gz.clinica.procedimento">
+            <field name="name">Aplicação tópica de flúor</field>
+            <field name="codigo_tuss">81000049</field>
+            <field name="tipo">odontologico</field>
+            <field name="valor">60.00</field>
+            <field name="descricao">Prevenção de cárie. Costuma acompanhar a profilaxia.</field>
+            <field name="product_id" ref="produto_proc_aplicacao_fluor"/>
+        </record>
+
+
+        <!-- ── Segunda leva, 30/08/2026 ──────────────────────────────
+             Doze procedimentos que uma clínica de convênio executa na
+             própria unidade, pedidos por quem opera.
+
+             `exige_autorizacao` marcado onde há RISCO ou CUSTO
+             variável, não por porte: sondagem e soroterapia porque o
+             material nem sempre está em estoque e há risco de
+             infecção; teste ergométrico porque leva o paciente ao
+             limite cardiovascular; curativo complexo pela cobertura
+             especial.
+
+             A raspagem SUPRAgengival entra; a subgengival não — aquela
+             é invasiva, e cadastrar o que não se executa convida a
+             agendar o que não se pode atender. -->
+
+        <record id="produto_proc_controle_pa" model="product.product">
+            <field name="name">Controle periódico de pressão arterial</field>
+            <field name="type">service</field>
+            <field name="list_price">20.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_controle_pa" model="gz.clinica.procedimento">
+            <field name="name">Controle periódico de pressão arterial</field>
+            <field name="tipo">medico</field>
+            <field name="valor">20.00</field>
+            <field name="descricao">Aferição e registro da PA em retorno programado. O histórico fica no paciente, e é o que mostra a evolução do hipertenso ao longo do ano.</field>
+            <field name="product_id" ref="produto_proc_controle_pa"/>
+        </record>
+
+        <record id="produto_proc_curativo_complexo" model="product.product">
+            <field name="name">Curativo complexo</field>
+            <field name="type">service</field>
+            <field name="list_price">90.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_curativo_complexo" model="gz.clinica.procedimento">
+            <field name="name">Curativo complexo</field>
+            <field name="codigo_tuss">30101026</field>
+            <field name="tipo">medico</field>
+            <field name="valor">90.00</field>
+            <field name="exige_autorizacao" eval="True"/>
+            <field name="descricao">Ferida extensa, com desbridamento ou uso de cobertura especial. Exige liberação porque o material é de custo variável e nem sempre está em estoque.</field>
+            <field name="product_id" ref="produto_proc_curativo_complexo"/>
+        </record>
+
+        <record id="produto_proc_afericao_antropometrica" model="product.product">
+            <field name="name">Avaliação antropométrica</field>
+            <field name="type">service</field>
+            <field name="list_price">25.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_afericao_antropometrica" model="gz.clinica.procedimento">
+            <field name="name">Avaliação antropométrica</field>
+            <field name="tipo">medico</field>
+            <field name="valor">25.00</field>
+            <field name="descricao">Peso, altura, IMC e circunferência abdominal, com registro para acompanhamento.</field>
+            <field name="product_id" ref="produto_proc_afericao_antropometrica"/>
+        </record>
+
+        <record id="produto_proc_teste_colesterol" model="product.product">
+            <field name="name">Teste rápido de colesterol</field>
+            <field name="type">service</field>
+            <field name="list_price">35.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_teste_colesterol" model="gz.clinica.procedimento">
+            <field name="name">Teste rápido de colesterol</field>
+            <field name="tipo">medico</field>
+            <field name="valor">35.00</field>
+            <field name="descricao">Punção digital, resultado imediato. Rastreio, não substitui o exame laboratorial.</field>
+            <field name="product_id" ref="produto_proc_teste_colesterol"/>
+        </record>
+
+        <record id="produto_proc_sondagem_vesical_alivio" model="product.product">
+            <field name="name">Sondagem vesical de alívio</field>
+            <field name="type">service</field>
+            <field name="list_price">90.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_sondagem_vesical_alivio" model="gz.clinica.procedimento">
+            <field name="name">Sondagem vesical de alívio</field>
+            <field name="codigo_tuss">30101034</field>
+            <field name="tipo">medico</field>
+            <field name="valor">90.00</field>
+            <field name="exige_autorizacao" eval="True"/>
+            <field name="descricao">Alívio de retenção urinária. Exige liberação: é procedimento estéril, com risco de infecção, e nem toda unidade tem o material.</field>
+            <field name="product_id" ref="produto_proc_sondagem_vesical_alivio"/>
+        </record>
+
+        <record id="produto_proc_lavagem_otologica" model="product.product">
+            <field name="name">Lavagem otológica</field>
+            <field name="type">service</field>
+            <field name="list_price">80.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_lavagem_otologica" model="gz.clinica.procedimento">
+            <field name="name">Lavagem otológica</field>
+            <field name="codigo_tuss">30201011</field>
+            <field name="tipo">medico</field>
+            <field name="valor">80.00</field>
+            <field name="descricao">Remoção de cerume por irrigação. Contraindicada com perfuração timpânica — por isso é feita após avaliação médica.</field>
+            <field name="product_id" ref="produto_proc_lavagem_otologica"/>
+        </record>
+
+        <record id="produto_proc_teste_covid_influenza" model="product.product">
+            <field name="name">Teste rápido Covid-19 / Influenza</field>
+            <field name="type">service</field>
+            <field name="list_price">60.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_teste_covid_influenza" model="gz.clinica.procedimento">
+            <field name="name">Teste rápido Covid-19 / Influenza</field>
+            <field name="tipo">medico</field>
+            <field name="valor">60.00</field>
+            <field name="descricao">Swab nasal, resultado em 15 minutos. Também consta no catálogo de exames, para quando o pedido vem de outro profissional.</field>
+            <field name="product_id" ref="produto_proc_teste_covid_influenza"/>
+        </record>
+
+        <record id="produto_proc_aplicacao_vacina" model="product.product">
+            <field name="name">Aplicação de vacina</field>
+            <field name="type">service</field>
+            <field name="list_price">30.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_aplicacao_vacina" model="gz.clinica.procedimento">
+            <field name="name">Aplicação de vacina</field>
+            <field name="tipo">medico</field>
+            <field name="valor">30.00</field>
+            <field name="descricao">Aplicação com registro em carteira. A vacina em si não está incluída.</field>
+            <field name="product_id" ref="produto_proc_aplicacao_vacina"/>
+        </record>
+
+        <record id="produto_proc_eletrocardiograma_esforco" model="product.product">
+            <field name="name">Teste ergométrico</field>
+            <field name="type">service</field>
+            <field name="list_price">250.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_eletrocardiograma_esforco" model="gz.clinica.procedimento">
+            <field name="name">Teste ergométrico</field>
+            <field name="codigo_tuss">40101060</field>
+            <field name="tipo">medico</field>
+            <field name="valor">250.00</field>
+            <field name="exige_autorizacao" eval="True"/>
+            <field name="descricao">ECG durante esforço em esteira. Exige liberação e avaliação prévia: o paciente é levado ao limite cardiovascular e a sala precisa de suporte.</field>
+            <field name="product_id" ref="produto_proc_eletrocardiograma_esforco"/>
+        </record>
+
+        <record id="produto_proc_orientacao_nutricional" model="product.product">
+            <field name="name">Orientação nutricional individual</field>
+            <field name="type">service</field>
+            <field name="list_price">90.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_orientacao_nutricional" model="gz.clinica.procedimento">
+            <field name="name">Orientação nutricional individual</field>
+            <field name="tipo">medico</field>
+            <field name="valor">90.00</field>
+            <field name="descricao">Consulta de acompanhamento com nutricionista, com plano alimentar. Costuma ser conveniada com desconto, não incluída.</field>
+            <field name="product_id" ref="produto_proc_orientacao_nutricional"/>
+        </record>
+
+        <record id="produto_proc_aplicacao_soro" model="product.product">
+            <field name="name">Hidratação venosa / soroterapia</field>
+            <field name="type">service</field>
+            <field name="list_price">120.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_aplicacao_soro" model="gz.clinica.procedimento">
+            <field name="name">Hidratação venosa / soroterapia</field>
+            <field name="codigo_tuss">30101042</field>
+            <field name="tipo">medico</field>
+            <field name="valor">120.00</field>
+            <field name="exige_autorizacao" eval="True"/>
+            <field name="descricao">Acesso venoso e infusão sob prescrição. Exige liberação: o paciente ocupa leito por horas e precisa de acompanhamento de enfermagem.</field>
+            <field name="product_id" ref="produto_proc_aplicacao_soro"/>
+        </record>
+
+        <record id="produto_proc_raspagem_supragengival" model="product.product">
+            <field name="name">Raspagem supragengival</field>
+            <field name="type">service</field>
+            <field name="list_price">220.00</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+        </record>
+
+        <record id="proc_raspagem_supragengival" model="gz.clinica.procedimento">
+            <field name="name">Raspagem supragengival</field>
+            <field name="codigo_tuss">81000057</field>
+            <field name="tipo">odontologico</field>
+            <field name="valor">220.00</field>
+            <field name="descricao">Remoção de tártaro acima da gengiva, por arcada. Não invasivo — a raspagem subgengival, que é, fica fora deste catálogo.</field>
+            <field name="product_id" ref="produto_proc_raspagem_supragengival"/>
+        </record>
+
+    </data>
+</odoo>

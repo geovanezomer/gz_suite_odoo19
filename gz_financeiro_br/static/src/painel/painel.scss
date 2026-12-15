@@ -1,0 +1,691 @@
+// Painel financeiro.
+//
+// Herda o sistema de cores e tipografia do gz_financeiro_br: os dois
+// painéis vivem no mesmo produto e precisam parecer o mesmo produto.
+// Aqui só o que é específico desta tela.
+
+.o_gz_painel {
+    --gz-fundo: #f6f7f9;
+    --gz-superficie: #ffffff;
+    --gz-superficie-alta: #f2f4f8;
+    --gz-borda: #dde2ea;
+    --gz-borda-suave: #edf0f5;
+    --gz-texto: #1b2432;
+    --gz-texto-fraco: #5b6a7e;
+    --gz-texto-tenue: #8a97a9;
+    --gz-entrada: #0b7d47;
+    --gz-entrada-fundo: #eaf6ef;
+    --gz-saida: #c02c31;
+    --gz-saida-fundo: #fdeded;
+    --gz-linha: #1b6ec2;
+    --gz-linha-fundo: #eaf1fa;
+
+    // Paleta do donut. Seis tons distinguíveis inclusive em escala de
+    // cinza — quem imprime o painel precisa continuar diferenciando as
+    // fatias.
+    --gz-fatia-1: #1b6ec2;
+    --gz-fatia-2: #0b7d47;
+    --gz-fatia-3: #c9820a;
+    --gz-fatia-4: #7b4bc0;
+    --gz-fatia-5: #0e8f9c;
+    --gz-fatia-6: #98a3b3;
+
+    --gz-num: "JetBrains Mono", "SFMono-Regular", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+    --gz-sombra: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+    --gz-raio: 12px;
+
+    min-height: 100%;
+    padding: 24px 28px 56px;
+    background: var(--gz-fundo);
+    color: var(--gz-texto);
+    font-size: 14px;
+    overflow: auto;
+
+    // ---- topo ------------------------------------------------------
+    .gz-topo {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    // Sem título, a nota de contexto passa a ser o primeiro elemento e
+    // não precisa do recuo que existia para separá-la do h1.
+    .gz-topo__nota {
+        margin: 0;
+        color: var(--gz-texto-tenue);
+        font-size: 12.5px;
+    }
+
+    .gz-periodo {
+        display: flex;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 9px;
+        background: var(--gz-superficie-alta);
+    }
+
+    .gz-periodo__botao {
+        padding: 5px 12px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--gz-texto-fraco);
+        font-size: 12.5px;
+        font-weight: 550;
+        cursor: pointer;
+        transition: background 0.12s ease, color 0.12s ease;
+
+        &.is-ativo {
+            background: var(--gz-superficie);
+            color: var(--gz-texto);
+            box-shadow: var(--gz-sombra);
+        }
+    }
+
+    // ---- atalhos ---------------------------------------------------
+    .gz-atalhos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .gz-atalho {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        // Padding menor que a versão de cinco botões: com nove, o
+        // espaçamento original empurrava metade deles para a segunda
+        // linha em tela de 1366px.
+        padding: 8px 13px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 9px;
+        background: var(--gz-superficie);
+        color: var(--gz-texto);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: var(--gz-sombra);
+        transition: border-color 0.12s ease, transform 0.12s ease;
+
+        &:hover {
+            border-color: var(--gz-linha);
+            transform: translateY(-1px);
+        }
+
+        &--principal {
+            border-color: var(--gz-linha);
+            background: var(--gz-linha);
+            color: #fff;
+
+            &:hover { border-color: var(--gz-linha); }
+        }
+
+        &--alerta {
+            border-color: var(--gz-saida);
+            color: var(--gz-saida);
+        }
+    }
+
+    .gz-atalho__icone { font-size: 15px; line-height: 1; }
+
+    .gz-atalho__contador {
+        padding: 1px 7px;
+        border-radius: 20px;
+        background: var(--gz-linha-fundo);
+        color: var(--gz-linha);
+        font-family: var(--gz-num);
+        font-size: 11.5px;
+        font-weight: 650;
+    }
+
+    .gz-atalho--alerta .gz-atalho__contador {
+        background: var(--gz-saida-fundo);
+        color: var(--gz-saida);
+    }
+
+    // ---- cards -----------------------------------------------------
+    .gz-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .gz-card {
+        position: relative;
+        padding: 15px 17px 0;
+        border: 1px solid var(--gz-borda);
+        border-radius: var(--gz-raio);
+        background: var(--gz-superficie);
+        box-shadow: var(--gz-sombra);
+        overflow: hidden;
+
+        &--destaque { border-color: var(--gz-linha); }
+    }
+
+    .gz-card__cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .gz-card__rotulo {
+        color: var(--gz-texto-fraco);
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    .gz-card__variacao {
+        padding: 1px 7px;
+        border-radius: 20px;
+        font-family: var(--gz-num);
+        font-size: 11.5px;
+        font-weight: 650;
+
+        &.is-alta   { background: var(--gz-entrada-fundo); color: var(--gz-entrada); }
+        &.is-baixa  { background: var(--gz-saida-fundo);   color: var(--gz-saida); }
+    }
+
+    .gz-card__valor {
+        display: block;
+        margin: 6px 0 2px;
+        font-family: var(--gz-num);
+        font-size: 23px;
+        font-weight: 620;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+
+        &.is-negativo { color: var(--gz-saida); }
+    }
+
+    .gz-card__nota {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--gz-texto-tenue);
+        font-size: 11.5px;
+    }
+
+    .gz-card__spark {
+        display: block;
+        width: 100%;
+        height: 34px;
+        margin: 0 -17px -1px;
+        width: calc(100% + 34px);
+    }
+
+    .gz-spark__linha {
+        fill: none;
+        stroke-width: 1.8;
+        vector-effect: non-scaling-stroke;
+
+        &.is-alta  { stroke: var(--gz-entrada); }
+        &.is-baixa { stroke: var(--gz-saida); }
+    }
+
+    .gz-spark__area {
+        stroke: none;
+
+        &.is-alta  { fill: var(--gz-entrada); opacity: 0.10; }
+        &.is-baixa { fill: var(--gz-saida);   opacity: 0.10; }
+    }
+
+    // ---- grades ----------------------------------------------------
+    .gz-grade {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 18px;
+
+        &--2-1 { grid-template-columns: 2fr 1fr; }
+        &--1-1-1 { grid-template-columns: repeat(3, 1fr); }
+
+        @media (max-width: 1100px) {
+            &--2-1, &--1-1-1 { grid-template-columns: 1fr; }
+        }
+    }
+
+    .gz-bloco {
+        padding: 16px 18px;
+        border: 1px solid var(--gz-borda);
+        border-radius: var(--gz-raio);
+        background: var(--gz-superficie);
+        box-shadow: var(--gz-sombra);
+    }
+
+    .gz-bloco__cabecalho {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 14px;
+
+        h2 {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+    }
+
+    .gz-bloco__nota {
+        font-family: var(--gz-num);
+        font-size: 12.5px;
+        color: var(--gz-texto-fraco);
+    }
+
+    // ---- curva -----------------------------------------------------
+    .gz-legenda { display: flex; gap: 12px; }
+
+    .gz-legenda__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--gz-texto-fraco);
+        font-size: 12px;
+
+        &::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+        }
+        &.is-receita::before { background: var(--gz-entrada); }
+        &.is-despesa::before { background: var(--gz-saida); }
+    }
+
+    .gz-curva { display: block; width: 100%; height: 220px; }
+
+    .gz-curva__linha {
+        fill: none;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+
+        &.is-receita { stroke: var(--gz-entrada); }
+        &.is-despesa { stroke: var(--gz-saida); }
+    }
+
+    .gz-curva__area {
+        stroke: none;
+
+        &.is-receita { fill: var(--gz-entrada); opacity: 0.09; }
+        &.is-despesa { fill: var(--gz-saida);   opacity: 0.09; }
+    }
+
+    .gz-curva__rotulo {
+        fill: var(--gz-texto-tenue);
+        font-size: 10px;
+        font-family: var(--gz-num);
+    }
+
+    // ---- listas ----------------------------------------------------
+    .gz-lista {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li + li { border-top: 1px solid var(--gz-borda-suave); }
+        > li.is-vencido .gz-lista__data { color: var(--gz-saida); font-weight: 650; }
+    }
+
+    .gz-lista__item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 4px;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+        border-radius: 7px;
+        transition: background 0.1s ease;
+
+        &:hover { background: var(--gz-superficie-alta); }
+    }
+
+    .gz-lista__data {
+        flex: 0 0 42px;
+        font-family: var(--gz-num);
+        font-size: 12px;
+        color: var(--gz-texto-fraco);
+    }
+
+    .gz-lista__texto {
+        flex: 1 1 auto;
+        min-width: 0;
+
+        strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 550;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        small {
+            color: var(--gz-texto-tenue);
+            font-size: 11.5px;
+        }
+    }
+
+    .gz-lista__marca {
+        padding: 1px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 550;
+
+        &.is-pago   { background: var(--gz-entrada-fundo); color: var(--gz-entrada); }
+        &.is-aberto { background: var(--gz-superficie-alta); color: var(--gz-texto-fraco); }
+    }
+
+    .gz-lista__valor {
+        flex: 0 0 auto;
+        font-family: var(--gz-num);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+
+        &.is-entrada { color: var(--gz-entrada); }
+        &.is-saida   { color: var(--gz-saida); }
+    }
+
+    // ---- vencidos ---------------------------------------------------
+    .gz-grade--1-1 {
+        grid-template-columns: 1fr 1fr;
+
+        @media (max-width: 1100px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .gz-vencido__total {
+        font-family: var(--gz-num);
+        font-size: 14px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        color: var(--gz-texto-fraco);
+
+        // Vermelho só quando há valor: card zerado em vermelho seria
+        // alarme falso, e alarme falso ensina a ignorar o alarme.
+        &.is-alerta { color: var(--gz-saida); }
+
+        small {
+            margin-left: 6px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 400;
+            color: var(--gz-texto-tenue);
+        }
+    }
+
+    // Badge de atraso, em três faixas.
+    //
+    // Acima de 90 dias a probabilidade de recebimento cai muito, e o tom
+    // mais forte comunica isso sem precisar de legenda. Usar a mesma cor
+    // para 5 e 200 dias desperdiçaria a informação.
+    .gz-atraso {
+        flex: 0 0 auto;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-family: var(--gz-num);
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+
+        &.is-medio {
+            background: var(--gz-superficie-alta);
+            color: var(--gz-texto-fraco);
+        }
+        &.is-alto {
+            background: #fdf3e3;
+            color: #9a6206;
+        }
+        &.is-critico {
+            background: var(--gz-saida-fundo);
+            color: var(--gz-saida);
+        }
+    }
+
+    .gz-bloco__rodape {
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px solid var(--gz-borda-suave);
+        text-align: center;
+
+        a {
+            color: var(--gz-linha);
+            font-size: 12.5px;
+            text-decoration: none;
+
+            &:hover { text-decoration: underline; }
+        }
+    }
+
+    // ---- barras de aging -------------------------------------------
+    .gz-barras {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 7px;
+    }
+
+    .gz-barra {
+        display: grid;
+        grid-template-columns: 88px 1fr 78px;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 3px 4px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 6px;
+
+        &:hover { background: var(--gz-superficie-alta); }
+    }
+
+    .gz-barra__rotulo {
+        color: var(--gz-texto-fraco);
+        font-size: 12px;
+        text-align: left;
+    }
+
+    .gz-barra__trilho {
+        height: 9px;
+        border-radius: 5px;
+        background: var(--gz-superficie-alta);
+        overflow: hidden;
+    }
+
+    .gz-barra__preenchimento {
+        display: block;
+        height: 100%;
+        border-radius: 5px;
+        transition: width 0.35s ease;
+
+        &.is-receber { background: var(--gz-entrada); }
+        &.is-pagar   { background: var(--gz-linha); }
+        // Vencido em vermelho nos dois lados: a cor comunica risco, não
+        // a natureza do título.
+        &.is-vencido { background: var(--gz-saida); }
+    }
+
+    .gz-barra__valor {
+        font-family: var(--gz-num);
+        font-size: 12px;
+        text-align: right;
+        color: var(--gz-texto-fraco);
+    }
+
+    // ---- donut ------------------------------------------------------
+    .gz-donut {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .gz-donut__svg { width: 140px; height: 140px; }
+
+    .gz-donut__total {
+        fill: var(--gz-texto);
+        font-family: var(--gz-num);
+        font-size: 14px;
+        font-weight: 650;
+    }
+
+    .gz-donut__rotulo {
+        fill: var(--gz-texto-tenue);
+        font-size: 9.5px;
+    }
+
+    .gz-donut__legenda {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        width: 100%;
+        display: grid;
+        gap: 2px;
+    }
+
+    .gz-donut__item {
+        display: grid;
+        grid-template-columns: 10px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 4px 5px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 6px;
+        font-size: 12px;
+
+        &:hover { background: var(--gz-superficie-alta); }
+    }
+
+    .gz-donut__cor {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+    }
+
+    .gz-donut__nome {
+        text-align: left;
+        color: var(--gz-texto-fraco);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .gz-donut__valor {
+        font-family: var(--gz-num);
+        color: var(--gz-texto);
+        font-weight: 550;
+    }
+
+    // ---- estados ----------------------------------------------------
+    .gz-vazio {
+        margin: 0;
+        padding: 18px 4px;
+        color: var(--gz-texto-tenue);
+        font-size: 12.5px;
+        text-align: center;
+    }
+
+    .gz-erro {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 12px 17px;
+        border: 1px solid var(--gz-saida);
+        border-radius: var(--gz-raio);
+        background: var(--gz-saida-fundo);
+        font-size: 13px;
+    }
+
+    .gz-erro__marca {
+        padding: 3px 9px;
+        border-radius: 5px;
+        background: var(--gz-saida);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .gz-esqueleto {
+        border-radius: var(--gz-raio);
+        background: linear-gradient(90deg,
+            var(--gz-superficie-alta) 25%,
+            var(--gz-borda-suave) 50%,
+            var(--gz-superficie-alta) 75%);
+        background-size: 200% 100%;
+        animation: gz-brilho 1.3s ease-in-out infinite;
+
+        &--cards { height: 118px; margin-bottom: 12px; }
+        &--bloco { height: 260px; }
+    }
+
+    @keyframes gz-brilho {
+        0%   { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+}
+
+
+// Card "DRE Gerencial" (21/09/2026)
+.gz-dre {
+    margin: 0;
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+    .gz-dre__subtotal td { font-weight: 600; border-top: 1px solid #dee2e6; }
+    .gz-dre__melhor { color: #2e7d32; }
+    .gz-dre__pior { color: #c62828; }
+}
+
+
+// Card "Fluxo de caixa semanal" (21/09/2026)
+.gz-fcs {
+    display: flex; align-items: flex-end; gap: 10px; height: 220px;
+    padding-top: 8px; overflow-x: auto;
+    &__semana { flex: 1 0 56px; display: flex; flex-direction: column;
+                align-items: center; height: 100%; }
+    &__par { flex: 1; width: 100%; display: flex; align-items: flex-end;
+             justify-content: center; gap: 3px; }
+    &__barra { width: 42%; min-height: 2px; border-radius: 3px 3px 0 0;
+               &.is-entrada { background: #2f855a; }
+               &.is-saida { background: #c05621; } }
+    &__rotulo { font-size: .72rem; color: #6c757d; margin-top: 4px; white-space: nowrap; }
+    &__liquido { font-size: .72rem; font-variant-numeric: tabular-nums;
+                 &.is-positivo { color: #2f855a; } &.is-negativo { color: #c05621; } }
+}
+
+
+// Card "Fluxo de caixa semanal" em linhas (22/09/2026)
+.gz-fcl {
+    width: 100%; height: 220px; display: block;
+    &__linha { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke;
+               stroke-linejoin: round; stroke-linecap: round; }
+    &__ponto { vector-effect: non-scaling-stroke; }
+    &__zero { stroke: #adb5bd; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+    &__rotulo { font-size: 11px; fill: #6c757d; }
+    &__legenda { display: inline-flex; align-items: center; gap: 4px; margin-left: 10px;
+                 font-size: .8rem;
+                 i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; } }
+}
+
+
+// Área do gráfico Chart.js do fluxo semanal (22/09/2026)
+.gz-fcl__area { position: relative; height: 300px; }
+
+// Período dos cards de resultado e contas do saldo em banco (01/10/2026).
+.gz-card__periodo { margin-top: .4rem; max-width: 14rem; font-size: .8rem; }
+.gz-card__linhas { list-style: none; margin: .35rem 0 0; padding: 0; font-size: .78rem; color: #6c757d; }
+.gz-card__linhas li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

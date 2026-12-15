@@ -1,0 +1,673 @@
+[
+ {
+  "id": "d1_parcial_por_nome_nunca_verde",
+  "descricao": "D-1: o único sinal é pagamento parcial (R$ 350 de R$ 1.000, nome no texto). O motor antigo dava 100/verde; o correto é L6 parcial, azul.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "d1",
+   "eng_parcial"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -35000,
+    "texto": "PIX ENVIADO TECNODENT EQUIPAMENTOS"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5801
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5801,
+    "move_id": 58010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05801",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "d1_residual_parcial_exato_e_verde",
+  "descricao": "Controle do D-1: título já parcialmente pago com resíduo de R$ 350 e a linha paga exatamente o resíduo com CNPJ → valor exato, L2 verde Pronto (o resíduo é o que conta).",
+  "tags": [
+   "L2_documento",
+   "d1"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -35000,
+    "texto": "PIX ENVIADO 81.357.924/0001-41"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5802
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5802,
+    "move_id": 58020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -35000,
+    "data": "2026-09-12",
+    "vencimento": "2026-09-12",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05802",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "d2_banco_menor_que_titulo",
+  "descricao": "D-2: linha de R$ 100,00 contra título de R$ 100,13 com conta configurada → casar com baixa da diferença imaterial (o kernel calcula o lado), azul.",
+  "tags": [
+   "L6_diferenca",
+   "nunca_verde",
+   "d2",
+   "eng_tarifa_013"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -10000,
+    "texto": "PAG BOLETO 92.468.135/0001-02 ESTERIMED"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5803
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5803,
+    "move_id": 58030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -10013,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05803",
+    "ref": "",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "d6_titulo_outra_empresa_mesma_raiz",
+  "descricao": "D-6: único título de valor exato e mesmo CNPJ pertence à MFU (company 2, mesma raiz da FOR); a linha é da FOR. Candidato de outra empresa nunca serve (o serviço não o entrega; o motor deve ignorá-lo se vier) → nenhuma.",
+  "tags": [
+   "nada",
+   "d6",
+   "eng_titulo_outra_empresa"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5804,
+    "move_id": 58040,
+    "company_id": 2,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05804",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "d6_titulo_outra_empresa_raiz_diferente",
+  "descricao": "D-6: título idêntico na ICA (company 4); a linha é da FOR → nenhuma.",
+  "tags": [
+   "nada",
+   "d6",
+   "eng_titulo_outra_empresa"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5805,
+    "move_id": 58050,
+    "company_id": 4,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05805",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "d6_titulo_identico_em_outra_empresa_nao_cria_ambiguidade",
+  "descricao": "D-6: o mesmo título existe na FOR e (idêntico) na IMB. Só o da FOR conta → L2 único, verde Pronto. Se o motor considerasse a IMB, viraria ambíguo.",
+  "tags": [
+   "L2_documento",
+   "d6",
+   "eng_titulo_outra_empresa"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5806
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5806,
+    "move_id": 58060,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05806",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   },
+   {
+    "aml_id": 5807,
+    "move_id": 58070,
+    "company_id": 3,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05807",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "d9_transferencia_contra_item_de_transito",
+  "descricao": "D-9 (equivalente no motor): a outra perna já está na conta de transferência; a linha casa contra esse item aberto (alvo = aml de trânsito), nunca contra a linha de liquidez do outro banco (que não é candidata) → nenhuma segunda liquidez; verde Pronto.",
+  "tags": [
+   "L1_transferencia",
+   "d9",
+   "eng_transferencia_uma_ponta"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -400000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5808
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5808,
+    "move_id": 58080,
+    "company_id": 1,
+    "account_id": 1190,
+    "tipo": "transito",
+    "residual": -400000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_current",
+    "nome_move": "BNK2/2026/05808",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "d9_transferencia_duas_pontas_pendentes",
+  "descricao": "D-9: as duas pernas estão pendentes (bancos 10 e 11): transferir com o par (linha_par_id), cada uma no seu move, contra a conta de transferência → verde Pronto.",
+  "tags": [
+   "L1_transferencia",
+   "d9",
+   "eng_transferencia_duas_pontas"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": 400000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "journal_destino_id": 10,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -400000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ]
+ },
+ {
+  "id": "d9_transferencia_grupo",
+  "descricao": "D-9 (transferência de grupo): IMB → ICA com as duas pontas; ação intercompany com a linha par (um lado em cada move de extrato, contra o mútuo), nunca reconcile entre empresas → verde, Confira.",
+  "tags": [
+   "L1_transferencia",
+   "d9",
+   "eng_intercompany",
+   "pol_intercompany_neg"
+  ],
+  "config": {
+   "company_id": 3,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000348"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 3,
+    "journal_id": 30,
+    "data": "2026-09-15",
+    "valor": -500000,
+    "texto": "TED ENVIADA 51.623.988/0001-86 CONVSUL ICA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 4,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 3,
+    "company_par_id": 4,
+    "account_id": 3305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   },
+   {
+    "company_id": 3,
+    "company_par_id": 1,
+    "account_id": 3302,
+    "partner_id": 901,
+    "documento": "40512877000186",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 4,
+    "journal_id": 40,
+    "data": "2026-09-15",
+    "valor": 500000,
+    "texto": "TED RECEBIDA"
+   }
+  ]
+ }
+]

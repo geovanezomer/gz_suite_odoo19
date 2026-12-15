@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="gz_financeiro_br.Painel">
+    <div class="o_gz_painel">
+
+        <!-- ── Cabeçalho ──────────────────────────────────────────── -->
+        <header class="gz-topo">
+            <!-- Sem título: o menu já diz "Visão Financeira", e repetir
+                 o nome da tela dentro dela gasta a linha mais visível do
+                 painel com informação que o usuário acabou de ler.
+                 
+                 Fica só o contexto — qual empresa e de quando são os
+                 números —, que é o que ele não sabe. -->
+            <p class="gz-topo__nota">
+                <t t-esc="state.dados?.empresa || ''"/>
+                <t t-if="state.dados?.atualizado_em">
+                    — atualizado em <t t-esc="state.dados.atualizado_em"/>
+                </t>
+            </p>
+            <div class="gz-periodo">
+                <!-- Um seletor só (02/10/2026): mês anterior, este mês ou uma
+                     janela de N meses. Vale para os cards, a DRE e o gráfico. -->
+                <button t-foreach="opcoesPeriodo" t-as="opcao" t-key="opcao.chave"
+                        class="gz-periodo__botao"
+                        t-att-class="periodoAtivo === opcao.chave ? 'is-ativo' : ''"
+                        t-on-click="() => this.trocarMes(opcao.chave)">
+                    <t t-esc="opcao.rotulo"/>
+                </button>
+            </div>
+        </header>
+
+        <div t-if="state.carregando" class="gz-carregando">
+            <div class="gz-esqueleto gz-esqueleto--cards"/>
+            <div class="gz-esqueleto gz-esqueleto--bloco"/>
+        </div>
+
+        <div t-if="state.erro" class="gz-erro">
+            <span class="gz-erro__marca">Falha ao carregar</span>
+            <t t-esc="state.erro"/>
+            <a href="#" t-on-click.prevent="() => this.carregar()">Tentar de novo</a>
+        </div>
+
+        <t t-if="!state.carregando and state.dados">
+
+            <!-- ── Atalhos com contador ───────────────────────────────
+                 Preservados do painel nativo, agora com o número ao
+                 lado: "Conciliar (12)" leva alguém a clicar; "Conciliar"
+                 é só um botão. -->
+            <section class="gz-atalhos">
+                <button class="gz-atalho gz-atalho--principal"
+                        t-on-click="() => this.abrirAcao('account.action_move_out_invoice_type', {default_move_type: 'out_invoice'}, 'Nova fatura')">
+                    <span class="gz-atalho__icone">＋</span>
+                    <span class="gz-atalho__texto">Nova fatura</span>
+                </button>
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('account.action_move_in_invoice_type', {default_move_type: 'in_invoice'}, 'Nova conta a pagar')">
+                    <span class="gz-atalho__icone">↙</span>
+                    <span class="gz-atalho__texto">Nova conta a pagar</span>
+                </button>
+                <!-- Um atalho só para o ciclo do extrato.
+                     
+                     Importar e conciliar são o mesmo trabalho em dois
+                     passos: ninguém importa sem conciliar depois. Dois
+                     botões fariam o operador escolher por onde começar
+                     quando a resposta é sempre "pelo início".
+                     
+                     O contador de linhas pendentes fica aqui porque é o
+                     que diz se há trabalho: importar com 12 linhas ainda
+                     abertas provavelmente não é o próximo passo. -->
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('gz_financeiro_br.action_gz_importar_ofx', {}, 'Importar Extrato')">
+                    <span class="gz-atalho__icone">⇄</span>
+                    <span class="gz-atalho__texto">Importar Extrato</span>
+                    <span class="gz-atalho__contador"
+                          t-if="state.dados.pendencias.extrato"
+                          t-esc="state.dados.pendencias.extrato"/>
+                </button>
+                <!-- Conciliar, ao lado de Importar.
+
+                     Importar e conciliar sao duas etapas, e ate agora so
+                     a primeira tinha botao. A segunda vivia no painel de
+                     diarios do Odoo — que deixou de ser alcancavel
+                     quando este painel assumiu o menu.
+
+                     O contador so aparece quando ha fila; sem linhas
+                     pendentes, conciliar nao e o proximo passo. -->
+                <button class="gz-atalho"
+                        t-if="state.dados.indicadores.a_conciliar and !state.dados.indicadores.a_conciliar.oculto"
+                        t-on-click="() => this.abrirAcao('base_accounting_kit.action_bank_statement_line_form_bank_reconcile_widget', {}, 'Conciliar')">
+                    <span class="gz-atalho__icone">✓</span>
+                    <span class="gz-atalho__texto">Conciliar</span>
+                    <span class="gz-atalho__contador"
+                          t-esc="state.dados.indicadores.a_conciliar.valor"/>
+                </button>
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('gz_financeiro_br.action_gz_transferencias_lista', {}, 'Transferir')">
+                    <span class="gz-atalho__icone">⇅</span>
+                    <span class="gz-atalho__texto">Transferir</span>
+                </button>
+
+                <!-- Atalhos para as mesmas telas do menu Notas Fiscais.
+                     Aparecem sempre, não só quando há pendência: o
+                     operador vem aqui para CONSULTAR nota, não só para
+                     tratar as que faltam. -->
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('gz_mcp.action_gz_nfe_recebida', {}, 'Notas de Entrada')">
+                    <span class="gz-atalho__icone">▤</span>
+                    <span class="gz-atalho__texto">Notas de Entrada</span>
+                    <span class="gz-atalho__contador"
+                          t-if="state.dados.pendencias.nfe"
+                          t-esc="state.dados.pendencias.nfe"/>
+                </button>
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('gz_financeiro_br.action_gz_notas_saida', {}, 'Notas de Saída')">
+                    <span class="gz-atalho__icone">▥</span>
+                    <span class="gz-atalho__texto">Notas de Saída</span>
+                </button>
+                <!-- Fechamento e prestação de contas: mesmas telas do
+                     menu Revisar. São operações de fim de mês, e por isso
+                     ficam depois dos atalhos do dia a dia. -->
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('gz_fechamento.action_gz_fechamento_atual', {}, 'Fechamento do Mês')">
+                    <span class="gz-atalho__icone">◲</span>
+                    <span class="gz-atalho__texto">Fechamento do Mês</span>
+                </button>
+                <button class="gz-atalho"
+                        t-on-click="() => this.abrirAcao('gz_fechamento.action_gz_prestacao_contas', {}, 'Prestação de Contas')">
+                    <span class="gz-atalho__icone">▦</span>
+                    <span class="gz-atalho__texto">Prestação de Contas</span>
+                </button>
+                <button class="gz-atalho gz-atalho--alerta"
+                        t-if="state.dados.pendencias.nfe_cancelada"
+                        t-on-click="() => this.abrirAcao('gz_mcp.action_gz_nfe_recebida', {}, 'Canceladas após lançamento')">
+                    <span class="gz-atalho__icone">✕</span>
+                    <span class="gz-atalho__texto">Canceladas após lançamento</span>
+                    <span class="gz-atalho__contador"
+                          t-esc="state.dados.pendencias.nfe_cancelada"/>
+                </button>
+            </section>
+
+            <!-- ── Indicadores ────────────────────────────────────── -->
+            <section class="gz-cards">
+                <!-- ponto_minimo é condicional: o backend só o manda
+                     quando o gz_financeiro_br existe. O filter tira a
+                     chave ausente antes do laço. -->
+                <!-- em_transito e saldo_disponivel vem com oculto=true
+                     quando nao ha valor em transito. O filter os remove
+                     ali mesmo: card zerado ocupa espaco e nao informa. -->
+                <t t-foreach="['receita', 'despesa', 'saldo', 'saldo_banco', 'em_transito', 'saldo_disponivel', 'a_conciliar', 'ponto_minimo', 'resultado'].filter((c) => state.dados.indicadores[c] &amp;&amp; !state.dados.indicadores[c].oculto)"
+                   t-as="chave" t-key="chave">
+                    <t t-set="ind" t-value="state.dados.indicadores[chave]"/>
+                    <article class="gz-card"
+                             t-att-class="ind.destaque ? 'gz-card--destaque' : ''">
+                        <div class="gz-card__cabecalho">
+                            <span class="gz-card__rotulo" t-esc="ind.rotulo"/>
+                            <span class="gz-card__variacao"
+                                  t-if="ind.variacao !== null"
+                                  t-att-class="classeVariacao(ind.variacao, ind.inverter_cor)"
+                                  t-esc="fmtVariacao(ind.variacao)"/>
+                        </div>
+                        <strong class="gz-card__valor"
+                                t-att-class="ind.valor &lt; 0 ? 'is-negativo' : ''"
+                                t-esc="fmtCurto(ind.valor)"/>
+                        <span class="gz-card__nota" t-esc="ind.nota"/>
+                        <!-- Saldo em banco: uma linha por conta. -->
+                        <ul t-if="ind.linhas and ind.linhas.length" class="gz-card__linhas">
+                            <li t-foreach="ind.linhas" t-as="conta" t-key="conta_index">
+                                <span t-esc="conta.rotulo"/> · <strong t-esc="fmt(conta.valor)"/>
+                            </li>
+                        </ul>
+
+                        <t t-set="spark" t-value="sparkline(ind.serie)"/>
+                        <svg t-if="spark" class="gz-card__spark"
+                             t-att-viewBox="'0 0 ' + spark.largura + ' ' + spark.altura"
+                             preserveAspectRatio="none" aria-hidden="true">
+                            <path class="gz-spark__area"
+                                  t-att-class="spark.subindo ? 'is-alta' : 'is-baixa'"
+                                  t-att-d="spark.area"/>
+                            <path class="gz-spark__linha"
+                                  t-att-class="spark.subindo ? 'is-alta' : 'is-baixa'"
+                                  t-att-d="spark.linha"/>
+                        </svg>
+                    </article>
+                </t>
+            </section>
+
+            <!-- ── Curva e vencimentos ────────────────────────────── -->
+            <section class="gz-grade gz-grade--2-1">
+
+                <!-- Fluxo de caixa semanal (21/09/2026): substitui a curva de
+                     receita e despesa. Dados do FC Projetado, carregados à
+                     parte — se falharem, o resto do painel abre. -->
+                <article class="gz-bloco">
+                    <header class="gz-bloco__cabecalho">
+                        <h2>Fluxo de caixa semanal</h2>
+                        <p class="gz-bloco__nota" t-if="temFluxo">
+                            <t t-if="state.fcSeries.length > 1">Líquido da semana por empresa e do grupo</t>
+                            <t t-else="">Entradas, saídas e líquido por semana</t>
+                            · realizado + previsto
+                        </p>
+                    </header>
+                    <p t-if="state.fcErro" class="gz-vazio" t-esc="state.fcErro"/>
+                    <p t-elif="!state.fcSeries" class="gz-vazio">Carregando o fluxo semanal…</p>
+                    <p t-elif="!temFluxo" class="gz-vazio">
+                        Nenhum título com vencimento nas próximas semanas.
+                    </p>
+                    <div t-else="" class="gz-fcl__area"><canvas t-ref="gFluxo"/></div>
+                </article>
+
+                <!-- Vencendo: não estava no painel de referência, e é o
+                     que faz alguém agir hoje. Indicador mostra situação;
+                     isto mostra tarefa. -->
+                <article class="gz-bloco">
+                    <header class="gz-bloco__cabecalho">
+                        <h2>Vence nesta semana</h2>
+                        <span class="gz-bloco__nota"
+                              t-esc="fmt(state.dados.vencendo.valor_semana)"/>
+                    </header>
+                    <ul class="gz-lista">
+                        <li t-foreach="state.dados.vencendo.itens" t-as="item"
+                            t-key="item_index"
+                            t-att-class="item.vencido ? 'is-vencido' : ''">
+                            <button class="gz-lista__item"
+                                    t-on-click="() => this.abrirLancamento(item.move_id)">
+                                <span class="gz-lista__data" t-esc="item.vencimento"/>
+                                <span class="gz-lista__texto">
+                                    <strong t-esc="item.parceiro"/>
+                                    <small t-esc="item.documento"/>
+                                </span>
+                                <span class="gz-lista__valor"
+                                      t-att-class="item.entrada ? 'is-entrada' : 'is-saida'">
+                                    <t t-esc="item.entrada ? '+' : '−'"/>
+                                    <t t-esc="fmt(item.valor)"/>
+                                </span>
+                            </button>
+                        </li>
+                        <li t-if="!state.dados.vencendo.itens.length" class="gz-vazio">
+                            Nada vencendo nos próximos sete dias.
+                        </li>
+                    </ul>
+                </article>
+            </section>
+
+            <!-- ── Aging e despesas ───────────────────────────────── -->
+            <section class="gz-grade gz-grade--1-1-1">
+
+                <article class="gz-bloco">
+                    <header class="gz-bloco__cabecalho">
+                        <h2>A receber — a vencer</h2>
+                        <span class="gz-bloco__nota"
+                              t-esc="fmt(state.dados.indicadores.a_receber)"/>
+                    </header>
+                    <ul class="gz-barras">
+                        <li t-foreach="agingReceber" t-as="faixa" t-key="faixa.codigo">
+                            <button class="gz-barra"
+                                    t-on-click="() => this.abrirFaixa(faixa.codigo, true)">
+                                <span class="gz-barra__rotulo" t-esc="faixa.rotulo"/>
+                                <span class="gz-barra__trilho">
+                                    <span class="gz-barra__preenchimento is-receber"
+                                          t-att-class="faixa.vencido ? 'is-vencido' : ''"
+                                          t-att-style="'width:' + faixa.largura + '%'"/>
+                                </span>
+                                <span class="gz-barra__valor" t-esc="fmtCurto(faixa.valor)"/>
+                            </button>
+                        </li>
+                    </ul>
+                </article>
+
+                <article class="gz-bloco">
+                    <header class="gz-bloco__cabecalho">
+                        <h2>A pagar — a vencer</h2>
+                        <span class="gz-bloco__nota"
+                              t-esc="fmt(state.dados.indicadores.a_pagar)"/>
+                    </header>
+                    <ul class="gz-barras">
+                        <li t-foreach="agingPagar" t-as="faixa" t-key="faixa.codigo">
+                            <button class="gz-barra"
+                                    t-on-click="() => this.abrirFaixa(faixa.codigo, false)">
+                                <span class="gz-barra__rotulo" t-esc="faixa.rotulo"/>
+                                <span class="gz-barra__trilho">
+                                    <span class="gz-barra__preenchimento is-pagar"
+                                          t-att-class="faixa.vencido ? 'is-vencido' : ''"
+                                          t-att-style="'width:' + faixa.largura + '%'"/>
+                                </span>
+                                <span class="gz-barra__valor" t-esc="fmtCurto(faixa.valor)"/>
+                            </button>
+                        </li>
+                    </ul>
+                </article>
+
+                <article class="gz-bloco">
+                    <header class="gz-bloco__cabecalho">
+                        <h2>Despesas do mês</h2>
+                    </header>
+                    <t t-set="d" t-value="donut"/>
+                    <div t-if="d" class="gz-donut">
+                        <svg viewBox="0 0 140 140" class="gz-donut__svg"
+                             role="img" aria-label="Despesas por conta">
+                            <g transform="rotate(-90 70 70)">
+                                <circle t-foreach="d.fatias" t-as="fatia"
+                                        t-key="fatia_index"
+                                        cx="70" cy="70" t-att-r="d.raio"
+                                        fill="none" stroke-width="18"
+                                        t-att-stroke="fatia.cor"
+                                        t-att-stroke-dasharray="fatia.traco"
+                                        t-att-stroke-dashoffset="fatia.deslocamento"/>
+                            </g>
+                            <text x="70" y="66" text-anchor="middle"
+                                  class="gz-donut__total" t-esc="fmtCurto(d.total)"/>
+                            <text x="70" y="82" text-anchor="middle"
+                                  class="gz-donut__rotulo">no mês</text>
+                        </svg>
+                        <ul class="gz-donut__legenda">
+                            <li t-foreach="d.fatias" t-as="fatia" t-key="fatia_index">
+                                <button class="gz-donut__item"
+                                        t-on-click="() => this.abrirConta(fatia.account_id)">
+                                    <span class="gz-donut__cor"
+                                          t-att-style="'background:' + fatia.cor"/>
+                                    <span class="gz-donut__nome" t-esc="fatia.conta"/>
+                                    <span class="gz-donut__valor" t-esc="fmtCurto(fatia.valor)"/>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <p t-if="!d" class="gz-vazio">
+                        Nenhuma despesa lançada neste mês.
+                    </p>
+                </article>
+            </section>
+
+            <!-- ── Orçado vs realizado ────────────────────────────────
+                 A barra compara com o orçado PROPORCIONAL ao tempo
+                 decorrido: 50% do ano gastando 50% do orçamento é uma
+                 barra cheia (em dia), não meia. Passou de 100%, o
+                 consumo corre na frente do calendário — vermelho.
+
+                 O bloco só existe quando há orçamento vigente e o
+                 base_account_budget está instalado; sem isso o backend
+                 devolve lista vazia e nada aparece. -->
+            <section class="gz-grade" t-if="state.dados.orcamento and state.dados.orcamento.length">
+                <article class="gz-bloco">
+                    <header class="gz-bloco__cabecalho">
+                        <h2>Orçado vs realizado</h2>
+                        <span class="gz-bloco__nota">acumulado no período de cada linha</span>
+                    </header>
+                    <ul class="gz-barras">
+                        <li t-foreach="state.dados.orcamento" t-as="item"
+                            t-key="item.linha_id">
+                            <div class="gz-barra">
+                                <span class="gz-barra__rotulo">
+                                    <t t-esc="item.posicao"/>
+                                    <t t-if="item.analitica"> — <t t-esc="item.analitica"/></t>
+                                </span>
+                                <span class="gz-barra__trilho">
+                                    <span t-att-class="'gz-barra__preenchimento ' + (item.estourado ? 'is-vencido' : (item.tipo === 'despesa' ? 'is-pagar' : ''))"
+                                          t-att-style="'width:' + Math.min(item.pct, 100) + '%'"/>
+                                </span>
+                                <span class="gz-barra__valor">
+                                    <t t-esc="fmtCurto(item.realizado)"/> / <t t-esc="fmtCurto(item.teorico)"/>
+                                    (<t t-esc="item.pct"/>%)
+                                </span>
+                            </div>
+                        </li>
+                    </ul>
+                </article>
+            </section>
+
+            <!-- ── Vencidos ───────────────────────────────────────────
+                 Lista, não barra: cobrança se faz por nome.
+
+                 A ordenação é diferente entre os dois lados, e é
+                 deliberado. A receber vai do mais antigo — quanto mais
+                 velho, menor a chance de receber. A pagar vai do maior
+                 valor — o que mais pesa no caixa e provavelmente já
+                 gera juros. -->
+            <section class="gz-grade gz-grade--1-1"
+                     t-if="state.dados.vencidos">
+                <t t-foreach="['receber', 'pagar']" t-as="lado" t-key="lado">
+                    <t t-set="bloco" t-value="state.dados.vencidos[lado]"/>
+                    <article class="gz-bloco">
+                        <header class="gz-bloco__cabecalho">
+                            <h2>
+                                <t t-esc="lado === 'receber' ? 'A Receber' : 'A Pagar'"/>
+                                — Vencidos
+                            </h2>
+                            <span class="gz-vencido__total"
+                                  t-att-class="bloco.total ? 'is-alerta' : ''">
+                                <t t-esc="fmt(bloco.total)"/>
+                                <small t-if="bloco.quantidade">
+                                    em <t t-esc="bloco.quantidade"/> título(s)
+                                </small>
+                            </span>
+                        </header>
+
+                        <ul class="gz-lista">
+                            <li t-foreach="bloco.itens" t-as="item"
+                                t-key="item_index">
+                                <button class="gz-lista__item"
+                                        t-on-click="() => this.abrirLancamento(item.move_id)">
+                                    <span class="gz-lista__texto">
+                                        <strong t-esc="item.parceiro"/>
+                                        <small>
+                                            <t t-esc="item.documento"/>
+                                            · venceu <t t-esc="item.vencimento"/>
+                                        </small>
+                                    </span>
+                                    <span class="gz-atraso"
+                                          t-att-class="'is-' + item.gravidade">
+                                        <t t-esc="item.dias"/> dias
+                                    </span>
+                                    <span class="gz-lista__valor is-saida"
+                                          t-esc="fmt(item.valor)"/>
+                                </button>
+                            </li>
+                            <li t-if="!bloco.itens.length" class="gz-vazio">
+                                Nada vencido — em dia.
+                            </li>
+                        </ul>
+
+                        <div class="gz-bloco__rodape"
+                             t-if="bloco.quantidade > bloco.itens.length">
+                            <a href="#"
+                               t-on-click.prevent="() => this.abrirVencidos(lado === 'receber')">
+                                Ver todos os <t t-esc="bloco.quantidade"/>
+                            </a>
+                        </div>
+                    </article>
+                </t>
+            </section>
+
+            <!-- ── DRE gerencial (mês atual) ──────────────────────── -->
+            <section class="gz-grade">
+                <div class="gz-bloco">
+                <header class="gz-bloco__cabecalho">
+                    <h2>DRE Gerencial</h2>
+                    <p class="gz-bloco__nota" t-if="state.dre">
+                        Mês atual · <t t-esc="state.dre.periodo.inicio"/> a <t t-esc="state.dre.periodo.fim"/>
+                        · comparado com <t t-esc="state.dre.anterior.inicio"/> a <t t-esc="state.dre.anterior.fim"/>
+                    </p>
+                </header>
+                <div t-if="state.dreErro" class="gz-vazio" t-esc="state.dreErro"/>
+                <div t-elif="!state.dre" class="gz-vazio">Carregando a DRE…</div>
+                <table t-else="" class="table table-sm gz-dre">
+                    <thead>
+                        <tr>
+                            <th>Linha</th>
+                            <th class="text-end">Grupo</th>
+                            <th class="text-end">% da receita</th>
+                            <th class="text-end" title="Custo direto (rede e material) + despesas operacionais">% do custo total</th>
+                            <th class="text-end" t-att-title="'Mesmo intervalo de dias: ' + state.dre.anterior.inicio + ' a ' + state.dre.anterior.fim">Mês anterior</th>
+                            <th class="text-end" title="Efeito no resultado: verde melhora, vermelho piora">Δ %</th>
+                            <th class="text-end">Lançamentos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="state.dre.linhas" t-as="l" t-key="l.chave"
+                            t-att-class="l.subtotal ? 'gz-dre__subtotal' : ''">
+                            <td t-esc="l.rotulo"/>
+                            <td class="text-end" t-esc="fmtDre(l.grupo)"/>
+                            <td class="text-end" t-esc="pctDre(l.pct)"/>
+                            <td class="text-end" t-esc="pctDre(l.pct_custo)"/>
+                            <td class="text-end text-muted" t-esc="fmtDre(l.anterior)"/>
+                            <td t-att-class="'text-end ' + (l.delta === null ? '' : (l.delta >= 0 ? 'gz-dre__melhor' : 'gz-dre__pior'))"
+                                t-esc="l.delta === null ? '—' : (l.delta > 0 ? '+' : '') + pctDre(l.delta)"/>
+                            <td class="text-end">
+                                <button t-if="!l.subtotal and l.lancamentos"
+                                        class="btn btn-link btn-sm p-0"
+                                        t-att-title="'Ver ' + l.lancamentos + ' lançamento(s)'"
+                                        t-on-click="() => this.abrirDreLancamentos(l.chave)">
+                                    <i class="fa fa-search"/>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            </section>
+
+            <!-- ── Últimos lançamentos ────────────────────────────── -->
+            <section class="gz-grade">
+                <div class="gz-bloco">
+                <header class="gz-bloco__cabecalho">
+                    <h2>Últimos lançamentos</h2>
+                </header>
+                <ul class="gz-lista gz-lista--larga">
+                    <li t-foreach="state.dados.ultimos" t-as="item" t-key="item_index">
+                        <button class="gz-lista__item"
+                                t-on-click="() => this.abrirLancamento(item.move_id)">
+                            <span class="gz-lista__data" t-esc="item.data"/>
+                            <span class="gz-lista__texto">
+                                <strong t-esc="item.parceiro"/>
+                                <small t-esc="item.documento"/>
+                            </span>
+                            <span class="gz-lista__marca"
+                                  t-att-class="item.pago ? 'is-pago' : 'is-aberto'"
+                                  t-esc="item.pago ? 'Pago' : 'Em aberto'"/>
+                            <span class="gz-lista__valor"
+                                  t-att-class="item.entrada ? 'is-entrada' : 'is-saida'">
+                                <t t-esc="item.entrada ? '+' : '−'"/>
+                                <t t-esc="fmt(item.valor)"/>
+                            </span>
+                        </button>
+                    </li>
+                    <li t-if="!state.dados.ultimos.length" class="gz-vazio">
+                        Nenhum lançamento registrado ainda.
+                    </li>
+                </ul>
+                <div class="gz-bloco__rodape" t-if="state.dados.ultimos.length">
+                    <a href="#" t-on-click.prevent="() => this.abrirLancamentos()">
+                        Ver todos os lançamentos
+                    </a>
+                </div>
+            </div>
+            </section>
+
+        </t>
+    </div>
+</t>
+
+</templates>

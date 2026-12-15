@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Month report of a bank account (decisao_admin §4.3 flow 9; T13). Printed from the
+         gzc.relatorio.mes wizard; numbers from services/saldo.py. -->
+    <record id="action_report_gzc_conciliacao" model="ir.actions.report">
+        <field name="name">Bank reconciliation month report</field>
+        <field name="model">gzc.relatorio.mes</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_conciliacao.report_gzc_conciliacao</field>
+        <field name="report_file">gz_conciliacao.report_gzc_conciliacao</field>
+        <field name="print_report_name">'Reconciliation %s %s' % (object.journal_id.name, object.data_ate)</field>
+    </record>
+
+    <template id="report_gzc_conciliacao_linhas">
+        <t t-set="linhas" t-value="reg[chave]"/>
+        <t t-if="linhas">
+            <h5><t t-out="titulo"/> (<t t-out="totais[chave]"/>)</h5>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Partner</th>
+                        <th t-if="chave == 'adiadas'">Until / reason</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="linhas" t-as="linha">
+                        <td><span t-field="linha.date"/></td>
+                        <td><span t-field="linha.payment_ref"/></td>
+                        <td><span t-field="linha.partner_id"/></td>
+                        <td t-if="chave == 'adiadas'">
+                            <span t-field="linha.gzc_adiada_ate"/> <span t-field="linha.gzc_adiada_motivo"/>
+                        </td>
+                        <td class="text-end"><span t-field="linha.amount"/></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p t-if="totais[chave] &gt; dados['max_linhas']" class="text-muted">
+                Only the first <t t-out="dados['max_linhas']"/> lines are printed: use the exception list to see all of them.
+            </p>
+        </t>
+    </template>
+
+    <template id="report_gzc_conciliacao_documento">
+        <t t-set="dados" t-value="o._gzc_dados()"/>
+        <t t-set="resumo" t-value="dados['resumo']"/>
+        <t t-set="moeda" t-value="dados['moeda']"/>
+        <t t-set="reg" t-value="dados['registros']"/>
+        <t t-set="totais" t-value="dados['totais']"/>
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>
+                    <span t-field="o.journal_id"/>
+                    <small class="text-muted"> · <span t-field="o.data_de"/> – <span t-field="o.data_ate"/></small>
+                </h2>
+
+                <table class="table table-sm o_main_table mt-3" name="saldo">
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong>Balance informed by the bank</strong>
+                                <t t-if="resumo['data_saldo']"> (<t t-out="resumo['data_saldo']"/>)</t>
+                            </td>
+                            <td class="text-end">
+                                <t t-if="resumo['sem_saldo_informado']"><em>No balance informed by the bank: import a statement file.</em></t>
+                                <t t-else="" t-out="resumo['banco']" t-options="{'widget': 'monetary', 'display_currency': moeda}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <strong>Balance in the ledger</strong>
+                                (<span t-field="o.journal_id.default_account_id"/>)
+                            </td>
+                            <td class="text-end"><t t-out="resumo['sistema']" t-options="{'widget': 'monetary', 'display_currency': moeda}"/></td>
+                        </tr>
+                        <tr t-if="not resumo['sem_saldo_informado']">
+                            <td><strong>Difference</strong></td>
+                            <td class="text-end">
+                                <strong t-out="resumo['diferenca']" t-options="{'widget': 'monetary', 'display_currency': moeda}"/>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Reconciled lines in the period</td>
+                            <td class="text-end">
+                                <t t-out="resumo['progresso']['feitas']"/> / <t t-out="resumo['progresso']['total']"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <t t-if="not resumo['sem_saldo_informado']">
+                    <h4>Explanation of the difference</h4>
+                    <table class="table table-sm" name="explicacao">
+                        <tbody>
+                            <tr t-foreach="dados['explicacao']" t-as="item">
+                                <td>
+                                    <t t-out="item['rotulo']"/>
+                                    <t t-if="item['n']"> (<t t-out="item['n']"/>)</t>
+                                </td>
+                                <td class="text-end">
+                                    <t t-out="item['valor']" t-options="{'widget': 'monetary', 'display_currency': moeda}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <h4>Exceptions</h4>
+                <p t-if="not any(totais.values())">No exception: everything up to this date is reconciled and confirmed by the bank.</p>
+
+                <t t-call="gz_conciliacao.report_gzc_conciliacao_linhas">
+                    <t t-set="chave" t-value="'pendentes_30d'"/>
+                    <t t-set="titulo">Pending for more than 30 days</t>
+                </t>
+                <t t-call="gz_conciliacao.report_gzc_conciliacao_linhas">
+                    <t t-set="chave" t-value="'adiadas'"/>
+                    <t t-set="titulo">Postponed</t>
+                </t>
+                <t t-call="gz_conciliacao.report_gzc_conciliacao_linhas">
+                    <t t-set="chave" t-value="'duplicatas'"/>
+                    <t t-set="titulo">Possible duplicates</t>
+                </t>
+
+                <t t-if="reg['sem_extrato']">
+                    <h5>Entries on the bank account without a statement line (<t t-out="totais['sem_extrato']"/>)</h5>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Date</th><th>Entry</th><th>Label</th><th class="text-end">Balance</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="reg['sem_extrato']" t-as="aml">
+                                <td><span t-field="aml.date"/></td>
+                                <td><span t-field="aml.move_id"/></td>
+                                <td><span t-field="aml.name"/></td>
+                                <td class="text-end"><span t-field="aml.balance"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <t t-if="reg['revisar']">
+                    <h5>Decisions to review (<t t-out="totais['revisar']"/>)</h5>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr><th>Date</th><th>Line</th><th>By</th><th>Reason</th><th class="text-end">Amount</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="reg['revisar']" t-as="decisao">
+                                <td><span t-field="decisao.create_date" t-options="{'widget': 'date'}"/></td>
+                                <td><span t-field="decisao.statement_line_id"/></td>
+                                <td><span t-field="decisao.user_id"/></td>
+                                <td><span t-field="decisao.motivo_revisar"/></td>
+                                <td class="text-end"><span t-field="decisao.valor"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <p class="text-muted mt-4">
+                    Automatic reconciliations in the period: <t t-out="resumo['excecoes']['automaticas']['n']"/> ·
+                    undone in the period: <t t-out="resumo['excecoes']['desfeitas']['n']"/>.
+                    Closing and lock dates are managed in Accounting.
+                </p>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_gzc_conciliacao">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="gz_conciliacao.report_gzc_conciliacao_documento" t-lang="o.env.user.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

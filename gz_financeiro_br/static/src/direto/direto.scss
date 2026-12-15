@@ -1,0 +1,135 @@
+// =====================================================================
+// GZ | Fluxo de Caixa — Método Direto (estilos exclusivos)
+// Tokens e componentes comuns vivem em common/gz_fluxo_base.scss
+// =====================================================================
+
+.o_gz_fluxo--direto {
+
+    // ---- controles do cabecalho ------------------------------------------
+    .gz-select {
+        padding: 7px 12px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 9px;
+        background: var(--gz-superficie);
+        color: var(--gz-texto);
+        font-family: var(--gz-num);
+        font-size: 13px;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--gz-linha);
+            outline-offset: 2px;
+        }
+    }
+
+    .gz-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 9px;
+        background: var(--gz-superficie);
+        color: var(--gz-texto-fraco);
+        font-size: 13px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+
+        &.is-ativo {
+            border-color: var(--gz-linha);
+            color: var(--gz-texto);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--gz-linha);
+            outline-offset: 2px;
+        }
+    }
+
+    .gz-toggle__marca {
+        width: 15px;
+        height: 15px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 4px;
+        background: var(--gz-superficie-alta);
+        transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gz-toggle.is-ativo .gz-toggle__marca {
+        border-color: var(--gz-linha);
+        background: var(--gz-linha);
+        box-shadow: inset 0 0 0 2px var(--gz-superficie);
+    }
+
+    // ---- tabela da DFC -----------------------------------------------------
+    .gz-dfc {
+        thead th.is-futuro {
+            color: var(--gz-texto-tenue);
+            font-weight: 500;
+        }
+
+        thead th.is-corrente {
+            box-shadow: inset 0 -2px 0 var(--gz-linha);
+        }
+
+        // A coluna Total encosta na direita e ganha um trilho proprio para
+        // nao se confundir com o ultimo periodo.
+        .gz-dfc__total {
+            border-left: 1px solid var(--gz-borda);
+            background: var(--gz-superficie-alta);
+            font-weight: 600;
+        }
+    }
+
+    // Cabecalho de secao: nao e um numero, e um rotulo estrutural.
+    .gz-linha--secao td {
+        padding-top: 18px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid var(--gz-borda-suave);
+        color: var(--gz-linha);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+
+        &.gz-dfc__total { background: transparent; border-left-color: transparent; }
+    }
+
+    .gz-linha--sem-dado {
+        color: var(--gz-texto-tenue) !important;
+        font-style: italic;
+    }
+
+    .gz-linha--subtotal td {
+        border-top: 1px solid var(--gz-borda-suave);
+        background: var(--gz-superficie-alta);
+        font-weight: 600;
+    }
+
+    .gz-linha--variacao td {
+        border-top: 1px solid var(--gz-borda);
+        font-weight: 700;
+    }
+
+    // ---- curva --------------------------------------------------------------
+    .gz-curva__area { fill: url(#gzGradienteDireto); }
+
+    .gz-curva__ponto {
+        fill: var(--gz-superficie);
+        stroke: var(--gz-linha);
+        stroke-width: 2;
+
+        &.is-negativo {
+            fill: var(--gz-saida);
+            stroke: var(--gz-saida);
+        }
+
+        &.is-futuro {
+            stroke-dasharray: 2 2;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .gz-controles { width: 100%; }
+    }
+}

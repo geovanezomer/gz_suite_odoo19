@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ═══════════════════════════════════════════════════════════
+             Acesso aos documentos de funcionário.
+
+             A regra nativa do ir.attachment já delega a leitura ao
+             registro relacionado: quem lê o hr.employee lê os anexos
+             dele, e hr.employee já é restrito a hr.group_hr_user. Essa
+             camada vem de graça.
+
+             O que falta é o CONFIDENCIAL — exame admissional (dado de
+             saúde, LGPD art. 11), antecedentes, contrato, salário.
+             Esses ficam só para hr.group_hr_manager.
+
+             Regra restritiva (global=False no grupo de usuários): quem é
+             hr_user vê os não-confidenciais; quem é hr_manager vê tudo,
+             pela segunda regra. Regras do mesmo modelo em grupos
+             diferentes se somam por OR, que é o comportamento desejado.
+             ═══════════════════════════════════════════════════════════ -->
+
+        <record id="rule_attachment_rh_confidencial" model="ir.rule">
+            <field name="name">Documentos de RH confidenciais: só gestores</field>
+            <field name="model_id" ref="base.model_ir_attachment"/>
+            <field name="domain_force">[
+                '|',
+                ('gz_documento_rh', '=', False),
+                ('gz_tipo_documento_id.confidencial', '=', False),
+            ]</field>
+            <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <record id="rule_attachment_rh_gestor" model="ir.rule">
+            <field name="name">Documentos de RH: gestores veem tudo</field>
+            <field name="model_id" ref="base.model_ir_attachment"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('hr.group_hr_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

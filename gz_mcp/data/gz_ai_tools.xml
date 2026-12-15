@@ -1,0 +1,1538 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- ============================================================
+             FISCAL — entrada de NF-e
+             ============================================================ -->
+        <record id="tool_nfe_analisar" model="ai.tool">
+            <field name="name">nfe_analisar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lê o XML de uma NF-e e devolve o plano de lançamento SEM gravar nada: identifica se a empresa é emitente ou destinatária, o tipo de fatura, o parceiro (existente ou a criar), quais campos do cadastro divergem dos dados fiscais, o diário, as linhas previstas, os vencimentos das duplicatas, se a DANFE poderá ser gerada, e alerta sobre duplicidade. Use SEMPRE antes de nfe_lancar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "xml": {"type": "string", "description": "Conteúdo do XML da NF-e em texto puro"},
+                    "xml_base64": {"type": "string", "description": "Alternativa: XML codificado em base64"},
+                    "attachment_id": {"type": "integer", "description": "Alternativa: id de um ir.attachment já existente"},
+                    "move_type": {"type": "string", "description": "Opcional. Força o tipo: in_invoice, out_invoice, in_refund, out_refund"},
+                    "journal_id": {"type": "integer", "description": "Opcional. Diário a usar"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_lancar" model="ai.tool">
+            <field name="name">nfe_lancar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria a fatura em RASCUNHO a partir do XML da NF-e. Converte as duplicatas em vencimentos reais (uma linha por parcela), SINCRONIZA o cadastro do parceiro com os dados fiscais da nota, anexa o XML e a DANFE em PDF ao chatter, e confere se o total bate com o vNF. Não posta a fatura — isso exige move_lancar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "xml": {"type": "string", "description": "Conteúdo do XML da NF-e em texto puro"},
+                    "xml_base64": {"type": "string", "description": "Alternativa: XML em base64"},
+                    "attachment_id": {"type": "integer", "description": "Alternativa: id de ir.attachment"},
+                    "move_type": {"type": "string", "description": "Opcional. in_invoice, out_invoice, in_refund, out_refund"},
+                    "journal_id": {"type": "integer", "description": "Opcional. Diário a usar"},
+                    "partner_id": {"type": "integer", "description": "Opcional. Força o parceiro em vez de buscar/criar pelo CNPJ"},
+                    "account_id": {"type": "integer", "description": "Opcional. Conta contábil das linhas"},
+                    "analytic_distribution": {"type": "object", "description": "Opcional. Distribuição analítica, ex: {\"12\": 100}"},
+                    "forcar": {"type": "boolean", "description": "Lança mesmo que a nota já exista na base", "default": false}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_importar_em" model="ai.tool">
+            <field name="name">nfe_importar_em</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Importa o XML de uma NF-e numa fatura JÁ EXISTENTE em rascunho, equivalente ao botão "Importar XML" da interface. O tipo (entrada/saída) vem da fatura aberta, não é inferido do XML. Valida se a nota pertence à empresa e ao lado correto, sincroniza o cadastro do parceiro com os dados fiscais, converte duplicatas em vencimentos e anexa XML e DANFE ao chatter.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id da fatura em rascunho a preencher"},
+                    "xml": {"type": "string", "description": "Conteúdo do XML da NF-e em texto puro"},
+                    "xml_base64": {"type": "string", "description": "Alternativa: XML em base64"},
+                    "attachment_id": {"type": "integer", "description": "Alternativa: id de ir.attachment"},
+                    "partner_id": {"type": "integer", "description": "Opcional. Força o parceiro em vez de buscar pelo CNPJ"},
+                    "account_id": {"type": "integer", "description": "Opcional. Conta contábil das linhas"},
+                    "analytic_distribution": {"type": "object", "description": "Opcional. Distribuição analítica, ex: {\"12\": 100}"}
+                },
+                "required": ["move_id"]
+            }</field>
+        </record>
+
+        <record id="tool_move_lancar" model="ai.tool">
+            <field name="name">move_lancar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Posta (lança) um ou mais lançamentos que estejam em rascunho. Depois de postado o lançamento torna-se imutável — a correção passa a exigir estorno.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id do lançamento"},
+                    "move_ids": {"type": "array", "description": "Alternativa: lista de ids"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_move_estornar" model="ai.tool">
+            <field name="name">move_estornar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria o estorno de um lançamento já postado. É o único caminho correto para corrigir um lançamento efetivado no Odoo.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id do lançamento a estornar"},
+                    "motivo": {"type": "string", "description": "Justificativa do estorno"},
+                    "data": {"type": "string", "description": "Data do estorno (YYYY-MM-DD). Padrão: hoje"}
+                },
+                "required": ["move_id"]
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             BANCO — extrato e conciliação
+             ============================================================ -->
+        <record id="tool_ofx_analisar" model="ai.tool">
+            <field name="name">ofx_analisar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lê um extrato bancário OFX (formatos SGML e XML) e devolve as transações, saldos, o diário bancário identificado e quais lançamentos já existem na base (detectados pelo FITID). Não grava nada. Use antes de ofx_importar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "ofx": {"type": "string", "description": "Conteúdo do arquivo OFX em texto"},
+                    "ofx_base64": {"type": "string", "description": "Alternativa: OFX em base64"},
+                    "attachment_id": {"type": "integer", "description": "Alternativa: id de ir.attachment"},
+                    "journal_id": {"type": "integer", "description": "Opcional. Diário bancário a usar"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_ofx_importar" model="ai.tool">
+            <field name="name">ofx_importar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria as linhas de extrato bancário a partir do OFX, pulando as que já foram importadas antes. Tenta identificar o parceiro pelo nome que consta no histórico.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "ofx": {"type": "string", "description": "Conteúdo do arquivo OFX em texto"},
+                    "ofx_base64": {"type": "string", "description": "Alternativa: OFX em base64"},
+                    "attachment_id": {"type": "integer", "description": "Alternativa: id de ir.attachment"},
+                    "journal_id": {"type": "integer", "description": "Diário bancário. Obrigatório se não for identificado automaticamente"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_conciliar_sugerir" model="ai.tool">
+            <field name="name">conciliar_sugerir</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Dada uma linha de extrato bancário, sugere os títulos em aberto que podem corresponder a ela, pontuando cada candidato por valor, parceiro, proximidade de vencimento e referência citada no histórico. Somente leitura.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "statement_line_id": {"type": "integer", "description": "Id da linha de extrato (account.bank.statement.line)"},
+                    "tolerancia": {"type": "number", "description": "Diferença aceita como casamento exato. Padrão 0.02"},
+                    "janela_dias": {"type": "integer", "description": "Janela de datas na busca. Padrão 90"}
+                },
+                "required": ["statement_line_id"]
+            }</field>
+        </record>
+
+        <record id="tool_conciliar_aplicar" model="ai.tool">
+            <field name="name">conciliar_aplicar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Concilia uma linha de extrato bancário com um ou mais títulos em aberto. Operação contábil efetiva — confirme os ids antes de chamar.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "statement_line_id": {"type": "integer", "description": "Id da linha de extrato"},
+                    "move_line_id": {"type": "integer", "description": "Id do título a conciliar"},
+                    "move_line_ids": {"type": "array", "description": "Alternativa: vários títulos"},
+                    "confirmar_parcial": {"type": "boolean", "description": "Confirma conciliação parcial distribuída por vários títulos. Exigido quando a linha de extrato não cobre integralmente todos os títulos menos um"},
+                    "confirmar_parceiro": {"type": "boolean", "description": "Confirma pagamento de terceiro: o parceiro do extrato é diferente do parceiro do título (empresa do grupo ou sócio pagando pela outra)"}
+                },
+                "required": ["statement_line_id"]
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             TÍTULOS — contas a pagar e receber
+             ============================================================ -->
+        <record id="tool_titulos_listar" model="ai.tool">
+            <field name="name">titulos_listar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lista os títulos em aberto de contas a receber ou a pagar, com vencimento, dias de atraso, saldo e classificação por faixa de aging (a vencer, vence hoje, 1-15, 16-30, 31-60, 61-90, +90 dias). É a visão de carteira equivalente à dos sistemas financeiros brasileiros.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "tipo": {"type": "string", "description": "receber, pagar ou ambos. Padrão: receber"},
+                    "partner_id": {"type": "integer", "description": "Filtra por parceiro"},
+                    "somente_vencidos": {"type": "boolean", "description": "Traz apenas títulos já vencidos"},
+                    "vence_em_dias": {"type": "integer", "description": "Traz o que vence de hoje até N dias à frente"},
+                    "vencimento_de": {"type": "string", "description": "Data inicial (YYYY-MM-DD)"},
+                    "vencimento_ate": {"type": "string", "description": "Data final (YYYY-MM-DD)"},
+                    "limit": {"type": "integer", "description": "Máximo de títulos. Padrão 100"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_titulo_baixar" model="ai.tool">
+            <field name="name">titulo_baixar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Baixa um título pelo VALOR DE FACE e lança juros/multa/desconto/tarifa num lançamento contábil SEPARADO, contra conta de resultado. Em nota parcelada, informe move_line_id para baixar a parcela exata — o pagamento é conciliado especificamente contra ela, sem afetar as demais. Se move_line_id for omitido, baixa todas as parcelas em aberto da fatura.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id da fatura a baixar"},
+                    "move_line_id": {"type": "integer", "description": "Id da parcela específica a baixar (obtido em titulos_listar). Em nota parcelada, use este campo para pagar uma parcela sem afetar as demais"},
+                    "valor_pago": {"type": "number", "description": "Valor efetivamente pago. Se omitido, calcula a partir da parcela (ou da fatura) mais encargos. Se informado e divergir do total esperado, a operação é RECUSADA — informe os encargos que explicam a diferença, ou use baixa_parcial"},
+                    "baixa_parcial": {"type": "boolean", "description": "Confirma que o pagamento é mesmo parcial e que o restante do titulo deve continuar em aberto. Exigido quando valor_pago diverge do valor de face mais encargos"},
+                    "juros": {"type": "number", "description": "Juros cobrados"},
+                    "multa": {"type": "number", "description": "Multa cobrada"},
+                    "desconto": {"type": "number", "description": "Desconto concedido"},
+                    "tarifa": {"type": "number", "description": "Tarifa bancária"},
+                    "data": {"type": "string", "description": "Data do pagamento (YYYY-MM-DD). Padrão: hoje"},
+                    "journal_id": {"type": "integer", "description": "Diário de banco/caixa"},
+                    "conta_diferenca_id": {"type": "integer", "description": "Conta contábil para juros/desconto"},
+                    "historico": {"type": "string", "description": "Histórico do pagamento"}
+                },
+                "required": ["move_id"]
+            }</field>
+        </record>
+
+        <record id="tool_pagamento_cancelar" model="ai.tool">
+            <field name="name">pagamento_cancelar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cancela um pagamento, desfazendo a conciliação e devolvendo o título à carteira. É o caminho correto para desfazer uma baixa errada — estornar o lançamento do pagamento criaria um crédito solto em vez de reabrir a parcela.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "payment_id": {"type": "integer", "description": "Id do pagamento (account.payment) a cancelar"},
+                    "apagar": {"type": "boolean", "description": "Se true, apaga o pagamento em vez de apenas cancelá-lo. Use só em base de testes", "default": false}
+                },
+                "required": ["payment_id"]
+            }</field>
+        </record>
+
+        <record id="tool_configurar_contas" model="ai.tool">
+            <field name="name">configurar_contas</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lê ou define as contas contábeis usadas nas baixas com encargos (juros, multa, desconto, tarifa). Sem argumentos, apenas devolve a configuração atual. É obrigatório configurar antes de baixar títulos com encargos — o módulo não adivinha a conta pelo nome, porque isso já produziu lançamento em conta errada.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "conta_encargos_pagar": {"type": "integer", "description": "Id da conta de despesa financeira, usada em juros/multa pagos a fornecedor"},
+                    "conta_encargos_receber": {"type": "integer", "description": "Id da conta de receita financeira, usada em juros/multa recebidos de cliente"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebidas_sincronizar" model="ai.tool">
+            <field name="name">nfe_recebidas_sincronizar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Busca na API da Focus NFe as NF-e emitidas CONTRA o CNPJ da empresa e grava o resumo localmente. Usa cursor incremental (campo versao da Focus), então chamadas repetidas trazem apenas o que é novo. ATENÇÃO: sem manifestação de ciência, a Receita fornece apenas o resumo — sem itens e sem duplicatas —, então a nota não pode ser lançada corretamente antes disso.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "paginas": {"type": "integer", "description": "Máximo de páginas de 100 registros a ler numa chamada. Padrão 5"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebidas_listar" model="ai.tool">
+            <field name="name">nfe_recebidas_listar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lista as NF-e recebidas já sincronizadas, com situação de manifestação e de lançamento. Somente leitura.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "somente_a_lancar": {"type": "boolean", "description": "Traz apenas as ainda não lançadas"},
+                    "somente_sem_ciencia": {"type": "boolean", "description": "Traz apenas as sem manifestação de ciência"},
+                    "tipo": {"type": "string", "enum": ["nfe", "nfse"], "description": "nfe para notas de produtos (mercadoria), nfse para notas de servico tomado. Em branco traz os dois tipos"},
+                    "emitente": {"type": "string", "description": "Filtra pelo nome do emitente"},
+                    "limit": {"type": "integer", "description": "Máximo de registros. Padrão 50"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebida_manifestar" model="ai.tool">
+            <field name="name">nfe_recebida_manifestar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Registra a manifestação do destinatário na Receita Federal. NÃO é marcação interna: é declaração com efeito jurídico. "ciencia" é inócua e libera o XML completo da nota; "confirmacao" declara que a operação ocorreu; "desconhecimento" nega a operação; "nao_realizada" exige justificativa. Sempre confirme com o usuário antes de usar qualquer tipo diferente de ciencia.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "id": {"type": "integer", "description": "Id do registro gz.nfe.recebida"},
+                    "tipo": {"type": "string", "description": "ciencia | confirmacao | desconhecimento | nao_realizada. Padrão: ciencia"},
+                    "justificativa": {"type": "string", "description": "Obrigatória para nao_realizada"}
+                },
+                "required": ["id"]
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebida_lancar" model="ai.tool">
+            <field name="name">nfe_recebida_lancar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Baixa o XML completo da NF-e recebida na Focus e cria a fatura de fornecedor em RASCUNHO, com duplicatas viradas em vencimentos, cadastro do parceiro sincronizado e XML/DANFE anexados. Exige manifestação de ciência prévia.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "id": {"type": "integer", "description": "Id do registro gz.nfe.recebida"}
+                },
+                "required": ["id"]
+            }</field>
+        </record>
+
+        <record id="tool_posicao_financeira" model="ai.tool">
+            <field name="name">posicao_financeira</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Resumo consolidado da posição financeira: total a receber e a pagar (separando vencido de a vencer), saldos contábeis das contas bancárias e disponibilidade projetada.</field>
+            <field name="input_schema">{"type": "object", "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"}}}</field>
+        </record>
+
+        <!-- Libera as ferramentas na allow-list para os modelos financeiros.
+             Os <value> precisam de atributo name= para virarem argumentos
+             nomeados; sem ele o Odoo os passa como posicionais. -->
+        <!-- Semeia a allow-list com acesso de leitura ao financeiro.
+             preservar_existentes=True porque este bloco roda a cada
+             atualização do módulo: sobrescrever apagaria em silêncio as
+             permissões concedidas pelos botões de liberação.
+             ATENÇÃO: nenhum comentário pode ficar DENTRO de <function> —
+             o Odoo itera todos os nós filhos e trata o comentário como
+             argumento posicional, quebrando a chamada. -->
+        <!-- `clinica` entra na LEITURA porque a área contém apenas
+             CONFIGURAÇÃO — procedimentos, especialidades, salas, CID-10,
+             templates de prescrição. Paciente, consulta, prontuário e
+             histórico de mensagens NÃO estão nela e seguem fora do
+             alcance do gateway.
+
+             Motivo concreto: a `configuracao_pendente` conta
+             procedimentos sem produto, e sem leitura ela não conseguia
+             — respondia com erro de acesso justamente na pergunta que
+             a implantação faz. Diagnóstico que não enxerga não serve. -->
+        <function model="ai.tool.access" name="gz_liberar">
+            <value name="areas" eval="['financeiro', 'cadastros', 'sistema', 'clinica', 'produtos']"/>
+            <value name="escrita" eval="False"/>
+            <value name="preservar_existentes" eval="True"/>
+        </function>
+
+        <!-- ESCRITA em produtos.
+             O `produto_criar` precisa gravar `product.template`, e a
+             liberação acima é só leitura. Sem isto a ferramenta existe
+             e falha na primeira chamada.
+
+             A área cobre produto, categoria, lista de preço e unidade —
+             o cadastro comercial. Não alcança fatura, lançamento nem
+             dado clínico, que continuam com as travas de sempre. -->
+        <function model="ai.tool.access" name="gz_liberar">
+            <value name="areas" eval="['produtos']"/>
+            <value name="escrita" eval="True"/>
+            <value name="preservar_existentes" eval="True"/>
+        </function>
+
+    
+        <!-- ============================================================
+             Triagem da caixa de entrada.
+
+             nfe_recebidas_triar NÃO grava nada e não pede consentimento:
+             é análise. nfe_recebidas_lancar_lote grava, exige lista
+             explícita de ids e consentimento — a mesma separação que
+             existe entre conciliar_sugerir e conciliar_aplicar.
+             ============================================================ -->
+        <record id="tool_nfe_recebidas_triar" model="ai.tool">
+            <field name="name">nfe_recebidas_triar</field>
+            <field name="description">Separa as notas de entrada pendentes em duas pilhas: rotina (fornecedor com historico, valor na faixa habitual, abaixo do teto) e excecao (fornecedor novo, valor fora do padrao, possivel duplicidade, sem cadastro). Cada nota da pilha de excecao vem com o motivo escrito. Nao grava nada. Use antes de nfe_recebidas_lancar_lote.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "limite": {"type": "integer", "description": "Quantas notas analisar (padrao 50)"},
+                    "teto_rotina": {"type": "number", "description": "Valor acima do qual a nota sempre vai para revisao humana (padrao 5000)"},
+                    "ids": {"type": "array", "description": "Triar apenas estas notas, em vez das pendentes"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebidas_lancar_lote" model="ai.tool">
+            <field name="name">nfe_recebidas_lancar_lote</field>
+            <field name="description">Lanca em lote as notas de entrada informadas, criando faturas de fornecedor em RASCUNHO. Exige a lista de ids confirmada com o usuario. Reavalia cada nota antes de lancar e recusa o lote inteiro se alguma nao passar mais na triagem. Respeita a alcada financeira do usuario.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "ids": {"type": "array", "description": "Ids das notas a lancar, confirmados com o usuario"},
+                    "teto_rotina": {"type": "number", "description": "Mesmo teto usado na triagem"}
+                },
+                "required": ["ids"]
+            }</field>
+        </record>
+
+
+        <!-- ============================================================
+             Memória de conciliação. Não pede consentimento: consultar é
+             leitura, e aprender só escreve na própria memória — nenhuma
+             conciliação é criada ou desfeita.
+             ============================================================ -->
+        <record id="tool_conciliacao_memoria" model="ai.tool">
+            <field name="name">conciliacao_memoria</field>
+            <field name="description">Consulta os padroes de conciliacao aprendidos do historico (descricao do extrato -> conta de contrapartida), com quantas vezes cada um foi confirmado. Com acao=aprender, varre as linhas de extrato ja conciliadas e monta a memoria — util na primeira vez, para nao esperar meses de uso. Nao altera contabilidade.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "acao": {"type": "string", "description": "consultar (padrao) ou aprender"},
+                    "descricao": {"type": "string", "description": "Filtra pelos padroes que casam com esta descricao de extrato"},
+                    "somente_confiaveis": {"type": "boolean", "description": "Apenas padroes que atingiram o minimo de ocorrencias (padrao true)"},
+                    "limite": {"type": "integer", "description": "Quantos padroes devolver (padrao 30)"},
+                    "meses": {"type": "integer", "description": "Com acao=aprender: quantos meses de historico varrer (padrao 12)"}
+                }
+            }</field>
+        </record>
+
+
+        <!-- ============================================================
+             Classificação contábil aprendida do histórico. Leitura pura,
+             sem consentimento: responde "que conta uso para este
+             fornecedor" a partir do que já foi lançado e aceito.
+             ============================================================ -->
+        <record id="tool_conta_sugerir" model="ai.tool">
+            <field name="name">conta_sugerir</field>
+            <field name="description">Diz em que conta contabil um fornecedor costuma ser classificado, a partir das faturas ja postadas. Aceita partner_id, documento (CNPJ/CPF) ou nome. Com descricao do item, busca a classificacao especifica daquele item antes da conta geral do fornecedor. Devolve quantas vezes cada conta foi usada e, quando o fornecedor nao tem conta predominante, as alternativas. Nao lanca nada.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "partner_id": {"type": "integer", "description": "Id do fornecedor"},
+                    "documento": {"type": "string", "description": "CNPJ ou CPF, com ou sem formatacao"},
+                    "nome": {"type": "string", "description": "Nome ou parte do nome do fornecedor"},
+                    "descricao": {"type": "string", "description": "Descricao do item, para buscar a classificacao especifica"},
+                    "move_type": {"type": "string", "description": "in_invoice (padrao) ou out_invoice"}
+                }
+            }</field>
+        </record>
+
+
+        <!-- ============================================================
+             EMISSÃO — o assistente tinha nove ferramentas sobre nota que
+             entra e nenhuma sobre nota que sai.
+             ============================================================ -->
+        <record id="tool_nota_emitir" model="ai.tool">
+            <field name="name">nota_emitir</field>
+            <field name="description">Emite a nota fiscal de servico de uma fatura de cliente ja lancada, enviando à prefeitura pela Focus NFe. Aceita move_id, numero da fatura ou nome do cliente. Recusa se a fatura ja tem nota autorizada ou emissao em andamento, salvo forcar=true. A prefeitura responde de forma assincrona: use nota_status para acompanhar.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id da fatura"},
+                    "numero": {"type": "string", "description": "Numero da fatura, ex: INV/2026/0042"},
+                    "cliente": {"type": "string", "description": "Nome do cliente, quando ha apenas uma fatura candidata"},
+                    "forcar": {"type": "boolean", "description": "Emite mesmo havendo nota autorizada ou emissao pendente. Use so se a anterior foi cancelada fora do sistema"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nota_status" model="ai.tool">
+            <field name="name">nota_status</field>
+            <field name="description">Consulta a situacao fiscal de faturas: nao enviada, aguardando retorno, autorizada, cancelada ou com erro, com numero da nota e link. Sem parametros, devolve as pendentes e as com erro — que e o que interessa ao perguntar "como estao as notas?".</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "move_id": {"type": "integer", "description": "Uma fatura"},
+                    "move_ids": {"type": "array", "description": "Varias faturas"},
+                    "limite": {"type": "integer", "description": "Quantas devolver quando sem ids (padrao 30)"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nota_cancelar" model="ai.tool">
+            <field name="name">nota_cancelar</field>
+            <field name="description">Cancela uma nota autorizada junto à prefeitura. Exige justificativa com pelo menos 15 caracteres, que fica registrada no documento fiscal. O prazo de cancelamento varia por municipio; fora dele, a saida e emitir nota de substituicao.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id da fatura"},
+                    "numero": {"type": "string", "description": "Numero da fatura"},
+                    "justificativa": {"type": "string", "description": "Motivo do cancelamento, minimo 15 caracteres"}
+                },
+                "required": ["justificativa"]
+            }</field>
+        </record>
+
+        <record id="tool_nota_baixar" model="ai.tool">
+            <field name="name">nota_baixar</field>
+            <field name="description">Devolve o PDF ou o XML da nota emitida, em base64. Arquivos acima de 2 MB nao sao devolvidos no conteudo — nesse caso a resposta indica baixar pela tela.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_id": {"type": "integer", "description": "Id da fatura"},
+                    "numero": {"type": "string", "description": "Numero da fatura"},
+                    "tipo": {"type": "string", "description": "pdf (padrao) ou xml"}
+                }
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             GESTÃO
+             ============================================================ -->
+        <record id="tool_fechamento_situacao" model="ai.tool">
+            <field name="name">fechamento_situacao</field>
+            <field name="description">Responde "o que falta para fechar o mes?". Separa o que IMPEDE o fechamento (extrato nao conciliado, lancamento em rascunho, manifestacao de NF-e com prazo vencido) do que e apenas para revisar, e lista o que ja esta em ordem. Sem mes informado, usa o mes anterior.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "mes": {"type": "integer", "description": "Mes de 1 a 12"},
+                    "ano": {"type": "integer", "description": "Ano com quatro digitos"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_fluxo_projetado" model="ai.tool">
+            <field name="name">fluxo_projetado</field>
+            <field name="description">Projecao de entradas e saidas por semana a partir dos titulos em carteira, com saldo acumulado. Titulos vencidos aparecem no periodo "vencido". Nao e previsao estatistica e nao inclui despesa recorrente sem titulo lancado.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "semanas": {"type": "integer", "description": "Horizonte em semanas, de 1 a 26 (padrao 8)"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_alertas_recentes" model="ai.tool">
+            <field name="name">alertas_recentes</field>
+            <field name="description">O que o sistema avisou nas ultimas horas: contas vencendo, extrato parado, manifestacoes com prazo, alcada excedida. Indica tambem quais alertas NAO foram entregues, o que costuma significar destinatario mal configurado.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "consolidado": {"type": "boolean", "description": "Soma TODAS as empresas do usuario. Por padrao a consulta e segregada: uma empresa por vez. Use so quando o usuario pedir a visao consolidada — o retorno traz a quebra por empresa junto do total"},
+                    "company_ids": {"type": "array", "description": "Consolida um subconjunto de empresas. So aceita empresas a que o usuario tem acesso"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar. Em branco, usa a empresa principal do usuario. So aceita empresas a que o usuario tem acesso"},
+                    "horas": {"type": "integer", "description": "Janela em horas, de 1 a 720 (padrao 24)"},
+                    "severidade": {"type": "string", "description": "critico, atencao ou informativo"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_alcada_consultar" model="ai.tool">
+            <field name="name">alcada_consultar</field>
+            <field name="description">Ate quanto o usuario da conversa pode movimentar pelas ferramentas, e quem aprova acima disso. Consulte antes de propor uma operacao de valor alto: saber o limite muda a conversa de "tente e veja" para "isso vai precisar de aprovacao".</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{"type": "object", "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."}}}</field>
+        </record>
+
+        <record id="tool_fatura_criar" model="ai.tool">
+            <field name="name">fatura_criar</field>
+            <field name="description">Cria uma fatura de cliente ou de fornecedor em RASCUNHO. Aceita partner_id, documento (CNPJ/CPF) ou nome do parceiro, e uma linha unica (descricao + valor) ou varias linhas. A conta contabil vem da classificacao habitual daquele parceiro quando ha historico. Devolve tambem os sinais de anomalia. Postar e com move_lancar.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "partner_id": {"type": "integer", "description": "Id do parceiro"},
+                    "documento": {"type": "string", "description": "CNPJ ou CPF do parceiro"},
+                    "nome": {"type": "string", "description": "Nome do parceiro"},
+                    "move_type": {"type": "string", "description": "out_invoice (cliente, padrao) ou in_invoice (fornecedor)"},
+                    "descricao": {"type": "string", "description": "Descricao do item, para linha unica"},
+                    "valor": {"type": "number", "description": "Valor unitario, para linha unica"},
+                    "quantidade": {"type": "number", "description": "Quantidade, para linha unica (padrao 1)"},
+                    "linhas": {"type": "array", "description": "Alternativa: lista de objetos com descricao, valor, quantidade e account_id opcional"},
+                    "data": {"type": "string", "description": "Data da fatura (AAAA-MM-DD)"},
+                    "vencimento": {"type": "string", "description": "Data de vencimento (AAAA-MM-DD)"}
+                }
+            }</field>
+        </record>
+
+
+        <!-- ============================================================
+             Acerto em bloco: fornecedor que emite nota por entrega e
+             cobra uma vez no mês.
+             ============================================================ -->
+        <record id="tool_acerto_fornecedor" model="ai.tool">
+            <field name="name">acerto_fornecedor</field>
+            <field name="description">Total em aberto de um parceiro com a lista das notas que o compoem — o numero a bater contra o relatorio que o fornecedor enviou. Aceita partner_id, documento (CNPJ/CPF) ou nome, e faixa de datas de emissao. Avisa quando os titulos tem vencimentos diferentes, que costuma indicar condicao de pagamento nao configurada no cadastro. Leitura, nao grava nada.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "partner_id": {"type": "integer", "description": "Id do parceiro"},
+                    "documento": {"type": "string", "description": "CNPJ ou CPF"},
+                    "nome": {"type": "string", "description": "Nome do parceiro"},
+                    "natureza": {"type": "string", "description": "pagar (padrao) ou receber"},
+                    "emissao_de": {"type": "string", "description": "Emissao a partir de (AAAA-MM-DD)"},
+                    "emissao_ate": {"type": "string", "description": "Emissao ate (AAAA-MM-DD)"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar"},
+                    "consolidado": {"type": "boolean", "description": "Soma todas as empresas do usuario"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_titulos_pagar_bloco" model="ai.tool">
+            <field name="name">titulos_pagar_bloco</field>
+            <field name="description">Cria UM pagamento conciliado com varios titulos do mesmo parceiro — o acerto mensal do fornecedor que emite nota por entrega. Sem o agrupamento, o Odoo criaria um pagamento por titulo e a conciliacao bancaria teria N linhas contra uma do extrato. Exige titulos do mesmo parceiro, mesma empresa e mesma natureza. Respeita a alcada financeira.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_line_ids": {"type": "array", "description": "Ids das linhas de titulo a pagar, confirmados com o usuario"},
+                    "journal_id": {"type": "integer", "description": "Diario de banco ou caixa. Em branco, usa o primeiro da empresa"},
+                    "data": {"type": "string", "description": "Data do pagamento (AAAA-MM-DD). Padrao: hoje"}
+                },
+                "required": ["move_line_ids"]
+            }</field>
+        </record>
+
+
+        <record id="tool_conciliacao_desempenho" model="ai.tool">
+            <field name="name">conciliacao_desempenho</field>
+            <field name="description">Taxa de acerto das sugestoes de conciliacao e os padroes em que elas mais sao corrigidas pelo operador. Responde se a sugestao esta ajudando: abaixo de 50% de aceitacao ela atrapalha mais do que ajuda. Os padroes corrigidos com frequencia costumam ser caso de cadastrar uma regra de conciliacao. Leitura, nao grava nada.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "dias": {"type": "integer", "description": "Periodo em dias. Padrao 90"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar"},
+                    "consolidado": {"type": "boolean", "description": "Soma todas as empresas do usuario"}
+                }
+            }</field>
+        </record>
+
+
+        <record id="tool_conciliacao_revisar" model="ai.tool">
+            <field name="name">conciliacao_revisar</field>
+            <field name="description">Compara um extrato bancario OFX com os lancamentos do sistema e aponta onde estao as divergencias: transacao no extrato sem lancamento, lancamento sem correspondente no extrato, duplicidade, data distante e lancamentos nao conciliados. Compara tambem o saldo do banco com o contabil e diz se a soma das divergencias explica a diferenca. Use quando a conciliacao nao fechou e e preciso descobrir onde esta o erro. Apenas LEITURA: nao estorna, nao concilia e nao corrige nada.</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "arquivo_base64": {"type": "string", "description": "Conteudo do OFX em base64"},
+                    "conteudo": {"type": "string", "description": "Conteudo do OFX em texto puro"},
+                    "attachment_id": {"type": "integer", "description": "ID de anexo ja existente com o OFX"},
+                    "journal_id": {"type": "integer", "description": "Diario bancario. Em branco, tenta identificar pelo banco e conta do extrato"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar"}
+                }
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             NUCLEO ORM — redeclaracao de search_records e introspeccao
+
+             O schema original de search_records declarava apenas model,
+             domain e limit. A implementacao ja aceitava fields e order
+             desde a correcao do AccessError (ai_tool_core.py), mas o
+             cliente MCP nao tinha como saber: ele so enxerga o
+             input_schema. Capacidade nao declarada e capacidade que nao
+             existe — e foi por isso que a sondagem do plano de contas
+             precisou fatiar 1.093 registros em quatro consultas.
+
+             Este arquivo carrega DEPOIS de default_ai_tools.xml no
+             manifesto, entao o mesmo xmlid atualiza o registro de la.
+             ============================================================ -->
+        <record id="tool_search_records" model="ai.tool">
+            <field name="name">search_records</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Busca registros de qualquer modelo do Odoo liberado na allow-list. Aceita projecao de campos (fields), ordenacao (order) e paginacao (offset), o que reduz o trafego em mais de 90% em modelos largos — SEMPRE informe fields quando souber o que precisa. Devolve um envelope com total, retornados, truncado e proximo_offset: quando truncado for true o resultado e PARCIAL e nao pode ser tratado como o conjunto completo. Em modelo segregado por empresa o envelope traz empresa_ids e empresas — sem company_id a busca abrange TODAS as empresas do usuario e o campo avisos pede confirmacao de qual delas a pergunta tratava; confirme com o usuario antes de apresentar qualquer valor somado. Use count_only para saber quantos registros existem sem trafegar nenhum, e incluir_arquivados para enxergar registros inativos. Campo ou filtro inexistente levanta erro em vez de ser ignorado — use model_schema para conferir os nomes tecnicos antes.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "model": {"type": "string", "description": "Nome tecnico do modelo, ex: account.move.line"},
+                    "domain": {"type": "array", "description": "Dominio Odoo, ex: [[\"state\",\"=\",\"posted\"]]. ATENCAO: o operador 'not like' envolve o valor em %...% e NAO significa 'nao comeca com'; para padrao literal use '=like', ex: [[\"code\",\"=like\",\"3.11%\"]]"},
+                    "fields": {"type": "array", "items": {"type": "string"}, "description": "Campos a ler. Sem isto o retorno traz o payload completo do modelo e costuma estourar o contexto"},
+                    "order": {"type": "string", "description": "Ordenacao, ex: 'code asc' ou 'date desc, id asc'. Ao paginar, um desempate por id e acrescentado automaticamente"},
+                    "limit": {"type": "integer", "description": "Maximo de registros nesta chamada. Padrao 5, teto 2000", "default": 5},
+                    "offset": {"type": "integer", "description": "Registros a pular. Use o proximo_offset devolvido pela chamada anterior", "default": 0},
+                    "count_only": {"type": "boolean", "description": "Devolve apenas a contagem, sem os registros", "default": false},
+                    "incluir_arquivados": {"type": "boolean", "description": "Inclui registros com active=false. Necessario para conferir o que foi arquivado", "default": false},
+                    "company_id": {"type": "integer", "description": "Restringe a uma empresa. Sem isto a busca abrange todas as empresas do usuario"},
+                    "company_ids": {"type": "array", "items": {"type": "integer"}, "description": "Restringe a um conjunto de empresas"},
+                    "estrito": {"type": "boolean", "description": "Campo ou filtro inexistente levanta erro. Padrao: ligado. Desligue apenas para exploracao"}
+                },
+                "required": ["model"]
+            }</field>
+        </record>
+
+        <record id="tool_create_record" model="ai.tool">
+            <field name="name">create_record</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria UM registro num modelo do Odoo liberado na allow-list. Em base multiempresa e modelo segregado por empresa, informe company_id (na chamada ou dentro de values): o registro nasce numa empresa e escolher por omissao produz movimento na empresa errada. Se nao souber qual, PERGUNTE ao usuario antes de chamar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "model": {"type": "string", "description": "Nome tecnico do modelo"},
+                    "values": {"type": "object", "description": "Valores dos campos. Use model_schema para conferir nomes e valores validos antes"},
+                    "company_id": {"type": "integer", "description": "Empresa em que o registro nasce. Obrigatorio em base multiempresa quando o modelo tem company_id e values nao o traz"}
+                },
+                "required": ["model", "values"]
+            }</field>
+        </record>
+
+        <record id="tool_model_schema" model="ai.tool">
+            <field name="name">model_schema</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="description">Descreve os campos de um modelo do Odoo: nome tecnico, tipo, obrigatoriedade, se e somente-leitura, modelo relacionado e — para campos de selecao — a lista exata de valores aceitos. Devolve tambem as restricoes SQL e de Python do modelo, o que antecipa a validacao que derrubaria uma gravacao em lote no meio. Modelos largos vem truncados nos campos mais relevantes: use busca, campos ou so_gravaveis para chegar ao resto. Use ANTES de montar dominio, de gravar campo que nao seja obvio, ou quando search_records recusar um campo. Apenas LEITURA: nao altera nada.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "model": {"type": "string", "description": "Nome tecnico do modelo, ex: account.account"},
+                    "campos": {"type": "array", "items": {"type": "string"}, "description": "Opcional. Descreve apenas estes campos, em vez do modelo inteiro"},
+                    "busca": {"type": "string", "description": "Opcional. Filtra por trecho do nome tecnico ou do rotulo, ex: 'analytic'"},
+                    "so_gravaveis": {"type": "boolean", "description": "Omite campos somente-leitura e computados sem inverse", "default": false}
+                },
+                "required": ["model"]
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebidas_diagnosticar" model="ai.tool">
+            <field name="name">nfe_recebidas_diagnosticar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Compara o cursor de sincronizacao gravado na empresa com a maior versao de nota efetivamente importada, para NF-e e NFS-e. Distancia grande entre os dois significa que a sincronizacao pulou registros e o historico ficou inalcancavel pelo caminho incremental. Apenas LEITURA. Use quando faltarem notas de meses anteriores, ANTES de sugerir nfe_recebidas_recuperar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa a diagnosticar"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_nfe_recebidas_recuperar" model="ai.tool">
+            <field name="name">nfe_recebidas_recuperar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Zera o cursor de sincronizacao e percorre a colecao da Focus desde o inicio, recuperando notas que a sincronizacao incremental pulou. Seguro sobre base povoada: nota ja existente e localizada pela chave e atualizada, nunca duplicada, e o vinculo com a fatura nao e tocado. Pode levar varias execucoes em historico grande — o retorno traz ha_mais indicando se falta. NAO recupera notas fora da janela de retencao da distribuicao da Receita, que independe do cursor. Rode nfe_recebidas_diagnosticar antes.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "tipos": {"type": "array", "items": {"type": "string"}, "description": "['nfe'] para produtos, ['nfse'] para servicos. Em branco, ambos"},
+                    "paginas": {"type": "integer", "description": "Teto de paginas nesta execucao. Padrao 50 (~5.000 notas)", "default": 50},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_gravar_lote" model="ai.tool">
+            <field name="name">gravar_lote</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Atualiza, arquiva ou desarquiva VARIOS registros de uma vez. Funciona em DUAS FASES e nunca grava na primeira. Chame SEM token: a resposta traz o conjunto exato afetado, uma amostra, os registros que o Odoo recusaria e um token. Confira, APRESENTE O PLANO AO USUARIO em prosa agrupada quando forem mais de 20 registros, e so entao chame de novo passando APENAS o token. O token vale uma vez, expira em 15 minutos e cobre exatamente aquele conjunto — nao pode ser construido a mao nem reaproveitado. Use search_records com count_only antes, para saber quantos registros o dominio atinge. NAO existe desfazer: prefira arquivar a excluir sempre que possivel.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Token devolvido pela fase de planejamento. Presente = APLICA. Ausente = apenas planeja. Quando informado, os demais parametros sao ignorados"},
+                    "model": {"type": "string", "description": "Nome tecnico do modelo, ex: account.account"},
+                    "operacao": {"type": "string", "enum": ["atualizar", "arquivar", "desarquivar"], "description": "atualizar grava values; arquivar/desarquivar mexem no campo active", "default": "atualizar"},
+                    "domain": {"type": "array", "description": "Dominio Odoo que seleciona os registros. Informe domain OU ids, nunca os dois"},
+                    "ids": {"type": "array", "items": {"type": "integer"}, "description": "IDs explicitos. Informe ids OU domain, nunca os dois"},
+                    "values": {"type": "object", "description": "Campos a gravar. Obrigatorio na operacao atualizar. Confira nomes e valores validos com model_schema antes"},
+                    "max_records": {"type": "integer", "description": "Teto de registros nesta chamada. Padrao 200, maximo 500", "default": 200},
+                    "estrito": {"type": "boolean", "description": "Campo ou filtro inexistente levanta erro. Padrao: ligado"},
+                    "company_id": {"type": "integer", "description": "Empresa em que operar"}
+                }
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             CONTABILIDADE — leitura do resultado e fechamento
+             ============================================================ -->
+
+        <record id="tool_relatorio_contabil" model="ai.tool">
+            <field name="name">relatorio_contabil</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Balancete, DRE, balanco patrimonial e aging, com extracao completa dos numeros. Usa os relatorios do base_accounting_kit — nao o account.report nativo, cujo motor de calculo e Enterprise e nao existe nesta base. Por padrao traz apenas contas COM MOVIMENTO no periodo e somente lancamentos POSTADOS: rascunho nao e contabilidade. O periodo padrao e o exercicio corrente. Resultado grande vem TRUNCADO com aviso — nesse caso restrinja o periodo, use nivel para cortar a arvore de contas ou codigo_como para uma raiz; NAO trate o recorte como o relatorio completo. Para razao e livro diario, use search_records ou agrupar_registros em account.move.line.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "relatorio": {"type": "string", "enum": ["balancete", "dre", "balanco", "aging"], "description": "Qual relatorio extrair"},
+                    "data_inicio": {"type": "string", "description": "AAAA-MM-DD. Padrao: 1o de janeiro do ano corrente"},
+                    "data_fim": {"type": "string", "description": "AAAA-MM-DD. Padrao: hoje"},
+                    "incluir_rascunhos": {"type": "boolean", "description": "Soma lancamentos nao postados. Padrao false — rascunho nao e contabilidade", "default": false},
+                    "incluir_sem_movimento": {"type": "boolean", "description": "Balancete: inclui contas zeradas no periodo", "default": false},
+                    "nivel": {"type": "integer", "description": "Corta a arvore de contas neste nivel (1 = grupos maiores)"},
+                    "codigo_como": {"type": "string", "description": "Balancete: filtra por raiz do codigo, ex: '3.11%'"},
+                    "tipo": {"type": "string", "enum": ["receber", "pagar"], "description": "Aging: lado a apurar. Padrao receber"},
+                    "intervalo_dias": {"type": "integer", "description": "Aging: tamanho da faixa. Padrao 30", "default": 30},
+                    "account_report_id": {"type": "integer", "description": "DRE/balanco: estrutura especifica. Em branco, usa a padrao"},
+                    "company_id": {"type": "integer", "description": "Empresa a apurar"}
+                },
+                "required": ["relatorio"]
+            }</field>
+        </record>
+
+        <record id="tool_lancamento_criar" model="ai.tool">
+            <field name="name">lancamento_criar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria lancamento contabil de partida dobrada em RASCUNHO — provisao, reclassificacao, apropriacao, ajuste, zeramento de resultado, saldo de abertura. Diferente de fatura_criar, que produz documento comercial. Aceita a conta por CODIGO (ex: "3.01.01"), nao so por id. Cada linha informa debito OU credito, nunca os dois. Debito e credito precisam FECHAR: a diferenca e recusada antes de tocar a base, dizendo o valor exato. Data em periodo bloqueado e recusada antes de gravar. Use move_lancar depois de conferir, ou auto_post=true se tiver certeza.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "linhas": {"type": "array", "description": "Minimo 2. Cada uma: {conta: '3.01.01', debito: 100.00, descricao: '...'} ou {conta: '...', credito: 100.00}. Aceita tambem account_id, partner_id e analytic_distribution", "items": {"type": "object"}},
+                    "date": {"type": "string", "description": "AAAA-MM-DD. Padrao: hoje"},
+                    "ref": {"type": "string", "description": "Historico do lancamento"},
+                    "journal_id": {"type": "integer", "description": "Diario. Em branco, usa o de tipo Diversos da empresa"},
+                    "journal_code": {"type": "string", "description": "Alternativa ao journal_id, pelo codigo do diario"},
+                    "auto_post": {"type": "boolean", "description": "Posta imediatamente. Padrao false", "default": false},
+                    "company_id": {"type": "integer", "description": "Empresa do lancamento"}
+                },
+                "required": ["linhas"]
+            }</field>
+        </record>
+
+        <record id="tool_datas_bloqueio_consultar" model="ai.tool">
+            <field name="name">datas_bloqueio_consultar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Datas de bloqueio contabil vigentes por empresa. Apenas LEITURA. Consulte antes de lancar com data retroativa ou de importar nota antiga.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa a consultar"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_datas_bloqueio_definir" model="ai.tool">
+            <field name="name">datas_bloqueio_definir</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Define as datas de bloqueio contabil da empresa, pelo wizard do base_accounting_kit — nao por escrita direta em res.company. ATENCAO: hard_lock_date trava TODOS os usuarios e NAO PODE SER RECUADA depois; a ferramenta exige confirmar_hard=true para grava-la. sale_lock_date e purchase_lock_date sao reversiveis. Depois de travar, lancamento com data anterior passa a ser recusado, inclusive importacao de NF-e antiga — confirme com o usuario antes.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "sale_lock_date": {"type": "string", "description": "AAAA-MM-DD. Trava faturas de venda ate a data. Reversivel"},
+                    "purchase_lock_date": {"type": "string", "description": "AAAA-MM-DD. Trava faturas de compra ate a data. Reversivel"},
+                    "hard_lock_date": {"type": "string", "description": "AAAA-MM-DD. Trava TUDO para TODOS. IRREVERSIVEL"},
+                    "confirmar_hard": {"type": "boolean", "description": "Obrigatorio para gravar hard_lock_date", "default": false},
+                    "company_id": {"type": "integer", "description": "Empresa a travar"}
+                }
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             ROTINAS DO DIA A DIA — tudo sobre recurso nativo do Odoo
+             ============================================================ -->
+
+        <record id="tool_agrupar_registros" model="ai.tool">
+            <field name="name">agrupar_registros</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Agrupa e soma registros — o GROUP BY. Responde "quanto gastei por conta no trimestre", "quais fornecedores concentram a despesa", "orcado x realizado por centro de custo". E o razao de uma conta e literalmente isto: agrupar account.move.line por conta e data. Use SEMPRE que a pergunta for sobre TOTAIS e nao sobre registros individuais — trazer as linhas uma a uma e somar fora custa contexto e arrisca truncagem no meio da soma, que produz total errado sem aviso. Formato dos agregados: campo:funcao, ex: ["balance:sum"]. Para contar registros use "__count".</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "model": {"type": "string", "description": "Nome tecnico, ex: account.move.line"},
+                    "domain": {"type": "array", "description": "Dominio Odoo. Filtre por periodo e estado antes de agrupar"},
+                    "groupby": {"type": "array", "items": {"type": "string"}, "description": "Campos de agrupamento. Aceita granularidade em data, ex: 'date:month'"},
+                    "aggregates": {"type": "array", "items": {"type": "string"}, "description": "Ex: ['balance:sum','__count']. Funcoes: sum, avg, min, max, count", "default": ["__count"]},
+                    "order": {"type": "string", "description": "Ordenacao do resultado"},
+                    "limit": {"type": "integer", "description": "Maximo de grupos. Padrao e teto 500", "default": 500},
+                    "incluir_arquivados": {"type": "boolean", "default": false},
+                    "estrito": {"type": "boolean", "description": "Campo inexistente levanta erro. Padrao ligado"},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["model", "groupby"]
+            }</field>
+        </record>
+
+        <record id="tool_excluir_lote" model="ai.tool">
+            <field name="name">excluir_lote</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Exclui varios registros de uma vez, em DUAS FASES como o gravar_lote. EXCLUSAO NAO TEM DESFAZER: onde arquivar produzir o mesmo efeito pratico, PREFIRA gravar_lote com operacao=arquivar, que preserva o historico. Lancamento contabil POSTADO nunca e apagado por aqui — para isso existe documento_desfazer, que estorna pelo caminho correto. Registros que o Odoo recusaria sao apontados no plano e excluidos do token.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = apenas planeja"},
+                    "model": {"type": "string"},
+                    "domain": {"type": "array", "description": "Informe domain OU ids, nunca os dois"},
+                    "ids": {"type": "array", "items": {"type": "integer"}},
+                    "max_records": {"type": "integer", "default": 200},
+                    "company_id": {"type": "integer"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_documento_desfazer" model="ai.tool">
+            <field name="name">documento_desfazer</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Estorna e limpa lancamento contabil pelo caminho correto: estorna pelo wizard, concilia o par original/estorno, verifica impedimentos e datas de bloqueio, e so apaga o que e apagavel. Chame SEM token primeiro: a resposta mostra a CADEIA INTEIRA — titulos vinculados, conciliacoes que serao desfeitas, pagamento que ficara orfao, nota fiscal envolvida. E a operacao com maior distancia entre o que o pedido parece e o que ele toca. ATENCAO: o estorno contabil NAO cancela documento fiscal na prefeitura ou SEFAZ — isso e separado, com nota_cancelar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = mostra a cadeia"},
+                    "move_id": {"type": "integer"},
+                    "move_ids": {"type": "array", "items": {"type": "integer"}},
+                    "company_id": {"type": "integer"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_guia_lancar" model="ai.tool">
+            <field name="name">guia_lancar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lanca guia de imposto (DAS, DARF, GPS, ISS, FGTS) como conta a pagar. Usa o tipo NATIVO in_receipt — recibo de compra, para despesa sem documento fiscal do fornecedor, que e exatamente o que uma guia e. Aparece em contas a pagar e no fluxo projetado. O orgao arrecadador e criado automaticamente se nao existir. Informe a conta de despesa por CODIGO: cada tributo costuma ter conta propria, e agrupa-los numa so embaralha a apuracao.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "valor": {"type": "number", "description": "Valor da guia"},
+                    "vencimento": {"type": "string", "description": "AAAA-MM-DD. Obrigatorio — sem ele a guia nao entra no fluxo de caixa"},
+                    "competencia": {"type": "string", "description": "AAAA-MM-DD. Mes de referencia. Em branco, usa o vencimento"},
+                    "conta": {"type": "string", "description": "Codigo da conta de despesa, ex: 3.02.01"},
+                    "account_id": {"type": "integer", "description": "Alternativa ao codigo"},
+                    "orgao": {"type": "string", "description": "Nome do orgao arrecadador. Padrao: Receita Federal"},
+                    "partner_id": {"type": "integer", "description": "Alternativa ao nome do orgao"},
+                    "descricao": {"type": "string", "description": "Ex: DAS competencia 08/2026"},
+                    "codigo_barras": {"type": "string", "description": "Linha digitavel, para conferencia no pagamento"},
+                    "analytic_distribution": {"type": "object"},
+                    "auto_post": {"type": "boolean", "default": false},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["valor", "vencimento"]
+            }</field>
+        </record>
+
+        <record id="tool_adiantamento_registrar" model="ai.tool">
+            <field name="name">adiantamento_registrar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Registra pagamento a fornecedor ANTES da nota chegar. Usa account.payment nativo sem fatura vinculada — o valor fica como credito com o fornecedor ate ser abatido, e nesse meio-tempo aparece corretamente como saida de caixa. Quando a nota chegar, use adiantamento_abater. NAO cria modelo proprio: o Odoo ja trata adiantamento assim.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "partner_id": {"type": "integer", "description": "Fornecedor. Obrigatorio — sem ele o adiantamento nao pode ser abatido depois"},
+                    "valor": {"type": "number"},
+                    "data": {"type": "string", "description": "AAAA-MM-DD. Padrao: hoje"},
+                    "journal_id": {"type": "integer", "description": "Diario de banco ou caixa. Em branco, usa o primeiro"},
+                    "descricao": {"type": "string"},
+                    "auto_post": {"type": "boolean", "default": true},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["partner_id", "valor"]
+            }</field>
+        </record>
+
+        <record id="tool_adiantamento_abater" model="ai.tool">
+            <field name="name">adiantamento_abater</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Abate um adiantamento contra a nota do fornecedor que chegou. E conciliacao comum: as linhas do pagamento e da fatura estao na mesma conta a pagar, e o Odoo faz o resto. Recusa quando pagamento e fatura sao de parceiros diferentes — abater entre parceiros esconderia um credito que continua devido.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "payment_id": {"type": "integer", "description": "O adiantamento registrado"},
+                    "move_id": {"type": "integer", "description": "A fatura do fornecedor, ja POSTADA"},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["payment_id", "move_id"]
+            }</field>
+        </record>
+
+        <record id="tool_analitica_aplicar" model="ai.tool">
+            <field name="name">analitica_aplicar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Aplica centro de custo (distribuicao analitica) nas linhas de um ou mais lancamentos. Por padrao SO preenche linhas que ainda nao tem distribuicao — desligue somente_sem_distribuicao para sobrescrever. A distribuicao precisa somar 100. O padrao aplicado alimenta a memoria analitica: a proxima nota do mesmo fornecedor ja vem sugerida. Use agrupar_registros antes para descobrir quais lancamentos estao sem centro de custo.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "move_id": {"type": "integer"},
+                    "move_ids": {"type": "array", "items": {"type": "integer"}},
+                    "distribuicao": {"type": "object", "description": "Chave = id da conta analitica em TEXTO, valor = percentual. Ex: {\"17\": 60, \"18\": 40}. Precisa somar 100"},
+                    "contas": {"type": "array", "items": {"type": "string"}, "description": "Opcional: so aplica nas linhas destes codigos de conta"},
+                    "somente_sem_distribuicao": {"type": "boolean", "description": "Preserva o que ja tem centro de custo", "default": true},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["distribuicao"]
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             CHEQUE PRE-DATADO — sobre o PDC do base_accounting_kit
+             ============================================================ -->
+
+        <record id="tool_cheques_configurar" model="ai.tool">
+            <field name="name">cheques_configurar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Prepara o diario e as contas transitorias de cheque pre-datado. Funciona em DUAS FASES: sem token mostra o que seria criado (codigo, nome, tipo) e devolve token; com token aplica. Idempotente — rodar duas vezes nao duplica. Os codigos das contas sao DERIVADOS do plano da empresa, nunca inventados; se nao der para derivar, a ferramenta pede o codigo. As duas contas tem natureza OPOSTA de proposito: cheque recebido e direito (ativo), emitido e obrigacao (passivo). Com reutilizar_transitorias=true nenhuma conta e criada e o cheque usa as contas de pagamentos em transito que o Odoo ja mantem — mais simples, mas o saldo fica misturado.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = apenas planeja"},
+                    "reutilizar_transitorias": {"type": "boolean", "description": "Nao cria conta; usa as transitorias que o Odoo ja mantem", "default": false},
+                    "codigo_recebido": {"type": "string", "description": "Codigo da conta de cheques recebidos. Em branco, derivado do plano"},
+                    "codigo_emitido": {"type": "string", "description": "Codigo da conta de cheques emitidos. Em branco, derivado do plano"},
+                    "company_id": {"type": "integer"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_cheque_registrar" model="ai.tool">
+            <field name="name">cheque_registrar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Registra cheque recebido de cliente ou emitido a fornecedor, usando o metodo PDC do base_accounting_kit. bom_para e OBRIGATORIO: e a data em que o cheque compensa, e e ela que coloca o valor no fluxo de caixa na data certa. Em branco, o valor entraria na data de hoje e a projecao mostraria dinheiro que ainda nao existe — o erro classico de tratar pre-datado como pagamento comum. O cheque fica na conta transitoria ate compensar no extrato; a conciliacao e a mesma de qualquer pagamento. Se voltar, use pagamento_cancelar e o titulo retorna a carteira. Rode cheques_configurar antes, uma vez por empresa.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "sentido": {"type": "string", "enum": ["recebido", "emitido"], "description": "recebido = cheque de cliente; emitido = cheque que voce passou"},
+                    "partner_id": {"type": "integer", "description": "Cliente (recebido) ou fornecedor (emitido)"},
+                    "valor": {"type": "number"},
+                    "bom_para": {"type": "string", "description": "AAAA-MM-DD. Data em que o cheque compensa. OBRIGATORIO"},
+                    "numero": {"type": "string", "description": "Numero do cheque"},
+                    "referencia": {"type": "string", "description": "Banco, agencia, emitente — o que ajudar a identificar"},
+                    "data": {"type": "string", "description": "Data do recebimento/emissao. Padrao: hoje"},
+                    "descricao": {"type": "string"},
+                    "auto_post": {"type": "boolean", "default": true},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["sentido", "partner_id", "valor", "bom_para"]
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             EXTRATO — lancar a contrapartida a partir da linha
+             ============================================================ -->
+
+        <record id="tool_extrato_lancar" model="ai.tool">
+            <field name="name">extrato_lancar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Transforma uma linha do extrato em lancamento contabil JA CONCILIADO, sem sair da conciliacao. Para quando aparece uma linha que nao corresponde a lancamento nenhum: saque do socio, adiantamento que ninguem avisou, antecipacao, tarifa, IOF, rendimento. Antes disso era preciso sair, criar o lancamento manual e voltar — e o fio da conciliacao se perdia. NAO cria lancamento novo: troca a linha transitoria do proprio lancamento do extrato pela conta escolhida (o mesmo que o widget de conciliacao faz), e a linha fica conciliada. Reverter devolve a transitoria. Linha ja conciliada e recusada na fase de aplicacao, entao nao ha duplicidade. Duas fases: sem token planeja e SUGERE a conta pela memoria; com token aplica. A resposta traz as PROXIMAS PENDENTES para continuar de onde parou. Aceita rateio: a mesma linha em varias contas, com o total conferido antes de gravar.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = planeja e sugere"},
+                    "statement_line_id": {"type": "integer", "description": "A linha do extrato a classificar"},
+                    "conta": {"type": "string", "description": "Codigo da conta de contrapartida, ex: 1.01.05 (conta corrente de socios)"},
+                    "account_id": {"type": "integer", "description": "Alternativa ao codigo"},
+                    "linhas": {"type": "array", "items": {"type": "object"}, "description": "Rateio: [{conta, valor, descricao, partner_id, analytic_distribution}]. A soma precisa bater com o valor do extrato"},
+                    "partner_id": {"type": "integer", "description": "Parceiro do lancamento, quando houver"},
+                    "descricao": {"type": "string", "description": "Historico. Em branco, usa a descricao do extrato"},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["statement_line_id"]
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             CONCILIACAO — as acoes que faltavam (padrao Xero/QuickBooks)
+             ============================================================ -->
+
+        <record id="tool_extrato_transferir" model="ai.tool">
+            <field name="name">extrato_transferir</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Classifica a linha como TRANSFERENCIA entre contas proprias da empresa — conta corrente para poupanca, banco para caixa, entre bancos. Use SEMPRE que o dinheiro so mudou de lugar sem sair da empresa. IMPORTANTE: classificar transferencia como despesa ou receita infla os DOIS lados do resultado por um valor que nao mudou o patrimonio, e o erro nao produz mensagem nenhuma — os numeros ficam plausiveis. Registra na conta de transito da empresa (transferencia entre bancos, 1.01.01.12.00 — nunca no banco de destino, que seria contar o dinheiro duas vezes) e, se a outra perna ja estiver lancada, casa as duas; quando a linha correspondente aparecer no outro extrato, concilie contra a MESMA conta e as duas se anulam. Saldo residual na conta de transito significa transferencia com uma perna so. Duas fases: sem token planeja, com token aplica.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = planeja"},
+                    "statement_line_id": {"type": "integer"},
+                    "journal_destino_id": {"type": "integer", "description": "Diario para onde o dinheiro foi (ou de onde veio)"},
+                    "journal_destino_code": {"type": "string", "description": "Alternativa ao id, pelo codigo do diario"},
+                    "descricao": {"type": "string"},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["statement_line_id"]
+            }</field>
+        </record>
+
+        <record id="tool_extrato_adiar" model="ai.tool">
+            <field name="name">extrato_adiar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Marca a linha como "ainda nao sei o que e isto", com motivo e prazo. NAO CONCILIA NADA — e o ponto. Use quando aparecer uma linha que ninguem sabe explicar e for preciso perguntar ao socio, ao cliente ou ao banco antes de classificar. Sem isto, a linha ficaria pendente sem explicacao e viraria indistinguivel de uma esquecida. Grava no chatter do lancamento e cria atividade com prazo para quem vai investigar. Motivo e OBRIGATORIO: adiar sem dizer por que produz exatamente a pendencia sem explicacao que a ferramenta existe para evitar. Devolve as proximas pendentes para continuar a conciliacao.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "statement_line_id": {"type": "integer"},
+                    "motivo": {"type": "string", "description": "Por que nao da para classificar agora. Obrigatorio"},
+                    "prazo": {"type": "string", "description": "AAAA-MM-DD para voltar ao assunto. Padrao: 7 dias"},
+                    "responsavel_id": {"type": "integer", "description": "Quem investiga. Padrao: o usuario atual"},
+                    "company_id": {"type": "integer"}
+                },
+                "required": ["statement_line_id", "motivo"]
+            }</field>
+        </record>
+
+        <record id="tool_extrato_lancar_lote" model="ai.tool">
+            <field name="name">extrato_lancar_lote</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Classifica VARIAS linhas do extrato na mesma conta de uma vez. Trinta tarifas de R$ 2,90 no mes viram uma operacao em vez de trinta. Seleciona por ids OU por descricao_contem, que e como o operador pensa: "todas as linhas com TARIFA no texto". Teto de 100 por chamada — acima disso o operador deixa de conferir e passa a confiar. Duas fases: sem token mostra a amostra e devolve token; com token aplica. Linha problematica nao derruba as outras, mas aparece em "impedidas" com o motivo — NAO conte o lote como concluido se houver impedidas.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = planeja"},
+                    "ids": {"type": "array", "items": {"type": "integer"}, "description": "Linhas especificas"},
+                    "descricao_contem": {"type": "string", "description": "Alternativa aos ids: texto a procurar na descricao do extrato"},
+                    "valor_exato": {"type": "number", "description": "Restringe as linhas deste valor exato"},
+                    "journal_id": {"type": "integer", "description": "Restringe a um diario"},
+                    "conta": {"type": "string", "description": "Codigo da conta de contrapartida"},
+                    "account_id": {"type": "integer"},
+                    "partner_id": {"type": "integer"},
+                    "descricao": {"type": "string", "description": "Historico. Em branco, usa a descricao de cada linha"},
+                    "company_id": {"type": "integer"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_extrato_virar_regra" model="ai.tool">
+            <field name="name">extrato_virar_regra</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria uma regra de conciliacao (account.reconcile.model NATIVO) a partir do padrao da linha, para o Odoo passar a classificar sozinho. Use quando o mesmo tipo de linha aparecer pela terceira vez — tarifa, IOF, rendimento, debito automatico. E a saida do trabalho manual, nao a sua automacao pela metade. O padrao pode ser informado ou derivado da descricao da linha (descarta o trecho com digitos, que muda todo mes). A fase de plano mostra QUANTAS ocorrencias o padrao encontra no historico: numero absurdo denuncia padrao largo demais, que capturaria o que nao devia. Criada como SUGESTAO: propoe e alguem confirma.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "token": {"type": "string", "description": "Presente = APLICA. Ausente = planeja"},
+                    "statement_line_id": {"type": "integer", "description": "Linha da qual derivar o padrao"},
+                    "padrao": {"type": "string", "description": "Texto a procurar na descricao. Em branco, derivado da linha"},
+                    "conta": {"type": "string", "description": "Codigo da conta que a regra vai aplicar"},
+                    "account_id": {"type": "integer"},
+                    "nome": {"type": "string", "description": "Nome da regra"},
+                    "journal_id": {"type": "integer", "description": "Restringe a regra a um diario"},
+                    "company_id": {"type": "integer"}
+                }
+            }</field>
+        </record>
+
+
+        <!-- ============================================================
+             CONFIGURACAO E CARGA INICIAL
+
+             As demais ferramentas movem DADO. Estas configuram o
+             SISTEMA — que e o trabalho de implantacao.
+             ============================================================ -->
+
+        <record id="tool_configuracao_ler" model="ai.tool">
+            <field name="name">configuracao_ler</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Le a configuracao vigente do Odoo com os nomes tecnicos dos campos — responde "o financeiro esta ligado?", "qual a lista de precos padrao?" sem abrir a tela. Use SEMPRE antes de configuracao_definir, para descobrir o nome tecnico correto. O parametro grupo filtra por prefixo (gz_, module_, group_, sale_): sem ele o retorno e grande. Campos module_* indicam se um modulo esta instalado.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "grupo": {"type": "string", "description": "Prefixo para filtrar, ex: gz_ ou module_. Sem isto o retorno traz tudo"},
+                    "company_id": {"type": "integer", "description": "Empresa. Sem isto usa a ativa"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_configuracao_definir" model="ai.tool">
+            <field name="name">configuracao_definir</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Aplica valores de configuracao pelo caminho oficial do Odoo (res.config.settings + execute), que e o que faz o valor chegar em ir.config_parameter e res.company. NAO use create_record em res.config.settings: e modelo transiente e o valor nao se aplica, em silencio. ATENCAO: campo module_* marcado INSTALA o modulo — a ferramenta recusa e pede confirmar_instalacao=true nesse caso. Devolve o que foi PEDIDO e o que ficou APLICADO, para que a diferenca apareca.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "valores": {"type": "object", "description": "Dicionario campo: valor. Use configuracao_ler para os nomes tecnicos"},
+                    "company_id": {"type": "integer", "description": "Empresa. Sem isto usa a ativa"},
+                    "confirmar_instalacao": {"type": "boolean", "description": "Necessario quando algum campo module_* for marcado", "default": false}
+                },
+                "required": ["valores"]
+            }</field>
+        </record>
+
+        <record id="tool_configuracao_pendente" model="ai.tool">
+            <field name="name">configuracao_pendente</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Responde "o que falta para operar?" — varre empresa (CNPJ, endereco), fiscal (token da Focus por CNPJ, webhook, inscricao municipal), diarios (banco, venda, compra, caixa, e diario apontando para conta ARQUIVADA), contas de caixa proprias, produtos de servico (sem produto nao ha linha de fatura), impostos sem conta de recolhimento, procedimentos sem produto, profissionais PJ sem empresa, tipos de comissao, catalogo de recompensas. Cada verificacao nasceu de um problema real desta base, nao de lista teorica. Separa o que IMPEDE operar do que apenas atrapalha. Use consolidado=true para varrer as cinco empresas de uma vez — e a pergunta de implantacao. Use no inicio e depois de cada carga.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa. Sem isto usa a ativa"},
+                    "company_ids": {"type": "array", "items": {"type": "integer"}, "description": "Verifica um subconjunto de empresas, uma a uma, e devolve a quebra"},
+                    "consolidado": {"type": "boolean", "description": "Varre TODAS as empresas do usuario e diz quantas estao prontas. E o modo certo numa implantacao multiempresa", "default": false}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_modulo_instalar" model="ai.tool">
+            <field name="name">modulo_instalar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Instala um modulo da lista permitida. A operacao mais perigosa do gateway: roda migracao, cria tabela, e a desinstalacao do Odoo NAO e limpa. Por padrao SIMULA — mostra o que seria instalado, incluindo dependencias, sem fazer nada. So instala com confirmar=true. Faca backup antes.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "modulo": {"type": "string", "description": "Nome tecnico, ex: sale_management"},
+                    "confirmar": {"type": "boolean", "description": "Sem isto apenas simula", "default": false}
+                },
+                "required": ["modulo"]
+            }</field>
+        </record>
+
+        <record id="tool_usuario_criar" model="ai.tool">
+            <field name="name">usuario_criar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Cria usuario interno e aplica o perfil da clinica num passo so. Perfis validos: recepcao, recepcao_triagem, enfermagem, medico, dentista, medico_dentista. NAO define senha — o usuario nasce para receber convite por e-mail, porque senha trafegando por aqui ficaria no historico da conversa. Se o perfil falhar, o usuario permanece criado e o retorno avisa.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "nome": {"type": "string", "description": "Nome completo"},
+                    "login": {"type": "string", "description": "O e-mail, que e o login"},
+                    "perfil": {"type": "string", "description": "Perfil da clinica a aplicar. Opcional"},
+                    "company_id": {"type": "integer", "description": "Empresa. Sem isto usa a ativa"}
+                },
+                "required": ["nome", "login"]
+            }</field>
+        </record>
+
+    <!-- ═══ CATÁLOGO E CONFERÊNCIA FISCAL ═══ -->
+
+    <record id="tool_produto_criar" model="ai.tool">
+        <field name="name">produto_criar</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Cria produto de SERVICO pronto para faturar e emitir NFS-e: type=service, conta de receita, imposto de venda DA EMPRESA e categoria. Preenche o que o create_record generico deixaria em branco — e errar qualquer um so aparece no balancete do mes seguinte. Sem produto nao ha linha de fatura, e sem linha nao ha nota. Avisa quando falta conta ou imposto.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "nome": {"type": "string", "description": "Nome do servico"},
+                "preco": {"type": "number", "description": "Preco de tabela"},
+                "codigo": {"type": "string", "description": "Referencia interna ou codigo TUSS"},
+                "descricao": {"type": "string"},
+                "categoria_id": {"type": "integer", "description": "product.category — agrupa a regra de comissao"},
+                "conta_receita_id": {"type": "integer", "description": "Vence a conta da categoria"},
+                "imposto_ids": {"type": "array", "items": {"type": "integer"}, "description": "Sem isto, usa os de venda ativos da empresa"},
+                "comprar": {"type": "boolean", "description": "Marca purchase_ok", "default": false},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["nome"]
+        }</field>
+    </record>
+
+    <record id="tool_procedimento_vincular" model="ai.tool">
+        <field name="name">procedimento_vincular</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Liga um procedimento clinico a um produto, criando-o se preciso (criar_produto=true). O procedimento EXIGE product_id e o preco dele e related do list_price — entao sem produto o cadastro clinico trava. Procedimento e catalogo compartilhado (sem company_id); o produto e que carrega preco, conta e imposto.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "procedimento_id": {"type": "integer"},
+                "product_id": {"type": "integer", "description": "Produto existente a vincular"},
+                "criar_produto": {"type": "boolean", "description": "Cria o produto com o nome do procedimento"},
+                "nome": {"type": "string", "description": "Nome do produto, se diferente do procedimento"},
+                "preco": {"type": "number"},
+                "categoria_id": {"type": "integer"},
+                "conta_receita_id": {"type": "integer"},
+                "codigo": {"type": "string"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["procedimento_id"]
+        }</field>
+    </record>
+
+    <record id="tool_produtos_conferir" model="ai.tool">
+        <field name="name">produtos_conferir</field>
+        <field name="implementation">builtin</field>
+        <field name="description">O que impede um produto de virar nota fiscal: sem conta de receita (a DRE mistura tudo), sem imposto de venda (a nota sai sem destaque), ou com imposto de OUTRA empresa (o Odoo recusa a fatura sem dizer o motivo). Lista tambem os procedimentos clinicos ainda sem produto. Use antes da primeira emissao.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "company_id": {"type": "integer"}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_nota_conferir_tributos" model="ai.tool">
+        <field name="name">nota_conferir_tributos</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Recalcula IBS/CBS e aponta problema tributario. EXISTE POR UM MOTIVO ESPECIFICO: classificacao errada NAO gera rejeicao — a nota e autorizada com imposto ate 2,5x maior e o erro so aparece no documento do cliente. Detecta nota sem classificacao (rejeicao para Lucro Real desde 03/08/2026) e tributacao integral (000001) onde caberia a de saude (200029, Anexo III, 60% de reducao). Rode depois das primeiras emissoes.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "move_id": {"type": "integer"},
+                "move_ids": {"type": "array", "items": {"type": "integer"}},
+                "desde": {"type": "string", "description": "AAAA-MM-DD"},
+                "ate": {"type": "string", "description": "AAAA-MM-DD"},
+                "limite": {"type": "integer", "default": 100},
+                "company_id": {"type": "integer"}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_emissao_diagnostico" model="ai.tool">
+        <field name="name">emissao_diagnostico</field>
+        <field name="implementation">builtin</field>
+        <field name="description">A fila de emissao: o que travou, ha quanto tempo e por que. O nota_status LISTA; isto DIAGNOSTICA — separa o que aguarda o cron do que trancou de verdade (pendente ha mais de uma hora e ref orfa: NFS-e processa em minutos), mostra as com erro e as faturas postadas que ninguem emitiu. E a tela da primeira semana de producao.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "company_id": {"type": "integer"}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_memoria_carga_inicial" model="ai.tool">
+        <field name="name">memoria_carga_inicial</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Semeia a memoria de classificacao com o mapa extraido da leitura das 892 notas recebidas: onze fornecedores de NF-e de produto com destino contabil evidente (combustivel de frota, material de reforma como benfeitoria em imovel de terceiros, suprimento odontologico como custo direto, veiculo como imobilizado). A memoria aprende no _post da fatura, e a base tem 892 notas recebidas e ZERO lancadas — nao ha de onde aprender, e esta carga resolve. SEM aplicar=true apenas MOSTRA o que faria. Nao classifica nota nenhuma: alimenta a memoria, que sugere, e a fatura continua nascendo em rascunho.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "aplicar": {"type": "boolean", "description": "Sem isto, so mostra o ensaio", "default": false},
+                "ocorrencias": {"type": "integer", "description": "Contagem inicial. A memoria so sugere acima de 3", "default": 3},
+                "company_id": {"type": "integer"}
+            }
+        }</field>
+    </record>
+
+    <record id="tool_transferencia_simular" model="ai.tool">
+        <field name="name">transferencia_simular</field>
+        <field name="implementation">builtin</field>
+        <field name="description">Mostra o que uma transferencia faria, SEM gravar: saldo dos dois lados antes e depois, e alerta se a origem ficar negativa. Dois modos — 'interna' entre banco e caixa da MESMA empresa, e 'grupo' entre estabelecimentos que compartilham a raiz do CNPJ. Nao existe modo para empresa de outra raiz: isso e MUTUO, operacao de credito com contrato e IOF. A validacao roda no ensaio, entao a recusa por raiz diferente aparece aqui.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "modo": {"type": "string", "enum": ["interna", "grupo"], "default": "interna"},
+                "journal_origem_id": {"type": "integer", "description": "Diario de onde o dinheiro sai"},
+                "journal_destino_id": {"type": "integer", "description": "Obrigatorio no modo interna"},
+                "empresa_destino_id": {"type": "integer", "description": "Obrigatorio no modo grupo"},
+                "valor": {"type": "number"},
+                "data": {"type": "string", "description": "AAAA-MM-DD. Sem isto, hoje"},
+                "observacao": {"type": "string"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["journal_origem_id", "valor"]
+        }</field>
+    </record>
+
+    <record id="tool_transferencia_executar" model="ai.tool">
+        <field name="name">transferencia_executar</field>
+        <field name="implementation">builtin</field>
+        <field name="requires_user_consent" eval="True"/>
+        <field name="description">Registra a transferencia. Os lancamentos nascem POSTADOS — o saldo muda no momento da chamada, e abrir o painel e ver um lado a menos e o outro a mais e o que valida a operacao. No modo grupo cria duas pernas, uma em cada empresa, na conta 1.01.01.12.00 de transito; elas nao sao reconciliadas (empresas distintas) mas se ANULAM na consolidacao, e o fechamento verifica. Rode transferencia_simular antes.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                "modo": {"type": "string", "enum": ["interna", "grupo"], "default": "interna"},
+                "journal_origem_id": {"type": "integer"},
+                "journal_destino_id": {"type": "integer"},
+                "empresa_destino_id": {"type": "integer"},
+                "valor": {"type": "number"},
+                "data": {"type": "string"},
+                "observacao": {"type": "string"},
+                "company_id": {"type": "integer"}
+            },
+            "required": ["journal_origem_id", "valor"]
+        }</field>
+    </record>
+
+    <record id="tool_transferencia_conferir" model="ai.tool">
+        <field name="name">transferencia_conferir</field>
+        <field name="implementation">builtin</field>
+        <field name="description">A conta de transito entre estabelecimentos esta zerada? Saldo diferente de zero significa que uma das pernas nao foi lancada — dinheiro que saiu de uma empresa e nao entrou em nenhuma, ou o contrario. CONSOLIDADA por natureza: olhar uma empresa so mostraria saldo aberto que e normal, porque a contrapartida esta na outra. Devolve o saldo por empresa.</field>
+        <field name="input_schema">{
+            "type": "object",
+            "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                "desde": {"type": "string", "description": "AAAA-MM-DD"},
+                "ate": {"type": "string", "description": "AAAA-MM-DD"}
+            }
+        }</field>
+    </record>
+
+
+        <!-- NOTAS E HOLERITE (08–09/09/2026) -->
+
+        <record id="tool_nfe_recebidas_previa" model="ai.tool">
+            <field name="name">nfe_recebidas_previa</field>
+            <field name="implementation">builtin</field>
+            <field name="description">O que aconteceria ao lancar cada nota, SEM gravar nada: empresa, parceiro (ou aviso de nota orfa), conta que sera usada e DE ONDE ela veio (memoria, mapa de codigo de servico ou conta padrao da empresa), retencoes calculadas e se ha impedimento. Use ANTES de lancar em lote.</field>
+            <field name="input_schema">{"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}}, "desde": {"type": "string"}, "company_id": {"type": "integer"}, "limit": {"type": "integer", "default": 100}}}</field>
+        </record>
+
+        <record id="tool_nfe_revincular_parceiros" model="ai.tool">
+            <field name="name">nfe_revincular_parceiros</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Vincula ao cadastro as notas que ficaram orfas porque o fornecedor foi cadastrado DEPOIS da importacao. Nota sem parceiro nao lanca. Devolve os CNPJs que continuam sem cadastro.</field>
+            <field name="input_schema">{"type": "object", "properties": {"company_id": {"type": "integer"}, "limit": {"type": "integer", "default": 500}}}</field>
+        </record>
+
+        <record id="tool_holerite_analisar" model="ai.tool">
+            <field name="name">holerite_analisar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Le o PDF de holerites da contabilidade e devolve o que entendeu, SEM GRAVAR NADA. Use para dupla conferencia antes de importar. Os marcados como nao interpretados tem soma de rubricas diferente do total impresso — o parser errou, nao a folha.</field>
+            <field name="input_schema">{"type": "object", "properties": {"pdf_base64": {"type": "string"}}, "required": ["pdf_base64"]}</field>
+        </record>
+
+        <record id="tool_holerite_situacao" model="ai.tool">
+            <field name="name">holerite_situacao</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Retrato da competencia: quantos holerites convergentes, divergentes, ausentes e nao interpretados, com os nomes. Diz tambem se a competencia esta pronta para faturar.</field>
+            <field name="input_schema">{"type": "object", "properties": {"competencia": {"type": "string"}, "company_id": {"type": "integer"}}}</field>
+        </record>
+
+        <record id="tool_holerite_divergencias" model="ai.tool">
+            <field name="name">holerite_divergencias</field>
+            <field name="implementation">builtin</field>
+            <field name="description">So as divergencias de uma competencia, rubrica a rubrica, com o liquido do holerite e o apurado lado a lado.</field>
+            <field name="input_schema">{"type": "object", "properties": {"competencia": {"type": "string"}}}</field>
+        </record>
+
+        <!-- CICLO COMPLETO DO LANCAMENTO (11/09/2026) -->
+
+        <record id="tool_move_rascunho" model="ai.tool">
+            <field name="name">move_rascunho</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Volta lancamento(s) postado(s) a RASCUNHO mantendo o numero original (ex.: CX1/2026/00027). Duas fases: sem token mostra o impacto (conciliacoes e pagamentos que serao desfeitos, datas de bloqueio, hash, nota fiscal autorizada) SEM GRAVAR; com token aplica. Motivo obrigatorio vai para o historico. Recusa: periodo bloqueado, diario com hash, fatura com NF-e/NFS-e autorizada.</field>
+            <field name="input_schema">{"type": "object", "properties": {"move_id": {"type": "integer"}, "move_ids": {"type": "array", "items": {"type": "integer"}}, "motivo": {"type": "string", "description": "Minimo 10 caracteres"}, "company_id": {"type": "integer"}, "token": {"type": "string"}}, "required": ["motivo"]}</field>
+        </record>
+
+        <record id="tool_lancamento_editar" model="ai.tool">
+            <field name="name">lancamento_editar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Substitui TODAS as linhas de um lancamento em RASCUNHO de uma vez, conferindo a partida dobrada ANTES de gravar. Sem isto, editar linha a linha deixa o lancamento desbalanceado entre gravacoes. Aceita tambem ref, date e narration. Lancamento postado: use move_rascunho antes.</field>
+            <field name="input_schema">{"type": "object", "properties": {"move_id": {"type": "integer"}, "linhas": {"type": "array", "items": {"type": "object"}}, "motivo": {"type": "string"}, "ref": {"type": "string"}, "date": {"type": "string"}, "narration": {"type": "string"}, "company_id": {"type": "integer", "description": "Empresa do lancamento. Sem ele a ferramenta roda na empresa principal do usuario e nao enxerga lancamento de outra filial."}, "postar": {"type": "boolean", "description": "Posta logo apos editar, na mesma operacao e com a mesma aprovacao."}}, "required": ["move_id", "linhas", "motivo"]}</field>
+        </record>
+
+        <record id="tool_move_apagar" model="ai.tool">
+            <field name="name">move_apagar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Apaga RASCUNHO(s) pelo ORM, com as guardas do account.move. Duas fases. Recusa: lancamento postado, e rascunho que JA FOI postado (numero consumido — apagar abre buraco na sequencia; use move_cancelar).</field>
+            <field name="input_schema">{"type": "object", "properties": {"move_id": {"type": "integer"}, "move_ids": {"type": "array", "items": {"type": "integer"}}, "motivo": {"type": "string"}, "company_id": {"type": "integer"}, "token": {"type": "string"}}, "required": ["motivo"]}</field>
+        </record>
+
+        <record id="tool_move_cancelar" model="ai.tool">
+            <field name="name">move_cancelar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">CANCELA lancamento(s) sem apagar: o numero fica, o estado vira cancel. E o caminho para lancamento ja postado que nao deve existir — apagar abriria buraco na sequencia, cancelar preserva a trilha. Duas fases, motivo obrigatorio. Recusa nota fiscal autorizada.</field>
+            <field name="input_schema">{"type": "object", "properties": {"move_id": {"type": "integer"}, "move_ids": {"type": "array", "items": {"type": "integer"}}, "motivo": {"type": "string"}, "company_id": {"type": "integer"}, "token": {"type": "string"}}, "required": ["motivo"]}</field>
+        </record>
+
+        <record id="tool_diario_criar" model="ai.tool">
+            <field name="name">diario_criar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Cria um diario contabil na empresa ativa. Tipos: sale, purchase, cash, bank, general. Recusa codigo repetido na empresa.</field>
+            <field name="input_schema">{"type": "object", "properties": {"name": {"type": "string"}, "code": {"type": "string"}, "type": {"type": "string", "enum": ["sale", "purchase", "cash", "bank", "general"]}, "default_account_id": {"type": "integer"}, "currency_id": {"type": "integer"}, "sequence": {"type": "integer"}, "company_id": {"type": "integer"}}, "required": ["name", "code", "type"]}</field>
+        </record>
+
+        <record id="tool_diario_editar" model="ai.tool">
+            <field name="name">diario_editar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Edita campos SEGUROS de um diario: name, code, default_account_id, sequence, active, currency_id, bank_account_id, refund_sequence. type e company_id ficam de fora — mudar o tipo reclassifica todo lancamento do diario; mudar a empresa cruza contabilidades.</field>
+            <field name="input_schema">{"type": "object", "properties": {"journal_id": {"type": "integer"}, "name": {"type": "string"}, "code": {"type": "string"}, "default_account_id": {"type": "integer"}, "sequence": {"type": "integer"}, "active": {"type": "boolean"}, "currency_id": {"type": "integer"}, "bank_account_id": {"type": "integer"}, "refund_sequence": {"type": "boolean"}, "company_id": {"type": "integer"}}, "required": ["journal_id"]}</field>
+        </record>
+
+        <record id="tool_diario_arquivar" model="ai.tool">
+            <field name="name">diario_arquivar</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Arquiva (active=False) ou reativa (ativar=true) um diario. NUNCA apaga: diario com lancamento e historia contabil. Devolve quantos lancamentos postados ele tem.</field>
+            <field name="input_schema">{"type": "object", "properties": {"journal_id": {"type": "integer"}, "ativar": {"type": "boolean", "default": false}, "company_id": {"type": "integer"}}, "required": ["journal_id"]}</field>
+        </record>
+
+
+        <!-- Movido para dentro do <data> em 11/09/2026:
+             fora dele o Odoo IGNORA em silêncio. -->
+
+        <record id="tool_nfe_recebidas_previa" model="ai.tool">
+            <field name="name">nfe_recebidas_previa</field>
+            <field name="implementation">builtin</field>
+            <field name="description">O que aconteceria ao lançar cada nota, SEM gravar nada: empresa, parceiro (ou aviso de nota órfã), conta que será usada e DE ONDE ela veio (memória, mapa de código de serviço ou conta padrão da empresa), retenções calculadas e se há impedimento. Use ANTES de lançar em lote — evita criar dezenas de rascunhos para depois conferir.</field>
+            <field name="input_schema">{"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}, "description": "Notas específicas. Em branco, usa o filtro abaixo."}, "desde": {"type": "string", "description": "AAAA-MM-DD"}, "company_id": {"type": "integer"}, "limit": {"type": "integer", "default": 100}}}</field>
+        </record>
+
+        <record id="tool_nfe_revincular_parceiros" model="ai.tool">
+            <field name="name">nfe_revincular_parceiros</field>
+            <field name="implementation">builtin</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Vincula ao cadastro as notas que ficaram órfãs porque o fornecedor foi cadastrado DEPOIS da importação. Nota sem parceiro não lança e não entra na conferência do repasse PJ. Devolve também os CNPJs que continuam sem cadastro.</field>
+            <field name="input_schema">{"type": "object", "properties": {"company_id": {"type": "integer"}, "limit": {"type": "integer", "default": 500}}}</field>
+        </record>
+
+    
+        <record id="tool_relatorio_gerencial" model="ai.tool">
+            <field name="name">relatorio_gerencial</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Relatorio gerencial do Grupo Convsul, pelo mesmo motor da tela. tipo=dre: DRE gerencial por categoria do catalogo (margem de contribuicao, resultado, ranking do maior custo, avisos do que a DRE ainda nao mostra). tipo=ind_resultado: indicadores de resultado (margens, peso da rede, estrutura fixa, ponto de equilibrio, receita sem nota). tipo=ind_caixa: indicadores de caixa (conversao do resultado em caixa, autonomia, caixa preso em tributos, exposicao intragrupo) e a cascata de margem de caixa. tipo=matriz: quem financia quem entre as empresas (mutuos por par, idade, divergencia entre as partes, posicao liquida). tipo=sinistralidade: custo assistencial sobre receita por unidade e por mes, com abertura por especialidade. tipo=caminho: Caminho do Dinheiro, ponte do saldo inicial ao final de banco e caixa pelo metodo direto, seguindo a conciliacao ate o documento; traz conferencia ao centavo, movimentos sem extrato e sem efeito em caixa (com tipo, parceiro e as duas pontas das operacoes entre empresas); com visao=true, a leitura para leigo. Valores: receita positiva, custo e despesa negativos.</field>
+            <field name="input_schema">{"type": "object", "properties": {"tipo": {"type": "string", "enum": ["dre", "caminho", "ind_resultado", "ind_caixa", "matriz", "sinistralidade"]}, "data_inicio": {"type": "string", "description": "AAAA-MM-DD"}, "data_fim": {"type": "string"}, "company_ids": {"type": "array", "items": {"type": "integer"}, "description": "Uma ou varias; varias geram a coluna Grupo"}, "company_id": {"type": "integer"}, "visao": {"type": "boolean", "description": "So tipo=caminho: acrescenta a visao para leigo (entrou, saiu, de onde veio, para onde foi, dinheiro que circulou entre as empresas, maiores destinatarios, alertas, linha do tempo do saldo)"}}, "required": ["tipo", "data_inicio", "data_fim"]}</field>
+        </record>
+    
+        <record id="tool_linhas_categorizar" model="ai.tool">
+            <field name="name">linhas_categorizar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Grava um produto do catalogo gerencial em VARIAS linhas de lancamento postadas de uma vez, preservando a descricao e o preco de CADA linha (o Odoo recalcularia os dois a partir do produto). Confere debito, credito, conta e impostos de cada linha antes e depois: qualquer diferenca desfaz tudo. Uma empresa por vez. Duas fases: sem token planeja, com token aplica.</field>
+            <field name="input_schema">{"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}, "description": "Linhas (account.move.line) a categorizar"}, "product_id": {"type": "integer", "description": "product.product do catalogo"}, "company_id": {"type": "integer"}, "token": {"type": "string", "description": "Presente = APLICA"}}}</field>
+        </record>
+    
+        <record id="tool_fatura_reclassificar" model="ai.tool">
+            <field name="name">fatura_reclassificar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Troca conta, produto, descricao ou data de fatura JA POSTADA num passo atomico: desconcilia, volta a provisorio, aplica, confere total/parcelas/impostos, reposta e religa cada conciliacao ao MESMO pagamento. Qualquer diferenca desfaz tudo. Registra antes e depois no chatter. RECUSA fatura com NFS-e autorizada ou em emissao, periodo bloqueado ou mudanca que altere o total. NAO use para lancamento diverso (use linhas_categorizar/gravar_lote) nem para corrigir valor. mudancas: lista de {line_id | de_account_id, account_id?, product_id?, name?}. Duas fases.</field>
+            <field name="input_schema">{"type": "object", "properties": {"company_id": {"type": "integer"}, "move_ids": {"type": "array", "items": {"type": "integer"}}, "mudancas": {"type": "array", "items": {"type": "object"}}, "cabecalho": {"type": "object", "description": "date e/ou invoice_date"}, "motivo": {"type": "string"}, "permitir_alteracao_total": {"type": "boolean"}, "token": {"type": "string"}}}</field>
+        </record>
+
+        <record id="tool_chatter_registrar" model="ai.tool">
+            <field name="name">chatter_registrar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Grava nota no chatter de um lancamento pelo NOME do documento + company_id (ou por move_line_id), NUNCA por id de memoria: o mesmo nome existe em mais de uma empresa. Nome ambiguo ou inexistente recusa listando candidatos. tipo (achado, decisao, pendencia, correcao) vira etiqueta pesquisavel em mail.message.gz_tipo_nota. Duas fases.</field>
+            <field name="input_schema">{"type": "object", "properties": {"company_id": {"type": "integer"}, "documento": {"type": "string"}, "move_line_id": {"type": "integer"}, "corpo": {"type": "string", "description": "HTML"}, "tipo": {"type": "string", "enum": ["achado", "decisao", "pendencia", "correcao"]}, "token": {"type": "string"}}}</field>
+        </record>
+    </data>
+</odoo>

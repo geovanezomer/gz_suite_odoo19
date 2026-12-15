@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         FORM — Mensagem
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_gz_whatsapp_message_form" model="ir.ui.view">
+        <field name="name">gz.clinica.whatsapp.message.form</field>
+        <field name="model">gz.clinica.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <form string="Mensagem WhatsApp" create="0">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="queued,sent"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Identificação">
+                            <field name="rule_id"/>
+                            <field name="consulta_id"/>
+                            <field name="paciente_nome"/>
+                            <field name="phone"/>
+                        </group>
+                        <group string="Temporização">
+                            <field name="scheduled_at"/>
+                            <field name="gz_data_hora_consulta"/>
+                            <field name="sent_at"/>
+                            <field name="retry_count"/>
+                            <field name="provider_message_id"/>
+                        </group>
+                    </group>
+                    <group string="Conteúdo">
+                        <field name="body" readonly="1" colspan="2"/>
+                    </group>
+                    <group string="Erro / Skip" invisible="not error and not skip_reason">
+                        <field name="skip_reason" invisible="not skip_reason"/>
+                        <field name="error" invisible="not error" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         LIST — Mensagens
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_gz_whatsapp_message_list" model="ir.ui.view">
+        <field name="name">gz.clinica.whatsapp.message.list</field>
+        <field name="model">gz.clinica.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <list string="Mensagens WhatsApp" create="0"
+                  decoration-success="state == 'sent'"
+                  decoration-warning="state == 'queued'"
+                  decoration-danger="state == 'failed'"
+                  decoration-muted="state in ('skipped','cancelled')">
+                <field name="scheduled_at"/>
+                <field name="rule_name"/>
+                <field name="paciente_nome"/>
+                <field name="phone"/>
+                <field name="state"/>
+                <field name="sent_at"/>
+                <field name="skip_reason" optional="hide"/>
+                <field name="error" optional="hide"/>
+                <field name="retry_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         SEARCH
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_gz_whatsapp_message_search" model="ir.ui.view">
+        <field name="name">gz.clinica.whatsapp.message.search</field>
+        <field name="model">gz.clinica.whatsapp.message</field>
+        <field name="arch" type="xml">
+            <search string="Mensagens WhatsApp">
+                <field name="paciente_nome"/>
+                <field name="phone"/>
+                <field name="rule_id"/>
+                <field name="consulta_id"/>
+                <separator/>
+                <filter name="queued" string="Na fila"
+                        domain="[('state','=','queued')]"/>
+                <filter name="sent" string="Enviadas"
+                        domain="[('state','=','sent')]"/>
+                <filter name="failed" string="Falhas"
+                        domain="[('state','=','failed')]"/>
+                <filter name="skipped" string="Ignoradas"
+                        domain="[('state','=','skipped')]"/>
+                <filter name="cancelled" string="Canceladas"
+                        domain="[('state','=','cancelled')]"/>
+                <separator/>
+                <filter name="group_state" string="Estado"
+                        context="{'group_by': 'state'}"/>
+                <filter name="group_rule" string="Regra"
+                        context="{'group_by': 'rule_id'}"/>
+                <filter name="group_date" string="Data agendada"
+                        context="{'group_by': 'scheduled_at:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         ACTION
+         ════════════════════════════════════════════════════════════ -->
+    <record id="action_gz_whatsapp_message" model="ir.actions.act_window">
+        <field name="path">clinica-whatsapp-whatsapp-message</field>
+        <field name="name">Mensagens WhatsApp</field>
+        <field name="res_model">gz.clinica.whatsapp.message</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_queued': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma mensagem ainda
+            </p>
+            <p>
+                As mensagens aparecem aqui automaticamente quando as
+                regras são acionadas pelo fluxo de consultas.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- INTA4 (onda a4, 16/10/2026; pedidos_inta4 A.6): a secretária da conferência FORA do gateway
+         MCP. O gz_mcp não tem regra nos seus modelos e os ACLs de `base.group_user` deixavam o usuário
+         mínimo da conferência ler a trilha das ferramentas (`ai.tool.log`, 1,1,1,1: ler E apagar),
+         as sessões e as conversas do bot, e abrir os assistentes (gerar chave MCP, testar ferramenta).
+         A ponte autoatendimento↔MCP é o módulo da função (o papel é do gz_clinica_adesao; o gz_mcp
+         não o conhece). Nega todos os modelos do gz_mcp ao grupo da conferência, cada regra com o par
+         da "equipe" (admin e os 5 papéis da clínica): regras de grupo se somam por OU, e quem também
+         tem papel da clínica continua como antes. O registro de RPC (`controllers/call_kw_logger.py`)
+         grava a trilha em `sudo`. -->
+    <record id="regra_ai_bot_channel_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.bot.channel)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_bot_channel"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_bot_channel_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.bot.channel; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_bot_channel"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_bot_conversation_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.bot.conversation)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_bot_conversation"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_bot_conversation_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.bot.conversation; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_bot_conversation"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_bot_message_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.bot.message)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_bot_message"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_bot_message_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.bot.message; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_bot_message"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_consent_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.consent)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_consent"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_consent_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.consent; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_consent"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_dashboard_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.dashboard)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_dashboard"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_dashboard_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.dashboard; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_dashboard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_fetch_model_wizard_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.fetch.model.wizard)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_fetch_model_wizard"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_fetch_model_wizard_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.fetch.model.wizard; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_fetch_model_wizard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_fetch_model_wizard_line_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.fetch.model.wizard.line)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_fetch_model_wizard_line"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_fetch_model_wizard_line_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.fetch.model.wizard.line; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_fetch_model_wizard_line"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_generate_mcp_key_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.generate.mcp.key)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_generate_mcp_key"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_generate_mcp_key_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.generate.mcp.key; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_generate_mcp_key"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_model_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.model)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_model"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_model_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.model; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_model"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_provider_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.provider)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_provider"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_provider_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.provider; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_provider"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_resource_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.resource)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_resource"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_resource_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.resource; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_resource"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_session_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.session)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_session"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_session_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.session; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_session"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_test_tool_wizard_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.test.tool.wizard)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_test_tool_wizard"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_test_tool_wizard_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.test.tool.wizard; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_test_tool_wizard"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_tool_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.tool)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_tool"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_tool_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.tool; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_tool"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_tool_access_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.tool.access)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_tool_access"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_tool_access_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.tool.access; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_tool_access"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_tool_log_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (ai.tool.log)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_tool_log"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_ai_tool_log_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (ai.tool.log; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_ai_tool_log"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="regra_gz_mcp_plano_conferencia" model="ir.rule">
+        <field name="name">Gateway MCP: a conferência não vê (gz.mcp.plano)</field>
+        <field name="model_id" ref="gz_mcp.model_gz_mcp_plano"/>
+        <field name="groups" eval="[Command.link(ref('gz_clinica_adesao.group_conferencia'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="regra_gz_mcp_plano_equipe" model="ir.rule">
+        <field name="name">Gateway MCP: a equipe vê como antes (gz.mcp.plano; par da regra da conferência)</field>
+        <field name="model_id" ref="gz_mcp.model_gz_mcp_plano"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system')),
+                                    Command.link(ref('gz_clinica.group_recepcao')),
+                                    Command.link(ref('gz_clinica.group_enfermagem')),
+                                    Command.link(ref('gz_clinica.group_medico')),
+                                    Command.link(ref('gz_clinica.group_dentista')),
+                                    Command.link(ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+</odoo>

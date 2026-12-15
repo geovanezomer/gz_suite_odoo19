@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_recepcao_log_list" model="ir.ui.view">
+        <field name="name">gz.recepcao.log.list</field>
+        <field name="model">gz.recepcao.log</field>
+        <field name="arch" type="xml">
+            <list string="Registro de acessos" create="0" edit="0" delete="0">
+                <field name="data"/>
+                <field name="usuario_nome"/>
+                <field name="usuario_login" optional="hide"/>
+                <field name="empresa_id"/>
+                <field name="ato"/>
+                <field name="referencia"/>
+                <field name="campo"/>
+                <field name="uid_real_id" optional="hide"/>
+                <field name="ip" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_recepcao_log_search" model="ir.ui.view">
+        <field name="name">gz.recepcao.log.search</field>
+        <field name="model">gz.recepcao.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="usuario_nome"/>
+                <field name="referencia"/>
+                <field name="empresa_id"/>
+                <filter name="fotos" string="Fotos vistas" domain="[('ato', '=', 'viu_foto')]"/>
+                <filter name="recusas" string="Recusas e limites"
+                        domain="[('ato', 'in', ('negado', 'limite'))]"/>
+                <group>
+                    <filter name="g_usuario" string="Usuário" context="{'group_by': 'usuario_id'}"/>
+                    <filter name="g_ato" string="O que fez" context="{'group_by': 'ato'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_recepcao_log" model="ir.actions.act_window">
+        <field name="name">Gestão de Contratos: registro de acessos</field>
+        <field name="res_model">gz.recepcao.log</field>
+        <field name="path">gestao-contratos-acessos</field>
+        <field name="view_mode">list</field>
+        <!-- obra 2811 (F5.5, OPS-5): a lista vazia explica sozinha (o seletor de empresas) -->
+        <field name="help" type="html">
+            <p>Cada vez que alguém da recepção entra numa unidade, busca, abre um pedido, vê uma
+               foto ou o histórico pela Gestão de Contratos, fica uma linha aqui (o texto buscado
+               nunca é gravado). Ninguém altera nem apaga: a rotina tira só o vencido (12 meses;
+               recusas e limites, 30 dias).</p>
+            <p>Vazio? Confira as empresas marcadas no canto superior: a lista mostra só as
+               unidades marcadas no seletor.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_recepcao_log" name="Gestão de Contratos: acessos"
+              parent="gz_clinica.menu_referral" action="action_gz_recepcao_log" sequence="7"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+</odoo>

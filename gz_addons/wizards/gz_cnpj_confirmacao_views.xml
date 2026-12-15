@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_cnpj_confirmacao_form" model="ir.ui.view">
+            <field name="name">gz.cnpj.confirmacao.form</field>
+            <field name="model">gz.cnpj.confirmacao</field>
+            <field name="arch" type="xml">
+                <form string="Dados da Receita">
+
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not situacao_risco">
+                        <b>Situação cadastral:
+                            <field name="situacao" readonly="1" nolabel="1"
+                                   class="d-inline"/>
+                        </b>
+                        <p class="mb-0 mt-2">
+                            Emitir nota contra CNPJ sem inscrição ativa pode
+                            ser recusado, e crédito fiscal de fornecedor
+                            nessa situação pode ser glosado.
+                        </p>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not aviso or situacao_risco">
+                        <field name="aviso" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="documento" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="situacao" readonly="1"
+                                   invisible="situacao_risco"/>
+                            <field name="situacao_risco" invisible="1"/>
+                            <field name="tem_divergencia" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not tem_divergencia">
+                        <b>Há campos com valor diferente do cadastro.</b>
+                        <p class="mb-0 mt-2">
+                            Eles vêm <b>desmarcados</b>: quem digitou o valor
+                            atual pode ter tido um motivo, e a base pública
+                            nem sempre acompanha mudança recente. Marque só
+                            o que quiser substituir.
+                        </p>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2"
+                         invisible="not linha_ids">
+                        <div>
+                            <button name="action_marcar_apenas_vazios"
+                                    type="object" class="btn-secondary btn-sm"
+                                    string="Só os vazios"
+                                    help="Preenche o que está em branco e preserva o que já tem valor. É o padrão."/>
+                            <button name="action_marcar_todas" type="object"
+                                    class="btn-link btn-sm"
+                                    string="Marcar todos"/>
+                            <button name="action_desmarcar_todas"
+                                    type="object" class="btn-link btn-sm"
+                                    string="Limpar seleção"/>
+                        </div>
+                        <div class="text-end">
+                            <b><field name="quantidade_marcada" readonly="1"
+                                      nolabel="1" class="d-inline"/>
+                               campo(s) marcado(s)</b>
+                        </div>
+                    </div>
+
+                    <field name="linha_ids" nolabel="1">
+                        <list create="false" delete="false" editable="bottom"
+                              decoration-warning="diverge"
+                              decoration-success="aplicar">
+                            <field name="aplicar" widget="boolean_toggle"/>
+                            <field name="rotulo" readonly="1"/>
+                            <field name="valor_atual" readonly="1"/>
+                            <field name="valor_receita" readonly="1"/>
+                            <field name="diverge" column_invisible="1"/>
+                        </list>
+                    </field>
+
+                    <div class="alert alert-info mt-2" role="alert"
+                         invisible="linha_ids">
+                        <p class="mb-0">
+                            O cadastro já está igual ao que a Receita
+                            informa — nada a atualizar. A situação
+                            cadastral e o CNAE serão registrados mesmo
+                            assim.
+                        </p>
+                    </div>
+
+                    <div class="text-muted mt-2" style="font-size:12px;">
+                        <p class="mb-0">
+                            Situação cadastral, CNAE, natureza jurídica e
+                            regime tributário são sempre atualizados — não
+                            são dado que alguém digitou, e sim o estado na
+                            Receita agora.
+                        </p>
+                        <p class="mb-0 mt-1">
+                            A consulta <b>não traz inscrição municipal nem
+                            estadual</b>.
+                        </p>
+                    </div>
+
+                    <field name="dados_fiscais" invisible="1"/>
+                    <field name="cep_receita" invisible="1"/>
+
+                    <footer>
+                        <button name="action_aplicar" type="object"
+                                string="Aplicar ao Cadastro"
+                                class="btn-primary"/>
+                        <button string="Cancelar" class="btn-secondary"
+                                special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aba "Repasse" na ficha do profissional — tarefa T9 do upgrade clínico.
+
+     Logo depois de "Dados Clínicos" e, como ela, só para profissional de
+     saúde. O momento e as regras são da Configuração da Clínica: quem não
+     tem o grupo vê o momento só para leitura (o mesmo campo duas vezes,
+     cada uma para um grupo) e a lista de regras sem criar nem editar (o
+     Odoo tira os botões pela ACL da regra). A trava de verdade está no
+     modelo (`hr.employee.write` e a ACL). -->
+<odoo>
+    <record id="view_employee_form_repasse" model="ir.ui.view">
+        <field name="name">hr.employee.form.repasse</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="gz_clinica.view_employee_form_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='dados_clinicos_profissional']" position="after">
+                <page string="Repasse" name="gz_repasse_profissional"
+                      invisible="not is_profissional_saude">
+                    <div class="alert alert-warning" role="alert"
+                         invisible="gz_repasse_regra_ids">
+                        Sem regra cadastrada, o repasse é R$ 0,00.
+                    </div>
+                    <div class="alert alert-info" role="status"
+                         invisible="not gz_repasse_regra_ids">
+                        A regra do procedimento vence a regra geral. Procedimento sem regra
+                        própria e sem regra geral: o repasse é R$ 0,00.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="gz_repasse_momento" widget="radio"
+                                   groups="gz_clinica.group_configuracao"/>
+                            <field name="gz_repasse_momento" readonly="1"
+                                   groups="!gz_clinica.group_configuracao"/>
+                        </group>
+                        <group>
+                            <div class="text-muted" colspan="2">
+                                Executado: o repasse é liberado quando a consulta é
+                                finalizada. Recebido: quando a fatura do item é paga
+                                (o incluído no convênio é liberado na execução).
+                            </div>
+                        </group>
+                    </group>
+                    <div class="d-flex justify-content-end mb-2">
+                        <button name="action_gz_repasse_copiar_regras" type="object"
+                                string="Copiar regras de outro profissional"
+                                class="btn-secondary" icon="fa-copy"
+                                groups="gz_clinica.group_configuracao"/>
+                    </div>
+                    <field name="gz_repasse_regra_ids" nolabel="1"
+                           context="{'default_profissional_id': id}">
+                        <list editable="bottom">
+                            <field name="procedimento_id" placeholder="Regra geral"
+                                   options="{'no_create': True}"/>
+                            <field name="modo"/>
+                            <field name="valor_fixo" readonly="modo != 'fixo'"/>
+                            <field name="percentual" readonly="modo != 'percentual'"/>
+                            <field name="base_percentual" readonly="modo != 'percentual'"/>
+                            <field name="vigencia_inicio"/>
+                            <field name="vigencia_fim"/>
+                            <field name="observacao" optional="hide"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

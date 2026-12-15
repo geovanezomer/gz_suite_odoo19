@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FR11 (24/10/2026): os roteiros da tela "Ligar" passam a ser globais (ir.config_parameter).
+         UMA vez (a função guarda a marca), o texto por unidade da FR8, se houver, vira o inicial. -->
+    <function model="res.company" name="_gz_rc_roteiros_migrar"/>
+</odoo>

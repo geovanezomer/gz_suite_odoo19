@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_contrato_tipo_user,gz.contrato.tipo.user,model_gz_contrato_tipo,group_gz_contrato_user,1,0,0,0
+access_gz_contrato_tipo_manager,gz.contrato.tipo.manager,model_gz_contrato_tipo,group_gz_contrato_manager,1,1,1,1
+access_gz_contrato_modelo_user,gz.contrato.modelo.user,model_gz_contrato_modelo,group_gz_contrato_user,1,0,0,0
+access_gz_contrato_modelo_manager,gz.contrato.modelo.manager,model_gz_contrato_modelo,group_gz_contrato_manager,1,1,1,1
+access_gz_contrato_versao_user,gz.contrato.modelo.versao.user,model_gz_contrato_modelo_versao,group_gz_contrato_user,1,0,0,0
+access_gz_contrato_versao_manager,gz.contrato.modelo.versao.manager,model_gz_contrato_modelo_versao,group_gz_contrato_manager,1,1,1,1
+access_gz_contrato_anexo_user,gz.contrato.modelo.anexo.user,model_gz_contrato_modelo_anexo,group_gz_contrato_user,1,0,0,0
+access_gz_contrato_anexo_manager,gz.contrato.modelo.anexo.manager,model_gz_contrato_modelo_anexo,group_gz_contrato_manager,1,1,1,1
+access_gz_contrato_user,gz.contrato.user,model_gz_contrato,group_gz_contrato_user,1,1,1,0
+access_gz_contrato_manager,gz.contrato.manager,model_gz_contrato,group_gz_contrato_manager,1,1,1,1
+access_gz_contrato_parte_user,gz.contrato.parte.user,model_gz_contrato_parte,group_gz_contrato_user,1,1,1,1

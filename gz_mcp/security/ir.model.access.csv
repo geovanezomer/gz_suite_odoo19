@@ -1,0 +1,45 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_provider,ai.provider,model_ai_provider,base.group_user,1,0,0,0
+access_ai_provider_system,ai.provider system,model_ai_provider,base.group_system,1,1,1,1
+access_ai_model,ai.model,model_ai_model,base.group_user,1,1,1,1
+access_ai_tool,ai.tool,model_ai_tool,base.group_user,1,0,0,0
+access_ai_tool_system,ai.tool system,model_ai_tool,base.group_system,1,1,1,1
+access_ai_session,ai.session,model_ai_session,base.group_user,1,1,1,1
+access_ai_tool_log,ai.tool.log,model_ai_tool_log,base.group_user,1,0,0,0
+access_ai_tool_log_system,ai.tool.log system,model_ai_tool_log,base.group_system,1,1,1,1
+access_ai_consent,ai.consent,model_ai_consent,base.group_user,1,0,0,0
+access_ai_consent_approver,ai.consent approver,model_ai_consent,gz_mcp.group_mcp_consent_approver,1,1,1,1
+access_ai_dashboard,ai.dashboard,model_ai_dashboard,base.group_user,1,1,1,1
+access_ai_fetch_model_wizard,ai.fetch.model.wizard,model_ai_fetch_model_wizard,base.group_user,1,1,1,1
+access_ai_fetch_model_wizard_line,ai.fetch.model.wizard.line,model_ai_fetch_model_wizard_line,base.group_user,1,1,1,1
+access_ai_resource,ai.resource,model_ai_resource,base.group_user,1,1,1,1
+access_ai_tool_access_admin,ai.tool.access admin,model_ai_tool_access,base.group_system,1,1,1,1
+access_ai_tool_access_user,ai.tool.access read,model_ai_tool_access,base.group_user,1,0,0,0
+access_ai_generate_mcp_key,ai.generate.mcp.key,model_ai_generate_mcp_key,base.group_user,1,1,1,1
+access_ai_test_tool_wizard,ai.test.tool.wizard,model_ai_test_tool_wizard,base.group_user,1,1,1,1
+access_ai_bot_channel,ai.bot.channel,model_ai_bot_channel,base.group_system,1,1,1,1
+access_ai_bot_channel_read,ai.bot.channel read,model_ai_bot_channel,base.group_user,1,0,0,0
+access_bot_conversation_admin,ai.bot.conversation admin,model_ai_bot_conversation,base.group_system,1,1,1,1
+access_bot_conversation_user,ai.bot.conversation user,model_ai_bot_conversation,base.group_user,1,1,1,0
+access_bot_message_admin,ai.bot.message admin,model_ai_bot_message,base.group_system,1,1,1,1
+access_bot_message_user,ai.bot.message user,model_ai_bot_message,base.group_user,1,1,1,0
+access_gz_nfe_import_wizard_billing,gz.nfe.import.wizard.billing,model_gz_nfe_import_wizard,account.group_account_invoice,1,1,1,1
+access_gz_nfe_import_wizard_accountant,gz.nfe.import.wizard.accountant,model_gz_nfe_import_wizard,account.group_account_user,1,1,1,1
+access_gz_nfe_recebida_billing,gz.nfe.recebida.billing,model_gz_nfe_recebida,account.group_account_invoice,1,1,1,0
+access_gz_nfe_recebida_accountant,gz.nfe.recebida.accountant,model_gz_nfe_recebida,account.group_account_user,1,1,1,1
+access_gz_memoria_billing,gz.conciliacao.memoria.billing,model_gz_conciliacao_memoria,account.group_account_invoice,1,1,0,0
+access_gz_memoria_accountant,gz.conciliacao.memoria.accountant,model_gz_conciliacao_memoria,account.group_account_user,1,1,1,1
+access_gz_conta_memoria_billing,gz.conta.memoria.billing,model_gz_conta_memoria,account.group_account_invoice,1,1,0,0
+access_gz_conta_memoria_accountant,gz.conta.memoria.accountant,model_gz_conta_memoria,account.group_account_user,1,1,1,1
+access_gz_analitica_memoria_billing,gz.analitica.memoria.billing,model_gz_analitica_memoria,account.group_account_invoice,1,1,0,0
+access_gz_analitica_memoria_accountant,gz.analitica.memoria.accountant,model_gz_analitica_memoria,account.group_account_user,1,1,1,1
+access_gz_conciliacao_decisao_billing,gz.conciliacao.decisao.billing,model_gz_conciliacao_decisao,account.group_account_invoice,1,0,1,0
+access_gz_conciliacao_decisao_accountant,gz.conciliacao.decisao.accountant,model_gz_conciliacao_decisao,account.group_account_user,1,1,1,1
+access_gz_mcp_plano_user,gz.mcp.plano user,model_gz_mcp_plano,base.group_user,1,0,0,0
+access_gz_mcp_plano_manager,gz.mcp.plano manager,model_gz_mcp_plano,base.group_system,1,1,1,1
+access_gz_codigo_servico_billing,gz.codigo.servico.conta.billing,model_gz_codigo_servico_conta,account.group_account_invoice,1,0,0,0
+access_gz_codigo_servico_accountant,gz.codigo.servico.conta.accountant,model_gz_codigo_servico_conta,account.group_account_user,1,1,1,1
+access_gz_conta_lote_wizard,gz.conta.lote.wizard,model_gz_conta_lote_wizard,account.group_account_invoice,1,1,1,1
+access_gz_mcp_rate_limit_system,gz.mcp.rate.limit.system,model_gz_mcp_rate_limit,base.group_system,1,1,1,1
+access_ai_bot_channel_user_system,ai.bot.channel.user.system,model_ai_bot_channel_user,base.group_system,1,1,1,1
+access_gz_nfe_parcela_user,gz.nfe.parcela.user,model_gz_nfe_parcela,account.group_account_invoice,1,0,0,0

@@ -1,0 +1,365 @@
+/* Gestão de Contratos — filas.css (obra 0811, lote L2): Meu dia, as filas (Para conferir, Esperando
+   o associado, Ligar, Concluídos), o resultado da BUSCAR e a tela Ligar (ligação).
+
+   Escopo: .gz-tela-dia (Meu dia), .gz-tela-lista (+ .gz-tela-conferir/-esperando/-ligar/-resolvidos:
+   a raiz é <div class="gz-tela gz-tela-lista gz-tela-<aba>">) e .gz-tela-ligacao (a tela Ligar de um
+   pedido e a da retenção). Os componentes são os do area.css (L1a) e NÃO são redefinidos aqui; o
+   que a tela pede de diferente é leiaute (colunas da lista, posição no celular) ou uma variante
+   escopada (listada no LEIAME como "pedido à base").
+
+   Regras (as guardas do test_v_base valem para todo CSS da área): nenhuma cor literal (só
+   var(--cv-*)); hover só em @media (hover: hover); pesos 400–700; nada de display: none no que o
+   celular precisa ler (UIX-06: as colunas viram linha curta sob o nome). */
+
+/* ═══ 1. Meu dia (template `dia` + `meu_dia`) ════════════════════════════════════════════════ */
+/* a saudação e a frase da FR13 (section.gz-meu-dia.gz-boas-vindas) à esquerda; "Contrato novo" e
+   "O associado quer cancelar?" à direita (descem no celular) */
+.gz-tela-dia .gz-cab > .gz-meu-dia { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.gz-tela-dia .gz-meu-dia .gz-sobre { margin: 0; }
+.gz-tela-dia .gz-bv-texto { margin: 4px 0 0; color: var(--cv-texto-2); font-size: 15px; line-height: 1.6; }
+/* V6 (conselho V5, D1/UIX-12): os links da frase numa cor só (a de ação), peso 600; só o "vencidos" fica
+   em vermelho (urgência de verdade). As cores de estado continuam nos selos e nos números abaixo. */
+.gz-tela-dia .gz-bv-link { color: var(--cv-acao); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.gz-tela-dia .gz-bv-link b { font-weight: 600; }
+.gz-tela-dia .gz-bv-vencidos { color: var(--cv-perigo); }
+/* a frase do dia de envio (FR13): o tom de atenção dos tokens (D-V4; antes #8A3F00 sobre #FFF4E5) */
+.gz-tela-dia .gz-bv-envio {
+    align-self: flex-start; max-width: 100%; margin: 8px 0 0; padding: 10px 14px;
+    border-left: 5px solid var(--cv-laranja); border-radius: var(--cv-raio-m);
+    background: var(--cv-atencao-fundo); color: var(--cv-atencao); overflow-wrap: anywhere;
+}
+.gz-tela-dia .gz-bv-envio a { color: var(--cv-atencao); text-decoration: underline; text-underline-offset: 3px; }
+.gz-tela-dia .gz-cab > .gz-cab-acoes { flex: 0 1 auto; }
+/* V6 (conselho V5, D1/APL-9): no computador, as ações à direita, na altura do h1, e a frase-resumo com a
+   largura toda (medida de leitura ≈ 70ch, 1–2 linhas). A section vira "contents" só para a grade: os
+   filhos (data, saudação, frase) entram nas linhas da grade do cabeçalho. */
+@media (min-width: 1024px) {
+    .gz-tela-dia .gz-cab {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px;
+    }
+    .gz-tela-dia .gz-cab > .gz-meu-dia { display: contents; }
+    .gz-tela-dia .gz-meu-dia > * { grid-column: 1 / -1; }
+    .gz-tela-dia .gz-meu-dia > .gz-tit { grid-column: 1; grid-row: 2; }
+    .gz-tela-dia .gz-cab > .gz-cab-acoes { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+    .gz-tela-dia .gz-bv-texto { max-width: none; }   /* dono (10/11): a frase usa a largura toda, sem quebrar à toa */
+}
+
+/* os 4 números (a.gz-kpi): 2 × 2 no celular (UIX §6; o mockup faz o mesmo) */
+/* V6 (conselho V5, D2/UXA-02): compactos — sem o detalhe (a fila mostra), número 24 px e rótulo 13 px */
+@media (max-width: 860px) {
+    .gz-tela-dia .gz-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .gz-tela-dia .gz-kpi { gap: 4px; padding: 12px; }
+    .gz-tela-dia .gz-kpi-n { font-size: 24px; }
+    .gz-tela-dia .gz-kpi-l { font-size: 13px; font-weight: 600; }
+    .gz-tela-dia .gz-kpi-d { display: none; }
+    .gz-tela-dia .gz-kpi-icone { width: 30px; height: 30px; }
+}
+
+/* "O que fazer agora": um item por linha — selo (o que é), título e detalhe; a linha inteira é o
+   link; com formulário ("Já avisei", "Ligar"), o botão fica no fim da linha */
+.gz-tela-dia .gz-acoes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.gz-tela-dia .gz-acoes > li { min-width: 0; border-top: 1px solid var(--cv-borda); }
+.gz-tela-dia .gz-acoes > li:first-child { border-top: 0; }
+.gz-tela-dia .gz-acao {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: var(--gz-alvo);
+    padding: 14px 4px; color: var(--cv-tinta); text-decoration: none;
+}
+.gz-tela-dia .gz-acao > .gz-selo { flex: none; }
+.gz-tela-dia .gz-acao-t {
+    flex: 1 1 220px; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere;
+}
+.gz-tela-dia .gz-acao-t > a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.gz-tela-dia .gz-acao-t small { display: block; margin-top: 2px; color: var(--cv-texto-2); font-size: 13px; font-weight: 400; }
+.gz-tela-dia .gz-acao-seta { flex: none; color: var(--cv-texto-2); }
+.gz-tela-dia .gz-acao > .gz-form-linha { flex: none; margin-left: auto; }
+/* no celular: o selo em cima, o título embaixo e a seta (ou o botão) à direita — igual para o item
+   com link e o item com formulário */
+@media (max-width: 860px) {
+    .gz-tela-dia .gz-acao { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .gz-tela-dia .gz-acao > .gz-selo { grid-column: 1; justify-self: start; }
+    .gz-tela-dia .gz-acao-t { grid-column: 1; }
+    .gz-tela-dia .gz-acao > .gz-acao-seta, .gz-tela-dia .gz-acao > .gz-form-linha {
+        grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-left: 0;
+    }
+}
+/* no computador, o selo numa coluna fixa: os títulos alinham (selo maior quebra em 2 linhas) */
+/* V3b (mockup .acao): a coluna do selo tem a largura do MAIOR selo da lista (subgrid), não 10rem fixos:
+   o título começa logo depois do selo e os títulos continuam alinhados entre si */
+@media (min-width: 861px) {
+    .gz-tela-dia .gz-acao { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; }
+    .gz-tela-dia .gz-acoes:has(> li > .gz-acao) { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; }
+    .gz-tela-dia .gz-acoes > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+    .gz-tela-dia .gz-acoes > li > .gz-acao { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    .gz-tela-dia .gz-acao > .gz-selo { justify-self: start; max-width: 12rem; white-space: normal; }
+    .gz-tela-dia .gz-acao > .gz-acao-seta, .gz-tela-dia .gz-acao > .gz-form-linha { grid-column: 3; }
+}
+.gz-tela-dia .gz-acoes-vazio { margin: 0; padding: 20px 4px 8px; color: var(--cv-texto-2); }
+.gz-tela-dia .gz-acoes-mais { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--cv-borda); }
+@media (hover: hover) {
+    .gz-tela-dia a.gz-acao:hover .gz-acao-t, .gz-tela-dia a.gz-acao:hover .gz-acao-seta { color: var(--cv-acao); }
+}
+
+/* "Semana na unidade": a barra é um <rect> com a altura calculada no servidor (atributo de SVG,
+   não style — passa na CSP); a cor vem daqui */
+.gz-tela-dia .gz-semana {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 8px;
+    margin: 4px 0 0; padding: 8px 4px 0; list-style: none;
+}
+.gz-tela-dia .gz-semana > li {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0;
+    min-height: 152px;
+}
+.gz-tela-dia .gz-semana-n { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* V3b (mockup): a altura vem do atributo height do <svg> (o número fica logo acima da barra); cantos de cima redondos */
+.gz-tela-dia .gz-semana-barra { display: block; width: 100%; max-width: 36px; overflow: hidden; border-radius: 6px 6px 0 0; }
+.gz-tela-dia .gz-semana-barra rect { fill: var(--cv-teal); }
+.gz-tela-dia .gz-semana-hoje .gz-semana-barra rect { fill: var(--cv-acao); }
+.gz-tela-dia .gz-semana-dia { font-size: 12px; color: var(--cv-texto-2); }
+.gz-tela-dia .gz-semana-hoje .gz-semana-dia { color: var(--cv-tinta); font-weight: 700; }
+.gz-tela-dia .gz-semana-vazia { margin: 10px 0 0; }
+.gz-tela-dia .gz-semana-cartao > .gz-dica { margin-top: 16px; }
+
+/* a pergunta de segunda-feira (FR13): <dialog> fechado não aparece (regra funcional; o area.js a
+   abre como modal) */
+.gz-dlg-envio:not([open]) { display: none; }
+.gz-dlg-envio { max-width: 520px; }
+
+/* ═══ 2. As filas (template `lista`) ══════════════════════════════════════════════════════════ */
+/* V4 (UX-5): com a busca ativa a fila não aparece; o "Voltar para a fila" logo depois do resultado */
+.gz-tela-lista .gz-res-voltar { margin: 0; }
+
+/* linhas: a pessoa (iniciais, nome e o número) é a 1ª coluna; o "Novo" fica na linha do número */
+.gz-tela-lista .gz-pessoa small .gz-novo { margin-right: 6px; }
+/* o nome inteiro, sempre (D-V8: nada cortado nas telas da equipe): quebra em vez das reticências da base */
+.gz-tela-lista .gz-pessoa b { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.gz-tela-lista .gz-linha-extra {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0;
+}
+.gz-tela-lista .gz-linha-extra .gz-etiqueta { gap: 4px; }
+.gz-tela-lista .gz-linha-extra .gz-mini { flex: 1 1 260px; min-width: 0; }
+.gz-tela-lista .gz-meta .gz-selo, .gz-tela-lista .gz-meta .gz-badge-prazo { margin-bottom: 2px; }
+/* V4 (UX-7): o "Número errado" com o motivo escrito embaixo, na coluna "Como assina" */
+.gz-tela-lista .gz-meta .gz-numero-errado-selo { margin-top: 6px; }
+.gz-tela-lista .gz-meta .gz-numero-errado-motivo { overflow-wrap: anywhere; }
+.gz-tela-lista .gz-lista > .gz-vazio-cartao { grid-column: 1 / -1; }
+
+/* Para conferir: Titular | Pedido | Prazo | Situação (as colunas da base); os avisos (etiquetas e
+   o próximo lembrete) numa linha própria, embaixo; a situação fica na 1ª linha */
+.gz-tela-lista.gz-tela-conferir .gz-lista > .gz-linha > .gz-linha-sit { grid-row: 1; grid-column: -2 / -1; }
+.gz-tela-lista.gz-tela-conferir .gz-lista > .gz-linha > .gz-linha-extra { grid-column: 1 / -1; }
+/* V3 (dono, 09/11): os avisos são selos curtos na coluna Situação (o texto inteiro no title e para o
+   leitor de tela): a linha fica com a altura do mockup. A coluna cabe o selo maior sem roubar o nome. */
+.gz-tela-lista.gz-tela-conferir .gz-lista {
+    --gz-colunas: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) fit-content(300px);
+}
+.gz-tela-lista.gz-tela-conferir .gz-linha-sit {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; text-align: right;
+}
+.gz-tela-lista.gz-tela-conferir .gz-linha-sit > .gz-selo { max-width: 100%; }
+.gz-tela-lista .gz-selo-aviso { gap: 4px; cursor: help; }
+.gz-tela-lista .gz-selo-aviso > .gz-ic { flex: none; }
+.gz-tela-lista .gz-linha-lembrete { display: block; max-width: 32ch; font-size: 13px; line-height: 1.35; text-wrap: pretty; }
+/* V6 (conselho V5, L4/UIX-06, APL-6): o cabeçalho da última coluna na MESMA borda do conteúdo (os selos
+   da Situação e as ações ficam à direita) */
+.gz-tela-lista:is(.gz-tela-conferir, .gz-tela-esperando) .gz-lin-cab > :last-child { text-align: right; }
+
+/* Esperando o associado: Titular | Como assina | Esperando há | Ações */
+.gz-tela-lista.gz-tela-esperando .gz-lista {
+    /* as ações quebram em até 2 linhas (fit-content): o nome não fica espremido */
+    /* V6 (L1): até 424 px — Reenviar, Editar, Notas e o ">" (ou Anexar termo, Notas e o ">") numa linha só */
+    --gz-colunas: minmax(0, 1.8fr) minmax(0, 1.3fr) minmax(0, 1fr) fit-content(424px);
+}
+.gz-tela-lista.gz-tela-esperando .gz-linha-acoes { justify-content: flex-end; }
+/* V6 (conselho V5, L1/UXA-06): a ação principal (a 1ª) em contorno de destaque; as outras neutras */
+.gz-tela-lista .gz-acao-principal { border-color: var(--cv-acao); color: var(--cv-acao); }
+@media (hover: hover) {
+    .gz-tela-lista .gz-acao-principal:not(:disabled):hover { color: var(--cv-acao); }
+}
+
+/* Concluídos: Titular | Dados (CPF, UC, WhatsApp) | Resultado | Situação | Ações (em coluna) */
+.gz-tela-lista.gz-tela-resolvidos .gz-lista {
+    --gz-colunas: minmax(0, 1.7fr) minmax(0, 1.3fr) minmax(0, 1.3fr) auto auto;
+}
+.gz-tela-lista.gz-tela-resolvidos .gz-lista > .gz-linha > .gz-linha-acoes {
+    flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-end;
+}
+/* V7 (dono, 10/11): Editar em destaque + 2 botões só de ícone, tudo numa linha */
+.gz-tela-lista .gz-acoes-concluidos > .gz-btn { white-space: nowrap; }
+/* V6 (conselho V5, L3/APL-5): uma ação à vista e o resto no "Mais" (<details>, sem JS; o painel abre no
+   fluxo, dentro da linha: a lista recorta o que passa da borda) */
+.gz-tela-lista .gz-mais { min-width: 0; }
+.gz-tela-lista .gz-mais > summary { width: 100%; list-style: none; user-select: none; }
+.gz-tela-lista .gz-mais > summary::-webkit-details-marker { display: none; }
+.gz-tela-lista .gz-mais > summary::marker { content: ""; }
+.gz-tela-lista .gz-mais .gz-mais-seta { transition: transform var(--gz-transicao); }
+.gz-tela-lista .gz-mais[open] .gz-mais-seta { transform: rotate(180deg); }
+.gz-tela-lista .gz-mais[open] > summary { background: var(--cv-superficie-2); }
+.gz-tela-lista .gz-mais-painel {
+    display: flex; flex-direction: column; margin-top: 6px; overflow: hidden; background: var(--cv-superficie);
+    border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l); box-shadow: var(--cv-sombra);
+}
+.gz-tela-lista .gz-mais-item {
+    display: flex; align-items: center; gap: 8px; min-height: var(--gz-alvo); padding: 6px 14px;
+    border-top: 1px solid var(--cv-borda); color: var(--cv-tinta); font-size: 14px; font-weight: 600;
+    text-decoration: none;
+}
+.gz-tela-lista .gz-mais-item:first-child { border-top: 0; }
+.gz-tela-lista .gz-mais-item:active { background: var(--cv-superficie-2); }
+@media (hover: hover) {
+    .gz-tela-lista .gz-mais-item:hover { background: var(--cv-superficie-2); color: var(--cv-tinta); }
+}
+.gz-tela-lista .gz-dados-titular { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.gz-tela-lista .gz-dados-titular > span { white-space: nowrap; }
+.gz-tela-lista .gz-res-texto { overflow-wrap: anywhere; }
+/* o lembrete "avise a cooperativa" na linha do Concluídos: texto de atenção (é tarefa da recepção) */
+.gz-tela-lista .gz-res-texto small.gz-lembrete-linha { margin-top: 4px; color: var(--cv-atencao); font-weight: 600; }
+
+/* o celular abre o WhatsApp (POST que registra o clique; sem texto pronto) */
+.gz-tela-lista .gz-wa-form { display: inline-flex; margin: 0; }
+.gz-tela-lista .gz-wa-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: var(--gz-alvo-mini); padding: 2px 12px;
+    border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-s); background: var(--cv-superficie);
+    color: var(--cv-tinta); font: inherit; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.gz-tela-lista .gz-wa-link .gz-ic { color: var(--cv-ok); }
+
+/* V3b (mockup): três cartões por linha no computador (auto-fill: com 2 pessoas, sobram o 3º lugar) */
+.gz-tela-lista.gz-tela-ligar .gz-grade-cartoes { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+/* Ligar: um cartão por pessoa (.gz-grade-cartoes); o botão "Ligar" é o POST que registra quem viu
+   o número (data-gz-ligar) — o tel: só aparece na tela seguinte (UIX-02) */
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao .gz-pessoa { align-items: flex-start; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao .gz-pessoa b { white-space: normal; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao > .gz-selo { align-self: flex-start; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao > .gz-form-linha,
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao > .gz-form-linha > .gz-btn { width: 100%; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao > .gz-form-linha > .gz-btn { font-variant-numeric: tabular-nums; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-cartao > .gz-ligar-pe {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+}
+/* V4 (PRD-5): "Atendeu e fechamos" e "Não atendeu, tento amanhã" no próprio cartão (o mesmo POST da tela Ligar) */
+.gz-tela-lista.gz-tela-ligar .gz-ligar-rapido { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-rapido > p { flex: 1 1 100%; margin: 0; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-rapido > .gz-form-linha { flex: 1 1 10rem; min-width: 0; }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-rapido > .gz-form-linha > .gz-btn-mini { width: 100%; white-space: normal; }
+/* V6 (conselho V5, L2/UIX-11, UXA-08): um botão cheio por cartão (o "Ligar"); "Atendeu e fechamos" em
+   contorno com a cor de sucesso, do tamanho e do peso de "Não atendeu"; o resto é um link */
+.gz-tela-lista.gz-tela-ligar .gz-ligar-rapido .gz-btn-ok-contorno { border-color: var(--cv-ok); color: var(--cv-ok); }
+.gz-tela-lista.gz-tela-ligar .gz-ligar-rapido > .gz-ligar-outro { flex: 1 1 100%; }
+.gz-tela-lista .gz-link-botao {
+    min-height: var(--gz-alvo); padding: 0; border: 0; background: none; font: inherit; font-size: 13px;
+    font-weight: 600; color: var(--cv-acao); text-align: left; cursor: pointer;
+}
+@media (hover: hover) {
+    .gz-tela-lista.gz-tela-ligar .gz-ligar-rapido .gz-btn-ok-contorno:not(:disabled):hover {
+        background: var(--cv-ok-fundo); color: var(--cv-ok);
+    }
+}
+
+/* celular: nada some (UIX-06) — as colunas do meio viram uma linha curta sob o nome */
+@media (max-width: 860px) {
+    .gz-tela-lista.gz-tela-conferir .gz-lista > .gz-linha > .gz-meta,
+    .gz-tela-lista.gz-tela-esperando .gz-lista > .gz-linha > .gz-meta { grid-column: auto; }
+    /* Esperando: o nome na linha toda; "Como assina" e "Esperando há" lado a lado; as ações embaixo */
+    .gz-tela-lista.gz-tela-esperando .gz-lista > .gz-linha { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gz-tela-lista.gz-tela-esperando .gz-lista > .gz-linha > .gz-pessoa { grid-column: 1 / -1; }
+    .gz-tela-lista.gz-tela-esperando .gz-lista > .gz-linha > .gz-linha-acoes,
+    .gz-tela-lista.gz-tela-resolvidos .gz-lista > .gz-linha > .gz-linha-acoes {
+        grid-column: 1 / -1; grid-row: auto; justify-self: stretch; justify-content: flex-start;
+    }
+    /* V3b: no celular o "Reenviar o link" vai sem o ícone (decorativo): as 4 ações cabem numa linha a 390 px */
+    .gz-tela-lista.gz-tela-esperando .gz-linha-acoes .gz-form-linha .gz-ic { display: none; }
+    /* V6 (L1/UXA-06): o ">" sai no celular — o bloco do nome (≥ 44 px) já abre o pedido */
+    .gz-tela-lista.gz-tela-esperando .gz-abrir-pedido { display: none; }
+    /* V6 (L4/APL-7): Para conferir com mais de um selo — a Situação desce inteira para baixo do nome (o
+       selo não divide a coluna estreita com o nome nem quebra em 2 linhas) */
+    .gz-tela-lista.gz-tela-conferir .gz-lista > .gz-linha > .gz-linha-sit:has(> .gz-selo ~ .gz-selo) {
+        grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+        justify-self: stretch; text-align: left;
+    }
+    /* Concluídos: a situação ao lado do nome; dados, resultado e ações embaixo, inteiros */
+    .gz-tela-lista.gz-tela-resolvidos .gz-lista > .gz-linha > .gz-linha-sit { grid-column: 2; grid-row: 1; justify-self: end; }
+    .gz-tela-lista.gz-tela-resolvidos .gz-lista > .gz-linha > .gz-linha-acoes { flex-direction: row; flex-wrap: wrap; }
+}
+
+/* ── o resultado da BUSCAR (o campo está no topo, L1b): cartão com uma linha por pessoa ou pedido.
+   A pessoa inteira leva à ficha da família (o link "Ver a família" cobre o bloco: um só link,
+   alvo grande); "Abrir pedido", "Editar contrato" e os slots ficam fora dele. ── */
+.gz-tela-lista .gz-resultados { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.gz-tela-lista .gz-res-lista { margin: 0; padding: 0; list-style: none; }
+.gz-tela-lista .gz-resultado {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-width: 0; padding: 14px 0;
+    border-top: 1px solid var(--cv-borda);
+}
+.gz-tela-lista .gz-resultado:first-child { border-top: 0; padding-top: 4px; }
+.gz-tela-lista .gz-resultado-quem { position: relative; flex: 1 1 320px; align-items: flex-start; }
+.gz-tela-lista .gz-resultado-quem b { white-space: normal; overflow-wrap: anywhere; }
+.gz-tela-lista .gz-resultado-quem small { overflow-wrap: anywhere; }
+.gz-tela-lista .gz-resultado-familia {
+    display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--cv-acao);
+    font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+/* o link cobre o bloco da pessoa (alvo de toque grande, um link só para o leitor de tela) */
+.gz-tela-lista .gz-resultado-familia::after { content: ""; position: absolute; inset: 0; }
+.gz-tela-lista .gz-resultado > .gz-linha-acoes { flex: 0 1 auto; }
+.gz-tela-lista .gz-res-nota { margin: 0; }
+.gz-tela-lista .gz-res-proximo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gz-tela-lista .gz-vazio-cartao .gz-link { gap: 4px; }
+@media (hover: hover) {
+    .gz-tela-lista .gz-resultado-quem:hover .gz-resultado-familia { text-decoration-thickness: 2px; }
+    .gz-tela-lista .gz-wa-link:hover { background: var(--cv-superficie-2); }
+}
+
+/* ═══ 3. A tela Ligar de um pedido (templates `telefone`, `botoes_ligacao`, `ligar_reenviar`,
+   `ligar_declinou`) ════════════════════════════════════════════════════════════════════════ */
+.gz-tela-ligacao .gz-ligar,
+.gz-tela-ligacao .gz-cartao-ato { width: 100%; max-width: 640px; margin-inline: auto; }
+.gz-tela-ligacao .gz-ligar { display: flex; flex-direction: column; gap: 14px; }
+.gz-tela-ligacao .gz-ligar-cab { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gz-tela-ligacao .gz-ligar-cab .gz-tit { overflow-wrap: anywhere; }
+.gz-tela-ligacao .gz-telefone { margin: 0; }
+.gz-tela-ligacao .gz-telefone > a {
+    width: 100%; min-height: 56px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+    letter-spacing: .01em;
+}
+.gz-tela-ligacao .gz-ligar-atalhos { display: flex; flex-wrap: wrap; gap: 10px; }
+.gz-tela-ligacao .gz-ligar-pergunta { margin: 4px 0 0; }
+
+/* o roteiro (HTML do servidor) com fundo, e os resultados em coluna — ganchos do test_fr12 (o
+   seletor sozinho, fora de @media) */
+.gz-roteiro { padding: 12px 14px; border-radius: var(--cv-raio-l); background: var(--cv-info-fundo); color: var(--cv-tinta); }
+.gz-ligar-resultados { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-ligacao .gz-roteiro-texto { margin-top: 4px; overflow-wrap: anywhere; }
+.gz-tela-ligacao .gz-roteiro-texto p { margin: 4px 0 0; }
+.gz-tela-ligacao .gz-roteiro-texto ul, .gz-tela-ligacao .gz-roteiro-texto ol { margin: 4px 0 0; padding-left: 22px; }
+
+/* os três resultados ocupam a largura toda; UI-13: só o verde é cheio — "declinou" e "não atendeu"
+   ficam em contorno, com o ícone na cor (as classes gz-btn-vermelho/-laranja ficam: são gancho) */
+.gz-tela-ligacao .gz-ligar-principal, .gz-tela-ligacao .gz-ligar-principal > .gz-btn { width: 100%; }
+.gz-tela-ligacao .gz-ligar-principal > .gz-btn { min-height: 52px; font-size: 15px; }
+.gz-tela-ligacao .gz-ligar-resultados .gz-btn-vermelho,
+.gz-tela-ligacao .gz-ligar-resultados .gz-btn-laranja {
+    background: var(--cv-superficie); border-color: var(--cv-borda-forte); color: var(--cv-tinta);
+}
+.gz-tela-ligacao .gz-ligar-resultados .gz-btn-vermelho .gz-ic { color: var(--cv-perigo); }
+.gz-tela-ligacao .gz-ligar-resultados .gz-btn-laranja .gz-ic { color: var(--cv-laranja); }
+/* "Número errado" e "Caixa postal": lado a lado, a mesma largura — cabem a partir de 390 px (base de
+   140 px); a 320 px, um por linha com a largura toda (o test_fr12_tours aceita os dois) */
+.gz-ligar-discretos { display: flex; flex-wrap: wrap; gap: 10px; }
+.gz-tela-ligacao .gz-ligar-discreto { flex: 1 1 140px; display: flex; }
+.gz-tela-ligacao .gz-ligar-discreto > .gz-btn-discreto { width: 100%; }
+@media (hover: hover) {
+    .gz-tela-ligacao .gz-ligar-resultados .gz-btn-vermelho:not(:disabled):hover,
+    .gz-tela-ligacao .gz-ligar-resultados .gz-btn-laranja:not(:disabled):hover {
+        background: var(--cv-superficie-2); color: var(--cv-tinta); filter: none;
+    }
+}
+
+/* "Por que declinou?": os motivos (rádios de verdade, um por linha, alvo de 44 px) */
+.gz-tela-ligacao .gz-motivos { display: flex; flex-direction: column; gap: 4px; }
+.gz-tela-ligacao .gz-motivos > legend { margin-bottom: 6px; }
+.gz-tela-ligacao .gz-motivo-opcao {
+    display: flex; align-items: center; gap: 10px; min-height: var(--gz-alvo); padding: 0 4px;
+    font-weight: 600; cursor: pointer;
+}

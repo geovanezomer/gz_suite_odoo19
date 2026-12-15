@@ -1,0 +1,70 @@
+{
+ "aplicar": {
+  "aninhadas": {
+   "proximas_pendentes[]": [
+    "data",
+    "descricao",
+    "statement_line_id",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "aplicado",
+   "aviso",
+   "conciliado",
+   "consolidado",
+   "contas",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "lancamento",
+   "move_id",
+   "proximas_pendentes",
+   "statement_line_id",
+   "valor"
+  ]
+ },
+ "plano": {
+  "aninhadas": {
+   "lancamento[]": [
+    "account_id",
+    "analytic_distribution",
+    "conta",
+    "descricao",
+    "nome_conta",
+    "partner_id",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "data",
+   "descricao_extrato",
+   "diario",
+   "expira_em",
+   "explicacao",
+   "lancamento",
+   "nada_foi_gravado",
+   "plano",
+   "sentido",
+   "statement_line_id",
+   "token",
+   "valor"
+  ]
+ },
+ "sem_conta": {
+  "aninhadas": {},
+  "chaves": [
+   "data",
+   "descricao_extrato",
+   "diario",
+   "explicacao",
+   "falta_informar",
+   "lancamento",
+   "nada_foi_gravado",
+   "plano",
+   "sentido",
+   "statement_line_id",
+   "valor"
+  ]
+ }
+}

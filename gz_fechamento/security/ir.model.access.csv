@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_fechamento_billing,gz.fechamento.mes.billing,model_gz_fechamento_mes,account.group_account_invoice,1,1,1,0
+access_gz_fechamento_accountant,gz.fechamento.mes.accountant,model_gz_fechamento_mes,account.group_account_user,1,1,1,1
+access_gz_prestacao_billing,gz.prestacao.contas.billing,model_gz_prestacao_contas,account.group_account_invoice,1,1,1,0
+access_gz_prestacao_accountant,gz.prestacao.contas.accountant,model_gz_prestacao_contas,account.group_account_user,1,1,1,1
+access_gz_prestacao_emissao_billing,gz.prestacao.contas.emissao.billing,model_gz_prestacao_contas_emissao,account.group_account_invoice,1,0,1,0
+access_gz_prestacao_emissao_accountant,gz.prestacao.contas.emissao.accountant,model_gz_prestacao_contas_emissao,account.group_account_user,1,1,1,1
+access_gz_marcacao_analitica,gz.marcacao.analitica,model_gz_marcacao_analitica,account.group_account_invoice,1,1,1,1
+access_gz_marcacao_analitica_linha,gz.marcacao.analitica.linha,model_gz_marcacao_analitica_linha,account.group_account_invoice,1,1,1,1
+access_gz_arquivo_mensal_user,gz.arquivo.mensal.user,model_gz_arquivo_mensal,account.group_account_invoice,1,0,0,0
+access_gz_arquivo_mensal_manager,gz.arquivo.mensal.manager,model_gz_arquivo_mensal,account.group_account_user,1,1,1,1

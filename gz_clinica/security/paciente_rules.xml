@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Regras da situação dos pacientes — tarefa T8 (§3.6).
+
+     `gz.clinica.relatorio.paciente` é visão SQL (`_table_query`): não herda
+     a regra da tabela de consultas. Leitura pela ACL (recepção e gestor) e
+     só esta regra GLOBAL de empresa — sem regra por papel, porque a lista
+     serve para chamar o paciente de volta, não expõe nada clínico (datas,
+     unidade, último profissional, convênio).
+
+     Global e sem noupdate: muda com o -u. -->
+<odoo>
+    <record id="rule_relatorio_paciente_empresa" model="ir.rule">
+        <field name="name">Situação dos pacientes: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_relatorio_paciente"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- O2B (obra 2011, onda 2): o pedido de transferência de titularidade é da unidade -->
+    <record id="rule_gz_transferencia_empresa" model="ir.rule">
+        <field name="name">Transferência de titularidade: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_transferencia"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

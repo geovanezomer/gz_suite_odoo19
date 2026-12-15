@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Página "Assinatura" nas Configurações (24/09/2026). -->
+<odoo>
+    <record id="res_config_settings_view_form_gz_sign" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.sign</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Assinatura" string="Assinatura" name="gz_sign"
+                     groups="base.group_system">
+                    <field name="gz_sign_whatsapp_disponivel" invisible="1"/>
+
+                    <block title="Envio do link" name="gz_sign_link">
+                        <setting string="Por e-mail"
+                                 help="O link de assinatura vai para o e-mail de cada signatário.">
+                            <field name="gz_sign_link_email"/>
+                        </setting>
+                        <setting string="Por WhatsApp"
+                                 help="O link vai também, ou só, por WhatsApp. Pode usar apenas um dos canais ou os dois.">
+                            <field name="gz_sign_link_whatsapp"
+                                   readonly="not gz_sign_whatsapp_disponivel"/>
+                            <div class="text-warning" invisible="gz_sign_whatsapp_disponivel">
+                                O WhatsApp da empresa não está configurado.
+                            </div>
+                            <div class="mt-2" groups="base.group_no_one" invisible="not gz_sign_link_whatsapp">
+                                <label for="gz_sign_msg_link_whatsapp" string="Mensagem"/>
+                                <field name="gz_sign_msg_link_whatsapp" class="w-100"/>
+                                <div class="text-muted small">
+                                    Campos: {nome} {empresa} {documento} {link} {validade}
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Validade padrão do link"
+                                 help="Preenche o &quot;Válido até&quot; de cada pedido novo. Zero: o link não expira.">
+                            <field name="gz_sign_validade_dias" class="oe_inline"/> dias
+                        </setting>
+                        <!-- FM1c (21/10/2026): o link de quem assinou baixa o documento só por um prazo. -->
+                        <setting string="Prazo para baixar o documento assinado" groups="base.group_no_one"
+                                 help="Contado da assinatura. Depois dele, o link de quem assinou mostra &quot;este link venceu&quot; e a pessoa pede uma nova cópia à unidade. Zero: 30 dias.">
+                            <field name="gz_sign_documento_assinado_dias" class="oe_inline"/> dias
+                        </setting>
+                    </block>
+
+                    <block title="Lembretes e prazos" name="gz_sign_lembretes">
+                        <setting string="Lembretes automáticos"
+                                 help="Quem ainda não assinou recebe o link de novo, pelos mesmos canais do envio.">
+                            <field name="gz_sign_lembrete_ativo"/>
+                            <div class="mt-2" groups="base.group_no_one" invisible="not gz_sign_lembrete_ativo">
+                                A cada <field name="gz_sign_lembrete_intervalo_dias" class="oe_inline"/> dia(s),
+                                no máximo <field name="gz_sign_lembrete_max" class="oe_inline"/> vez(es).
+                            </div>
+                        </setting>
+                        <setting string="Avisar o responsável a cada assinatura" groups="base.group_no_one"
+                                 help="Conclusão, recusa e prazo vencido sempre avisam o responsável do pedido.">
+                            <field name="gz_sign_avisar_cada_assinatura"/>
+                        </setting>
+                    </block>
+
+                    <block title="Código de confirmação" name="gz_sign_codigo">
+                        <setting string="Exigir código para assinar"
+                                 help="Ao clicar em Assinar, o signatário recebe um código de 6 dígitos. Prova que quem assina controla o e-mail ou o telefone. Vale para os pedidos enviados daqui em diante.">
+                            <field name="gz_sign_codigo_exigir"/>
+                        </setting>
+                        <!-- FW2 (22/10/2026): o código vai SEMPRE pelos dois canais (decisão do
+                             dono) — as caixas "Código por e-mail/WhatsApp" saíram da tela. -->
+                        <setting string="Canais do código" groups="base.group_no_one" invisible="not gz_sign_codigo_exigir"
+                                 help="O mesmo código vai SEMPRE pelos dois canais que o signatário tiver: primeiro o e-mail (na hora), depois o WhatsApp. Se o WhatsApp estiver fora do ar, o e-mail leva o código e a pessoa segue.">
+                            <div class="text-muted">E-mail (sempre, primeiro) e WhatsApp (quando configurado).</div>
+                            <div class="mt-2">
+                                <label for="gz_sign_msg_codigo_whatsapp" string="Mensagem"/>
+                                <field name="gz_sign_msg_codigo_whatsapp" class="w-100"/>
+                                <div class="text-muted small">
+                                    Campos: {nome} {empresa} {documento} {codigo} {minutos}
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Limites de segurança" groups="base.group_no_one" invisible="not gz_sign_codigo_exigir"
+                                 help="Validade do código, erros aceitos e códigos por link: 10 min, 5 e 10, no máximo 50 tentativas por link. Constantes da suíte desde a obra 2811: não mudam por aqui.">
+                            <div><field name="gz_sign_codigo_validade_min" class="oe_inline" readonly="1"/> minutos de validade</div>
+                            <div><field name="gz_sign_codigo_tentativas" class="oe_inline" readonly="1"/> tentativas por código</div>
+                            <div><field name="gz_sign_codigo_envios_max" class="oe_inline" readonly="1"/> códigos por link</div>
+                        </setting>
+                    </block>
+
+                    <block title="Comprovante de assinatura" name="gz_sign_comprovante" groups="base.group_no_one">
+                        <setting string="Modelo do comprovante"
+                                 help="A página de comprovante ao fim do documento assinado.">
+                            <field name="gz_sign_comprovante_modelo" widget="radio"/>
+                            <div class="mt-2" invisible="gz_sign_comprovante_modelo != 'layout'">
+                                <div class="text-muted small">
+                                    Usa o logo, as cores e os textos do Layout do
+                                    documento de cada empresa — o mesmo das faturas.
+                                </div>
+                                <button name="%(web.action_base_document_layout_configurator)d"
+                                        type="action" string="Configurar layout do documento"
+                                        class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                            <div class="mt-2" invisible="gz_sign_comprovante_modelo != 'timbrado'">
+                                <div class="text-muted small">
+                                    Envie o papel timbrado de cada empresa em Empresas →
+                                    aba Certificado Digital. Sem timbrado, a empresa usa
+                                    o layout simples.
+                                </div>
+                                <div><field name="gz_sign_timbrado_topo_mm" class="oe_inline" readonly="1"/> mm de margem superior</div>
+                                <div><field name="gz_sign_timbrado_base_mm" class="oe_inline" readonly="1"/> mm de margem inferior</div>
+                                <div class="text-muted small">As margens são constantes da suíte (obra 2811).</div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <!-- Obra 2811 (F4.1, ENG-7/ODO-5): percorrer o documento, "Li o documento" e a cópia
+                         ao concluir são decisão do advogado, ligadas (para as cinco) desde 25/09; vão para o
+                         avançado e continuam valendo. -->
+                    <block title="Documento" name="gz_sign_documento">
+                        <setting string="Exigir percorrer o documento até o fim" groups="base.group_no_one"
+                                 help="O botão de assinar só libera quando a pessoa chega à última página do documento, na própria página de assinatura.">
+                            <field name="gz_sign_percorrer_documento"/>
+                        </setting>
+                        <setting string="Exigir &quot;Li o documento&quot;" groups="base.group_no_one"
+                                 help="O signatário precisa marcar que leu e concorda com o documento antes de assinar.">
+                            <field name="gz_sign_leitura_obrigatoria"/>
+                        </setting>
+                        <setting string="Cópia assinada ao concluir" groups="base.group_no_one"
+                                 help="Quando todos assinam, cada signatário recebe por e-mail o PDF final assinado.">
+                            <field name="gz_sign_copia_conclusao"/>
+                        </setting>
+                        <setting string="Modelos de e-mail" groups="base.group_no_one"
+                                 help="Textos dos e-mails de link, código e conclusão.">
+                            <button name="action_gz_sign_modelos_email" type="object"
+                                    string="Editar modelos de e-mail" class="btn-link" icon="fa-envelope"/>
+                        </setting>
+                        <!-- B1 (0811r, UX-2): o resto fica no avançado (modo desenvolvedor); o campo
+                             escondido continua valendo. -->
+                        <setting string="Avançado" groups="!base.group_no_one"
+                                 help="Percorrer o documento até o fim, &quot;Li o documento&quot;, cópia assinada ao concluir, mensagem do WhatsApp, ritmo dos lembretes, canais e limites do código, comprovante e timbrado, prazo para baixar o assinado, aviso a cada assinatura e modelos de e-mail. Os padrões servem para a maioria.">
+                            <a role="button" class="btn btn-link p-0"
+                               href="/odoo/assinatura-sign-config?debug=1">Mostrar o avançado</a>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_gz_sign_config" model="ir.actions.act_window">
+        <field name="path">assinatura-sign-config</field>
+        <field name="name">Configurações da Assinatura</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'gz_sign', 'bin_size': False}</field>
+    </record>
+
+    <!-- DEPOIS da ação: referenciar antes de declarar derruba o -u. -->
+    <menuitem id="menu_gz_sign_config" name="Configurações"
+              parent="menu_gz_sign_root" action="action_gz_sign_config"
+              sequence="90" groups="base.group_system"/>
+</odoo>

@@ -1,0 +1,165 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12 text-center">
+            <h2 class="oe_slogan" style="color:#714B67;">Conciliação bancária GZ</h2>
+            <h3 class="oe_slogan">Concilie o extrato do mês em minutos — e só aceite com um clique o que o sistema tem certeza</h3>
+            <p class="oe_mt32" style="font-size:1.1em;">
+                Tela de conciliação para o <b>Odoo 19 Community</b>, feita para o escritório financeiro brasileiro.
+                Importa o OFX/CSV do banco sem duplicar, sugere o que fazer com cada linha e mostra por quê,
+                confirma com <kbd>Enter</kbd>, em lote ou por regra, e aprende com as suas decisões.
+                Depende só de <code>account</code>, <code>mail</code> e <code>web</code>.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="oe_slogan">Uma fila, quatro níveis, nenhuma surpresa</h3>
+            <p class="text-center">Cada linha do extrato chega com um selo. Só o verde vai para o lote.</p>
+            <div class="oe_demo oe_picture oe_screenshot">
+                <img src="tela_1_fila_pronto.png" alt="Fila de conciliação com linhas Pronto, Confira, Atenção e Sem sugestão"/>
+            </div>
+            <ul style="font-size:1.05em;">
+                <li><b>✓ Pronto</b> — valor exato, CNPJ ou nº do documento no histórico, uma única opção, dentro da sua política. <kbd>Enter</kbd> confirma.</li>
+                <li><b>? Confira</b> — boa proposta, mas falta algo; a tela diz <i>por que não está pronto</i>.</li>
+                <li><b>! Atenção</b> — duas contas iguais, possível duplicata, outra linha disputando o mesmo título. Nada vem marcado.</li>
+                <li><b>— Sem sugestão</b> — abre em Lançar, com as categorias que você costuma usar.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span6">
+            <h3>Casar 1:N, parcial e diferença</h3>
+            <p>Um TED que paga duas faturas, um cliente que pagou com desconto, um boleto com juros:
+                a barra <b>Extrato − Selecionado = Falta</b> mostra a conta na hora, e a diferença vai para a
+                conta certa (tarifa, juros, desconto, arredondamento). Acima do limite da empresa, só o Gestor baixa — com justificativa.</p>
+        </div>
+        <div class="oe_span6">
+            <div class="oe_demo oe_picture oe_screenshot">
+                <img src="tela_2_casar.png" alt="Casar uma transferência com duas faturas do mesmo cliente"/>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span6">
+            <div class="oe_demo oe_picture oe_screenshot">
+                <img src="tela_3_atencao.png" alt="Duas contas a pagar iguais: a tela pede para escolher"/>
+            </div>
+        </div>
+        <div class="oe_span6">
+            <h3>Verde honesto</h3>
+            <p>Duas contas do mesmo valor? O sistema <b>não chuta</b>: mostra as duas e espera você escolher.
+                Pronto exige tudo ao mesmo tempo — e o motor é medido contra um corpus de casos com gabarito:
+                <b>zero verde falso</b> nos casos sintéticos, meta de 98% de precisão no uso real.</p>
+            <p>Se as sugestões verdes começarem a ser corrigidas demais, o <b>disjuntor</b> desliga o lote e as
+                regras automáticas da empresa até o Gestor revisar.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span6">
+            <h3>Anti-duplicidade em 3 níveis</h3>
+            <ol>
+                <li><b>Arquivo</b>: o mesmo arquivo no mesmo diário é recusado.</li>
+                <li><b>Transação</b>: o ID da transação bancária (FITID) repetido é duplicata certa e não entra.</li>
+                <li><b>Data + valor</b>: mesmo dia e valor com histórico diferente aparece na prévia para você decidir; se entrar, vem marcado como possível duplicata.</li>
+            </ol>
+            <p>A prévia ainda confere o saldo informado pelo banco e avisa se faltou um período entre um extrato e outro.</p>
+        </div>
+        <div class="oe_span6">
+            <div class="oe_demo oe_picture oe_screenshot">
+                <img src="tela_5_importar.png" alt="Prévia da importação com transações já importadas puladas"/>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span6">
+            <div class="oe_demo oe_picture oe_screenshot">
+                <img src="tela_4_transferir.png" alt="Transferência entre contas próprias com a outra ponta encontrada"/>
+            </div>
+        </div>
+        <div class="oe_span6">
+            <h3>Multiempresa de verdade</h3>
+            <p>Várias empresas na mesma fila, com o selo de cada uma. Transferência entre contas da mesma empresa
+                ou entre empresas do grupo (conta de mútuo de cada lado), casando as duas pontas quando os dois extratos chegam.
+                Isolamento total: cada empresa só vê e só concilia o que é dela; a política (tolerâncias, teto, contas) é por empresa.</p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span8">
+            <h3>Aprendizado controlado</h3>
+            <p>Depois de três confirmações coerentes, um CNPJ, parceiro ou texto do histórico passa a sugerir a conta de costume
+                — sempre como <b>Confira</b>, nunca como Pronto. Correção conta contra, desfazer desaprende e o Gestor pode
+                esquecer um padrão. Reconstruir o aprendizado duas vezes dá o mesmo resultado.</p>
+            <h3>Regras com prévia</h3>
+            <p>Crie a regra a partir da linha (<kbd>R</kbd>): antes de salvar você vê quantas linhas já conciliadas ela pegaria
+                e quantas pendentes passam a segui-la. Regras prontas para bancos brasileiros: tarifas, IOF, juros, rendimentos e DAS.</p>
+            <h3>Feita para o teclado — e para o celular</h3>
+            <p><kbd>J</kbd>/<kbd>K</kbd> navegam, <kbd>Enter</kbd> confirma, <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> trocam
+                entre Casar, Lançar e Transferir, <kbd>Espaço</kbd> marca para o lote, <kbd>U</kbd> desfaz, <kbd>H</kbd> mostra
+                todos os atalhos. No tablet o painel vira gaveta; no celular, tela cheia com o botão principal no rodapé.</p>
+        </div>
+        <div class="oe_span4">
+            <div class="oe_demo oe_picture oe_screenshot">
+                <img src="tela_6_celular.png" alt="Painel da linha em tela cheia no celular"/>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h3 class="oe_slogan">Recursos</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul>
+                        <li>Importação OFX (SGML e XML, bancos brasileiros) e CSV com mapeamento salvo por conta.</li>
+                        <li>Motor de sugestão em camadas: documento, CNPJ, regra, parceiro, combinação 1:N e N:1, parcial e diferença, padrão aprendido.</li>
+                        <li>Confirmação em lote dos Prontos, com revalidação linha a linha e resumo do que foi pulado.</li>
+                        <li>Deixar para depois com data, motivo e responsável (vira atividade).</li>
+                        <li>Desfazer com trilha: toda decisão (tela, lote, regra automática, assistente) fica registrada e não pode ser alterada.</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul>
+                        <li>Saldo do banco × contabilidade com a diferença explicada, e relatório do mês em PDF.</li>
+                        <li>Métricas de qualidade: precisão do Pronto, taxa de um clique, fatia automática, pendências antigas.</li>
+                        <li>Grupos Operador e Gestor; período bloqueado nunca é alterado.</li>
+                        <li>Mensagens de erro que dizem o que aconteceu e o que fazer, em português.</li>
+                        <li>Dados de demonstração: uma empresa fictícia com ~60 movimentos cobrindo todos os estados da tela.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12 text-center">
+            <h3 class="oe_slogan">Comece em três passos</h3>
+            <p>1. Instale o módulo e dê o grupo <b>Conciliação bancária › Operador</b> (ou Gestor) aos usuários.<br/>
+                2. Em <b>Configurações › Contabilidade › Conciliação bancária</b>, escolha as contas de diferença e, se quiser, ative as regras prontas.<br/>
+                3. Abra <b>Contabilidade › Conciliar</b> e importe o extrato.</p>
+            <p class="text-muted">Pontes opcionais, instaladas automaticamente quando o outro módulo existe: <code>gz_conciliacao_kit</code>
+                (base_accounting_kit), <code>gz_conciliacao_financeiro_br</code> e <code>gz_conciliacao_mcp</code>.</p>
+        </div>
+    </div>
+</section>

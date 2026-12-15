@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_lista_espera_list" model="ir.ui.view">
+        <field name="name">gz.clinica.lista.espera.list</field>
+        <field name="model">gz.clinica.lista.espera</field>
+        <field name="arch" type="xml">
+            <!--
+                Ordenada por prioridade — urgência, preferência legal,
+                tempo de espera. É a ordem em que a recepção deve ligar,
+                e a lista já chega assim.
+
+                `decoration` para leitura rápida: vermelho é urgente,
+                azul é preferencial. Quem olha de relance acerta.
+            -->
+            <list decoration-danger="urgencia == '2'"
+                  decoration-info="preferencial and urgencia != '2'"
+                  decoration-muted="estado in ('desistiu','expirado')">
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="telefone"/>
+                <field name="profissional_id" optional="show"/>
+                <field name="especialidade_id" optional="hide"/>
+                <field name="urgencia" widget="badge"/>
+                <field name="preferencial" widget="boolean_toggle"/>
+                <field name="disponibilidade"/>
+                <field name="aceita_qualquer_profissional" optional="show"
+                       string="Aceita outro"/>
+                <field name="dias_esperando" string="Dias"/>
+                <field name="tentativas_contato" string="Tentativas"
+                       optional="show"/>
+                <field name="data_limite" optional="show"/>
+                <field name="estado" widget="badge"
+                       decoration-success="estado == 'agendado'"
+                       decoration-warning="estado == 'contatado'"/>
+                <button name="action_registrar_contato" type="object"
+                        icon="fa-phone" title="Registrar contato"
+                        invisible="estado not in ('aguardando','contatado')"/>
+                <button name="action_agendar_nesta_vaga" type="object"
+                        icon="fa-calendar-check-o" class="text-success"
+                        title="Agendar nesta vaga"
+                        invisible="estado in ('agendado','desistiu','expirado')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lista_espera_form" model="ir.ui.view">
+        <field name="name">gz.clinica.lista.espera.form</field>
+        <field name="model">gz.clinica.lista.espera</field>
+        <field name="arch" type="xml">
+            <form string="Lista de espera">
+                <header>
+                    <button name="action_registrar_contato" type="object"
+                            string="Registrar contato" class="btn-secondary"
+                            invisible="estado not in ('aguardando','contatado')"/>
+                    <button name="action_agendar_nesta_vaga" type="object"
+                            string="Agendar nesta vaga" class="btn-primary"
+                            invisible="estado in ('agendado','desistiu','expirado')"/>
+                    <button name="action_desistiu" type="object"
+                            string="Desistiu" class="btn-secondary"
+                            confirm="Confirma que o paciente não quer mais a vaga?"
+                            invisible="estado in ('agendado','desistiu','expirado')"/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="aguardando,contatado,agendado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="telefone">
+                        <b>Paciente sem telefone cadastrado.</b>
+                        Sem contato, a lista não funciona — a vaga abre e
+                        não há como avisar.
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="tentativas_contato &lt; 3">
+                        Três ou mais tentativas sem sucesso. Confira o
+                        telefone ou encerre a espera — continuar tentando
+                        consome a recepção sem retorno.
+                    </div>
+                    <group>
+                        <group string="Paciente">
+                            <field name="paciente_id"/>
+                            <field name="telefone" readonly="1"/>
+                            <field name="convenio_id"/>
+                            <field name="preferencial"/>
+                            <field name="urgencia" widget="radio"/>
+                        </group>
+                        <group string="O que procura">
+                            <field name="profissional_id"
+                                   placeholder="Em branco = qualquer um"/>
+                            <field name="aceita_qualquer_profissional"/>
+                            <field name="especialidade_id"/>
+                            <field name="tipo_consulta_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Disponibilidade">
+                            <field name="disponibilidade" widget="radio"/>
+                            <field name="observacao_disponibilidade"
+                                   placeholder="Ex.: só depois das 15h"/>
+                        </group>
+                        <group string="Acompanhamento">
+                            <field name="data_limite"/>
+                            <field name="dias_esperando" readonly="1"/>
+                            <field name="tentativas_contato" readonly="1"/>
+                            <field name="consulta_id" readonly="1"
+                                   invisible="not consulta_id"/>
+                        </group>
+                    </group>
+                    <field name="observacoes" placeholder="Observações"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lista_espera_search" model="ir.ui.view">
+        <field name="name">gz.clinica.lista.espera.search</field>
+        <field name="model">gz.clinica.lista.espera</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="telefone"/>
+                <!--
+                    Filtros pelo que a recepção pergunta de verdade:
+                    quem está aguardando, quem é urgente, quem aceita
+                    qualquer coisa (o mais fácil de encaixar).
+                -->
+                <filter name="aguardando" string="Aguardando"
+                        domain="[('estado','=','aguardando')]"/>
+                <filter name="urgentes" string="Urgentes"
+                        domain="[('urgencia','=','2')]"/>
+                <filter name="preferenciais" string="Preferenciais"
+                        domain="[('preferencial','=',True)]"/>
+                <separator/>
+                <filter name="flexiveis" string="Fácil de encaixar"
+                        domain="[('aceita_qualquer_profissional','=',True),
+                                 ('disponibilidade','=','qualquer')]"
+                        help="Aceita qualquer profissional e qualquer horário"/>
+                <filter name="esperando_muito" string="Esperando há 30+ dias"
+                        domain="[('create_date','&lt;=',
+                                 (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="sem_telefone" string="Sem telefone"
+                        domain="[('telefone','=',False)]"
+                        help="Não há como avisar quando a vaga abrir"/>
+                <!--
+                    `expand` foi REMOVIDO do <group> na v19: o RelaxNG
+                    recusa e a instalacao aborta com
+                    "Invalid attribute expand for element group".
+                -->
+                <group name="group_by">
+                    <filter name="g_prof" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter name="g_esp" string="Especialidade"
+                            context="{'group_by': 'especialidade_id'}"/>
+                    <filter name="g_urg" string="Urgência"
+                            context="{'group_by': 'urgencia'}"/>
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_lista_espera" model="ir.actions.act_window">
+        <field name="path">clinica-lista-espera</field>
+        <field name="name">Lista de Espera</field>
+        <field name="res_model">gz.clinica.lista.espera</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_aguardando': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum paciente aguardando vaga
+            </p>
+            <p>
+                Quando alguém liga e não há horário, cadastre aqui em vez
+                de dizer só "ligue de novo". Ao cancelar uma consulta, a
+                recepção vê quem pode ocupar aquela vaga — e o horário não
+                se perde.
+            </p>
+            <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+        </field>
+    </record>
+
+</odoo>

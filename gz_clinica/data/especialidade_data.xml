@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Especialidades pré-cadastradas — cobertura padrão de uma
+         clínica multidisciplinar de médio porte.
+         Fontes: CBO (Classificação Brasileira de Ocupações), CFM/CFO.
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- ══════════ ESPECIALIDADES MÉDICAS ══════════ -->
+
+    <record id="esp_clinica_geral" model="gz.clinica.especialidade">
+        <field name="name">Clínica Geral / Medicina de Família</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225125</field>
+    </record>
+    <record id="esp_pediatria" model="gz.clinica.especialidade">
+        <field name="name">Pediatria</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225124</field>
+    </record>
+    <record id="esp_ginecologia" model="gz.clinica.especialidade">
+        <field name="name">Ginecologia e Obstetrícia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225250</field>
+    </record>
+    <record id="esp_cardiologia" model="gz.clinica.especialidade">
+        <field name="name">Cardiologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225105</field>
+    </record>
+    <record id="esp_dermatologia" model="gz.clinica.especialidade">
+        <field name="name">Dermatologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225115</field>
+    </record>
+    <record id="esp_ortopedia" model="gz.clinica.especialidade">
+        <field name="name">Ortopedia e Traumatologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225270</field>
+    </record>
+    <record id="esp_psiquiatria" model="gz.clinica.especialidade">
+        <field name="name">Psiquiatria</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225133</field>
+    </record>
+    <record id="esp_endocrinologia" model="gz.clinica.especialidade">
+        <field name="name">Endocrinologia e Metabologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225110</field>
+    </record>
+    <record id="esp_gastroenterologia" model="gz.clinica.especialidade">
+        <field name="name">Gastroenterologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225118</field>
+    </record>
+    <record id="esp_neurologia" model="gz.clinica.especialidade">
+        <field name="name">Neurologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225130</field>
+    </record>
+    <record id="esp_oftalmologia" model="gz.clinica.especialidade">
+        <field name="name">Oftalmologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225135</field>
+    </record>
+    <record id="esp_otorrino" model="gz.clinica.especialidade">
+        <field name="name">Otorrinolaringologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225140</field>
+    </record>
+    <record id="esp_urologia" model="gz.clinica.especialidade">
+        <field name="name">Urologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225170</field>
+    </record>
+    <record id="esp_pneumologia" model="gz.clinica.especialidade">
+        <field name="name">Pneumologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225150</field>
+    </record>
+    <record id="esp_reumatologia" model="gz.clinica.especialidade">
+        <field name="name">Reumatologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225155</field>
+    </record>
+    <record id="esp_nefrologia" model="gz.clinica.especialidade">
+        <field name="name">Nefrologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225128</field>
+    </record>
+    <record id="esp_alergologia" model="gz.clinica.especialidade">
+        <field name="name">Alergia e Imunologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225103</field>
+    </record>
+    <record id="esp_hematologia" model="gz.clinica.especialidade">
+        <field name="name">Hematologia e Hemoterapia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225120</field>
+    </record>
+    <record id="esp_oncologia" model="gz.clinica.especialidade">
+        <field name="name">Oncologia Clínica</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225138</field>
+    </record>
+    <record id="esp_infectologia" model="gz.clinica.especialidade">
+        <field name="name">Infectologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225122</field>
+    </record>
+    <record id="esp_geriatria" model="gz.clinica.especialidade">
+        <field name="name">Geriatria</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225145</field>
+    </record>
+    <record id="esp_med_esportiva" model="gz.clinica.especialidade">
+        <field name="name">Medicina Esportiva</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225103</field>
+    </record>
+    <record id="esp_med_trabalho" model="gz.clinica.especialidade">
+        <field name="name">Medicina do Trabalho</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225103</field>
+    </record>
+    <record id="esp_nutrologia" model="gz.clinica.especialidade">
+        <field name="name">Nutrologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225132</field>
+    </record>
+    <record id="esp_mastologia" model="gz.clinica.especialidade">
+        <field name="name">Mastologia</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225125</field>
+    </record>
+    <record id="esp_angiologia" model="gz.clinica.especialidade">
+        <field name="name">Angiologia e Cirurgia Vascular</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225103</field>
+    </record>
+    <record id="esp_cirurgia_geral" model="gz.clinica.especialidade">
+        <field name="name">Cirurgia Geral</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225220</field>
+    </record>
+    <record id="esp_cirurgia_plastica" model="gz.clinica.especialidade">
+        <field name="name">Cirurgia Plástica</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225240</field>
+    </record>
+    <record id="esp_med_intensiva" model="gz.clinica.especialidade">
+        <field name="name">Medicina Intensiva</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225103</field>
+    </record>
+    <record id="esp_acupuntura" model="gz.clinica.especialidade">
+        <field name="name">Acupuntura</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225103</field>
+    </record>
+    <record id="esp_radiologia" model="gz.clinica.especialidade">
+        <field name="name">Radiologia e Diagnóstico por Imagem</field>
+        <field name="tipo">medica</field>
+        <field name="codigo">225320</field>
+    </record>
+
+
+    <!-- ══════════ ESPECIALIDADES ODONTOLÓGICAS (CFO) ══════════ -->
+
+    <record id="esp_odonto_geral" model="gz.clinica.especialidade">
+        <field name="name">Clínica Geral Odontológica</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223204</field>
+    </record>
+    <record id="esp_ortodontia" model="gz.clinica.especialidade">
+        <field name="name">Ortodontia</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223218</field>
+    </record>
+    <record id="esp_endodontia" model="gz.clinica.especialidade">
+        <field name="name">Endodontia</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223210</field>
+    </record>
+    <record id="esp_periodontia" model="gz.clinica.especialidade">
+        <field name="name">Periodontia</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223224</field>
+    </record>
+    <record id="esp_odontopediatria" model="gz.clinica.especialidade">
+        <field name="name">Odontopediatria</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223220</field>
+    </record>
+    <record id="esp_implantodontia" model="gz.clinica.especialidade">
+        <field name="name">Implantodontia</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223212</field>
+    </record>
+    <record id="esp_protese" model="gz.clinica.especialidade">
+        <field name="name">Prótese Dentária</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223228</field>
+    </record>
+    <record id="esp_dentistica" model="gz.clinica.especialidade">
+        <field name="name">Dentística</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223208</field>
+    </record>
+    <record id="esp_cirurgia_bucomax" model="gz.clinica.especialidade">
+        <field name="name">Cirurgia e Traumatologia Bucomaxilofacial</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223206</field>
+    </record>
+    <record id="esp_odonto_estetica" model="gz.clinica.especialidade">
+        <field name="name">Odontologia Estética</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223204</field>
+    </record>
+    <record id="esp_harmonizacao" model="gz.clinica.especialidade">
+        <field name="name">Harmonização Orofacial</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223204</field>
+    </record>
+    <record id="esp_disfuncao_atm" model="gz.clinica.especialidade">
+        <field name="name">Disfunção Temporomandibular (ATM) e Dor Orofacial</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223204</field>
+    </record>
+    <record id="esp_radiologia_odonto" model="gz.clinica.especialidade">
+        <field name="name">Radiologia Odontológica</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223230</field>
+    </record>
+    <record id="esp_odonto_pcd" model="gz.clinica.especialidade">
+        <field name="name">Odontologia para Pacientes com Necessidades Especiais</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223204</field>
+    </record>
+    <record id="esp_odontogeriatria" model="gz.clinica.especialidade">
+        <field name="name">Odontogeriatria</field>
+        <field name="tipo">odontologica</field>
+        <field name="codigo">223204</field>
+    </record>
+
+</odoo>

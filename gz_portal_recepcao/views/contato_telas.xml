@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- obra 0811 · R-SEG parte 2 — a gaveta "Atualizar contato" (PRD §5-B; CD-1). Funciona sem JS: a
+     gaveta é uma página; "Ver se já confirmou" recarrega. Só o vocabulário da base (area.css, UIX
+     §3.2); nada de estilo, script ou evento embutido. A área nunca mostra nem pede o código. -->
+<odoo>
+    <!-- B1–B8 e B15: o contato de hoje, a recusa ou o formulário -->
+    <template id="contato_form" name="Gestão de Contratos — Atualizar contato">
+        <t t-call="gz_portal_recepcao.layout">
+            <a class="gz-voltar" href="/recepcao/contratos">← Voltar</a>
+            <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-contato-tit">
+                <h1 id="gz-contato-tit" class="gz-h2">Atualizar contato</h1>
+                <p class="gz-sub"><t t-out="contato['nome']"/> · titular</p>
+                <p class="gz-forte">Hoje no cadastro</p>
+                <dl class="gz-dados">
+                    <div><dt>Celular</dt><dd class="gz-nowrap" t-out="contato['celular'] or 'Sem celular'"/></div>
+                    <div><dt>E-mail</dt><dd t-out="contato['email'] or 'Sem e-mail'"/></div>
+                </dl>
+                <p t-if="contato['espera_ate']" class="gz-aviso gz-aviso-info">Por segurança, até <t t-out="contato['espera_ate']"/>, cancelamento só aqui no balcão.</p>
+                <t t-if="contato['recusa']">
+                    <div class="gz-aviso gz-aviso-alerta" role="alert" t-out="contato['recusa']"/>
+                    <t t-set="motivo" t-value="contato['motivo_gestor']"/>
+                    <t t-call="gz_portal_recepcao.slot_gestor_link"/>
+                    <div class="gz-dialogo-botoes">
+                        <a class="gz-btn gz-btn-contorno" href="/recepcao/contratos">Fechar</a>
+                    </div>
+                </t>
+                <t t-else="">
+                    <p t-if="contato['pendente']" class="gz-aviso gz-aviso-info">Há um código esperando a confirmação para <t t-out="contato['primeiro']"/>. Enviar de novo cancela o anterior.</p>
+                    <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                    <form method="post" t-attf-action="/recepcao/contratos/editar/#{contato['vinculo_id']}/contato" data-gz-contato-form="1">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                        <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                        <label class="gz-check"><input type="checkbox" name="documento" value="1" required="required" t-att-checked="documento and 'checked'"/> Conferi o documento original com foto: é <t t-out="contato['primeiro']"/>, aqui no balcão.</label>
+                        <div class="gz-grade">
+                            <div>
+                                <label for="gz-contato-celular">Celular novo (com WhatsApp)</label>
+                                <input id="gz-contato-celular" name="celular" type="tel" inputmode="tel" autocomplete="off" maxlength="20" placeholder="(48) 99999-9999" class="gz-campo" t-att-value="celular"/>
+                            </div>
+                            <div>
+                                <label for="gz-contato-email">E-mail novo</label>
+                                <input id="gz-contato-email" name="email" type="email" inputmode="email" autocomplete="off" maxlength="120" placeholder="nome@exemplo.com" class="gz-campo" t-att-value="email"/>
+                            </div>
+                        </div>
+                        <p class="gz-dica">Preencha só o que muda.</p>
+                        <p class="gz-dica">O código vai para o contato novo, e a pessoa digita o código no celular dela. A recepção nunca pede nem digita o código.</p>
+                        <div class="gz-dialogo-botoes">
+                            <a class="gz-btn gz-btn-contorno" href="/recepcao/contratos">Cancelar</a>
+                            <button type="submit" class="gz-btn" data-gz-uma-vez="1">Enviar o código</button>
+                        </div>
+                    </form>
+                </t>
+            </section>
+        </t>
+    </template>
+
+    <!-- B9–B12: a situação da troca que esta recepcionista começou -->
+    <template id="contato_situacao" name="Gestão de Contratos — Atualizar contato (situação)">
+        <t t-call="gz_portal_recepcao.layout">
+            <t t-set="s" t-value="situacao"/>
+            <t t-set="base" t-value="'/recepcao/contratos/editar/%s/contato' % contato['vinculo_id']"/>
+            <a class="gz-voltar" href="/recepcao/contratos">← Voltar</a>
+            <section class="gz-cartao gz-cartao-ato" aria-labelledby="gz-contato-tit" aria-live="polite">
+                <h1 id="gz-contato-tit" class="gz-h2">Atualizar contato</h1>
+                <p class="gz-sub"><t t-out="contato['nome']"/> · titular</p>
+                <t t-if="s['estado'] == 'aguardando'">
+                    <div t-if="s['aviso']" class="gz-aviso gz-aviso-alerta" role="alert" t-out="s['aviso']"/>
+                    <t t-else="">
+                        <p>Código enviado para <span class="gz-forte gz-nowrap" t-out="s['destinos']"/> às <t t-out="s['enviado_as']"/>. Peça para <t t-out="s['primeiro']"/> abrir a mensagem da Convsul e digitar o código no celular dela.</p>
+                        <p class="gz-aviso gz-aviso-info">Esperando a confirmação…</p>
+                    </t>
+                    <div class="gz-dialogo-botoes">
+                        <a class="gz-btn" t-att-href="'%s/%s' % (base, s['troca_id'])">Ver se já confirmou</a>
+                        <form method="post" t-att-action="'%s/%s/reenviar' % (base, s['troca_id'])" class="gz-form-linha">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <button type="submit" class="gz-btn gz-btn-contorno" data-gz-uma-vez="1" t-att-disabled="not s['pode_reenviar'] and 'disabled'" t-out="'Enviar de novo' if s['aviso'] else 'Reenviar'"/>
+                        </form>
+                        <form method="post" t-att-action="'%s/%s/cancelar' % (base, s['troca_id'])" class="gz-form-linha">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                            <button type="submit" class="gz-btn gz-btn-discreto" data-gz-uma-vez="1">Corrigir o número</button>
+                        </form>
+                    </div>
+                    <p t-if="s['reenviar_em']" class="gz-dica">"Reenviar" libera às <t t-out="s['reenviar_em']"/>.</p>
+                </t>
+                <t t-elif="s['estado'] == 'confirmada'">
+                    <p class="gz-aviso gz-aviso-ok" role="status">Pronto. O contato de <t t-out="s['primeiro']"/> foi atualizado.</p>
+                    <ul class="gz-lista">
+                        <li t-foreach="s['linhas']" t-as="linha" t-out="linha"/>
+                    </ul>
+                    <div class="gz-dialogo-botoes">
+                        <a class="gz-btn" href="/recepcao/contratos?aviso=contato_atualizado">Fechar</a>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="gz-aviso gz-aviso-alerta" role="alert" t-out="s['aviso']"/>
+                    <div class="gz-dialogo-botoes">
+                        <a class="gz-btn" t-att-href="base">Enviar de novo</a>
+                        <a class="gz-btn gz-btn-contorno" href="/recepcao/contratos">Fechar</a>
+                    </div>
+                </t>
+            </section>
+        </t>
+    </template>
+</odoo>

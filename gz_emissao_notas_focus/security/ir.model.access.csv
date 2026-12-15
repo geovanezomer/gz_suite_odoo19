@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fiscal_cancel_wizard_user,l10n_br.fiscal.cancel.wizard.user,model_l10n_br_fiscal_cancel_wizard,account.group_account_invoice,1,1,1,1
+access_fiscal_service_profile_user,l10n_br.fiscal.service.profile.user,model_l10n_br_fiscal_service_profile,account.group_account_invoice,1,0,0,0
+access_fiscal_service_profile_manager,l10n_br.fiscal.service.profile.manager,model_l10n_br_fiscal_service_profile,account.group_account_manager,1,1,1,1
+access_gz_classificacao_tributaria_user,gz.classificacao.tributaria user,model_gz_classificacao_tributaria,base.group_user,1,0,0,0
+access_gz_classificacao_tributaria_manager,gz.classificacao.tributaria manager,model_gz_classificacao_tributaria,account.group_account_manager,1,1,1,1
+access_gz_aliquota_ibscbs_user,gz.aliquota.ibscbs user,model_gz_aliquota_ibscbs,base.group_user,1,0,0,0
+access_gz_aliquota_ibscbs_manager,gz.aliquota.ibscbs manager,model_gz_aliquota_ibscbs,account.group_account_manager,1,1,1,1
+access_gz_fiscal_reserva_admin,gz.fiscal.reserva admin,model_gz_fiscal_reserva,base.group_system,1,0,0,0

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_employee_form_gz_rh" model="ir.ui.view">
+        <field name="name">hr.employee.form.gz.rh</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+
+            <!-- ── Botão de documentos ─────────────────────────────── -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_gz_documentos_rh" type="object"
+                        class="oe_stat_button" icon="fa-folder-open"
+                        groups="hr.group_hr_user">
+                    <field name="gz_documento_count" widget="statinfo"
+                           string="Documentos"/>
+                </button>
+            </xpath>
+
+            <!-- ── Pendências visíveis, não escondidas num relatório ──
+                 Documento faltando só vira problema no dia da
+                 fiscalização; o alerta no topo da ficha é o que faz o
+                 RH cobrar antes disso. -->
+            <xpath expr="//sheet" position="before">
+                <!-- O alerta precisa OFERECER O CAMINHO, não só cobrar.
+                     A primeira versão listava as pendências e parava
+                     aí: o botão de anexar existia, mas no stat button
+                     do topo, longe daqui — e a leitura natural virava
+                     "anexo pelo chatter?" ou "uso os 'Carregar
+                     arquivos' nativos?". Nenhuma das duas alimenta o
+                     controle de validade, então a resposta era não.
+
+                     Cobrança sem caminho no mesmo lugar é o tipo de
+                     tela que ensina o operador a ignorar o aviso. -->
+                <div class="alert alert-warning mb-0" role="alert"
+                     groups="hr.group_hr_user"
+                     invisible="not gz_documentos_faltando">
+                    <strong>Documentação pendente:</strong>
+                    <field name="gz_documentos_faltando" readonly="1"
+                           class="d-inline"/>
+                    <button name="action_gz_documentos_rh" type="object"
+                            string="Anexar documentos"
+                            icon="fa-upload"
+                            class="btn-link ps-2"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     groups="hr.group_hr_user"
+                     invisible="gz_cpf or not active">
+                    <strong>CPF não informado.</strong>
+                    Necessário para folha e para emissão de documentos.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     groups="hr.group_hr_user"
+                     invisible="gz_documento_vencido_count == 0">
+                    <field name="gz_documento_vencido_count" readonly="1"
+                           class="d-inline"/>
+                    documento(s) com validade vencida.
+                </div>
+            </xpath>
+
+            <!-- ── Cidadania e Visto: ocultos, não removidos ──────────
+                 Campos de contexto europeu/americano (SSN, passaporte,
+                 visto, autorização de trabalho) que não descrevem nada
+                 de uma admissão brasileira.
+
+                 invisible="1" em vez de remover: os campos continuam no
+                 banco e nada que dependa deles quebra. Se um dia houver
+                 um estrangeiro a contratar, é uma linha para reverter.
+
+                 O grupo Cidadania tem name; o de Visto NÃO tem — por
+                 isso a âncora dele é um campo interno (visa_no) e o
+                 alvo é o <group> pai. Verificado no fonte do hr 19.0. -->
+            <xpath expr="//group[@name='citizenship']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='visa_no']/ancestor::group[1]"
+                   position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- ── "Documents" em inglês ─────────────────────────────
+                 A tradução pt_BR do hr não cobre esse rótulo. Sobrescrever
+                 o string resolve sem depender de arquivo .po. -->
+            <xpath expr="//group[@name='hr_document_group']"
+                   position="attributes">
+                <!-- Grupo nativo OCULTO.
+                     
+                     Os dois campos daqui (id_card, driving_license) são
+                     Binary do hr: guardam UM arquivo cada, direto no
+                     registro, sem tipo e sem validade. Não passam pelo
+                     motor de documentos e não entram na contagem de
+                     pendências.
+
+                     A primeira tentativa foi renomear o grupo para
+                     "Anexos rápidos (sem controle de validade)",
+                     explicando a diferença. Não resolve: dois lugares
+                     para anexar a cópia do RG é convite a anexar no
+                     errado, e quem anexa aqui acha que cumpriu a
+                     exigência — o alerta continua cobrando e ninguém
+                     entende por quê.
+
+                     invisible="1" e não remoção: os campos seguem no
+                     banco, e quem já anexou algo não perde o arquivo.
+                     Reverter é uma linha, se um dia fizer sentido. -->
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- ── Documentos brasileiros ─────────────────────────────
+                 Ancorado no grupo Documents nativo, que agora está
+                 oculto. A âncora continua válida — position="after"
+                 opera sobre a ÁRVORE, e o elemento existe mesmo sem
+                 renderizar —, e a posição continua certa: com o grupo
+                 nativo escondido, este passa a ser o primeiro bloco de
+                 documento que o operador vê na aba. -->
+            <!--
+                A PJ FICA NA ABA TRABALHO, junto do cargo e do
+                "Profissional de Saúde".
+
+                A primeira versão a pôs no grupo "Documentos
+                Brasileiros", que vive na aba de RH — e o operador
+                abria Trabalho, não via nada, e concluía que o campo
+                não existia.
+
+                A âncora é `job_title`, que o `gz_clinica` já usa nesta
+                mesma view para o "Profissional de Saúde" — e portanto
+                está PROVADA.
+
+                `parent_id` seria mais natural pela posição, mas
+                `//field[@name='parent_id']` casa com a PRIMEIRA
+                ocorrência: se outro módulo puser um `parent_id` numa
+                aba anterior, o campo vai parar lá, e ninguém entende
+                por quê.
+            -->
+            <xpath expr="//field[@name='job_title']" position="after">
+                <field name="gz_vinculo" invisible="1"/>
+                <field name="gz_pj_pendente" invisible="1"/>
+                <field name="gz_pj_partner_id"
+                       invisible="gz_vinculo != 'pj'"
+                       required="gz_vinculo == 'pj'"
+                       placeholder="A empresa que emite a nota"
+                       groups="hr.group_hr_user"/>
+                <div class="alert alert-warning mt-2" role="alert"
+                     colspan="2"
+                     invisible="not gz_pj_pendente"
+                     groups="hr.group_hr_user">
+                    <b>Falta a empresa (PJ).</b> Sem ela a comissão
+                    apura, mas não há para quem emitir o pagamento — e
+                    isso só aparece no fechamento do mês.
+                </div>
+            </xpath>
+
+            <xpath expr="//group[@name='hr_document_group']" position="after">
+                <!--
+                    `groups` igual ao dos campos dentro. Sem isso o Odoo
+                    avisa a cada carga que o grupo aparece para quem não
+                    acessa os campos — e quem não acessa veria um grupo
+                    com título e nada dentro.
+                -->
+                <group string="Documentos Brasileiros" name="gz_docs_br"
+                       groups="hr.group_hr_user">
+                    <field name="gz_cpf" placeholder="000.000.000-00"/>
+                    <field name="gz_titulo_eleitor"
+                           placeholder="Opcional"/>
+                    <!-- MOVIDOS DAQUI (08/09/2026)
+
+                         `gz_data_admissao` foi para a aba Remuneração,
+                         ao lado do "Início" do contrato. Os dois são a
+                         mesma informação vista de ângulos diferentes —
+                         a admissão é COMPUTADA do início do contrato e
+                         só aceita digitação quando não há contrato
+                         registrado. Em abas separadas, davam a
+                         impressão de datas independentes, e quem
+                         preenchesse uma sem ver a outra criaria
+                         divergência onde não pode haver.
+
+                         `gz_vinculo` saiu de vez: é derivado do tipo
+                         de contrato e já aparece como etiqueta na
+                         lista e nos filtros. Mostrá-lo aqui, em
+                         somente-leitura, era repetir na tela o que a
+                         tela já diz noutro lugar. -->
+                </group>
+
+                <!-- A documentação admissional fica AQUI, ao lado dos
+                     campos brasileiros e logo abaixo dos anexos rápidos
+                     nativos — que é onde o operador vai procurar depois
+                     de ler o alerta do topo.
+
+                     Botão e não campo Binary: são vários documentos,
+                     cada um com tipo e validade própria, e o exame
+                     admissional vence. Um campo por documento não
+                     comportaria isso, e é o motivo de os dois nativos
+                     não servirem. -->
+                <group string="Documentação admissional"
+                       name="gz_docs_admissional"
+                       groups="hr.group_hr_user">
+                    <div colspan="2">
+                        <button name="action_gz_documentos_rh" type="object"
+                                string="Abrir documentos" icon="fa-folder-open"
+                                class="btn-primary"/>
+                        <span class="text-muted ms-2">
+                            <field name="gz_documento_count" readonly="1"
+                                   class="d-inline"/> anexado(s)
+                        </span>
+                        <div class="text-muted small mt-2">
+                            Documentos com tipo e validade: RG/CNH,
+                            comprovante de endereço, exame admissional,
+                            antecedentes. O sistema avisa quando algum
+                            vence.
+                        </div>
+                    </div>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ── Colunas e filtros na lista/busca nativas ──────────────────
+         Somam à lista do RH em vez de criar uma paralela, mesmo
+         princípio aplicado aos profissionais de saúde. -->
+    <record id="view_employee_list_gz_rh" model="ir.ui.view">
+        <field name="name">hr.employee.list.gz.rh</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <field name="job_id" position="after">
+                <field name="gz_vinculo" optional="hide"/>
+                <field name="gz_data_admissao" optional="hide"/>
+                <field name="gz_documentos_faltando" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_employee_filter_gz_rh" model="ir.ui.view">
+        <field name="name">hr.employee.search.gz.rh</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter string="CLT" name="filter_clt"
+                        domain="[('gz_vinculo', '=', 'clt')]"/>
+                <filter string="PJ" name="filter_pj"
+                        domain="[('gz_vinculo', '=', 'pj')]"/>
+                <separator/>
+                <filter string="Com documentação pendente"
+                        name="filter_doc_pendente"
+                        domain="[('gz_documentos_faltando', '!=', False)]"/>
+                <separator/>
+            </filter>
+            <filter name="group_job" position="after">
+                <filter string="Vínculo" name="group_vinculo"
+                        context="{'group_by': 'gz_vinculo'}"/>
+            </filter>
+        </field>
+    </record>
+
+</odoo>

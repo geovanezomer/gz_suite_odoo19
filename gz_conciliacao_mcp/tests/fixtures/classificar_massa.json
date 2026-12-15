@@ -1,0 +1,32 @@
+{
+ "aplicar": {
+  "aninhadas": {},
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "mensagem",
+   "sucesso"
+  ]
+ },
+ "plano": {
+  "aninhadas": {
+   "amostra[]": [
+    "conta",
+    "id"
+   ]
+  },
+  "chaves": [
+   "afetados",
+   "amostra",
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "nada_foi_gravado",
+   "plano",
+   "token"
+  ]
+ }
+}

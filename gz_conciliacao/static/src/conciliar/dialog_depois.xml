@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.DialogDepois">
+        <Dialog title.translate="Leave for later" size="'md'">
+            <div class="d-grid gap-2 o_gzc_dialog_depois">
+                <div class="small text-muted"><t t-esc="props.ids.length"/> line(s)</div>
+                <label class="small text-muted">Until</label>
+                <DateTimeInput type="'date'" value="state.ate" onChange="(v) => state.ate = v"/>
+                <label class="small text-muted" for="gzc_depois_motivo">Reason (required)</label>
+                <textarea id="gzc_depois_motivo" class="form-control o_gzc_depois_motivo" rows="2"
+                          t-att-value="state.motivo" t-att-readonly="props.motivoFixo ? 'readonly' : undefined"
+                          t-on-input="(ev) => state.motivo = ev.target.value"/>
+                <label class="small text-muted">Person in charge (optional)</label>
+                <RecordSelector resModel="'res.users'" resId="state.responsavel_id" update="(id) => state.responsavel_id = id" placeholder.translate="Nobody"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o_gzc_depois_salvar" t-att-disabled="!valido or state.enviando" t-on-click="salvar">Leave for later</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

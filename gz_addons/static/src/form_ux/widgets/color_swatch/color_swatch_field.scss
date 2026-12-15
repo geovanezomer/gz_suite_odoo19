@@ -1,0 +1,42 @@
+// `widget="color_swatch"` - swatch + value + caret, opening Odoo's colour
+// picker popover.
+//
+// The root carries `.o_input`, so the frame, the focus ring and the readonly
+// flattening in form_ux_controls.scss all apply to it for free; only the
+// contents are styled here.
+
+.o_baha_color {
+    // The height floor comes from `.o_input` on the root, like every other
+    // control on the sheet.
+    cursor: pointer;
+
+    &.o_baha_color_readonly {
+        cursor: default;
+    }
+
+    .o_baha_color_swatch {
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 50%;
+        border: 1px solid rgba($o-gray-900, .15);
+        // Sized to the checkerboard tile so an unset colour reads as "empty"
+        // rather than as white.
+        background-size: 8px;
+    }
+
+    .o_baha_color_clear {
+        opacity: 0;
+        line-height: 1;
+        color: $o-gray-600;
+    }
+
+    &:hover .o_baha_color_clear,
+    &:focus-within .o_baha_color_clear {
+        opacity: .8;
+    }
+
+    .o_baha_color_caret {
+        @include o-caret-down;
+        opacity: .55;
+    }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- S7 (2011): confirmação antes de "Desativar convênio" na remessa. "Não" = special="cancel":
+         fecha sem gravar. -->
+    <record id="view_gz_remessa_desativar_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.remessa.desativar.wizard.form</field>
+        <field name="model">gz.clinica.remessa.desativar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Desativar convênio: o que vai acontecer">
+                <field name="anterior" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="anterior">
+                    Confira antes de prosseguir: o cancelamento do contrato não se desfaz por aqui.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not anterior">
+                    Esta linha é de antes do contrato atual. Nada será desativado.
+                </div>
+                <group>
+                    <field name="linha_id"/>
+                    <field name="acao_texto"/>
+                    <field name="saem_texto"/>
+                    <field name="competencia_texto"/>
+                </group>
+                <footer>
+                    <button name="action_sim" type="object" string="Sim, prosseguir"
+                            class="btn-primary" invisible="anterior"/>
+                    <button string="Não" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

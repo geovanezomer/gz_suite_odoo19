@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FR7 (24/10/2026): a data de corte do arquivo por e-mail é gravada uma vez (instalação ou o
+         -u que traz a 19.0.2.21.0): os termos assinados antes não são despejados. -->
+    <function model="gz.contrato" name="_gz_arquivo_gravar_corte"/>
+
+    <!-- 19/11/2026: os cinco tipos da clínica arquivam por e-mail (marcados UMA vez: depois, a
+         escolha é do dono, em Contratos › Tipos de contrato). -->
+    <function model="gz.contrato.tipo" name="_gz_arquivo_marcar_padrao"
+              eval="[['gz_contratos_clinica.tipo_termo_adesao', 'gz_contratos_clinica.tipo_termo_inclusao',
+                      'gz_contratos_clinica.tipo_termo_exclusao', 'gz_contratos_clinica.tipo_termo_cancelamento',
+                      'gz_contratos_clinica.tipo_termo_aditivo'], 'clinica']"/>
+
+    <!-- A rotina diária, 06:00 de Brasília (09:00 UTC). `noupdate`: o -u não mexe no horário nem
+         religa a rotina se o dono a desligar (a lição da FW1). -->
+    <data noupdate="1">
+        <record id="cron_gz_contratos_arquivo_email" model="ir.cron">
+            <field name="name">Contratos assinados: arquivo diário por e-mail</field>
+            <field name="model_id" ref="gz_contratos.model_gz_contrato"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_arquivo_email()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=9, minute=0, second=0, microsecond=0) + timedelta(days=1 if DateTime.now().hour >= 9 else 0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        </record>
+    </data>
+</odoo>

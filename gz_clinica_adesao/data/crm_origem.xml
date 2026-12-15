@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 20/11/2026 (dono): "nunca mais um lead vá para Nenhum". A origem "Comercial" do lead do
+         autoatendimento que nasce sem origem, com o xmlid do módulo (reaproveita a "Comercial" que
+         o dono criou à mão em 19/11; não cria outra). -->
+    <function model="crm.lead" name="_gz_origem_comercial_garantir"/>
+</odoo>

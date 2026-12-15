@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Obra 2811 (F2.1): a caixa "Para o gestor" — as atividades ABERTAS do tipo "Gestão de
+         contratos", de todas as unidades marcadas no seletor. Os menus de histórico (registros,
+         cancelamentos pedidos, papéis, transferências) continuam; aqui fica só o que está aberto.
+         Lista nativa (mail.activity): abrir a linha leva ao documento (action_open_document). -->
+    <record id="action_gz_para_o_gestor" model="ir.actions.act_window">
+        <field name="name">Para o gestor</field>
+        <field name="path">clinica-para-o-gestor</field>
+        <field name="res_model">mail.activity</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('activity_type_id', '=', ref('gz_clinica.mail_activity_type_gestao_contratos'))]"/>
+        <field name="context">{'force_search_count': 1, 'search_default_group_by_res_model_id': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nada esperando o gestor.</p>
+            <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+        </field>
+    </record>
+    <menuitem id="menu_gz_para_o_gestor" name="Para o gestor" parent="menu_pendencias_gestor"
+              sequence="1" action="action_gz_para_o_gestor" groups="group_gestor,base.group_system"/>
+</odoo>

@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_sign_request_user,gz.sign.request.user,model_gz_sign_request,group_gz_sign_user,1,1,1,0
+access_gz_sign_request_manager,gz.sign.request.manager,model_gz_sign_request,group_gz_sign_manager,1,1,1,1
+access_gz_sign_signer_user,gz.sign.signer.user,model_gz_sign_signer,group_gz_sign_user,1,1,1,0
+access_gz_sign_signer_manager,gz.sign.signer.manager,model_gz_sign_signer,group_gz_sign_manager,1,1,1,1
+access_gz_sign_log_user,gz.sign.log.user,model_gz_sign_log,group_gz_sign_user,1,0,0,0
+access_gz_sign_log_manager,gz.sign.log.manager,model_gz_sign_log,group_gz_sign_manager,1,0,0,0
+access_gz_sign_cofre_relatorio_manager,gz.sign.cofre.relatorio.manager,model_gz_sign_cofre_relatorio,group_gz_sign_manager,1,1,1,1
+access_gz_sign_request_documento_user,gz.sign.request.documento.user,model_gz_sign_request_documento,group_gz_sign_user,1,1,1,1
+access_gz_sign_cancelar_user,gz.sign.cancelar.user,model_gz_sign_cancelar,group_gz_sign_user,1,1,1,1

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O grupo da Gestão de Contratos (FR1, 21/10/2026; guia §3, parecer 06 §3.2).
+
+     * Implica SÓ `base.group_portal`: dar o grupo a um usuário interno é recusado pelo núcleo
+       (`res.users._check_disjoint_groups`: interno, portal e público são exclusivos).
+     * SEM privilégio (`privilege_id`): com ele, o grupo apareceria no formulário dos internos, onde
+       escolhê-lo dá erro. A tela de usuário do Odoo 19 esconde os grupos de quem é portal (só no
+       modo desenvolvedor): quem dá o acesso é o assistente "Dar acesso à Gestão de Contratos"
+       (só administrador).
+     * SEM ACL e SEM regra em modelo de negócio (pedido, linha, vínculo, contato, termo, envio,
+       anexo): a recepcionista lê tudo pela porta única do servidor. ACL de leitura no pedido
+       abriria as fotos por RPC (`read` devolve o base64) sem registro de acesso.
+     * Nunca no usuário modelo do portal (o cadastro livre b2c copia os grupos dele): restrição em
+       `res.users`/`res.groups` (models/res_users.py). -->
+<odoo>
+    <record id="group_recepcao_contratos" model="res.groups">
+        <field name="name">Gestão de Contratos (recepção)</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_portal'))]"/>
+        <field name="comment">Recepcionista com acesso à Gestão de Contratos (/recepcao/contratos), como usuário portal, nas unidades marcadas no usuário. Sem nenhum acesso direto aos modelos: tudo passa pela área. Dê e tire pelo assistente "Dar acesso à Gestão de Contratos" (Configurações › Usuários e empresas).</field>
+    </record>
+</odoo>

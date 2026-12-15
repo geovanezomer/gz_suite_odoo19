@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_caixa_dia" model="ir.actions.report">
+        <field name="name">Prestação de contas do caixa</field>
+        <field name="model">gz.caixa.dia</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica_caixa.report_caixa_dia_documento</field>
+        <field name="report_file">gz_clinica_caixa.report_caixa_dia_documento</field>
+        <field name="print_report_name">'Caixa %s' % (object.data.strftime('%d-%m-%Y'))</field>
+        <field name="binding_model_id" ref="model_gz_caixa_dia"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_caixa_dia_documento">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="dia">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 12px;">
+                        <h4>Prestação de contas do caixa</h4>
+                        <p><b t-esc="dia.company_id.name"/> · <span t-esc="dia.data.strftime('%d/%m/%Y')"/>
+                           · <span t-field="dia.estado"/></p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Hora</th><th>Categoria</th><th>Descrição</th><th>Quem</th>
+                                <th class="text-end">Entrada</th><th class="text-end">Saída</th></tr></thead>
+                            <tbody>
+                                <tr><td/><td colspan="3"><b>Abertura (contado)</b>
+                                    <t t-if="dia.abertura_diferenca"> · diferença <span t-field="dia.abertura_diferenca"/>:
+                                        <span t-esc="dia.abertura_motivo"/></t></td>
+                                    <td class="text-end"><span t-field="dia.abertura_contado"/></td><td/></tr>
+                                <tr t-foreach="dia.movimento_ids" t-as="m">
+                                    <td t-esc="context_timestamp(m.create_date).strftime('%H:%M')"/>
+                                    <td t-esc="m.categoria_id.name"/>
+                                    <td t-esc="m.descricao"/>
+                                    <td t-esc="m.usuario_id.name"/>
+                                    <td class="text-end"><t t-if="m.tipo == 'entrada'"><span t-field="m.valor"/></t></td>
+                                    <td class="text-end"><t t-if="m.tipo == 'saida'"><span t-field="m.valor"/></t></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr><td colspan="4" class="text-end"><b>Totais</b></td>
+                                    <td class="text-end"><b t-field="dia.total_entradas"/></td>
+                                    <td class="text-end"><b t-field="dia.total_saidas"/></td></tr>
+                                <tr><td colspan="4" class="text-end">Saldo esperado</td>
+                                    <td colspan="2" class="text-end"><span t-field="dia.saldo_esperado"/></td></tr>
+                                <tr t-if="dia.estado != 'aberto'"><td colspan="4" class="text-end">Contado no fechamento</td>
+                                    <td colspan="2" class="text-end"><span t-field="dia.fechamento_contado"/></td></tr>
+                                <tr t-if="dia.fechamento_diferenca"><td colspan="4" class="text-end">Diferença:
+                                    <span t-esc="dia.fechamento_motivo"/></td>
+                                    <td colspan="2" class="text-end"><span t-field="dia.fechamento_diferenca"/></td></tr>
+                            </tfoot>
+                        </table>
+                        <div class="row mt-5">
+                            <div class="col-6 offset-3 text-center">______________________________<br/>
+                                <span t-esc="dia.fechado_por.name or 'Responsável pelo caixa'"/></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

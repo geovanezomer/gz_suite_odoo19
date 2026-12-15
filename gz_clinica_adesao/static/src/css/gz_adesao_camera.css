@@ -1,0 +1,15 @@
+/* GZ Autoatendimento — a câmera guiada no site (2010c, FK2). O palco, as molduras e a barra são
+   do núcleo (`gz_clinica/static/src/css/camera_guiada.css`); aqui só o encaixe no formulário. */
+.gz-cam-lugar .gzcg-barra {
+    border-bottom: 0;
+}
+.gz-cam-miniatura {
+    height: 72px;
+    width: auto;
+    max-width: 128px;
+    object-fit: cover;
+    background: #f8f9fa;
+}
+.gz-cam-erro .gz-cam-arquivo {
+    font-weight: 600;
+}

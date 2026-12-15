@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ATENÇÃO: este arquivo NÃO está no manifesto e portanto NÃO carrega.
+
+    Auditoria de agosto/2026: é um template QWeb de captura por câmera,
+    completo, mas SEM controller que o sirva — nenhuma rota renderiza
+    `captura_foto_template`, e nenhum código referencia o id.
+
+    Mantido fora do manifesto de propósito: registrar um template que
+    ninguém alcança só acrescenta peso ao carregamento. Para ativar,
+    seria preciso primeiro criar a rota em `controllers/`.
+
+    Os outros dois órfãos que a mesma auditoria encontrou
+    (`frequencia_views.xml` e `import_templates_views.xml`) FORAM
+    registrados: aqueles tinham modelo e arquivos correspondentes.
+-->
+<odoo>
+
+    <template id="captura_foto_template" name="Captura de Foto — Câmera">
+        <html lang="pt-BR">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <title>Capturar Foto — <t t-esc="partner_name"/></title>
+            <style>
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body {
+                    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+                    background: #0b1f33;
+                    color: #eef3f8;
+                    min-height: 100vh;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                }
+                .container {
+                    max-width: 640px;
+                    width: 100%;
+                    background: #123049;
+                    border-radius: 12px;
+                    padding: 24px;
+                    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+                }
+                h1 {
+                    font-size: 20px;
+                    font-weight: 700;
+                    margin-bottom: 6px;
+                    color: #7fd8c9;
+                }
+                .subtitle {
+                    font-size: 14px;
+                    opacity: 0.85;
+                    margin-bottom: 20px;
+                }
+                video, canvas, img {
+                    width: 100%;
+                    height: auto;
+                    max-height: 480px;
+                    background: #000;
+                    border-radius: 8px;
+                    display: block;
+                    object-fit: cover;
+                    aspect-ratio: 4/3;
+                }
+                canvas, img { display: none; }
+                .buttons {
+                    display: flex;
+                    gap: 10px;
+                    margin-top: 20px;
+                    flex-wrap: wrap;
+                }
+                .btn {
+                    flex: 1;
+                    min-width: 140px;
+                    padding: 12px 20px;
+                    border: none;
+                    border-radius: 6px;
+                    font-size: 15px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: transform 0.1s, opacity 0.2s;
+                }
+                .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+                .btn:not(:disabled):hover { transform: translateY(-1px); }
+                .btn-primary { background: #7fd8c9; color: #0b1f33; }
+                .btn-secondary { background: #2d5a7e; color: #eef3f8; }
+                .btn-success { background: #22c55e; color: #fff; }
+                .btn-danger { background: #ef4444; color: #fff; }
+                .status {
+                    margin-top: 16px;
+                    padding: 12px;
+                    border-radius: 6px;
+                    text-align: center;
+                    font-size: 14px;
+                    display: none;
+                }
+                .status.error {
+                    background: #ef4444;
+                    color: #fff;
+                    display: block;
+                }
+                .status.success {
+                    background: #22c55e;
+                    color: #fff;
+                    display: block;
+                }
+                .status.info {
+                    background: #2d5a7e;
+                    color: #eef3f8;
+                    display: block;
+                }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h1>📷 Capturar Foto</h1>
+                <div class="subtitle">
+                    Contato: <b><t t-esc="partner_name"/></b>
+                </div>
+
+                <video id="gz-video" autoplay="autoplay" playsinline="playsinline"></video>
+                <canvas id="gz-canvas"></canvas>
+                <img id="gz-preview" alt="Foto capturada"/>
+
+                <div id="gz-status" class="status"></div>
+
+                <div class="buttons">
+                    <button id="gz-btn-capturar" class="btn btn-primary">
+                        📸 Tirar Foto
+                    </button>
+                    <button id="gz-btn-refazer" class="btn btn-secondary" style="display:none;">
+                        🔄 Refazer
+                    </button>
+                    <button id="gz-btn-salvar" class="btn btn-success" style="display:none;">
+                        ✅ Salvar no Cadastro
+                    </button>
+                    <button id="gz-btn-cancelar" class="btn btn-danger">
+                        ✖ Cancelar
+                    </button>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                (function() {
+                    var partnerId = <t t-esc="partner_id"/>;
+                    var video    = document.getElementById('gz-video');
+                    var canvas   = document.getElementById('gz-canvas');
+                    var preview  = document.getElementById('gz-preview');
+                    var status   = document.getElementById('gz-status');
+                    var btnCap   = document.getElementById('gz-btn-capturar');
+                    var btnRef   = document.getElementById('gz-btn-refazer');
+                    var btnSalv  = document.getElementById('gz-btn-salvar');
+                    var btnCanc  = document.getElementById('gz-btn-cancelar');
+                    var stream   = null;
+                    var fotoData = null;
+
+                    function showStatus(msg, tipo) {
+                        status.textContent = msg;
+                        status.className = 'status ' + tipo;
+                    }
+
+                    function iniciarCamera() {
+                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                            showStatus(
+                                'Seu navegador não suporta acesso à câmera. Use Chrome, Firefox ou Edge atualizados.',
+                                'error'
+                            );
+                            btnCap.disabled = true;
+                            return;
+                        }
+                        navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } },
+                            audio: false
+                        }).then(function(s) {
+                            stream = s;
+                            video.srcObject = s;
+                        }).catch(function(err) {
+                            showStatus(
+                                'Não foi possível acessar a câmera: ' + err.message +
+                                '. Verifique as permissões do navegador.',
+                                'error'
+                            );
+                            btnCap.disabled = true;
+                        });
+                    }
+
+                    function pararCamera() {
+                        if (stream) {
+                            stream.getTracks().forEach(function(t) { t.stop(); });
+                            stream = null;
+                        }
+                    }
+
+                    btnCap.addEventListener('click', function() {
+                        // Crop central quadrado + resize para 1080x1080
+                        var vw = video.videoWidth;
+                        var vh = video.videoHeight;
+                        var side = Math.min(vw, vh);
+                        var sx = (vw - side) / 2;
+                        var sy = (vh - side) / 2;
+
+                        var TAMANHO = 1080;
+                        canvas.width  = TAMANHO;
+                        canvas.height = TAMANHO;
+                        var ctx = canvas.getContext('2d');
+                        ctx.drawImage(video, sx, sy, side, side, 0, 0, TAMANHO, TAMANHO);
+
+                        fotoData = canvas.toDataURL('image/png');
+                        preview.src = fotoData;
+                        video.style.display   = 'none';
+                        preview.style.display = 'block';
+                        btnCap.style.display  = 'none';
+                        btnRef.style.display  = 'inline-block';
+                        btnSalv.style.display = 'inline-block';
+                        pararCamera();
+                    });
+
+                    btnRef.addEventListener('click', function() {
+                        video.style.display   = 'block';
+                        preview.style.display = 'none';
+                        btnCap.style.display  = 'inline-block';
+                        btnRef.style.display  = 'none';
+                        btnSalv.style.display = 'none';
+                        status.style.display  = 'none';
+                        fotoData = null;
+                        iniciarCamera();
+                    });
+
+                    btnSalv.addEventListener('click', function() {
+                        if (!fotoData) return;
+                        btnSalv.disabled = true;
+                        showStatus('Enviando foto para o servidor...', 'info');
+                        fetch('/clinica/salvar-foto/' + partnerId, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ image: fotoData })
+                        }).then(function(r) {
+                            if (!r.ok) {
+                                throw new Error('Servidor respondeu com erro ' + r.status);
+                            }
+                            return r.json();
+                        }).then(function(result) {
+                              if (result.ok) {
+                                  showStatus(
+                                      '✅ Foto salva no cadastro! Fechando em instantes...',
+                                      'success'
+                                  );
+                                  // Recarrega a aba de origem (se ainda aberta) pra
+                                  // mostrar a nova foto sem precisar de ação manual
+                                  try {
+                                      if (window.opener &amp;&amp; !window.opener.closed) {
+                                          window.opener.location.reload();
+                                      }
+                                  } catch (e) { /* cross-origin ou aba fechada — ignora */ }
+                                  setTimeout(function() { window.close(); }, 1500);
+                              } else {
+                                  showStatus('Erro ao salvar: ' + (result.erro || 'desconhecido'), 'error');
+                                  btnSalv.disabled = false;
+                              }
+                          }).catch(function(err) {
+                              showStatus('Erro de conexão: ' + err.message, 'error');
+                              btnSalv.disabled = false;
+                          });
+                    });
+
+                    btnCanc.addEventListener('click', function() {
+                        pararCamera();
+                        window.close();
+                    });
+
+                    window.addEventListener('beforeunload', pararCamera);
+                    iniciarCamera();
+                })();
+            </script>
+        </body>
+        </html>
+    </template>
+
+</odoo>

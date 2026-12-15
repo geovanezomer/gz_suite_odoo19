@@ -1,0 +1,559 @@
+[
+ {
+  "id": "l0_conciliada_pula",
+  "descricao": "Linha já conciliada: a L0 pula (nenhuma sugestão), mesmo havendo título perfeito do CNPJ do texto.",
+  "tags": [
+   "L0_prefiltro",
+   "l0_conciliada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX",
+    "conciliada": true
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5001,
+    "move_id": 50010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05001",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l0_adiada_futura_pula",
+  "descricao": "Linha adiada até 05/10 (> hoje 30/09): a L0 pula a linha, sem sugestão.",
+  "tags": [
+   "L0_prefiltro",
+   "l0_adiada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX",
+    "adiada_ate": "2026-10-05"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5001,
+    "move_id": 50010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05001",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l0_adiada_vencida_processa",
+  "descricao": "Adiamento até 29/09 já venceu (não é > hoje): a linha é processada normalmente; CNPJ do texto = vat do único título de valor exato, vencimento no dia → L2 verde e Pronto.",
+  "tags": [
+   "L0_prefiltro",
+   "L2_documento",
+   "l0_adiada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX",
+    "adiada_ate": "2026-09-29"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5001
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5001,
+    "move_id": 50010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05001",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l0_adiada_hoje_processa",
+  "descricao": "Adiada até hoje (30/09): a regra é 'adiada_ate > hoje' → não pula. Texto genérico, um único candidato de valor exato → L8 azul 'só o valor bate'.",
+  "tags": [
+   "L0_prefiltro",
+   "L8_valor",
+   "l0_adiada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -21000,
+    "texto": "PIX ENVIADO",
+    "adiada_ate": "2026-09-30"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5002
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5002,
+    "move_id": 50020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -21000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05002",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "l0_moeda_estrangeira_bloqueia",
+  "descricao": "Linha em moeda estrangeira: Fase 1 não sugere (bloqueio 'só lançamento manual'), mesmo com título perfeito. Teto laranja/atenção (a L0 tem faixa máxima laranja); a ação é nenhuma.",
+  "tags": [
+   "L0_prefiltro",
+   "nunca_verde",
+   "tv5_moeda_neg",
+   "l0_moeda"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX",
+    "moeda_estrangeira": true
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5001,
+    "move_id": 50010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05001",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l0_periodo_bloqueado",
+  "descricao": "Data da linha em período bloqueado (lock date): bloqueio, sem sugestão, mesmo com título perfeito.",
+  "tags": [
+   "L0_prefiltro",
+   "nunca_verde",
+   "tv5_periodo_neg",
+   "l0_periodo"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX",
+    "periodo_bloqueado": true
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5001,
+    "move_id": 50010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05001",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l0_possivel_duplicata_com_titulo",
+  "descricao": "gzc_possivel_duplicata (mesma data/valor de outra linha, texto diferente): Atenção 'possível duplicata de 14/09'. O motor continua e anexa a proposta L2 como alternativa SEM pré-seleção → nunca verde. Ação = a da proposta encontrada (casar) — ver DECISÃO A VALIDAR no README.",
+  "tags": [
+   "L0_prefiltro",
+   "nunca_verde",
+   "l0_duplicata",
+   "decisao_a_validar"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 DENTALMIX",
+    "possivel_duplicata": true,
+    "duplicata_de": "2026-09-14"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5001,
+    "move_id": 50010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05001",
+    "ref": "",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "l0_fitid_duplicado_sem_candidato",
+  "descricao": "Cenário 'FITID duplicado' (ENG §7.2): FITID igual é barrado na importação (T2); o que chega ao motor é a linha marcada possivel_duplicata. Sem candidato: Atenção (duplicata), nenhuma ação.",
+  "tags": [
+   "L0_prefiltro",
+   "nunca_verde",
+   "l0_duplicata",
+   "eng_fitid_duplicado"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -8990,
+    "texto": "PIX ENVIADO",
+    "fitid": "SANT20260915000123",
+    "possivel_duplicata": true,
+    "duplicata_de": "2026-09-15"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  }
+ }
+]

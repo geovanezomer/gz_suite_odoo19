@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_ocorrencia_list" model="ir.ui.view">
+        <field name="name">gz.rh.ocorrencia.list</field>
+        <field name="model">gz.rh.ocorrencia</field>
+        <field name="arch" type="xml">
+            <list string="Ocorrências"
+                  decoration-danger="gz_sem_documento"
+                  decoration-muted="not afeta_folha">
+                <field name="data"/>
+                <field name="employee_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="tipo" widget="badge"
+                       decoration-danger="tipo in ('falta', 'suspensao')"
+                       decoration-warning="tipo in ('atestado', 'atraso', 'advertencia')"
+                       decoration-success="tipo == 'bonificacao'"/>
+                <field name="descricao"/>
+                <field name="dias" optional="show"/>
+                <field name="horas" optional="hide"/>
+                <field name="valor" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="afeta_folha" widget="boolean_toggle"/>
+                <field name="competencia" optional="hide"/>
+                <field name="gz_sem_documento" string="Falta doc."
+                       widget="boolean_toggle" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_ocorrencia_form" model="ir.ui.view">
+        <field name="name">gz.rh.ocorrencia.form</field>
+        <field name="model">gz.rh.ocorrencia</field>
+        <field name="arch" type="xml">
+            <form string="Ocorrência">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="tipo"/>
+                            <field name="descricao" colspan="2"
+                                   placeholder="O que aconteceu"/>
+                        </group>
+                        <group>
+                            <field name="data"/>
+                            <field name="data_fim"/>
+                            <field name="dias" readonly="1"/>
+                            <field name="horas"
+                                   invisible="tipo not in ('atraso', 'falta')"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="valor"
+                                   invisible="tipo not in ('bonificacao', 'adiantamento')"/>
+                        </group>
+                    </group>
+                    <group string="Folha">
+                        <field name="afeta_folha"/>
+                        <field name="competencia"/>
+                    </group>
+                    <group string="Documento e detalhes">
+                        <field name="cid" groups="hr.group_hr_manager"
+                               invisible="tipo != 'atestado'"
+                               placeholder="Só se o atestado informar"/>
+                        <field name="anexo_ids" widget="many2many_binary"
+                               nolabel="1" colspan="2"/>
+                        <field name="gz_sem_documento" invisible="1"/>
+                    </group>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not gz_sem_documento">
+                        <b>Sem documento.</b> Atestado, advertência e
+                        suspensão sem o papel são palavra contra palavra
+                        se forem questionados. Anexe quando tiver.
+                    </div>
+                    <div class="alert alert-info" role="status"
+                         invisible="tipo != 'atestado'">
+                        Atestado <b>não desconta por padrão</b>: a lei
+                        manda a empresa abonar os primeiros 15 dias.
+                        Acima disso vira benefício do INSS e sai da
+                        folha — marque "afeta a folha" só quando a
+                        contabilidade orientar.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_ocorrencia_search" model="ir.ui.view">
+        <field name="name">gz.rh.ocorrencia.search</field>
+        <field name="model">gz.rh.ocorrencia</field>
+        <field name="arch" type="xml">
+            <search string="Ocorrências">
+                <field name="employee_id"/>
+                <field name="descricao"/>
+                <separator/>
+                <filter name="f_sem_doc" string="Falta documento"
+                        domain="[('gz_sem_documento', '=', True)]"/>
+                <filter name="f_folha" string="Afeta a folha"
+                        domain="[('afeta_folha', '=', True)]"/>
+                <separator/>
+                <filter name="f_atestado" string="Atestados"
+                        domain="[('tipo', '=', 'atestado')]"/>
+                <filter name="f_falta" string="Faltas e atrasos"
+                        domain="[('tipo', 'in', ['falta', 'atraso'])]"/>
+                <filter name="f_disciplinar" string="Disciplinares"
+                        domain="[('tipo', 'in', ['advertencia', 'suspensao'])]"/>
+                <filter name="f_bonus" string="Bonificações"
+                        domain="[('tipo', '=', 'bonificacao')]"/>
+                <separator/>
+                <filter name="g_competencia" string="Competência"
+                        context="{'group_by': 'competencia:month'}"/>
+                <filter name="g_funcionario" string="Funcionário"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="g_tipo" string="Tipo"
+                        context="{'group_by': 'tipo'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_ocorrencia" model="ir.actions.act_window">
+        <field name="path">rh-ocorrencia</field>
+        <field name="name">Atestados e Ocorrências</field>
+        <field name="res_model">gz.rh.ocorrencia</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gz_ocorrencia_search"/>
+        <field name="context">{'search_default_g_competencia': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma ocorrência registrada.
+            </p>
+            <p>
+                Atestado, falta, atraso, advertência, bonificação e
+                adiantamento. Tudo o que acontece no mês e alguém
+                precisa saber na hora de fechar a folha.
+            </p>
+        </field>
+    </record>
+</odoo>

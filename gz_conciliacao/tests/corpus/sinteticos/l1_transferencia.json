@@ -1,0 +1,778 @@
+[
+ {
+  "id": "l1_duas_pontas_mesma_empresa",
+  "descricao": "Saída no banco 10 e entrada pendente de mesmo valor no banco 11 (mesma empresa, mesma data): par único → transferir verde; L1 mesma empresa dispensa parceiro → Pronto (≤ teto).",
+  "tags": [
+   "L1_transferencia",
+   "tv1_camada_pos",
+   "eng_transferencia_duas_pontas"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -250000,
+    "texto": "TRANSFERENCIA ENVIADA AG 0001 CC 45678"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "journal_destino_id": 11,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": 250000,
+    "texto": "TRANSFERENCIA RECEBIDA AG 0001 CC 12345"
+   }
+  ]
+ },
+ {
+  "id": "l1_entrada_contraparte_saida",
+  "descricao": "Espelho do anterior: entrada no banco 11 com saída pendente no banco 10 → transferir verde Pronto.",
+  "tags": [
+   "L1_transferencia",
+   "eng_transferencia_duas_pontas"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": 120000,
+    "texto": "TED RECEBIDA MESMA TITULARIDADE"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "journal_destino_id": 10,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-14",
+    "valor": -120000,
+    "texto": "TED ENVIADA MESMA TITULARIDADE"
+   }
+  ]
+ },
+ {
+  "id": "l1_item_aberto_transito",
+  "descricao": "A outra perna já foi lançada na conta de transferência (item aberto único, valor exato oposto): casa contra o item de trânsito → verde Pronto. Nunca contra a liquidez do outro banco (D-9).",
+  "tags": [
+   "L1_transferencia",
+   "eng_transferencia_uma_ponta",
+   "d9"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -180000,
+    "texto": "TRANSF ENTRE CONTAS"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      6001
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6001,
+    "move_id": 60010,
+    "company_id": 1,
+    "account_id": 1190,
+    "tipo": "transito",
+    "residual": -180000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "asset_current",
+    "nome_move": "BNK2/2026/06001",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "l1_contraparte_2_dias_limite",
+  "descricao": "Contraparte 2 dias depois (limite da janela ±2): ainda é par → verde Pronto.",
+  "tags": [
+   "L1_transferencia",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -90000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "journal_destino_id": 11,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-17",
+    "valor": 90000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "l1_contraparte_3_dias_fora",
+  "descricao": "Contraparte 3 dias depois: fora da janela ±2 → L1 não acha par; texto genérico, sem candidatos → nenhuma.",
+  "tags": [
+   "L1_transferencia",
+   "nada",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -90000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-18",
+    "valor": 90000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "l1_duas_contrapartes_ambiguo",
+  "descricao": "Duas entradas pendentes de mesmo valor em outros diários (11 e 12) na janela: L1 devolve 2 → ambíguo, Atenção sem pré-seleção.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "ambiguo",
+   "tv3_unica_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -70000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": 70000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   },
+   {
+    "id": 3,
+    "company_id": 1,
+    "journal_id": 12,
+    "data": "2026-09-16",
+    "valor": 70000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "l1_contraparte_mesmo_sinal",
+  "descricao": "A linha do outro diário tem o MESMO sinal (duas saídas): não é transferência → nenhuma.",
+  "tags": [
+   "L1_transferencia",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -70000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": -70000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ]
+ },
+ {
+  "id": "l1_contraparte_mesmo_diario",
+  "descricao": "Valor oposto no MESMO diário (estorno/devolução) não é transferência: L1 exige outro diário → nenhuma.",
+  "tags": [
+   "L1_transferencia",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -70000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 70000,
+    "texto": "DEVOLUCAO TRANSFERENCIA"
+   }
+  ]
+ },
+ {
+  "id": "l1_transito_valor_diferente",
+  "descricao": "Item aberto na conta de transferência com valor diferente (R$ 1.750 × R$ 1.800): L1 exige valor exato; sem parceiro, nada mais casa → nenhuma.",
+  "tags": [
+   "L1_transferencia",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -175000,
+    "texto": "TRANSF ENTRE CONTAS"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6001,
+    "move_id": 60010,
+    "company_id": 1,
+    "account_id": 1190,
+    "tipo": "transito",
+    "residual": -180000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_current",
+    "nome_move": "BNK2/2026/06001",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "l1_transito_dois_itens_ambiguo",
+  "descricao": "Dois itens abertos na conta de transferência com o mesmo valor: não é 'item único' → ambíguo, Atenção.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "ambiguo"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -180000,
+    "texto": "TRANSF ENTRE CONTAS"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6001,
+    "move_id": 60010,
+    "company_id": 1,
+    "account_id": 1190,
+    "tipo": "transito",
+    "residual": -180000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "asset_current",
+    "nome_move": "BNK2/2026/06001",
+    "ref": ""
+   },
+   {
+    "aml_id": 6002,
+    "move_id": 60020,
+    "company_id": 1,
+    "account_id": 1190,
+    "tipo": "transito",
+    "residual": -180000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_current",
+    "nome_move": "BNK2/2026/06002",
+    "ref": ""
+   }
+  ]
+ },
+ {
+  "id": "l1_duas_pontas_acima_teto",
+  "descricao": "Transferência com par único, verde, mas R$ 12.000 > teto de Pronto (R$ 5.000) → exibição Confira.",
+  "tags": [
+   "L1_transferencia",
+   "pol_teto_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -1200000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "journal_destino_id": 11,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": 1200000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "l1_aguardando_par_cnpj_proprio",
+  "descricao": "TED com o CNPJ da PRÓPRIA empresa no texto (conta da mesma titularidade em outro banco) e a outra ponta ainda não importada: só o texto aponta a transferência → azul 'aguardando par'. Ver DECISÃO A VALIDAR (que evidência de texto vale para 'aguardando par' na mesma empresa).",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "aguardando_par",
+   "tv1_camada_neg",
+   "decisao_a_validar"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -300000,
+    "texto": "TED ENVIADA 40.512.877/0001-86 CONVSUL FOR"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira"
+   }
+  }
+ }
+]

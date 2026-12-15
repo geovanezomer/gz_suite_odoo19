@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_asaas_refund_wizard_form" model="ir.ui.view">
+        <field name="name">payment.asaas.refund.wizard.form</field>
+        <field name="model">payment.asaas.refund.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Estornar Cobrança Asaas">
+                <field name="billing_type" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="billing_type != 'BOLETO'">
+                    Boleto pago tem um fluxo diferente de estorno: a Asaas
+                    NÃO devolve o valor na hora. Você vai receber um link
+                    pra mandar pro cliente preencher os dados bancários e
+                    enviar documento — só depois disso o estorno é
+                    processado de fato.
+                </div>
+                <group>
+                    <field name="charge_id" readonly="1"/>
+                    <field name="refund_type" widget="radio" invisible="billing_type == 'BOLETO'"/>
+                    <field name="value" invisible="refund_type != 'partial' or billing_type == 'BOLETO'"
+                           required="refund_type == 'partial' and billing_type != 'BOLETO'"/>
+                    <field name="description" invisible="billing_type == 'BOLETO'"/>
+                </group>
+                <footer>
+                    <button name="action_refund" type="object" string="Confirmar Estorno" class="btn-warning"
+                            confirm="Confirma o estorno?"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- T13: month report wizard, exportable list of exception lines, quality panel. -->
+    <record id="gzc_relatorio_mes_view_form" model="ir.ui.view">
+        <field name="name">gzc.relatorio.mes.form</field>
+        <field name="model">gzc.relatorio.mes</field>
+        <field name="arch" type="xml">
+            <form string="Month report">
+                <group>
+                    <field name="journal_id" options="{'no_create': True}"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="mes"/>
+                    <field name="data_de"/>
+                    <field name="data_ate"/>
+                </group>
+                <footer>
+                    <button name="action_imprimir" type="object" string="Print PDF" class="btn-primary" data-hotkey="q"/>
+                    <button name="action_excecoes" type="object" string="Exception list" data-hotkey="w"/>
+                    <button name="action_sem_extrato" type="object" string="Entries without statement line"/>
+                    <button name="action_revisar" type="object" string="Decisions to review"/>
+                    <button special="cancel" string="Close" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gzc_relatorio_mes" model="ir.actions.act_window">
+        <field name="name">Reconciliation month report</field>
+        <field name="res_model">gzc.relatorio.mes</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_journal_id': active_id if active_model == 'account.journal' else False}</field>
+        <field name="binding_model_id" ref="account.model_account_journal"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('gz_conciliacao.group_gzc_operador'))]"/>
+    </record>
+
+    <!-- Exportable list of exception statement lines (domain set by the wizard). -->
+    <record id="gzc_excecao_linha_view_list" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.gzc.excecao.list</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="gzc_possivel_duplicata" decoration-muted="gzc_estado == 'adiada'">
+                <field name="date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="journal_id"/>
+                <field name="payment_ref"/>
+                <field name="partner_id"/>
+                <field name="gzc_estado"/>
+                <field name="gzc_possivel_duplicata" optional="show"/>
+                <field name="gzc_adiada_ate" optional="show"/>
+                <field name="gzc_adiada_motivo" optional="show"/>
+                <field name="gzc_responsavel_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gzc_excecao_linha_view_search" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.gzc.excecao.search</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="payment_ref"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <filter name="filtro_pendentes" string="To reconcile" domain="[('gzc_estado', 'in', ('pendente', 'aguardando_par'))]"/>
+                <filter name="filtro_30d" string="Pending for more than 30 days" domain="[('gzc_estado', 'in', ('pendente', 'aguardando_par')), ('date', '&lt;', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="filtro_adiadas" string="Postponed" domain="[('gzc_estado', '=', 'adiada')]"/>
+                <filter name="filtro_duplicatas" string="Possible duplicates" domain="[('gzc_possivel_duplicata', '=', True)]"/>
+                <separator/>
+                <filter name="filtro_data" string="Date" date="date"/>
+                <group>
+                    <filter name="agrupar_estado" string="Status" context="{'group_by': 'gzc_estado'}"/>
+                    <filter name="agrupar_mes" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Quality panel (decisao_admin §2.9 "4 métricas"; pivot/graph views in gzc_decisao_views.xml). -->
+    <record id="action_gzc_decisao_qualidade" model="ir.actions.act_window">
+        <field name="name">Reconciliation quality</field>
+        <field name="res_model">gzc.decisao</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="path">gzc-qualidade</field>
+        <field name="domain">[('resultado', '!=', 'desfeita'), ('canal', '!=', 'legado')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('gz_conciliacao.gzc_decisao_view_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('gz_conciliacao.gzc_decisao_view_pivot')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No reconciliation decision in the period</p>
+            <p>Decisions per month, channel and outcome. The precision of green suggestions, one-click rate and automatic share are in the Reconcile screen.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gzc_qualidade" action="action_gzc_decisao_qualidade"
+              parent="gz_conciliacao.menu_gzc_config" sequence="15"/>
+    <menuitem id="menu_gzc_relatorio_mes" action="action_gzc_relatorio_mes"
+              parent="gz_conciliacao.menu_gzc_config" sequence="16"/>
+</odoo>

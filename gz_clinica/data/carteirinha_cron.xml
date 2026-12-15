@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- DB-6 (Q14, 11/11/2026): a carteirinha que venceu ontem passa a "Vencida" sem que alguém
+             grave o vínculo (o filtro "Vencidas", o selo da ficha e a API do app leem o campo
+             armazenado). Só as que mudam de situação. -->
+        <record id="cron_gz_carteirinhas_vencidas" model="ir.cron">
+            <field name="name">GZ Convênio: carteirinhas que venceram</field>
+            <field name="model_id" ref="model_gz_clinica_paciente_convenio"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_carteirinhas_vencidas()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

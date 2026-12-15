@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        ══════════════════════════════════════════════════════════════
+        PERFIS DE ACESSO — o eixo EXTERNO
+        ══════════════════════════════════════════════════════════════
+
+        Perfil responde "quais aplicativos esta pessoa enxerga".
+
+        NÃO responde "o que ela faz dentro da clínica" — isso continua
+        nos cinco grupos do `gz_clinica` (recepção, enfermagem, médico,
+        dentista, gestor), que são caixas separadas e independentes.
+
+        Os dois eixos são ortogonais de propósito: uma recepcionista é
+        Perfil Clínica + papel Recepção; um buco-maxilo que também
+        gerencia é Perfil Clínica + Médico + Dentista + Gestor.
+
+        ACÚMULO: `implied_ids` é união de conjuntos. `group_ids` do
+        usuário guarda só o que foi marcado à mão; `all_group_ids`
+        computa o transitivo. Desmarcar Comercial não derruba o que
+        RH concede, mesmo que os dois incluam o mesmo grupo.
+
+        `base.group_user` em todos: sem ele a pessoa é externa e não vê
+        menu interno nenhum. RH, Comercial e Financeiro já o herdariam
+        pelos grupos nativos, mas Clínica não — e deixar só onde falta
+        seria assimetria que o próximo leitor lê como esquecimento.
+    -->
+
+    <!-- ══════════════════════════════════════════════════════════════
+         RH
+         ══════════════════════════════════════════════════════════════
+
+         `gz_rh_clts_pjs` não define grupo próprio: monta inteiro sobre
+         `hr.group_hr_user` / `hr.group_hr_manager`, e os ACLs dele
+         confirmam. Então o perfil RH é literalmente o grupo nativo de
+         Funcionários — não há o que inventar.
+
+         Despesas entra pelo grupo de administrador. Note que o menu
+         raiz Despesas continua visível para todo funcionário: isso é
+         comportamento nativo e correto, porque qualquer um lança
+         despesa. O que o perfil controla é APROVAR, não ver.
+
+         A cadeia de despesas (manager → all approver → team approver)
+         não toca contabilidade. Quem aprova despesa aqui não ganha
+         acesso ao financeiro.
+    -->
+    <record id="perfil_rh" model="res.groups">
+        <field name="name">Perfil: RH</field>
+        <field name="gz_e_perfil" eval="True"/>
+        <field name="comment">Funcionários, ponto, ocorrências, saúde
+            ocupacional, fechamentos e aprovação de despesas. Não vê
+            comercial, clínica nem financeiro.</field>
+        <field name="implied_ids" eval="[
+            Command.link(ref('base.group_user')),
+            Command.link(ref('hr.group_hr_manager')),
+            Command.link(ref('hr_expense.group_hr_expense_manager')),
+        ]"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         CLÍNICA
+         ══════════════════════════════════════════════════════════════
+
+         Só abre a porta. O que a pessoa faz depois de entrar depende
+         do papel clínico que ela tiver — sem papel nenhum ela vê o
+         menu raiz e quase nada embaixo dele, porque os ACLs do
+         `gz_clinica` estão presos aos cinco grupos de papel.
+
+         Isso é o desenho, não um defeito: 17 das 263 linhas de ACL do
+         `gz_clinica` estão liberadas a `base.group_user`, e são as que
+         não carregam dado clínico.
+    -->
+    <record id="perfil_clinica" model="res.groups">
+        <field name="name">Perfil: Clínica</field>
+        <field name="gz_e_perfil" eval="True"/>
+        <field name="comment">Clínica, Documentos e Assinaturas. O que
+            a pessoa faz dentro da clínica depende do papel
+            (recepção, enfermagem, médico, dentista, gestor), que é
+            marcado separadamente. Não vê comercial, RH nem
+            financeiro.</field>
+        <field name="implied_ids" eval="[
+            Command.link(ref('base.group_user')),
+            Command.link(ref('gz_perfil_acesso.group_ver_clinica')),
+            Command.link(ref('gz_perfil_acesso.group_ver_documentos')),
+            Command.link(ref('gz_sign.group_gz_sign_user')),
+        ]"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         COMERCIAL
+         ══════════════════════════════════════════════════════════════
+
+         ATENÇÃO — nesta base não existe grupo próprio de CRM. O menu
+         raiz do CRM exige os grupos de VENDAS
+         (`sales_team.group_sale_salesman` / `group_sale_manager`).
+
+         Consequência prática: no dia em que a recepção precisar
+         confirmar pedido de venda (o fluxo fechado em 05/09 — médico
+         lança rascunho, recepção confirma e recebe), ela vai precisar
+         de `group_sale_salesman` e enxergaria o funil comercial
+         junto. Por isso o menu raiz do CRM passa a exigir
+         `group_ver_crm` em vez dos grupos de vendas — ver
+         `data/gz_menus_raiz.xml`.
+
+         `group_sale_salesman` e não `group_sale_manager`: documentos
+         próprios. Quem precisar ver os dos outros recebe o degrau
+         acima à mão, e isso fica registrado no cadastro.
+    -->
+    <record id="perfil_comercial" model="res.groups">
+        <field name="name">Perfil: Comercial</field>
+        <field name="gz_e_perfil" eval="True"/>
+        <field name="comment">CRM, Vendas, Assinaturas, Documentos e
+            Whats MKT. Enxerga os próprios documentos de venda. Não vê
+            clínica, RH nem financeiro.</field>
+        <field name="implied_ids" eval="[
+            Command.link(ref('base.group_user')),
+            Command.link(ref('sales_team.group_sale_salesman')),
+            Command.link(ref('gz_perfil_acesso.group_ver_vendas')),
+            Command.link(ref('gz_perfil_acesso.group_ver_crm')),
+            Command.link(ref('gz_perfil_acesso.group_ver_whatsmkt')),
+            Command.link(ref('gz_perfil_acesso.group_ver_documentos')),
+            Command.link(ref('gz_sign.group_gz_sign_user')),
+        ]"/>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         FINANCEIRO
+         ══════════════════════════════════════════════════════════════
+
+         `account.group_account_manager` é o topo da escada contábil
+         NESTA BASE — e "topo" aqui significa mais do que no Odoo puro.
+
+         O `base_accounting_kit` reescreve os grupos nativos e cria
+         `group_account_chief` ("Contador Responsável"). O resultado é
+         um CICLO: manager implica chief, chief implica manager. Os
+         dois viraram o mesmo degrau, e ambos arrastam
+         `group_account_user`.
+
+         Ou seja: não existe, nesta instalação, "administrador
+         financeiro sem ser contador-chefe". Quem quiser um degrau
+         abaixo usa `account.group_account_invoice` sozinho — fatura,
+         recebe e baixa título sem plano de contas nem lançamento de
+         diário.
+
+         `gz_mcp.group_gz_aprovacao_financeira` é grupo separado de
+         propósito (está comentado no próprio `gz_mcp`): alçada nas
+         ferramentas do gateway não é a mesma coisa que permissão na
+         tela.
+    -->
+    <!-- ══════════════════════════════════════════════════════════════
+         MARKETING (03/10/2026) — a agência que cuida do funil e dos
+         contratos comerciais: CRM, Contratos e Assinaturas, e NADA mais.
+         O grupo de vendedor é o que o CRM exige; o menu Vendas fica
+         escondido porque o perfil NÃO tem "Ver menu: Vendas". Contratos
+         como USUÁRIO (não mexe nos modelos nem nos tipos).
+         ══════════════════════════════════════════════════════════════ -->
+    <record id="perfil_marketing" model="res.groups">
+        <field name="name">Perfil: Marketing</field>
+        <field name="gz_e_perfil" eval="True"/>
+        <field name="comment">CRM, Contratos e Assinaturas. Enxerga os
+            próprios leads e os sem responsável. Não vê Vendas, clínica,
+            RH, financeiro nem o site.</field>
+        <field name="implied_ids" eval="[
+            Command.link(ref('base.group_user')),
+            Command.link(ref('sales_team.group_sale_salesman')),
+            Command.link(ref('gz_perfil_acesso.group_ver_crm')),
+            Command.link(ref('gz_contratos.group_gz_contrato_user')),
+            Command.link(ref('gz_perfil_acesso.group_ver_contratos')),
+            Command.link(ref('gz_sign.group_gz_sign_user')),
+        ]"/>
+    </record>
+
+    <record id="perfil_financeiro" model="res.groups">
+        <field name="name">Perfil: Financeiro</field>
+        <field name="gz_e_perfil" eval="True"/>
+        <field name="comment">Faturamento, contabilidade completa,
+            conciliação, contas bancárias e alçada no gateway. Não vê
+            clínica, comercial nem RH. Nesta base o grupo de
+            administrador contábil arrasta o de contador responsável —
+            para um degrau abaixo, use Faturamento sozinho.</field>
+        <field name="implied_ids" eval="[
+            Command.link(ref('base.group_user')),
+            Command.link(ref('account.group_account_manager')),
+            Command.link(ref('account.group_validate_bank_account')),
+            Command.link(ref('gz_mcp.group_gz_aprovacao_financeira')),
+        ]"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_emissao_registro_list" model="ir.ui.view">
+            <field name="name">gz.emissao.registro.list</field>
+            <field name="model">gz.emissao.registro</field>
+            <field name="arch" type="xml">
+                <list string="Emissões Rápidas" create="false"
+                      decoration-danger="situacao == 'erro'"
+                      decoration-success="situacao == 'emitida'"
+                      decoration-muted="cancelado">
+                    <field name="cancelado" column_invisible="1"/>
+                    <field name="create_date" string="Data"/>
+                    <field name="link_id" string="Operador"/>
+                    <field name="tipo" string="Documento" widget="badge"
+                           decoration-info="tipo == 'nota'"
+                           decoration-warning="tipo == 'recibo'"/>
+                    <field name="numero_recibo" string="Nº Recibo"
+                           optional="show"/>
+                    <field name="partner_id" string="Tomador"/>
+                    <field name="descricao" string="Serviço" optional="show"/>
+                    <field name="formas_resumo" string="Pagamento"/>
+                    <field name="forma_pagamento" string="Forma"
+                           widget="badge" optional="hide"/>
+                    <field name="valor" string="Valor" sum="Total"/>
+                    <field name="situacao" string="Situação" widget="badge"
+                           decoration-danger="situacao == 'erro'"
+                           decoration-warning="situacao == 'recebido'"
+                           decoration-success="situacao == 'emitida'"/>
+                    <field name="move_id" string="Fatura" optional="show"/>
+                    <field name="cancelamento_fiscal_pendente"
+                           string="NFS-e a cancelar" optional="show"/>
+                    <field name="envio_status" string="Entrega"
+                           optional="hide"/>
+                    <field name="company_id" string="Empresa" optional="hide"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <button name="action_reemitir" type="object"
+                            string="Reemitir" icon="fa-refresh"
+                            invisible="situacao != 'erro'"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_emissao_registro_form" model="ir.ui.view">
+            <field name="name">gz.emissao.registro.form</field>
+            <field name="model">gz.emissao.registro</field>
+            <field name="arch" type="xml">
+                <form string="Emissão Rápida" create="false" edit="false">
+                    <header>
+                        <button name="action_reemitir" type="object"
+                                string="Tentar emitir de novo"
+                                class="btn-primary"
+                                invisible="situacao != 'erro'"/>
+                        <button name="action_abrir_fatura" type="object"
+                                string="Abrir Fatura"
+                                invisible="not move_id"/>
+                        <!-- A segunda via é pedido rotineiro: o cliente
+                             perde o papel e volta. Sem este botão, a
+                             única saída era reabrir o link do operador
+                             e caçar o atendimento pela URL. -->
+                        <button name="action_imprimir_recibo" type="object"
+                                string="Imprimir Recibo"/>
+                        <!-- No cabeçalho, e não só no menu de ações:
+                             ninguém procura cancelamento lá. -->
+                        <button name="%(action_gz_emissao_cancelar)d"
+                                type="action" string="Cancelar atendimento"
+                                class="btn-secondary"
+                                invisible="cancelado"/>
+                        <field name="cancelado" invisible="1"/>
+                        <field name="situacao" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <div class="alert alert-danger" role="alert"
+                             invisible="not cancelamento_fiscal_pendente">
+                            <field name="cancelamento_fiscal_pendente"
+                                   invisible="1"/>
+                            <strong>NFS-e ainda válida na prefeitura.</strong>
+                            Este atendimento foi cancelado, mas a nota
+                            fiscal não. Solicite o cancelamento junto ao
+                            município — há prazo, e passado ele o
+                            cancelamento deixa de ser possível.
+                        </div>
+                        <div class="alert alert-info" role="alert"
+                             invisible="not cancelado">
+                            Cancelado em <field name="cancelado_em"
+                                                readonly="1"
+                                                class="oe_inline"/>
+                            — <field name="cancelado_motivo" readonly="1"
+                                     class="oe_inline"/>
+                        </div>
+                        <group>
+                            <group string="Atendimento">
+                                <field name="data_local" string="Data"/>
+                                <field name="link_id"/>
+                                <field name="company_id"/>
+                            </group>
+                        <notebook>
+                            <page string="Formas de pagamento"
+                                  invisible="not pagamento_ids">
+                                <field name="pagamento_ids" readonly="1">
+                                    <list>
+                                        <field name="forma"/>
+                                        <field name="valor"/>
+                                        <field name="payment_id"/>
+                                        <field name="currency_id"
+                                               column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Entrega ao cliente">
+                                <!-- Telefone fica em "Tomador"; as opções de envio,
+                                     aqui, junto do resultado (26/09/2026 — os três
+                                     campos apareciam duas vezes, editáveis). -->
+                                <group>
+                                    <field name="enviar_email"/>
+                                    <field name="enviar_whatsapp"/>
+                                </group>
+                                <field name="envio_status" readonly="1"
+                                       widget="text"/>
+                            </page>
+                        </notebook>
+                            <group string="Valores">
+                                <field name="valor"/>
+                                <field name="valor_extenso"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="formas_resumo"/>
+                                <field name="forma_pagamento"
+                                       invisible="len(pagamento_ids) &gt; 1"/>
+                            </group>
+                            <group string="Tomador">
+                                <field name="partner_id"/>
+                                <field name="telefone"/>
+                            </group>
+                            <group string="Documento">
+                                <field name="tipo"/>
+                                <field name="numero_documento"/>
+                                <field name="numero_recibo"
+                                       invisible="tipo != 'recibo'"/>
+                                <field name="motivo_recibo"
+                                       invisible="tipo != 'recibo'"/>
+                                <field name="move_id"/>
+                            </group>
+                        </group>
+                        <group string="Serviço prestado">
+                            <field name="descricao" nolabel="1" colspan="2"/>
+                        </group>
+                        <group string="Mensagem" invisible="not mensagem_erro">
+                            <field name="mensagem_erro" nolabel="1" colspan="2"/>
+                            <!-- ENG-04: quantas vezes a retentativa automática tentou (para em 5) -->
+                            <field name="tentativas" invisible="not tentativas"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_emissao_registro_search" model="ir.ui.view">
+            <field name="name">gz.emissao.registro.search</field>
+            <field name="model">gz.emissao.registro</field>
+            <field name="arch" type="xml">
+                <search string="Emissões">
+                    <field name="partner_id"/>
+                    <field name="link_id"/>
+                    <field name="descricao"/>
+
+                    <filter name="f_erro" string="Com erro"
+                            domain="[('situacao', '=', 'erro')]"/>
+                    <filter name="f_pendente" string="Nota pendente"
+                            domain="[('situacao', '=', 'recebido')]"/>
+                    <filter name="f_emitida" string="Emitidas"
+                            domain="[('situacao', '=', 'emitida')]"/>
+                    <separator/>
+                    <!-- A pendência fiscal em primeiro lugar: é a única
+                         desta lista com prazo correndo. Passado o prazo
+                         do município, a nota de um atendimento que não
+                         existe mais deixa de poder ser cancelada. -->
+                    <filter name="f_fiscal_pendente"
+                            string="NFS-e a cancelar na prefeitura"
+                            domain="[('cancelamento_fiscal_pendente', '=', True)]"/>
+                    <filter name="f_cancelados" string="Cancelados"
+                            domain="[('cancelado', '=', True)]"/>
+                    <filter name="f_ativos" string="Não cancelados"
+                            domain="[('cancelado', '=', False)]"/>
+                    <separator/>
+                    <filter name="f_notas" string="Notas fiscais"
+                            domain="[('tipo', '=', 'nota')]"/>
+                    <filter name="f_recibos" string="Recibos"
+                            domain="[('tipo', '=', 'recibo')]"/>
+                    <separator/>
+                    <filter name="f_hoje" string="Hoje"
+                            domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                    <separator/>
+                    <filter name="g_operador" string="Operador"
+                            context="{'group_by': 'link_id'}"/>
+                    <filter name="g_tipo" string="Documento"
+                            context="{'group_by': 'tipo'}"/>
+                    <filter name="g_forma" string="Forma de pagamento"
+                            context="{'group_by': 'forma_pagamento'}"/>
+                    <filter name="g_situacao" string="Situação"
+                            context="{'group_by': 'situacao'}"/>
+                    <filter name="g_dia" string="Dia"
+                            context="{'group_by': 'create_date:day'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_emissao_registro" model="ir.actions.act_window">
+            <field name="path">emissao-registro</field>
+            <field name="name">Emissões Rápidas</field>
+            <field name="res_model">gz.emissao.registro</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_emissao_registro_search"/>
+            <field name="context">{'search_default_f_hoje': 1}</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.ConciliarAction">
+        <div class="o_action o_gzc_conciliar h-100" t-ref="root" tabindex="-1"
+             t-att-class="classeTamanho + (state.compacta ? ' o_gzc_compacta' : '') + (model.painelAberto and !duasColunas ? ' o_gzc_painel_aberto' : '')">
+            <Layout display="display" className="'o_gzc_conteudo d-flex flex-column h-100 overflow-hidden'">
+                <t t-set-slot="control-panel-create-button">
+                    <button type="button" class="btn btn-primary o_gzc_btn_importar" data-hotkey="i" t-on-click="() => this.abrirImportar()">Import statement</button>
+                    <Dropdown items="itensMais">
+                        <button type="button" class="btn btn-secondary o_gzc_btn_mais" aria-label="More actions" title="More">
+                            <i class="fa fa-ellipsis-h me-1" aria-hidden="true"/><span class="o_gzc_mais_rotulo">More</span>
+                        </button>
+                    </Dropdown>
+                </t>
+
+                <BarraFiltros model="model"/>
+
+                <div t-if="model.configPendente.length" class="o_gzc_config_pendente alert alert-warning mx-3 mt-2 mb-0 py-2" role="status">
+                    <i class="fa fa-cog me-1" aria-hidden="true"/><strong>Configuration pending</strong>
+                    <t t-foreach="model.configPendente" t-as="item" t-key="item.codigo + '_' + (item.empresa_id or 0) + '_' + item_index">
+                        <span class="ms-2">
+                            <t t-esc="item.texto"/>
+                            <button t-if="item.link" type="button" class="btn btn-link btn-sm p-0 ms-1 align-baseline" t-on-click="() => this.abrirLink(item)">Configure</button>
+                        </span>
+                    </t>
+                </div>
+
+                <BarraSaldo model="model"/>
+                <CartaoQualidade model="model" onDetalhes="() => this.abrirAcao('gz_conciliacao.action_gzc_decisao_qualidade')"/>
+                <div t-if="mostrarFaixaAprendizado" class="o_gzc_faixa_aprendizado d-flex align-items-center gap-2 mx-3 mt-1 px-2 py-1 rounded small" role="status">
+                    <i class="fa fa-graduation-cap" aria-hidden="true"/>
+                    <span t-esc="textoAprendizado"/>
+                    <button type="button" class="btn btn-link btn-sm p-0 o_gzc_faixa_ver" t-on-click="() => this.abrirAcao('gz_conciliacao.action_gzc_padrao')">See</button>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-auto text-muted o_gzc_faixa_fechar" aria-label="Close" title="Close" t-on-click="fecharFaixaAprendizado">
+                        <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                </div>
+                <AbasFila model="model"/>
+
+                <div class="o_gzc_corpo d-flex flex-grow-1 min-h-0 position-relative">
+                    <t t-if="redimensionavel">
+                        <ResizablePanel initialWidth="larguraFila" minWidth="360" class="'o_gzc_coluna_fila border-end'">
+                            <Fila model="model" compacta="state.compacta" onAbrirLinha.bind="abrirLinha"
+                                  onImportar="() => this.abrirImportar()" onConfirmarProntos.bind="confirmarSelecionadas"/>
+                        </ResizablePanel>
+                    </t>
+                    <div t-else="" class="o_gzc_coluna_fila" t-att-class="{ 'border-end': duasColunas }">
+                        <Fila model="model" compacta="state.compacta" onAbrirLinha.bind="abrirLinha"
+                              onImportar="() => this.abrirImportar()" onConfirmarProntos.bind="confirmarSelecionadas"/>
+                    </div>
+                    <div t-if="mostrarPainel" class="o_gzc_coluna_painel">
+                        <PainelLinha t-if="duasColunas" model="model"
+                                     onAdiar.bind="abrirDepois" onRegra.bind="abrirRegra" onConfirmar.bind="confirmarOuRegra" onAbrirLancamento.bind="abrirMove"/>
+                        <PainelLinha t-else="" model="model" telaCheia="telaCheia"
+                                     onAdiar.bind="abrirDepois" onRegra.bind="abrirRegra" onConfirmar.bind="confirmarOuRegra" onFechar.bind="fecharPainel" onAbrirLancamento.bind="abrirMove"/>
+                    </div>
+                </div>
+
+                <BarraLote t-if="model.selecionadas.length" model="model"
+                           onAdiar.bind="abrirDepois" onConfirmar.bind="confirmarSelecionadas"/>
+            </Layout>
+        </div>
+    </t>
+
+</templates>

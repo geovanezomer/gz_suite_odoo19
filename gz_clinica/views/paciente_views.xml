@@ -1,0 +1,511 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Extensão do formulário nativo de Contatos.
+         
+         Mudanças 2/3/5/6:
+         - Toggle liga/desliga pra "É Paciente"
+         - Abas clínicas ANTES das abas padrão (position="before")
+         - Sem CPF/RG (já nativos do l10n_br_base)
+         - "Socioeconômica" renomeada pra "Pesquisa"
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_partner_form_paciente" model="ir.ui.view">
+        <field name="name">res.partner.form.paciente</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <!-- (Botão de captura de foto agora fica na barra de botões
+                 superior, junto com os demais — ver abaixo) -->
+
+            <!-- Smart buttons clínicos — aparecem SOMENTE quando
+                 "É Paciente" está ligado. Ordem: Capturar Foto,
+                 Consultas, Prescrições, Exames. -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <!--
+                    "Este paciente tem termo assinado?" e "há autorização
+                    pendente?" são perguntas que se fazem com o cadastro
+                    aberto, antes do procedimento — não numa listagem
+                    geral. Daí os botões aqui, além do menu.
+
+                    `groups=` (FJ1, 20/10/2026): os botões clínicos da caixa
+                    só vão ao arch de quem LÊ o modelo contado (os mesmos
+                    grupos do ir.model.access.csv). Sem isso, o contador
+                    lia termos/consultas como o usuário e a ficha de
+                    QUALQUER contato não abria para quem não é da clínica
+                    ("Access Error — Failed to read field …"). O Odoo tira
+                    o nó do arch; o acesso não muda.
+                -->
+                <button name="action_gz_ver_consentimentos" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        invisible="not is_paciente">
+                    <field name="gz_consentimento_count" widget="statinfo"
+                           string="Termos"/>
+                </button>
+                <button name="action_gz_ver_autorizacoes" type="object"
+                        class="oe_stat_button" icon="fa-check-square-o"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        invisible="not is_paciente">
+                    <field name="gz_autorizacao_pendente_count"
+                           widget="statinfo" string="Autorizações"/>
+                </button>
+                <field name="gz_consentimento_valido" invisible="1"
+                       groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"/>
+                <button name="action_capturar_foto_camera" type="object"
+                        class="oe_stat_button" icon="fa-camera"
+                        invisible="not is_paciente or is_company"
+                        help="Capturar foto do paciente pela câmera">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Capturar</span>
+                        <span class="o_stat_text">Foto</span>
+                    </div>
+                </button>
+                <button name="action_ver_consultas_paciente" type="object"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        class="oe_stat_button" icon="fa-stethoscope"
+                        invisible="not is_paciente or is_company">
+                    <field name="consulta_count" widget="statinfo"
+                           string="Consultas"/>
+                </button>
+                <button name="action_ver_prescricoes" type="object"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not is_paciente or is_company">
+                    <field name="prescricao_count" widget="statinfo"
+                           string="Prescrições"/>
+                </button>
+                <button name="action_ver_exames" type="object"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_enfermagem,gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_gestor,base.group_system"
+                        class="oe_stat_button" icon="fa-flask"
+                        invisible="not is_paciente or is_company">
+                    <field name="exame_count" widget="statinfo"
+                           string="Exames"/>
+                </button>
+            </xpath>
+
+            <!-- Toggle "É Paciente" — só pra pessoas físicas (indivíduos) -->
+            <xpath expr="//field[@name='category_id']" position="after">
+                <!-- As abas clínicas testam "not is_paciente or
+                     is_company", e não apenas is_paciente.
+                     
+                     Motivo: esconder o toggle ao virar empresa NÃO limpa
+                     o valor. Quem marcasse "É Paciente" e depois
+                     trocasse para Empresa continuava com Doenças,
+                     Vacinas, Prescrições e Odontograma na tela de uma
+                     pessoa jurídica.
+                     
+                     Não limpamos o campo de propósito: voltar para
+                     Indivíduo deve restaurar o cadastro clínico que já
+                     existia. Apagar seria perder dado por causa de um
+                     clique errado. -->
+                <field name="is_paciente" widget="boolean_toggle"
+                       invisible="is_company"
+                       string="É Paciente"/>
+                <!-- Cadastro que a recepção confere em todo check-in
+                     (26/09/2026 — antes ficava dentro de Dados Clínicos). -->
+                <field name="data_nascimento" invisible="not is_paciente or is_company"/>
+                <field name="idade" readonly="1" invisible="not is_paciente or is_company"/>
+                <field name="sexo" invisible="not is_paciente or is_company"/>
+                <!-- Filiação (19/10/2026): sai no Anexo I do termo. FL1
+                     (20/10/2026): obrigatória para incluir um dependente
+                     NOVO só na unidade que liga "Nome dos pais obrigatório"
+                     (Definições); nas outras, pode ficar em branco. -->
+                <field name="gz_nome_mae" invisible="not is_paciente or is_company"
+                       placeholder="Em branco: &quot;Não informado&quot; no termo"/>
+                <field name="gz_nome_pai" invisible="not is_paciente or is_company"
+                       placeholder="Em branco: &quot;Não informado&quot; no termo"/>
+                <field name="falecido" invisible="not is_paciente or is_company"/>
+                <field name="data_falecimento" invisible="not falecido or not is_paciente or is_company"/>
+                <!-- Toggle "É Convênio" — só pra empresas -->
+                <field name="is_convenio" widget="boolean_toggle"
+                       invisible="not is_company"
+                       string="É Convênio"/>
+            </xpath>
+
+            <!-- ════════════════════════════════════════════════════
+                 Abas clínicas ANTES das abas padrão do contato.
+                 Usamos position="before" no primeiro page do notebook
+                 pra que as abas clínicas venham primeiro.
+                 ════════════════════════════════════════════════════ -->
+            <xpath expr="//notebook/page[1]" position="before">
+
+                <!-- ── ABA CONVÊNIO — só aparece quando é empresa + is_convenio ── -->
+                <page string="Dados do Convênio" name="dados_convenio"
+                      invisible="not is_convenio or not is_company">
+                    <group>
+                        <group>
+                            <field name="registro_orgao_supervisor"
+                                   placeholder="Ex: ANS 123456, CFC 789..."/>
+                            <field name="is_cooperativa" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="convenio_company_id" string="Filial que Atende"/>
+                            <field name="telefone_autorizacao"/>
+                            <field name="site" widget="url"/>
+                            <field name="active" string="Ativo" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+
+                    <group string="Mensalidade e modalidade">
+                        <group>
+                            <field name="valor_mensalidade"/>
+                            <field name="valor_dependente"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="forma_cobranca"/>
+                            <!-- Modalidade decide o ENQUADRAMENTO do
+                                 produto, não só o preço. O alerta
+                                 abaixo aparece só em `incluso`, que é
+                                 a que assume risco. -->
+                            <field name="modalidade"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-warning" role="alert"
+                         invisible="modalidade != 'incluso'">
+                        Nesta modalidade o atendimento está incluído na
+                        mensalidade — quem usa mais custa mais do que paga, e a
+                        diferença é da clínica. Isso é assunção de risco
+                        assistencial, e aproxima o produto do regime de plano de
+                        saúde. Confirme o enquadramento com o jurídico.
+                    </div>
+
+                    <notebook>
+                        <!-- `groups=` (FJ1, 20/10/2026): as abas de coparticipação e
+                             de benefícios só vão ao arch de quem lê esses modelos
+                             (recepção, administrador, configuração — o
+                             ir.model.access.csv). O médico, o dentista e a
+                             enfermagem não abriam a ficha de NENHUM contato
+                             ("Failed to read field res.partner.coparticipacao_ids"). -->
+                        <page string="Coparticipações" name="conv_copart"
+                              groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,gz_clinica.group_configuracao,base.group_system">
+                            <field name="coparticipacao_ids">
+                                <list editable="bottom">
+                                    <field name="procedimento_id"/>
+                                    <field name="valor_associado"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="observacao"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                            <p class="text-muted mt-2">
+                                Quanto o associado paga na recepção, além da
+                                mensalidade. Procedimento sem linha aqui não tem
+                                coparticipação. Cadastre procedimentos em
+                                Configurações → Procedimentos.
+                            </p>
+                        </page>
+
+                        <page string="Benefícios" name="conv_benef"
+                              groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,gz_clinica.group_configuracao,base.group_system">
+                            <field name="beneficio_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="detalhe"/>
+                                    <field name="destaque" widget="boolean_toggle"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                            <p class="text-muted mt-2">
+                                Aparece no portal, na comparação entre convênios.
+                                Marque "Diferencial" no que este tem e os outros
+                                não — sem isso os dois aparecem com listas
+                                parecidas e ninguém vê o que muda.
+                            </p>
+                        </page>
+
+                        <page string="Aviso ao associado" name="conv_aviso">
+                            <field name="aviso_legal"
+                                   placeholder="Exibido em destaque no portal. A decisão federal sobre cartões de desconto exige alerta EXPRESSO de que não é plano de saúde." widget="html"/>
+                            <separator string="Como cancelar"/>
+                            <field name="como_cancelar"
+                                   placeholder="Some do portal se vazio. Na cobrança em conta de energia, informe que o cancelamento pode ser feito direto com a distribuidora."/>
+                        </page>
+                    </notebook>
+                </page>
+                <!-- SAÚDE (26/09/2026): Dados Clínicos, Doenças, Vacinas e
+                     Estilo de Vida numa aba só — a anamnese inteira à
+                     vista. O nome técnico continua "dados_clinicos" porque
+                     outros módulos se ancoram nele.
+                     ALERTAS: o que o PACIENTE DECLARA — a recepção vê e
+                     registra (é ela quem pergunta no primeiro contato).
+                     HISTÓRICO CLÍNICO: só quem atende (LGPD, art. 11 —
+                     dado de saúde é dado pessoal sensível). -->
+                <page string="Saúde" name="dados_clinicos"
+                      invisible="not is_paciente or is_company" groups="gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_enfermagem,gz_clinica.group_gestor,base.group_system,gz_clinica.group_recepcao">
+                    <separator string="Alertas"/>
+                    <group>
+                        <field name="alergias" colspan="2"
+                               placeholder="Alergias conhecidas (medicamentos, látex, alimentos)..."/>
+                        <field name="medicacoes_uso_regular" colspan="2"
+                               string="Medicações de uso contínuo"
+                               placeholder="Medicações de uso regular..."/>
+                        <field name="informacoes_criticas" colspan="2"
+                               placeholder="Informações que todo profissional deve ver antes de atender..."/>
+                    </group>
+                    <div groups="gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_enfermagem,gz_clinica.group_gestor,base.group_system">
+                        <separator string="Histórico clínico"/>
+                        <group>
+                            <group>
+                                <field name="tipo_sanguineo"/>
+                            </group>
+                        </group>
+                        <separator string="Doenças"/>
+                        <field name="doenca_ids">
+                            <list editable="bottom">
+                                <field name="cid_id"/>
+                                <field name="nome_doenca"/>
+                                <field name="data_diagnostico"/>
+                                <field name="status"/>
+                                <field name="is_familiar"/>
+                            </list>
+                        </field>
+                        <separator string="Vacinas"/>
+                        <field name="vacina_ids">
+                            <list editable="bottom">
+                                <field name="nome_vacina"/>
+                                <field name="dose"/>
+                                <field name="data_aplicacao"/>
+                                <field name="lote"/>
+                                <field name="profissional_id"/>
+                                <field name="proxima_dose"/>
+                            </list>
+                        </field>
+                        <separator string="Estilo de vida"/>
+                        <field name="estilo_vida_ids">
+                            <list editable="bottom">
+                                <field name="fumante"/>
+                                <field name="cigarros_dia"/>
+                                <field name="consome_alcool"/>
+                                <field name="pratica_exercicio"/>
+                                <field name="tipo_dieta"/>
+                                <field name="horas_sono"/>
+                                <field name="uso_drogas"/>
+                            </list>
+                        </field>
+                    </div>
+                </page>
+
+                <page string="Convênio" name="convenio_paciente"
+                      invisible="not is_paciente or is_company">
+                    <group><field name="tem_convenio_ativo" readonly="1" widget="boolean_toggle"/></group>
+                    <field name="convenio_ids">
+                        <list editable="bottom"
+                              decoration-danger="gz_situacao == 'vencida'"
+                              decoration-muted="gz_situacao == 'inativa'">
+                            <field name="convenio_id"/>
+                            <!-- campo oculto usado apenas pelo invisible abaixo -->
+                            <field name="convenio_is_cooperativa" column_invisible="1"/>
+                            <!-- Rótulo dinâmico: "Número da UC" pra cooperativas,
+                                 "Número da Carteirinha" pra todos os outros.
+                                 O Odoo não aceita expressão no atributo string="",
+                                 então usamos dois campos alternando com invisible. -->
+                            <!-- COOPERATIVA: a UC é ESCOLHIDA da lista
+                                 importada da remessa, não digitada.
+                                 Os 213 números do relatório real têm de
+                                 9 a 12 caracteres, com pontos e hífen —
+                                 digitar erra, e o erro só aparece na
+                                 conciliação do mês seguinte, quando o
+                                 associado some da remessa.
+
+                                 E aqui a carteirinha É a UC: não é
+                                 convenção que alguém pode quebrar, é o
+                                 mesmo registro. -->
+                            <!-- S5 (onda 1): na linha que JÁ existe, a UC é só leitura — a
+                                 troca da conta de luz passa a família inteira, com o termo
+                                 aditivo ("Editar contrato"). O modelo recusa o mesmo pela RPC
+                                 (`vinculo_uc_titular._gz_conferir_uc_so_pelo_aditivo`). -->
+                            <field name="uc_id"
+                                   string="Unidade consumidora"
+                                   invisible="not convenio_is_cooperativa"
+                                   readonly="id"
+                                   help="Linha nova: escolha a UC da lista importada da cooperativa. Para TROCAR a UC de um contrato, use &quot;Editar contrato&quot; na Gestão de Contratos (troca da conta de luz): a família inteira passa para a UC nova, com o termo aditivo."
+                                   options="{'no_quick_create': True}"
+                                   domain="[('cooperativa_id', '=', convenio_id)]"/>
+                            <!-- D11 (onda 1): a mesma UC com titular ativo em OUTRO convênio
+                                 não bloqueia — só avisa, para conferir. -->
+                            <field name="gz_uc_alerta"
+                                   string="UC em outro convênio"
+                                   optional="show"
+                                   invisible="not gz_uc_alerta"
+                                   decoration-warning="gz_uc_alerta"/>
+                            <!-- O `warning` do onchange some quando a
+                                 pessoa fecha. Esta coluna PERSISTE: quem
+                                 revisa o cadastro semanas depois vê a
+                                 divergência sem precisar reabrir a
+                                 linha. Oculta por padrão porque só
+                                 importa quando existe. -->
+                            <field name="gz_alerta_titular"
+                                   string="Conferir"
+                                   optional="show"
+                                   invisible="not convenio_is_cooperativa"
+                                   decoration-warning="gz_alerta_titular"/>
+                            <field name="numero_identificacao"
+                                   string="Número da Carteirinha"
+                                   readonly="id and convenio_is_cooperativa"
+                                   help="Na cooperativa, o número é a UC: no contrato que já existe, ele só muda pelo &quot;Editar contrato&quot; (troca da conta de luz, com o termo aditivo)."
+                                   invisible="convenio_is_cooperativa"/>
+                            <field name="tipo_titularidade"/>
+                            <field name="titular_id"
+                                   invisible="tipo_titularidade == 'titular'"
+                                   required="tipo_titularidade == 'dependente'"
+                                   options="{'no_quick_create': True}"/>
+                            <field name="data_adesao" optional="hide"/>
+                            <field name="data_validade"/>
+                            <field name="carteirinha_frente" widget="image"
+                                   options="{'size': [60, 40]}" optional="show"/>
+                            <field name="carteirinha_verso" widget="image"
+                                   options="{'size': [60, 40]}" optional="hide"/>
+                            <!-- Situação visível na lista: a recepção
+                                 precisa ver de relance qual carteirinha
+                                 renovar, sem abrir uma a uma. -->
+                            <field name="gz_situacao" widget="badge"
+                                   decoration-success="gz_situacao == 'ok'"
+                                   decoration-danger="gz_situacao == 'vencida'"
+                                   decoration-muted="gz_situacao == 'inativa'"
+                                   decoration-info="gz_situacao == 'sem_validade'"/>
+                            <!-- S1–S4 (O2F, onda 2; pedido do dono 24/11): "Ativo" não é mais um
+                                 interruptor mudo. Desligar um dependente cortava o vínculo ao
+                                 salvar, sem dizer o que vinha junto. Agora é só leitura, e cada
+                                 linha tem o botão da intenção, que abre a janela "O que vai
+                                 acontecer" (texto do servidor, Sim/Não). A regra continua no
+                                 modelo (`write` do vínculo). -->
+                            <!-- Integração O2A+O2F: só leitura em toda linha que já existe (titular: botão
+                                 "Cancelar contrato", S2; dependente: os botões abaixo, S1/S4); a linha
+                                 nova continua livre. -->
+                            <field name="ativo" widget="boolean_toggle" readonly="id"/>
+                            <field name="aguardando_aprovacao" column_invisible="1"/>
+                            <field name="gz_paciente_falecido" column_invisible="1"/>
+                            <button name="action_gz_tirar_do_contrato" type="object"
+                                    string="Tirar do contrato" icon="fa-user-times"
+                                    invisible="not id or not ativo or tipo_titularidade != 'dependente'"
+                                    title="Abre a janela com o que vai acontecer antes de tirar"/>
+                            <button name="action_gz_incluir_de_novo" type="object"
+                                    string="Incluir de novo" icon="fa-user-plus"
+                                    invisible="not id or ativo or aguardando_aprovacao or tipo_titularidade != 'dependente'"
+                                    title="Abre a janela com o que vai acontecer antes de incluir de novo"/>
+                            <!-- S2: o titular ativo cancela pelo assistente "Cancelar contrato" que
+                                 já existe (botão fa-ban em plano_comercial_views.xml; a O2A cuida da
+                                 janela). D9: com o falecimento CONFIRMADO, o cancelamento sem multa. -->
+                            <button name="action_gz_cancelar_por_obito" type="object"
+                                    string="Cancelar por falecimento (sem multa)" icon="fa-ban"
+                                    invisible="not id or not ativo or tipo_titularidade != 'titular' or not gz_paciente_falecido"/>
+                            <!-- S3 (D6): o titular encerrado não religa; a frase aponta o caminho -->
+                            <field name="gz_acao_dica" string="Como voltar" optional="show"
+                                   invisible="not gz_acao_dica" class="text-muted"/>
+                        </list>
+                    </field>
+                </page>
+
+                <page string="Perfil" name="pesquisa_paciente"
+                      invisible="not is_paciente or is_company" groups="gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_enfermagem,gz_clinica.group_gestor,base.group_system,gz_clinica.group_recepcao">
+                    <field name="socioeconomico_ids">
+                        <list editable="bottom">
+                            <field name="escolaridade"/>
+                            <field name="veiculo_proprio"/>
+                            <field name="renda_familiar"/>
+                            <field name="tipo_moradia"/>
+                            <field name="condicoes_saneamento"/>
+                            <field name="pessoas_residencia"/>
+                        </list>
+                    </field>
+                </page>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Lista dedicada de Pacientes — visão administrativa completa -->
+    <record id="view_paciente_list" model="ir.ui.view">
+        <field name="name">res.partner.list.paciente</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Pacientes">
+                <field name="name"/>
+                <field name="vat" string="CPF"/>
+                <field name="data_nascimento"/>
+                <field name="idade"/>
+                <field name="phone" string="Telefone"/>
+                <field name="city" string="Cidade"/>
+                <field name="convenio_principal_display" string="Convênio"/>
+                <field name="tem_convenio_ativo" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Busca de Pacientes (herda a busca nativa pra adicionar filtros) -->
+    <record id="view_paciente_search" model="ir.ui.view">
+        <field name="name">res.partner.search.paciente</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Pacientes" name="is_paciente"
+                        domain="[('is_paciente', '=', True)]"/>
+                <filter string="Com Convênio" name="com_convenio"
+                        domain="[('tem_convenio_ativo', '=', True)]"/>
+                <filter string="Ex-associados (arquivados)" name="ex_associados"
+                        domain="[('active', '=', False), ('is_paciente', '=', True)]"
+                        help="Quem saiu do convênio. Para voltar, abra o cadastro e use Desarquivar."/>
+                <filter string="Falecidos" name="falecidos"
+                        domain="[('falecido', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Ação de janela pra Pacientes -->
+    <record id="action_paciente" model="ir.actions.act_window">
+        <field name="path">clinica-paciente</field>
+        <field name="name">Pacientes</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_paciente', '=', True)]</field>
+        <field name="context">{'default_is_paciente': True,
+                                'default_is_company': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Cadastre seu primeiro paciente</p>
+            <p>Aqui ficam os pacientes; procure por nome, CPF ou telefone, ou use o botão Novo.</p>
+        </field>
+    </record>
+
+    <record id="action_paciente_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_paciente_list"/>
+        <field name="act_window_id" ref="action_paciente"/>
+    </record>
+
+    <!-- O2F (onda 2): a janela "O que vai acontecer" das ações do convênio (S1, S4, D9). O texto vem
+         do servidor; "Não" = special="cancel" (fecha sem gravar). -->
+    <record id="view_gz_vinculo_confirmar_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.vinculo.confirmar.wizard.form</field>
+        <field name="model">gz.clinica.vinculo.confirmar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="O que vai acontecer">
+                <field name="acao" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="erro">
+                    Confira antes de prosseguir: fica no histórico e dá trabalho para refazer.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not erro">
+                    <field name="erro" nolabel="1" readonly="1"/>
+                </div>
+                <group invisible="erro">
+                    <field name="vinculo_id"/>
+                    <field name="texto" nolabel="1" colspan="2" readonly="1"/>
+                    <field name="motivo" invisible="acao == 'volta'"/>
+                </group>
+                <footer>
+                    <button name="action_sim" type="object" string="Sim, prosseguir"
+                            class="btn-primary" invisible="erro"/>
+                    <button string="Não" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── product.template — aba Vendas ─── -->
+    <record id="product_template_form_inherit_fiscal_br" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.fiscal.br</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="account.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='taxes_div']" position="after">
+                <label for="l10n_br_fiscal_profile_id"/>
+                <div class="o_row">
+                    <field name="l10n_br_fiscal_profile_id"
+                           class="oe_inline"
+                           help="Ao adicionar este produto numa fatura, os dados fiscais deste template (código de serviço, CNAE, natureza da operação) são preenchidos automaticamente."/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

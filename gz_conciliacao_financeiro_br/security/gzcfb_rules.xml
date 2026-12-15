@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_gzc_revisar_transferencia_company" model="ir.rule">
+        <field name="name">Transfers to review: allowed companies</field>
+        <field name="model_id" ref="model_gzc_revisar_transferencia"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

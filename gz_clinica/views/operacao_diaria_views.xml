@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Operação diária da recepção (23/09/2026): tipo de receita, cobrança
+     do plano e prontuário em PDF. O antigo fechamento de caixa saiu em
+     12/10/2026; a configuração da falta automática fica só em
+     res_config_settings_views.xml. -->
+<odoo>
+    <data>
+        <!-- ══ Tipo de receita ══════════════════════════════════════ -->
+        <record id="view_prescricao_form_tipo" model="ir.ui.view">
+            <field name="name">gz.clinica.prescricao.form.tipo</field>
+            <field name="model">gz.clinica.prescricao</field>
+            <field name="inherit_id" ref="gz_clinica.view_prescricao_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='paciente_id']" position="after">
+                    <field name="tipo_receita"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- ══ Plano de tratamento: cobrança opcional, nativa ═══════ -->
+        <record id="view_plano_tratamento_form_fatura" model="ir.ui.view">
+            <field name="name">gz.clinica.plano.tratamento.form.fatura</field>
+            <field name="model">gz.clinica.plano.tratamento</field>
+            <field name="inherit_id" ref="gz_clinica.view_plano_tratamento_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_gz_faturar_plano" type="object"
+                            string="Faturar plano"
+                            invisible="estado not in ('aprovado', 'em_execucao') or fatura_id"
+                            groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+                </xpath>
+                <xpath expr="//field[@name='validade']" position="after">
+                    <field name="condicao_pagamento_id"/>
+                    <field name="fatura_id" invisible="not fatura_id"/>
+                </xpath>
+                <xpath expr="//sheet/*[1]" position="before">
+                    <div class="alert alert-info" role="alert"
+                         invisible="fatura_id or estado not in ('aprovado', 'em_execucao')">
+                        Cobrança opcional: fature o plano fechado (com a
+                        condição de pagamento das parcelas) ou cobre cada
+                        sessão pelos procedimentos da consulta, como sempre.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not fatura_id">
+                        Plano faturado: ligue os procedimentos das sessões à
+                        linha do plano ("Do plano") para não cobrar de novo.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_consulta_form_plano_linha" model="ir.ui.view">
+            <field name="name">gz.clinica.consulta.form.plano.linha</field>
+            <field name="model">gz.clinica.consulta</field>
+            <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='procedimento_ids']/list/field[@name='procedimento_id']" position="after">
+                    <field name="plano_linha_id" optional="show"
+                           domain="[('plano_id.paciente_id', '=', parent.paciente_id), ('plano_id.estado', 'in', ('aprovado', 'em_execucao')), ('executado', '=', False), ('procedimento_id', '=', procedimento_id)]"
+                           options="{'no_create': True}"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- ══ Prontuário em PDF (registra o acesso) ══════════════════ -->
+        <record id="view_partner_form_prontuario_pdf" model="ir.ui.view">
+            <field name="name">res.partner.form.gz.prontuario.pdf</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_gz_imprimir_prontuario" type="object"
+                            class="oe_stat_button" icon="fa-file-pdf-o"
+                            string="Prontuário (PDF)" invisible="not is_paciente"
+                            groups="gz_clinica.group_medico,gz_clinica.group_dentista,gz_clinica.group_enfermagem,gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- A configuração da falta automática (e do arquivamento) mora
+             só no bloco "Rotina do dia" de res_config_settings_views.xml.
+             Este arquivo repetia as duas opções em outro bloco da mesma
+             tela (upgrade clínico, 12/10/2026: duplicata removida). -->
+    </data>
+</odoo>

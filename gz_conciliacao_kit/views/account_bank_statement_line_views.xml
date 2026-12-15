@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- U1: the kit's statement-line kanban must not create transactions
+         ("Add a Transaction" quick create). -->
+    <record id="account_bank_statement_line_view_kanban" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.kanban.gz.conciliacao.kit</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id" ref="base_accounting_kit.account_bank_statement_line_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="on_create"/>
+                <attribute name="create">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The kit's "Auto-Reconcile" header button reconciles outside the GZ engine. -->
+    <record id="view_bank_statement_line_tree" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.list.gz.conciliacao.kit</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id" ref="base_accounting_kit.view_bank_statement_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_auto_reconcile']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

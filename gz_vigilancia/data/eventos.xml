@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="evento_whatsapp_desconectado" model="gz.alerta.evento">
+            <field name="codigo">whatsapp_desconectado</field>
+            <field name="nome">WhatsApp desconectado</field>
+            <field name="descricao">O provedor responde que o número não está conectado: lembretes, códigos do autoatendimento e campanhas param de sair. Repete a cada 2 horas enquanto durar.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">2</field>
+        </record>
+        <record id="evento_whatsapp_falhas" model="gz.alerta.evento">
+            <field name="codigo">whatsapp_falhas</field>
+            <field name="nome">WhatsApp falhando</field>
+            <field name="descricao">5 ou mais falhas nas últimas 2 horas, somando 30% ou mais dos envios. Repete quando piora.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">6</field>
+        </record>
+        <record id="evento_nfse_erro" model="gz.alerta.evento">
+            <field name="codigo">nfse_erro</field>
+            <field name="nome">Nota fiscal com erro na emissão</field>
+            <field name="descricao">Notas com situação fiscal "Erro" (Focus). Repete quando a lista muda.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">12</field>
+        </record>
+        <record id="evento_nfse_travada" model="gz.alerta.evento">
+            <field name="codigo">nfse_travada</field>
+            <field name="nome">Nota fiscal sem resposta</field>
+            <field name="descricao">Notas "Pendente" há mais de 2 horas: a prefeitura ou a Focus podem estar fora.</field>
+            <field name="severidade">atencao</field>
+            <field name="janela_silencio_horas">6</field>
+        </record>
+        <record id="evento_asaas_sem_conexao" model="gz.alerta.evento">
+            <field name="codigo">asaas_sem_conexao</field>
+            <field name="nome">Asaas sem conexão</field>
+            <field name="descricao">A consulta à API do Asaas falha (chave inválida ou serviço fora): cobranças e baixas podem parar. Repete a cada 2 horas enquanto durar.</field>
+            <field name="severidade">critico</field>
+            <field name="janela_silencio_horas">2</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- O formulário em si: o script (gz_adesao.js) monta as etapas aqui.
+         No editor do site aparece só o aviso: o formulário funciona na
+         página publicada. -->
+    <template id="widget_adesao" name="Autoatendimento: formulário">
+        <div class="gz-adesao o_not_editable" contenteditable="false"
+             t-att-data-convenio="gz_convenio_fixo or None">
+            <div class="alert alert-info mb-0 text-center">
+                Formulário de autoatendimento: aparece aqui na página publicada.
+            </div>
+        </div>
+    </template>
+
+    <!-- Bloco para o editor de sites (Blocos → Contato e formulários). O título fala do cadastro
+         novo E da inclusão (AD2W, 15/10/2026): "Inclua seu dependente" afastava quem vinha fazer
+         o cadastro. -->
+    <template id="s_gz_adesao" name="Autoatendimento: cadastro e dependentes">
+        <section class="s_gz_adesao pt48 pb48" data-snippet="s_gz_adesao"
+                 data-name="Autoatendimento: cadastro e dependentes">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-7">
+                        <h2 class="mb-2">Faça seu cadastro ou inclua dependentes</h2>
+                        <p class="lead mb-4">Leva 2 a 3 minutos: o seu convênio e o CPF, o celular e o
+                            e-mail, um código (no WhatsApp e no e-mail), os seus dados e a assinatura pelo celular. As fotos dos
+                            documentos vêm depois.</p>
+                        <t t-call="gz_clinica_adesao.widget_adesao"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="snippets_gz_adesao" inherit_id="website.snippets" name="Autoatendimento Convsul">
+        <xpath expr="//snippets[@id='snippet_structure']" position="inside">
+            <t t-snippet="gz_clinica_adesao.s_gz_adesao" string="Autoatendimento: cadastro e dependentes"
+               group="contact_and_forms"
+               t-thumbnail="/gz_clinica_adesao/static/src/img/s_gz_adesao.svg">
+                <keywords>adesão, dependente, cadastro, convênio, autoatendimento</keywords>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Endereço direto (links de WhatsApp, QR code na recepção). -->
+    <template id="pagina_adesao" name="Autoatendimento">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure oe_empty">
+                <t t-call="gz_clinica_adesao.s_gz_adesao"/>
+            </div>
+        </t>
+    </template>
+    <!-- Documentos pedidos pela equipe (02/10/2026): formulário comum, sem
+         JavaScript, para funcionar em qualquer celular. Com o link válido, a
+         recepção DA UNIDADE DO PEDIDO (A8, AD2W); vencido, o "Prefiro fazer com
+         ajuda" do site (o link não diz de que unidade é o pedido). -->
+    <template id="pagina_documentos" name="Autoatendimento: enviar documentos">
+        <t t-call="website.layout">
+            <div class="container py-5" style="max-width: 560px;">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <t t-if="concluido">
+                            <h1 class="h4 mb-2">Recebemos os seus documentos <span aria-hidden="true">✅</span></h1>
+                            <p class="text-muted mb-0" role="status">Nossa equipe confere e confirma pelo WhatsApp.</p>
+                        </t>
+                        <t t-elif="not valido">
+                            <h1 class="h4 mb-2">Este link venceu</h1>
+                            <p t-if="bilhete" class="text-muted">Volte à página do seu pedido para abrir de novo.</p>
+                            <p t-else="" class="text-muted">Peça um novo link à nossa equipe.</p>
+                        </t>
+                        <t t-else="">
+                            <h1 class="h4 mb-1">Envie os documentos<t t-if="nome">, <t t-out="nome"/></t></h1>
+                            <p class="text-muted mb-3">Fotos nítidas, com boa luz. A conta de luz e o documento também podem ir em PDF.</p>
+                            <div t-if="erro" class="alert alert-danger" role="alert" t-out="erro"/>
+                            <!-- 2010c (FK2): com o JavaScript do site, cada foto ganha a câmera guiada
+                                 (gz_adesao_camera.js, melhorarPaginaDocumentos), que põe a foto no
+                                 próprio <input>; o <input> fica como "Enviar arquivo" (o `capture`
+                                 sai). Sem JavaScript, o formulário funciona como sempre. -->
+                            <form method="post" enctype="multipart/form-data" class="gz-adesao-documentos">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <t t-foreach="pedidos" t-as="p">
+                                    <!-- 2010c: o tipo do documento ANTES da foto (RG tem frente e verso). -->
+                                    <fieldset t-if="p['campo'] == 'foto_documento'" class="mt-3 gz-tipo-documento">
+                                        <legend class="form-label fs-6 mb-1">Qual é o documento?</legend>
+                                        <t t-foreach="tipos_documento" t-as="opcao">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="tipo_documento" required="required"
+                                                       t-att-id="'tipo_documento_' + opcao[0]" t-att-value="opcao[0]"
+                                                       t-att-checked="opcao[0] == tipo_documento or None"/>
+                                                <label class="form-check-label" t-att-for="'tipo_documento_' + opcao[0]" t-out="opcao[1]"/>
+                                            </div>
+                                        </t>
+                                        <div class="form-text">CNH e identidade nova (CIN): só a frente. RG: frente e verso.</div>
+                                    </fieldset>
+                                    <div class="gz-doc-item" t-att-data-gz-campo="p['campo']">
+                                        <label class="form-label mt-2" t-att-for="p['campo']" t-out="p['rotulo']"/>
+                                        <input class="form-control" type="file" t-att-accept="p['aceita']"
+                                               t-att-id="p['campo']" t-att-name="p['campo']"
+                                               t-att-capture="p['camera'] or None"/>
+                                    </div>
+                                </t>
+                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">Enviar</button>
+                            </form>
+                        </t>
+                        <t t-if="recepcao">
+                            <t t-call="gz_clinica_adesao.tela_recepcao"/>
+                        </t>
+                        <a t-elif="suporte" t-att-href="suporte" target="_blank" rel="noopener"
+                           class="btn btn-outline-success w-100 mt-3"><span aria-hidden="true">💬</span> Prefiro fazer com ajuda</a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- "Precisa de ajuda?": a recepção DA UNIDADE DO PEDIDO (`recepcao`:
+         res.company._gz_adesao_recepcao). Sem número, só o nome da unidade. -->
+    <template id="tela_recepcao" name="Autoatendimento: recepção da unidade">
+        <h2 class="h6 mt-4 mb-1">Precisa de ajuda?</h2>
+        <p class="small mb-2">Recepção <t t-out="recepcao['nome']"/><t t-if="recepcao['numero']"> · WhatsApp <t t-out="recepcao['numero']"/></t><t t-if="recepcao['horario']"> (<t t-out="recepcao['horario']"/>)</t></p>
+        <a t-if="recepcao['wa_link']" t-att-href="recepcao['wa_link']" target="_blank" rel="noopener"
+           class="btn btn-outline-success w-100">Falar com a recepção</a>
+    </template>
+
+    <!-- A tela final do pedido (AD2W, 15/10/2026; decisao_admin §2.9): a MESMA do snippet
+         (gz_adesao.js, desenharTelaFinal), montada no servidor por
+         gz.clinica.adesao._gz_tela_final(). `tela` é esse dicionário; o corpo do t-call entra
+         depois do número do pedido (na página do gz_sign: "Baixar o documento assinado").
+         Título, texto e explicações vêm do servidor; aqui só os rótulos. -->
+    <template id="tela_final" name="Autoatendimento: tela final">
+        <div class="gz-tela-final text-start">
+            <div class="text-center mb-3">
+                <div class="fs-1 text-success lh-1 mb-2" aria-hidden="true">✓</div>
+                <h1 class="h4 mb-2" tabindex="-1" t-out="tela['titulo']"/>
+                <p class="mb-0" t-out="tela['texto']"/>
+            </div>
+            <div t-if="tela.get('numero')" class="border rounded p-3 mb-3 bg-light">
+                <div class="small text-muted">Número do pedido</div>
+                <div class="fs-5 fw-bold" style="user-select: all;" t-out="tela['numero']"/>
+                <div t-if="tela['frases'].get('numero')" class="small text-muted" t-out="tela['frases']['numero']"/>
+            </div>
+            <t t-out="0"/>
+            <t t-if="tela.get('passos')">
+                <h2 class="h6 mt-4 mb-2">O que acontece agora</h2>
+                <ol class="list-unstyled mb-3">
+                    <li t-foreach="tela['passos']" t-as="passo" class="d-flex gap-2 mb-2"
+                        t-att-aria-current="'step' if passo['estado'] == 'agora' else None">
+                        <span class="text-success" aria-hidden="true" t-if="passo['estado'] == 'feito'">✓</span>
+                        <span class="text-primary" aria-hidden="true" t-elif="passo['estado'] == 'agora'">●</span>
+                        <span class="text-muted" aria-hidden="true" t-else="">○</span>
+                        <div>
+                            <span t-att-class="'fw-bold' if passo['estado'] == 'agora' else None" t-out="passo['rotulo']"/>
+                            <span class="visually-hidden" t-if="passo['estado'] == 'feito'"> (feito)</span>
+                            <span class="visually-hidden" t-elif="passo['estado'] == 'agora'"> (agora)</span>
+                            <span class="visually-hidden" t-else=""> (depois)</span>
+                            <div t-if="passo.get('detalhe')" class="small text-muted" t-out="passo['detalhe']"/>
+                        </div>
+                    </li>
+                </ol>
+            </t>
+            <div t-if="tela.get('faltam')" class="border border-warning rounded p-3 mb-3">
+                <h2 class="h6">Ainda falta</h2>
+                <p class="mb-2" t-out="tela['frases'].get('faltam')"/>
+                <a t-if="tela.get('link_documentos')" t-att-href="tela['link_documentos']"
+                   class="btn btn-primary btn-lg w-100">Enviar os documentos agora</a>
+                <!-- FN1 (2110b): o alerta dos documentos (o mesmo da tela das fotos) -->
+                <div t-if="tela['frases'].get('faltam_aviso')" role="alert" data-gz-alerta-documentos="1"
+                     class="alert alert-warning d-flex gap-2 align-items-start mt-3 mb-0">
+                    <span aria-hidden="true">⚠️</span>
+                    <div t-out="tela['frases']['faltam_aviso']"/>
+                </div>
+            </div>
+            <t t-call="gz_clinica_adesao.tela_recepcao">
+                <t t-set="recepcao" t-value="tela['recepcao']"/>
+            </t>
+            <t t-if="tela.get('indicacao')">
+                <hr/>
+                <p class="mb-2">Conhece alguém que também pode aproveitar?</p>
+                <a t-att-href="tela['indicacao']" target="_blank" rel="noopener"
+                   class="btn btn-outline-success w-100">Indicar pelo WhatsApp</a>
+            </t>
+        </div>
+    </template>
+
+    <!-- Tela de conclusão do gz_sign, termo de adesão ou de inclusão de um pedido do
+         autoatendimento (AD2W, 15/10/2026): o bloco "Assinatura registrada" do gz_sign é
+         SUBSTITUÍDO pela tela final do pedido (um título só), com o botão de baixar do gz_sign;
+         na recusa, o que fazer se foi engano. Qualquer outro documento segue com a tela neutra
+         do gz_sign: o `t-if="recusado"` dele vira `t-elif` da cadeia. -->
+    <template id="portal_concluido_aviso_convenio" inherit_id="gz_sign.portal_concluido"
+              name="Assinatura registrada: tela do pedido do convênio">
+        <xpath expr="//t[@t-if='recusado']" position="before">
+            <t t-set="gz_tela_convenio" t-value="pedido.gz_adesao_aviso_conclusao() if pedido else False"/>
+            <t t-if="gz_tela_convenio and gz_tela_convenio['recusado']">
+                <div class="text-start">
+                    <h1 class="h4 text-center" tabindex="-1" t-out="gz_tela_convenio['titulo']"/>
+                    <p class="text-center" t-out="gz_tela_convenio['texto']"/>
+                    <t t-call="gz_clinica_adesao.tela_recepcao">
+                        <t t-set="recepcao" t-value="gz_tela_convenio['recepcao']"/>
+                    </t>
+                </div>
+            </t>
+            <t t-elif="gz_tela_convenio">
+                <t t-call="gz_clinica_adesao.tela_final">
+                    <t t-set="tela" t-value="gz_tela_convenio"/>
+                    <a t-if="pedido.state == 'assinado' and pedido.documento_assinado and token"
+                       t-attf-href="/gz/sign/#{token}/documento"
+                       class="btn btn-outline-primary w-100 mb-3">Baixar o documento assinado</a>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='recusado']" position="attributes">
+            <attribute name="t-if"></attribute>
+            <attribute name="t-elif">recusado</attribute>
+        </xpath>
+    </template>
+</odoo>

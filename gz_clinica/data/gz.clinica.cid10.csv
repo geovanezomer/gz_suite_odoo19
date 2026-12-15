@@ -1,0 +1,474 @@
+id,codigo,descricao,capitulo
+cid_a00,A00,Cólera,Doenças infecciosas e parasitárias
+cid_a02,A02,Outras infecções por Salmonella,Doenças infecciosas e parasitárias
+cid_a04,A04,Outras infecções intestinais bacterianas,Doenças infecciosas e parasitárias
+cid_a05,A05,Outras intoxicações alimentares bacterianas,Doenças infecciosas e parasitárias
+cid_a06,A06,Amebíase,Doenças infecciosas e parasitárias
+cid_a07,A07,Outras doenças intestinais por protozoários,Doenças infecciosas e parasitárias
+cid_a08,A08,Infecções intestinais virais,Doenças infecciosas e parasitárias
+cid_a09,A09,Diarreia e gastroenterite de origem infecciosa presumível,Doenças infecciosas e parasitárias
+cid_a15,A15,Tuberculose respiratória com confirmação bacteriológica,Doenças infecciosas e parasitárias
+cid_a37,A37,Coqueluche,Doenças infecciosas e parasitárias
+cid_a38,A38,Escarlatina,Doenças infecciosas e parasitárias
+cid_a39,A39,Infecção meningocócica,Doenças infecciosas e parasitárias
+cid_a40,A40,Septicemia estreptocócica,Doenças infecciosas e parasitárias
+cid_a41,A41,Outras septicemias,Doenças infecciosas e parasitárias
+cid_a46,A46,Erisipela,Doenças infecciosas e parasitárias
+cid_a49,A49,Infecção bacteriana de localização não especificada,Doenças infecciosas e parasitárias
+cid_a50,A50,Sífilis congênita,Doenças infecciosas e parasitárias
+cid_a51,A51,Sífilis precoce,Doenças infecciosas e parasitárias
+cid_a54,A54,Infecção gonocócica,Doenças infecciosas e parasitárias
+cid_a56,A56,Outras infecções por clamídias,Doenças infecciosas e parasitárias
+cid_a63,A63,Outras doenças de transmissão predominantemente sexual,Doenças infecciosas e parasitárias
+cid_a69,A69,Outras infecções por espiroquetas,Doenças infecciosas e parasitárias
+cid_a74,A74,Outras doenças causadas por clamídias,Doenças infecciosas e parasitárias
+cid_a75,A75,Tifo exantemático,Doenças infecciosas e parasitárias
+cid_a80,A80,Poliomielite aguda,Doenças infecciosas e parasitárias
+cid_a82,A82,Raiva,Doenças infecciosas e parasitárias
+cid_a87,A87,Meningite viral,Doenças infecciosas e parasitárias
+cid_a90,A90,Dengue [dengue clássico],Doenças infecciosas e parasitárias
+cid_a91,A91,Febre hemorrágica devida ao vírus da dengue,Doenças infecciosas e parasitárias
+cid_a92,A92,Outras febres virais transmitidas por mosquitos,Doenças infecciosas e parasitárias
+cid_a95,A95,Febre amarela,Doenças infecciosas e parasitárias
+cid_b00,B00,Infecções pelo vírus do herpes [herpes simples],Doenças infecciosas e parasitárias
+cid_b01,B01,Varicela [catapora],Doenças infecciosas e parasitárias
+cid_b02,B02,Herpes zoster,Doenças infecciosas e parasitárias
+cid_b05,B05,Sarampo,Doenças infecciosas e parasitárias
+cid_b06,B06,Rubéola,Doenças infecciosas e parasitárias
+cid_b08,B08,Outras infecções virais caracterizadas por lesões da pele e mucosas,Doenças infecciosas e parasitárias
+cid_b15,B15,Hepatite aguda A,Doenças infecciosas e parasitárias
+cid_b16,B16,Hepatite aguda B,Doenças infecciosas e parasitárias
+cid_b17,B17,Outras hepatites virais agudas,Doenças infecciosas e parasitárias
+cid_b18,B18,Hepatite viral crônica,Doenças infecciosas e parasitárias
+cid_b19,B19,Hepatite viral não especificada,Doenças infecciosas e parasitárias
+cid_b20,B20,Doença pelo HIV resultando em doenças infecciosas e parasitárias,Doenças infecciosas e parasitárias
+cid_b24,B24,Doença pelo HIV não especificada,Doenças infecciosas e parasitárias
+cid_b26,B26,Caxumba,Doenças infecciosas e parasitárias
+cid_b27,B27,Mononucleose infecciosa,Doenças infecciosas e parasitárias
+cid_b34,B34,Infecção viral de localização não especificada,Doenças infecciosas e parasitárias
+cid_b35,B35,Dermatofitose,Doenças infecciosas e parasitárias
+cid_b36,B36,Outras micoses superficiais,Doenças infecciosas e parasitárias
+cid_b37,B37,Candidíase,Doenças infecciosas e parasitárias
+cid_b49,B49,Micose não especificada,Doenças infecciosas e parasitárias
+cid_b54,B54,Malária não especificada,Doenças infecciosas e parasitárias
+cid_b55,B55,Leishmaniose,Doenças infecciosas e parasitárias
+cid_b57,B57,Doença de Chagas,Doenças infecciosas e parasitárias
+cid_b76,B76,Ancilostomíase,Doenças infecciosas e parasitárias
+cid_b77,B77,Ascaridíase,Doenças infecciosas e parasitárias
+cid_b80,B80,Oxiuríase,Doenças infecciosas e parasitárias
+cid_b82,B82,Parasitose intestinal não especificada,Doenças infecciosas e parasitárias
+cid_b86,B86,Escabiose,Doenças infecciosas e parasitárias
+cid_b87,B87,Miíase,Doenças infecciosas e parasitárias
+cid_c00,C00,Neoplasia maligna do lábio,Neoplasias
+cid_c02,C02,Neoplasia maligna de outras partes da língua,Neoplasias
+cid_c03,C03,Neoplasia maligna da gengiva,Neoplasias
+cid_c04,C04,Neoplasia maligna do assoalho da boca,Neoplasias
+cid_c06,C06,Neoplasia maligna de outras partes da boca,Neoplasias
+cid_c15,C15,Neoplasia maligna do esôfago,Neoplasias
+cid_c16,C16,Neoplasia maligna do estômago,Neoplasias
+cid_c18,C18,Neoplasia maligna do cólon,Neoplasias
+cid_c20,C20,Neoplasia maligna do reto,Neoplasias
+cid_c22,C22,Neoplasia maligna do fígado,Neoplasias
+cid_c34,C34,Neoplasia maligna dos brônquios e dos pulmões,Neoplasias
+cid_c43,C43,Melanoma maligno da pele,Neoplasias
+cid_c44,C44,Outras neoplasias malignas da pele,Neoplasias
+cid_c50,C50,Neoplasia maligna da mama,Neoplasias
+cid_c53,C53,Neoplasia maligna do colo do útero,Neoplasias
+cid_c56,C56,Neoplasia maligna do ovário,Neoplasias
+cid_c61,C61,Neoplasia maligna da próstata,Neoplasias
+cid_c67,C67,Neoplasia maligna da bexiga,Neoplasias
+cid_c73,C73,Neoplasia maligna da glândula tireoide,Neoplasias
+cid_d10,D10,Neoplasia benigna da boca e da faringe,Neoplasias
+cid_d17,D17,Neoplasia lipomatosa benigna,Neoplasias
+cid_d22,D22,Nevos melanocíticos,Neoplasias
+cid_d23,D23,Outras neoplasias benignas da pele,Neoplasias
+cid_d25,D25,Leiomioma do útero,Neoplasias
+cid_d48,D48,Neoplasia de comportamento incerto ou desconhecido,Neoplasias
+cid_d50,D50,Anemia por deficiência de ferro,Doenças do sangue e órgãos hematopoiéticos
+cid_d51,D51,Anemia por deficiência de vitamina B12,Doenças do sangue e órgãos hematopoiéticos
+cid_d52,D52,Anemia por deficiência de folato,Doenças do sangue e órgãos hematopoiéticos
+cid_d53,D53,Outras anemias nutricionais,Doenças do sangue e órgãos hematopoiéticos
+cid_d64,D64,Outras anemias,Doenças do sangue e órgãos hematopoiéticos
+cid_e03,E03,Outros hipotireoidismos,Doenças endócrinas e metabólicas
+cid_e04,E04,Outros bócios não tóxicos,Doenças endócrinas e metabólicas
+cid_e05,E05,Tireotoxicose [hipertireoidismo],Doenças endócrinas e metabólicas
+cid_e06,E06,Tireoidite,Doenças endócrinas e metabólicas
+cid_e07,E07,Outros transtornos da tireoide,Doenças endócrinas e metabólicas
+cid_e10,E10,Diabetes mellitus tipo 1,Doenças endócrinas e metabólicas
+cid_e11,E11,Diabetes mellitus tipo 2,Doenças endócrinas e metabólicas
+cid_e14,E14,Diabetes mellitus não especificado,Doenças endócrinas e metabólicas
+cid_e16,E16,Outros transtornos da secreção pancreática,Doenças endócrinas e metabólicas
+cid_e23,E23,Hipofunção e outros transtornos da hipófise,Doenças endócrinas e metabólicas
+cid_e27,E27,Outros transtornos da suprarrenal,Doenças endócrinas e metabólicas
+cid_e28,E28,Disfunção ovariana,Doenças endócrinas e metabólicas
+cid_e29,E29,Disfunção testicular,Doenças endócrinas e metabólicas
+cid_e34,E34,Outros transtornos endócrinos,Doenças endócrinas e metabólicas
+cid_e43,E43,Desnutrição proteico-calórica grave não especificada,Doenças endócrinas e metabólicas
+cid_e46,E46,Desnutrição proteico-calórica não especificada,Doenças endócrinas e metabólicas
+cid_e55,E55,Deficiência de vitamina D,Doenças endócrinas e metabólicas
+cid_e56,E56,Outras deficiências vitamínicas,Doenças endócrinas e metabólicas
+cid_e61,E61,Deficiência de outros elementos nutrientes,Doenças endócrinas e metabólicas
+cid_e66,E66,Obesidade,Doenças endócrinas e metabólicas
+cid_e73,E73,Intolerância à lactose,Doenças endócrinas e metabólicas
+cid_e78,E78,Distúrbios do metabolismo de lipoproteínas,Doenças endócrinas e metabólicas
+cid_e79,E79,Distúrbios do metabolismo de purinas e pirimidinas,Doenças endócrinas e metabólicas
+cid_e83,E83,Distúrbios do metabolismo de minerais,Doenças endócrinas e metabólicas
+cid_e86,E86,Depleção de volume,Doenças endócrinas e metabólicas
+cid_e87,E87,Outros transtornos do equilíbrio hidroeletrolítico,Doenças endócrinas e metabólicas
+cid_f03,F03,Demência não especificada,Transtornos mentais e comportamentais
+cid_f10,F10,Transtornos mentais devidos ao uso de álcool,Transtornos mentais e comportamentais
+cid_f11,F11,Transtornos mentais devidos ao uso de opiáceos,Transtornos mentais e comportamentais
+cid_f12,F12,Transtornos mentais devidos ao uso de canabinoides,Transtornos mentais e comportamentais
+cid_f17,F17,Transtornos mentais devidos ao uso de tabaco,Transtornos mentais e comportamentais
+cid_f19,F19,Transtornos mentais por uso de múltiplas drogas,Transtornos mentais e comportamentais
+cid_f20,F20,Esquizofrenia,Transtornos mentais e comportamentais
+cid_f25,F25,Transtornos esquizoafetivos,Transtornos mentais e comportamentais
+cid_f29,F29,Psicose não orgânica não especificada,Transtornos mentais e comportamentais
+cid_f31,F31,Transtorno afetivo bipolar,Transtornos mentais e comportamentais
+cid_f32,F32,Episódios depressivos,Transtornos mentais e comportamentais
+cid_f33,F33,Transtorno depressivo recorrente,Transtornos mentais e comportamentais
+cid_f34,F34,Transtornos de humor persistentes,Transtornos mentais e comportamentais
+cid_f40,F40,Transtornos fóbico-ansiosos,Transtornos mentais e comportamentais
+cid_f41,F41,Outros transtornos ansiosos,Transtornos mentais e comportamentais
+cid_f42,F42,Transtorno obsessivo-compulsivo,Transtornos mentais e comportamentais
+cid_f43,F43,Reações ao estresse grave e transtornos de adaptação,Transtornos mentais e comportamentais
+cid_f44,F44,Transtornos dissociativos,Transtornos mentais e comportamentais
+cid_f45,F45,Transtornos somatoformes,Transtornos mentais e comportamentais
+cid_f48,F48,Outros transtornos neuróticos,Transtornos mentais e comportamentais
+cid_f50,F50,Transtornos da alimentação,Transtornos mentais e comportamentais
+cid_f51,F51,Transtornos não orgânicos do sono,Transtornos mentais e comportamentais
+cid_f52,F52,Disfunção sexual não causada por transtorno orgânico,Transtornos mentais e comportamentais
+cid_f60,F60,Transtornos específicos da personalidade,Transtornos mentais e comportamentais
+cid_f70,F70,Retardo mental leve,Transtornos mentais e comportamentais
+cid_f84,F84,Transtornos globais do desenvolvimento,Transtornos mentais e comportamentais
+cid_f90,F90,Transtornos hipercinéticos (TDAH),Transtornos mentais e comportamentais
+cid_f91,F91,Distúrbios de conduta,Transtornos mentais e comportamentais
+cid_f98,F98,Outros transtornos comportamentais e emocionais na infância,Transtornos mentais e comportamentais
+cid_g20,G20,Doença de Parkinson,Doenças do sistema nervoso
+cid_g30,G30,Doença de Alzheimer,Doenças do sistema nervoso
+cid_g35,G35,Esclerose múltipla,Doenças do sistema nervoso
+cid_g40,G40,Epilepsia,Doenças do sistema nervoso
+cid_g43,G43,Enxaqueca,Doenças do sistema nervoso
+cid_g44,G44,Outras síndromes de cefaleia,Doenças do sistema nervoso
+cid_g45,G45,Ataques isquêmicos cerebrais transitórios,Doenças do sistema nervoso
+cid_g47,G47,Distúrbios do sono,Doenças do sistema nervoso
+cid_g50,G50,Transtornos do nervo trigêmeo,Doenças do sistema nervoso
+cid_g51,G51,Transtornos do nervo facial,Doenças do sistema nervoso
+cid_g54,G54,Transtornos das raízes e plexos nervosos,Doenças do sistema nervoso
+cid_g56,G56,Mononeuropatias dos membros superiores,Doenças do sistema nervoso
+cid_g57,G57,Mononeuropatias dos membros inferiores,Doenças do sistema nervoso
+cid_g62,G62,Outras polineuropatias,Doenças do sistema nervoso
+cid_g93,G93,Outros transtornos do encéfalo,Doenças do sistema nervoso
+cid_h00,H00,Hordéolo e calázio,Doenças do olho e anexos
+cid_h01,H01,Outras inflamações da pálpebra,Doenças do olho e anexos
+cid_h04,H04,Transtornos do aparelho lacrimal,Doenças do olho e anexos
+cid_h10,H10,Conjuntivite,Doenças do olho e anexos
+cid_h11,H11,Outros transtornos da conjuntiva,Doenças do olho e anexos
+cid_h16,H16,Ceratite,Doenças do olho e anexos
+cid_h25,H25,Catarata senil,Doenças do olho e anexos
+cid_h26,H26,Outras cataratas,Doenças do olho e anexos
+cid_h35,H35,Outros transtornos da retina,Doenças do olho e anexos
+cid_h40,H40,Glaucoma,Doenças do olho e anexos
+cid_h52,H52,Transtornos da refração e da acomodação,Doenças do olho e anexos
+cid_h53,H53,Distúrbios visuais,Doenças do olho e anexos
+cid_h57,H57,Outros transtornos do olho e anexos,Doenças do olho e anexos
+cid_h60,H60,Otite externa,Doenças do ouvido
+cid_h61,H61,Outros transtornos do ouvido externo,Doenças do ouvido
+cid_h65,H65,Otite média não supurativa,Doenças do ouvido
+cid_h66,H66,Otite média supurativa e as não especificadas,Doenças do ouvido
+cid_h72,H72,Perfuração da membrana do tímpano,Doenças do ouvido
+cid_h81,H81,Transtornos da função vestibular,Doenças do ouvido
+cid_h90,H90,Perda de audição por transtorno de condução ou neurossensorial,Doenças do ouvido
+cid_h91,H91,Outras perdas de audição,Doenças do ouvido
+cid_h92,H92,Otalgia e secreção auditiva,Doenças do ouvido
+cid_h93,H93,Outros transtornos do ouvido,Doenças do ouvido
+cid_i05,I05,Doenças reumáticas da valva mitral,Doenças do aparelho circulatório
+cid_i10,I10,Hipertensão essencial (primária),Doenças do aparelho circulatório
+cid_i11,I11,Doença cardíaca hipertensiva,Doenças do aparelho circulatório
+cid_i12,I12,Doença renal hipertensiva,Doenças do aparelho circulatório
+cid_i13,I13,Doença cardíaca e renal hipertensiva,Doenças do aparelho circulatório
+cid_i15,I15,Hipertensão secundária,Doenças do aparelho circulatório
+cid_i20,I20,Angina pectoris,Doenças do aparelho circulatório
+cid_i21,I21,Infarto agudo do miocárdio,Doenças do aparelho circulatório
+cid_i25,I25,Doença isquêmica crônica do coração,Doenças do aparelho circulatório
+cid_i34,I34,Transtornos não reumáticos da valva mitral,Doenças do aparelho circulatório
+cid_i42,I42,Cardiomiopatia,Doenças do aparelho circulatório
+cid_i47,I47,Taquicardia paroxística,Doenças do aparelho circulatório
+cid_i48,I48,Fibrilação e flutter atrial,Doenças do aparelho circulatório
+cid_i49,I49,Outras arritmias cardíacas,Doenças do aparelho circulatório
+cid_i50,I50,Insuficiência cardíaca,Doenças do aparelho circulatório
+cid_i51,I51,Complicações e descrições mal-definidas de doença do coração,Doenças do aparelho circulatório
+cid_i63,I63,Infarto cerebral,Doenças do aparelho circulatório
+cid_i64,I64,Acidente vascular cerebral não especificado,Doenças do aparelho circulatório
+cid_i67,I67,Outras doenças cerebrovasculares,Doenças do aparelho circulatório
+cid_i70,I70,Aterosclerose,Doenças do aparelho circulatório
+cid_i73,I73,Outras doenças vasculares periféricas,Doenças do aparelho circulatório
+cid_i80,I80,Flebite e tromboflebite,Doenças do aparelho circulatório
+cid_i83,I83,Varizes dos membros inferiores,Doenças do aparelho circulatório
+cid_i84,I84,Hemorroidas,Doenças do aparelho circulatório
+cid_i87,I87,Outros transtornos das veias,Doenças do aparelho circulatório
+cid_i95,I95,Hipotensão,Doenças do aparelho circulatório
+cid_j00,J00,Nasofaringite aguda [resfriado comum],Doenças do aparelho respiratório
+cid_j01,J01,Sinusite aguda,Doenças do aparelho respiratório
+cid_j02,J02,Faringite aguda,Doenças do aparelho respiratório
+cid_j03,J03,Amigdalite aguda,Doenças do aparelho respiratório
+cid_j04,J04,Laringite e traqueíte agudas,Doenças do aparelho respiratório
+cid_j05,J05,Laringite obstrutiva aguda [crupe] e epiglotite,Doenças do aparelho respiratório
+cid_j06,J06,Infecções agudas das vias aéreas superiores,Doenças do aparelho respiratório
+cid_j09,J09,Influenza (gripe) devida a vírus identificado,Doenças do aparelho respiratório
+cid_j10,J10,Influenza devida a outros vírus da influenza identificados,Doenças do aparelho respiratório
+cid_j11,J11,Influenza [gripe] devida a vírus não identificado,Doenças do aparelho respiratório
+cid_j12,J12,Pneumonia viral,Doenças do aparelho respiratório
+cid_j13,J13,Pneumonia devida a Streptococcus pneumoniae,Doenças do aparelho respiratório
+cid_j14,J14,Pneumonia devida a Haemophilus influenzae,Doenças do aparelho respiratório
+cid_j15,J15,Pneumonia bacteriana,Doenças do aparelho respiratório
+cid_j18,J18,Pneumonia por microrganismo não especificado,Doenças do aparelho respiratório
+cid_j20,J20,Bronquite aguda,Doenças do aparelho respiratório
+cid_j21,J21,Bronquiolite aguda,Doenças do aparelho respiratório
+cid_j22,J22,Infecção aguda não especificada das vias aéreas inferiores,Doenças do aparelho respiratório
+cid_j30,J30,Rinite alérgica e vasomotora,Doenças do aparelho respiratório
+cid_j31,J31,"Rinite, nasofaringite e faringite crônicas",Doenças do aparelho respiratório
+cid_j32,J32,Sinusite crônica,Doenças do aparelho respiratório
+cid_j33,J33,Pólipo nasal,Doenças do aparelho respiratório
+cid_j34,J34,Outros transtornos do nariz e dos seios paranasais,Doenças do aparelho respiratório
+cid_j35,J35,Doenças crônicas das amígdalas e das adenoides,Doenças do aparelho respiratório
+cid_j38,J38,Doenças das cordas vocais e da laringe,Doenças do aparelho respiratório
+cid_j40,J40,Bronquite não especificada como aguda ou crônica,Doenças do aparelho respiratório
+cid_j41,J41,Bronquite crônica simples e mucopurulenta,Doenças do aparelho respiratório
+cid_j43,J43,Enfisema,Doenças do aparelho respiratório
+cid_j44,J44,Doença pulmonar obstrutiva crônica (DPOC),Doenças do aparelho respiratório
+cid_j45,J45,Asma,Doenças do aparelho respiratório
+cid_j46,J46,Estado de mal asmático,Doenças do aparelho respiratório
+cid_j47,J47,Bronquiectasias,Doenças do aparelho respiratório
+cid_j81,J81,Edema pulmonar,Doenças do aparelho respiratório
+cid_j96,J96,Insuficiência respiratória,Doenças do aparelho respiratório
+cid_j98,J98,Outros transtornos respiratórios,Doenças do aparelho respiratório
+cid_k00,K00,Distúrbios do desenvolvimento e da erupção dos dentes,Doenças do aparelho digestivo
+cid_k01,K01,Dentes inclusos e impactados,Doenças do aparelho digestivo
+cid_k02,K02,Cárie dentária,Doenças do aparelho digestivo
+cid_k03,K03,Outras doenças dos tecidos duros dos dentes,Doenças do aparelho digestivo
+cid_k04,K04,Doenças da polpa e dos tecidos periapicais,Doenças do aparelho digestivo
+cid_k05,K05,Gengivite e doenças periodontais,Doenças do aparelho digestivo
+cid_k06,K06,Outros transtornos da gengiva e do rebordo alveolar sem dentes,Doenças do aparelho digestivo
+cid_k07,K07,Anomalias dentofaciais (incluindo maloclusão),Doenças do aparelho digestivo
+cid_k08,K08,Outros transtornos dos dentes e de suas estruturas de sustentação,Doenças do aparelho digestivo
+cid_k09,K09,Cistos da região bucal não classificados em outra parte,Doenças do aparelho digestivo
+cid_k10,K10,Outras doenças dos maxilares,Doenças do aparelho digestivo
+cid_k11,K11,Doenças das glândulas salivares,Doenças do aparelho digestivo
+cid_k12,K12,Estomatite e lesões correlatas,Doenças do aparelho digestivo
+cid_k13,K13,Outras doenças do lábio e da mucosa oral,Doenças do aparelho digestivo
+cid_k14,K14,Doenças da língua,Doenças do aparelho digestivo
+cid_k20,K20,Esofagite,Doenças do aparelho digestivo
+cid_k21,K21,Doença de refluxo gastroesofágico,Doenças do aparelho digestivo
+cid_k22,K22,Outras doenças do esôfago,Doenças do aparelho digestivo
+cid_k25,K25,Úlcera gástrica,Doenças do aparelho digestivo
+cid_k26,K26,Úlcera duodenal,Doenças do aparelho digestivo
+cid_k29,K29,Gastrite e duodenite,Doenças do aparelho digestivo
+cid_k30,K30,Dispepsia,Doenças do aparelho digestivo
+cid_k31,K31,Outras doenças do estômago e do duodeno,Doenças do aparelho digestivo
+cid_k35,K35,Apendicite aguda,Doenças do aparelho digestivo
+cid_k40,K40,Hérnia inguinal,Doenças do aparelho digestivo
+cid_k42,K42,Hérnia umbilical,Doenças do aparelho digestivo
+cid_k44,K44,Hérnia diafragmática,Doenças do aparelho digestivo
+cid_k50,K50,Doença de Crohn,Doenças do aparelho digestivo
+cid_k51,K51,Colite ulcerativa,Doenças do aparelho digestivo
+cid_k52,K52,Outras gastroenterites e colites não infecciosas,Doenças do aparelho digestivo
+cid_k58,K58,Síndrome do intestino irritável,Doenças do aparelho digestivo
+cid_k59,K59,Outros transtornos funcionais do intestino,Doenças do aparelho digestivo
+cid_k60,K60,Fissura e fístula das regiões anal e retal,Doenças do aparelho digestivo
+cid_k61,K61,Abscesso das regiões anal e retal,Doenças do aparelho digestivo
+cid_k73,K73,Hepatite crônica NCOP,Doenças do aparelho digestivo
+cid_k74,K74,Fibrose e cirrose hepáticas,Doenças do aparelho digestivo
+cid_k80,K80,Colelitíase,Doenças do aparelho digestivo
+cid_k81,K81,Colecistite,Doenças do aparelho digestivo
+cid_k85,K85,Pancreatite aguda,Doenças do aparelho digestivo
+cid_k92,K92,Outras doenças do aparelho digestivo,Doenças do aparelho digestivo
+cid_l00,L00,Síndrome da pele escaldada estafilocócica,Doenças da pele e do tecido subcutâneo
+cid_l01,L01,Impetigo,Doenças da pele e do tecido subcutâneo
+cid_l02,L02,"Abscesso cutâneo, furúnculo e antraz",Doenças da pele e do tecido subcutâneo
+cid_l03,L03,Celulite (flegmão),Doenças da pele e do tecido subcutâneo
+cid_l04,L04,Linfadenite aguda,Doenças da pele e do tecido subcutâneo
+cid_l20,L20,Dermatite atópica,Doenças da pele e do tecido subcutâneo
+cid_l21,L21,Dermatite seborreica,Doenças da pele e do tecido subcutâneo
+cid_l23,L23,Dermatite alérgica de contato,Doenças da pele e do tecido subcutâneo
+cid_l24,L24,Dermatite de contato por irritantes,Doenças da pele e do tecido subcutâneo
+cid_l25,L25,Dermatite de contato não especificada,Doenças da pele e do tecido subcutâneo
+cid_l27,L27,Dermatite devida a substâncias ingeridas,Doenças da pele e do tecido subcutâneo
+cid_l29,L29,Prurido,Doenças da pele e do tecido subcutâneo
+cid_l30,L30,Outras dermatites,Doenças da pele e do tecido subcutâneo
+cid_l40,L40,Psoríase,Doenças da pele e do tecido subcutâneo
+cid_l50,L50,Urticária,Doenças da pele e do tecido subcutâneo
+cid_l60,L60,Afecções das unhas,Doenças da pele e do tecido subcutâneo
+cid_l63,L63,Alopécia areata,Doenças da pele e do tecido subcutâneo
+cid_l65,L65,Outras quedas de cabelo não cicatriciais,Doenças da pele e do tecido subcutâneo
+cid_l70,L70,Acne,Doenças da pele e do tecido subcutâneo
+cid_l71,L71,Rosácea,Doenças da pele e do tecido subcutâneo
+cid_l72,L72,Cistos foliculares da pele,Doenças da pele e do tecido subcutâneo
+cid_l73,L73,Outras afecções foliculares,Doenças da pele e do tecido subcutâneo
+cid_l80,L80,Vitiligo,Doenças da pele e do tecido subcutâneo
+cid_l82,L82,Ceratose seborreica,Doenças da pele e do tecido subcutâneo
+cid_l85,L85,Outros espessamentos epidérmicos,Doenças da pele e do tecido subcutâneo
+cid_l90,L90,Afecções atróficas da pele,Doenças da pele e do tecido subcutâneo
+cid_l91,L91,Afecções hipertróficas da pele,Doenças da pele e do tecido subcutâneo
+cid_l98,L98,Outras afecções da pele e do tecido subcutâneo,Doenças da pele e do tecido subcutâneo
+cid_m05,M05,Artrite reumatoide soro-positiva,Doenças do sistema osteomuscular
+cid_m10,M10,Gota,Doenças do sistema osteomuscular
+cid_m13,M13,Outras artrites,Doenças do sistema osteomuscular
+cid_m15,M15,Poliartrose,Doenças do sistema osteomuscular
+cid_m17,M17,Gonartrose (artrose do joelho),Doenças do sistema osteomuscular
+cid_m19,M19,Outras artroses,Doenças do sistema osteomuscular
+cid_m22,M22,Transtornos da rótula,Doenças do sistema osteomuscular
+cid_m23,M23,Transtornos internos dos joelhos,Doenças do sistema osteomuscular
+cid_m25,M25,Outros transtornos articulares NCOP,Doenças do sistema osteomuscular
+cid_m42,M42,Osteocondrose da coluna vertebral,Doenças do sistema osteomuscular
+cid_m43,M43,Outras dorsopatias deformantes,Doenças do sistema osteomuscular
+cid_m47,M47,Espondilose,Doenças do sistema osteomuscular
+cid_m48,M48,Outras espondilopatias,Doenças do sistema osteomuscular
+cid_m50,M50,Transtornos dos discos cervicais,Doenças do sistema osteomuscular
+cid_m51,M51,Outros transtornos de discos intervertebrais,Doenças do sistema osteomuscular
+cid_m53,M53,Outras dorsopatias NCOP,Doenças do sistema osteomuscular
+cid_m54,M54,Dorsalgia,Doenças do sistema osteomuscular
+cid_m60,M60,Miosite,Doenças do sistema osteomuscular
+cid_m62,M62,Outros transtornos musculares,Doenças do sistema osteomuscular
+cid_m65,M65,Sinovite e tenossinovite,Doenças do sistema osteomuscular
+cid_m70,M70,"Transtornos dos tecidos moles por uso, sobrecarga ou pressão",Doenças do sistema osteomuscular
+cid_m72,M72,Transtornos fibroblásticos,Doenças do sistema osteomuscular
+cid_m75,M75,Lesões do ombro,Doenças do sistema osteomuscular
+cid_m76,M76,Entesopatias dos membros inferiores excluindo pé,Doenças do sistema osteomuscular
+cid_m77,M77,Outras entesopatias,Doenças do sistema osteomuscular
+cid_m79,M79,Outros transtornos dos tecidos moles NCOP,Doenças do sistema osteomuscular
+cid_m80,M80,Osteoporose com fratura patológica,Doenças do sistema osteomuscular
+cid_m81,M81,Osteoporose sem fratura patológica,Doenças do sistema osteomuscular
+cid_m89,M89,Outros transtornos ósseos,Doenças do sistema osteomuscular
+cid_n10,N10,Nefrite tubulointersticial aguda,Doenças do aparelho geniturinário
+cid_n17,N17,Insuficiência renal aguda,Doenças do aparelho geniturinário
+cid_n18,N18,Doença renal crônica,Doenças do aparelho geniturinário
+cid_n20,N20,Calculose do rim e do ureter,Doenças do aparelho geniturinário
+cid_n30,N30,Cistite,Doenças do aparelho geniturinário
+cid_n31,N31,Disfunção neuromuscular da bexiga,Doenças do aparelho geniturinário
+cid_n34,N34,Uretrite e síndrome uretral,Doenças do aparelho geniturinário
+cid_n39,N39,Outros transtornos do trato urinário,Doenças do aparelho geniturinário
+cid_n40,N40,Hiperplasia da próstata,Doenças do aparelho geniturinário
+cid_n41,N41,Doenças inflamatórias da próstata,Doenças do aparelho geniturinário
+cid_n43,N43,Hidrocele e espermatocele,Doenças do aparelho geniturinário
+cid_n45,N45,Orquite e epididimite,Doenças do aparelho geniturinário
+cid_n47,N47,"Prepúcio redundante, fimose e parafimose",Doenças do aparelho geniturinário
+cid_n48,N48,Outros transtornos do pênis,Doenças do aparelho geniturinário
+cid_n60,N60,Displasias mamárias benignas,Doenças do aparelho geniturinário
+cid_n61,N61,Transtornos inflamatórios da mama,Doenças do aparelho geniturinário
+cid_n63,N63,Nódulo mamário não especificado,Doenças do aparelho geniturinário
+cid_n70,N70,Salpingite e ooforite,Doenças do aparelho geniturinário
+cid_n72,N72,Doença inflamatória do colo do útero,Doenças do aparelho geniturinário
+cid_n73,N73,Outras doenças inflamatórias pélvicas femininas,Doenças do aparelho geniturinário
+cid_n75,N75,Doenças da glândula de Bartholin,Doenças do aparelho geniturinário
+cid_n76,N76,Outras afecções inflamatórias da vagina e da vulva,Doenças do aparelho geniturinário
+cid_n80,N80,Endometriose,Doenças do aparelho geniturinário
+cid_n81,N81,Prolapso genital feminino,Doenças do aparelho geniturinário
+cid_n83,N83,"Transtornos não inflamatórios do ovário, trompa e ligamento largo",Doenças do aparelho geniturinário
+cid_n84,N84,Pólipo do trato genital feminino,Doenças do aparelho geniturinário
+cid_n87,N87,Displasia do colo do útero,Doenças do aparelho geniturinário
+cid_n89,N89,Outros transtornos não inflamatórios da vagina,Doenças do aparelho geniturinário
+cid_n91,N91,"Menstruação ausente, escassa ou rara",Doenças do aparelho geniturinário
+cid_n92,N92,"Menstruação excessiva, frequente ou irregular",Doenças do aparelho geniturinário
+cid_n93,N93,Outros sangramentos anormais do útero e da vagina,Doenças do aparelho geniturinário
+cid_n94,N94,Dor e outras afecções ligadas aos órgãos genitais femininos,Doenças do aparelho geniturinário
+cid_n95,N95,Transtornos da menopausa e climatério,Doenças do aparelho geniturinário
+cid_n97,N97,Infertilidade feminina,Doenças do aparelho geniturinário
+cid_o00,O00,Gravidez ectópica,"Gravidez, parto e puerpério"
+cid_o03,O03,Aborto espontâneo,"Gravidez, parto e puerpério"
+cid_o20,O20,Hemorragia no início da gravidez,"Gravidez, parto e puerpério"
+cid_o21,O21,Vômitos excessivos na gravidez,"Gravidez, parto e puerpério"
+cid_o23,O23,Infecções do trato geniturinário na gravidez,"Gravidez, parto e puerpério"
+cid_o26,O26,Assistência prestada à mãe por outras complicações ligadas à gravidez,"Gravidez, parto e puerpério"
+cid_o36,O36,Assistência prestada à mãe por outros problemas fetais conhecidos ou presumidos,"Gravidez, parto e puerpério"
+cid_z34,Z34,Supervisão de gravidez normal,Fatores que influenciam o estado de saúde
+cid_z35,Z35,Supervisão de gravidez de alto risco,Fatores que influenciam o estado de saúde
+cid_p07,P07,Transtornos relacionados com a gestação de curta duração e baixo peso,Afecções perinatais
+cid_p59,P59,Icterícia neonatal por outras causas,Afecções perinatais
+cid_q35,Q35,Fenda palatina,Malformações congênitas
+cid_q36,Q36,Fenda labial,Malformações congênitas
+cid_q37,Q37,Fenda labial com fenda palatina,Malformações congênitas
+cid_q65,Q65,Deformidades congênitas do quadril,Malformações congênitas
+cid_q66,Q66,Deformidades congênitas do pé,Malformações congênitas
+cid_q90,Q90,Síndrome de Down,Malformações congênitas
+cid_r00,R00,Anormalidades do batimento cardíaco,"Sintomas, sinais e achados anormais"
+cid_r05,R05,Tosse,"Sintomas, sinais e achados anormais"
+cid_r06,R06,Anormalidades da respiração,"Sintomas, sinais e achados anormais"
+cid_r07,R07,Dor de garganta e no peito,"Sintomas, sinais e achados anormais"
+cid_r10,R10,Dor abdominal e pélvica,"Sintomas, sinais e achados anormais"
+cid_r11,R11,Náusea e vômitos,"Sintomas, sinais e achados anormais"
+cid_r12,R12,Pirose,"Sintomas, sinais e achados anormais"
+cid_r13,R13,Disfagia,"Sintomas, sinais e achados anormais"
+cid_r14,R14,Flatulência e afecções correlatas,"Sintomas, sinais e achados anormais"
+cid_r17,R17,Icterícia não especificada,"Sintomas, sinais e achados anormais"
+cid_r19,R19,Outros sintomas e sinais relativos ao aparelho digestivo e ao abdome,"Sintomas, sinais e achados anormais"
+cid_r21,R21,Eritema e outras erupções cutâneas não específicas,"Sintomas, sinais e achados anormais"
+cid_r25,R25,Movimentos involuntários anormais,"Sintomas, sinais e achados anormais"
+cid_r26,R26,Anormalidades da marcha e da mobilidade,"Sintomas, sinais e achados anormais"
+cid_r29,R29,Outros sintomas e sinais dos sistemas nervoso e osteomuscular,"Sintomas, sinais e achados anormais"
+cid_r30,R30,Dor associada à micção,"Sintomas, sinais e achados anormais"
+cid_r31,R31,Hematúria não especificada,"Sintomas, sinais e achados anormais"
+cid_r33,R33,Retenção urinária,"Sintomas, sinais e achados anormais"
+cid_r35,R35,Poliúria,"Sintomas, sinais e achados anormais"
+cid_r41,R41,Outros sintomas relativos às funções cognitivas e à consciência,"Sintomas, sinais e achados anormais"
+cid_r42,R42,Tontura e instabilidade,"Sintomas, sinais e achados anormais"
+cid_r45,R45,Sintomas e sinais relativos ao estado emocional,"Sintomas, sinais e achados anormais"
+cid_r50,R50,Febre de origem desconhecida,"Sintomas, sinais e achados anormais"
+cid_r51,R51,Cefaleia,"Sintomas, sinais e achados anormais"
+cid_r52,R52,Dor não classificada em outra parte,"Sintomas, sinais e achados anormais"
+cid_r53,R53,"Mal-estar, fadiga","Sintomas, sinais e achados anormais"
+cid_r55,R55,Síncope e colapso,"Sintomas, sinais e achados anormais"
+cid_r56,R56,"Convulsões, não classificadas em outra parte","Sintomas, sinais e achados anormais"
+cid_r60,R60,Edema não classificado em outra parte,"Sintomas, sinais e achados anormais"
+cid_r63,R63,Sintomas e sinais relativos à ingestão de alimentos e líquidos,"Sintomas, sinais e achados anormais"
+cid_r73,R73,Nível elevado de glicose no sangue,"Sintomas, sinais e achados anormais"
+cid_r74,R74,Anormalidades dos níveis séricos de enzimas,"Sintomas, sinais e achados anormais"
+cid_s00,S00,Traumatismo superficial da cabeça,"Lesões, envenenamentos"
+cid_s01,S01,Ferimento da cabeça,"Lesões, envenenamentos"
+cid_s06,S06,Traumatismo intracraniano,"Lesões, envenenamentos"
+cid_s09,S09,Outros traumatismos e os não especificados da cabeça,"Lesões, envenenamentos"
+cid_s13,S13,"Luxação, entorse e distensão de articulações e ligamentos do pescoço","Lesões, envenenamentos"
+cid_s20,S20,Traumatismo superficial do tórax,"Lesões, envenenamentos"
+cid_s30,S30,"Traumatismo superficial do abdome, do dorso e da pelve","Lesões, envenenamentos"
+cid_s40,S40,Traumatismo superficial do ombro e do braço,"Lesões, envenenamentos"
+cid_s42,S42,Fratura do ombro e do braço,"Lesões, envenenamentos"
+cid_s43,S43,"Luxação, entorse e distensão das articulações e dos ligamentos da cintura escapular","Lesões, envenenamentos"
+cid_s50,S50,Traumatismo superficial do cotovelo e do antebraço,"Lesões, envenenamentos"
+cid_s52,S52,Fratura do antebraço,"Lesões, envenenamentos"
+cid_s60,S60,Traumatismo superficial do punho e da mão,"Lesões, envenenamentos"
+cid_s61,S61,Ferimento do punho e da mão,"Lesões, envenenamentos"
+cid_s62,S62,Fratura ao nível do punho e da mão,"Lesões, envenenamentos"
+cid_s70,S70,Traumatismo superficial do quadril e da coxa,"Lesões, envenenamentos"
+cid_s72,S72,Fratura do fêmur,"Lesões, envenenamentos"
+cid_s80,S80,Traumatismo superficial da perna,"Lesões, envenenamentos"
+cid_s82,S82,"Fratura da perna, incluindo tornozelo","Lesões, envenenamentos"
+cid_s83,S83,"Luxação, entorse e distensão de articulações e ligamentos do joelho","Lesões, envenenamentos"
+cid_s90,S90,Traumatismo superficial do tornozelo e do pé,"Lesões, envenenamentos"
+cid_s92,S92,Fratura do pé (exceto tornozelo),"Lesões, envenenamentos"
+cid_s93,S93,"Luxação, entorse e distensão das articulações e dos ligamentos ao nível do tornozelo e do pé","Lesões, envenenamentos"
+cid_t14,T14,Traumatismo de região não especificada do corpo,"Lesões, envenenamentos"
+cid_t30,T30,"Queimadura e corrosão, parte do corpo não especificada","Lesões, envenenamentos"
+cid_t63,T63,Efeito tóxico do contato com animais venenosos,"Lesões, envenenamentos"
+cid_t78,T78,Efeito adverso não classificado em outra parte,"Lesões, envenenamentos"
+cid_t88,T88,Outras complicações de cuidados médicos e cirúrgicos,"Lesões, envenenamentos"
+cid_z00,Z00,Exame geral e investigação de pessoas sem queixa ou diagnóstico relatado,Fatores que influenciam o estado de saúde
+cid_z01,Z01,Outros exames especiais e investigações,Fatores que influenciam o estado de saúde
+cid_z02,Z02,Exame médico e consulta com finalidades administrativas,Fatores que influenciam o estado de saúde
+cid_z03,Z03,Observação médica e avaliação de casos suspeitos de doença,Fatores que influenciam o estado de saúde
+cid_z04,Z04,Exame e observação por outras razões,Fatores que influenciam o estado de saúde
+cid_z09,Z09,Exame de acompanhamento após tratamento por outras afecções,Fatores que influenciam o estado de saúde
+cid_z11,Z11,Exame especial de rastreamento para doenças infecciosas e parasitárias,Fatores que influenciam o estado de saúde
+cid_z12,Z12,Exame especial de rastreamento de neoplasias,Fatores que influenciam o estado de saúde
+cid_z13,Z13,Exame especial de rastreamento de outras doenças e transtornos,Fatores que influenciam o estado de saúde
+cid_z23,Z23,Necessidade de imunização contra doenças bacterianas isoladas,Fatores que influenciam o estado de saúde
+cid_z24,Z24,Necessidade de imunização contra certas doenças viróticas isoladas,Fatores que influenciam o estado de saúde
+cid_z25,Z25,Necessidade de imunização contra outras doenças viróticas isoladas,Fatores que influenciam o estado de saúde
+cid_z27,Z27,Necessidade de imunização contra combinações de doenças infecciosas,Fatores que influenciam o estado de saúde
+cid_z30,Z30,Anticoncepção,Fatores que influenciam o estado de saúde
+cid_z31,Z31,Assistência à procriação,Fatores que influenciam o estado de saúde
+cid_z32,Z32,Exame ou teste de gravidez,Fatores que influenciam o estado de saúde
+cid_z33,Z33,"Estado de gravidez, incidental",Fatores que influenciam o estado de saúde
+cid_z71,Z71,Pessoas em contato com serviços de saúde para outras consultas e aconselhamento médico,Fatores que influenciam o estado de saúde
+cid_z72,Z72,Problemas relacionados com o estilo de vida,Fatores que influenciam o estado de saúde
+cid_z73,Z73,Problemas relacionados com a organização de seu modo de vida,Fatores que influenciam o estado de saúde
+cid_z76,Z76,Pessoas em contato com serviços de saúde em outras circunstâncias,Fatores que influenciam o estado de saúde

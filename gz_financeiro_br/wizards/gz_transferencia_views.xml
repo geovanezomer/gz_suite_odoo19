@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_transferencia_form" model="ir.ui.view">
+            <field name="name">gz.transferencia.form</field>
+            <field name="model">gz.transferencia</field>
+            <field name="arch" type="xml">
+                <form string="Transferência entre Contas">
+
+                    <div class="alert alert-info" role="alert">
+                        <b>Mover dinheiro entre as contas da empresa.</b>
+                        <p class="mb-1 mt-2">
+                            Caixa para banco (depósito do dia), banco para
+                            caixa (reforço de caixa), banco para banco
+                            (remanejamento entre contas).
+                        </p>
+                        <p class="mb-0">
+                            O sistema registra a saída de uma conta e a
+                            entrada na outra, já vinculadas — assim cada
+                            extrato fecha na conciliação.
+                        </p>
+                    </div>
+
+                    <!-- O TIPO vem antes de tudo: ele decide o que os
+                         campos abaixo significam. Campo e não abas
+                         porque valor, data e observação são idênticos
+                         nos dois modos, e duplicá-los criaria dois
+                         lugares para manter a mesma coisa. -->
+                    <group>
+                        <field name="modo" widget="radio"
+                               options="{'horizontal': True}"/>
+                    </group>
+
+                    <group>
+                        <group string="Sai de" name="origem">
+                            <field name="journal_origem_id"
+                                   options="{'no_create': True}"
+                                   placeholder="Escolha a conta de origem"/>
+                            <field name="saldo_origem"
+                                   invisible="not journal_origem_id"/>
+                        </group>
+                        <group string="Entra em" name="destino">
+                            <field name="empresa_destino_id"
+                                   options="{'no_create': True}"
+                                   invisible="modo != 'grupo'"
+                                   required="modo == 'grupo'"
+                                   placeholder="Escolha o estabelecimento"/>
+                            <!-- C26: visível nos dois modos; no grupo,
+                                 os diários da empresa de destino. -->
+                            <field name="journal_destino_id"
+                                   options="{'no_create': True}"
+                                   invisible="modo == 'grupo' and not empresa_destino_id"
+                                   required="modo == 'interna'"
+                                   placeholder="Escolha a conta de destino"/>
+                            <field name="saldo_destino"
+                                   invisible="modo != 'interna' or not journal_destino_id"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-info" role="alert"
+                         invisible="modo != 'grupo'">
+                        Só aparecem aqui os estabelecimentos que
+                        compartilham a <b>raiz do CNPJ</b> desta empresa —
+                        é o mesmo patrimônio mudando de conta.
+                        <br/>
+                        Empresa de outra raiz é <b>mútuo</b>: operação de
+                        crédito com contrato e IOF, que esta tela não faz.
+                    </div>
+
+                    <group>
+                        <group string="Valor e data">
+                            <field name="valor"/>
+                            <field name="data"/>
+                        </group>
+                        <group string="Identificação">
+                            <field name="observacao"
+                                   placeholder="Ex: recolhimento do caixa do dia" colspan="2"/>
+                            <!-- A empresa aparece como INFORMAÇÃO, não como
+                                 escolha, e só quando o usuário tem mais de
+                                 uma. Oferecer o campo daria a entender que
+                                 dá para transferir entre empresas — e não
+                                 dá: a validação recusa. -->
+                            <field name="empresa_nome" readonly="1"
+                                   invisible="not multiempresa"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="multiempresa" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Aviso, não bloqueio: saldo contábil divergente do
+                         bancário é rotina quando a conciliação atrasa, e
+                         travar empurraria o operador a resolver por fora
+                         do sistema.
+
+                         Duas cores: vermelho quando a conta fica negativa,
+                         âmbar quando apenas zera ou sobra pouco. Usar a
+                         mesma cor para os dois casos faria o operador
+                         ignorar os dois. -->
+                    <div class="alert alert-danger" role="alert"
+                         invisible="gravidade_alerta != 'grave'">
+                        <b>Esta transferência deixa a conta negativa.</b>
+                        <p class="mb-0 mt-2">
+                            <field name="alerta" readonly="1" nolabel="1"/>
+                        </p>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="gravidade_alerta != 'atencao'">
+                        <field name="alerta" readonly="1" nolabel="1"/>
+                    </div>
+                    <field name="gravidade_alerta" invisible="1"/>
+                    <field name="saldo_origem_depois" invisible="1"/>
+
+                    <!-- A prévia é o coração da tela: dizer o que vai
+                         acontecer, em português, antes de acontecer. -->
+                    <separator string="O que vai acontecer"/>
+                    <field name="previa" readonly="1" nolabel="1"/>
+
+                    <footer>
+                        <!-- Botão vermelho quando deixa negativo: o
+                             operador percebe pela cor antes de ler. E o
+                             confirm exige um segundo ato deliberado. -->
+                        <button name="action_transferir" type="object"
+                                string="Confirmar Transferência"
+                                class="btn-primary"
+                                invisible="gravidade_alerta == 'grave' or not journal_origem_id or valor &lt;= 0 or (modo == 'interna' and not journal_destino_id) or (modo == 'grupo' and not empresa_destino_id)"/>
+                        <button name="action_transferir" type="object"
+                                string="Confirmar mesmo assim"
+                                class="btn-danger"
+                                invisible="gravidade_alerta != 'grave' or not journal_origem_id or valor &lt;= 0 or (modo == 'interna' and not journal_destino_id) or (modo == 'grupo' and not empresa_destino_id)"
+                                confirm="A conta de origem ficará com saldo NEGATIVO. Se a conciliação bancária estiver em dia, isso significa que o dinheiro não existe na conta. Confirma?"/>
+                        <button string="Cancelar" class="btn-secondary"
+                                special="cancel"/>
+                        <button name="action_ver_historico" type="object"
+                                string="Ver transferências anteriores"
+                                class="btn-link"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_transferencia" model="ir.actions.act_window">
+            <field name="path">financeiro-transferencia</field>
+            <field name="name">Transferência entre Contas</field>
+            <field name="res_model">gz.transferencia</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- ============================================================
+             Lista das transferências.
+
+             Colunas escolhidas para a pergunta que se faz aqui: de onde
+             saiu, para onde foi, quanto e quando. A de "Cliente" some —
+             numa transferência interna o parceiro é a própria empresa, e
+             repetir isso em toda linha é ruído.
+             ============================================================ -->
+        <record id="view_list_gz_transferencias" model="ir.ui.view">
+            <field name="name">account.payment.list.transferencias</field>
+            <field name="model">account.payment</field>
+            <field name="priority">99</field>
+            <field name="arch" type="xml">
+                <list string="Transferências" create="true" delete="false"
+                      sample="1" default_order="date desc, id desc">
+                    <header>
+                        <button name="%(action_gz_transferencia)d"
+                                type="action"
+                                string="Nova Transferência (assistente)"
+                                class="btn-primary"/>
+                    </header>
+                    <field name="date" string="Data"/>
+                    <field name="name" string="Número"/>
+                    <field name="journal_id" string="Saiu de"/>
+                    <field name="destination_journal_id" string="Entrou em"/>
+                    <field name="memo" string="Observação" optional="show"/>
+                    <field name="amount" string="Valor" sum="Total"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state == 'paid'"
+                           decoration-warning="state == 'in_process'"/>
+                    <field name="payment_type" column_invisible="1"/>
+                    <field name="is_internal_transfer" column_invisible="1"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="company_id" column_invisible="1"
+                           groups="base.group_multi_company"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_search_gz_transferencias" model="ir.ui.view">
+            <field name="name">account.payment.search.transferencias</field>
+            <field name="model">account.payment</field>
+            <field name="arch" type="xml">
+                <search string="Transferências">
+                    <field name="name" string="Número"/>
+                    <field name="journal_id" string="Conta"/>
+                    <field name="memo" string="Observação"/>
+                    <filter name="f_saidas" string="Saídas"
+                            domain="[('payment_type', '=', 'outbound')]"/>
+                    <filter name="f_entradas" string="Entradas"
+                            domain="[('payment_type', '=', 'inbound')]"/>
+                    <separator/>
+                    <filter name="f_mes" string="Este mês"
+                            domain="[('date', '&gt;=',
+                                     (context_today()).strftime('%Y-%m-01'))]"/>
+                    <separator/>
+                    <filter name="g_conta" string="Conta de origem"
+                            context="{'group_by': 'journal_id'}"/>
+                    <filter name="g_mes" string="Mês"
+                            context="{'group_by': 'date:month'}"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             Histórico das transferências.
+
+             Alcançado pelo botão no rodapé do wizard, não por menu
+             próprio: quem clica em "Transferências" quer FAZER uma, e
+             consultar o histórico é o caso secundário.
+             ============================================================ -->
+        <record id="action_gz_transferencias_lista" model="ir.actions.act_window">
+            <field name="path">financeiro-transferencias-lista</field>
+            <field name="name">Transferências Realizadas</field>
+            <field name="res_model">account.payment</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_list_gz_transferencias"/>
+            <field name="search_view_id" ref="view_search_gz_transferencias"/>
+            <!-- Filtra por is_internal_transfer, não pelo pareamento:
+                 a perna de saída só ganha o par DEPOIS de postada, e
+                 filtrar pelo par esconderia transferências em rascunho. -->
+            <field name="domain">[('is_internal_transfer', '=', True)]</field>
+            <!-- create: True e default_is_internal_transfer.
+                 
+                 O botão "Novo" da lista abre o formulário de pagamento já
+                 marcado como transferência, com origem e destino visíveis.
+                 É o caminho garantido: o botão Novo sempre aparece, ao
+                 contrário do <header>, que só surge com linhas
+                 selecionadas.
+                 
+                 O botão do wizard facilitado fica ao lado, no header — e
+                 se ele não aparecer numa versão futura do Odoo, o Novo
+                 continua funcionando. -->
+            <field name="context">
+                {'default_is_internal_transfer': True,
+                 'default_payment_type': 'outbound',
+                 'search_default_filtro_transferencias': 1}
+            </field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhuma transferência registrada
+                </p>
+                <p>
+                    Transferência é o movimento de dinheiro entre suas
+                    próprias contas — do caixa para o banco, de um banco
+                    para outro.
+                </p>
+                <p>
+                    Para registrar uma, use <b>Financeiro → Transferências</b>.
+                </p>
+            </field>
+        </record>
+
+        <!-- O menu abre o WIZARD, não a lista.
+             
+             A primeira versão abria a lista com um <header>, e o botão
+             nunca aparecia: <header> em list view é a barra de ações em
+             massa, que só surge quando há linhas selecionadas — e a lista
+             começa vazia.
+
+             Abrir o wizard também é o certo pelo uso: quem clica em
+             "Transferências" quer FAZER uma. O histórico fica a um clique,
+             pelo botão dentro do wizard. -->
+        <menuitem id="menu_gz_transferencia"
+                  name="Transferências"
+                  parent="account.menu_finance_entries"
+                  action="action_gz_transferencias_lista"
+                  sequence="30"/>
+
+    </data>
+</odoo>

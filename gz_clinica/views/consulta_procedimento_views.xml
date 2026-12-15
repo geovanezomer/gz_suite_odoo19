@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Linhas de procedimento: categoria, convênio e linha automática — T4
+     do upgrade clínico (12/10/2026).
+
+     A linha é a base única de produção, benefício, teto e repasse. Na
+     consulta, a recepção passa a ver três coisas que antes não existiam:
+     qual linha foi lançada sozinha na finalização (o procedimento do
+     serviço), a categoria (associado com benefício, associado ainda sem o
+     benefício, particular) e o convênio que deu o preço.
+
+     Tudo somente leitura: são dados CONGELADOS com o preço. -->
+<odoo>
+
+    <record id="view_consulta_form_procedimento_categoria" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.procedimento.categoria</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='procedimento_ids']/list/field[@name='tipo_valor']" position="before">
+                <field name="gz_automatica" optional="show"
+                       string="Do serviço"/>
+            </xpath>
+            <xpath expr="//field[@name='procedimento_ids']/list/field[@name='total']" position="after">
+                <field name="categoria" optional="show"/>
+                <field name="convenio_id" optional="hide"/>
+                <field name="total_particular" optional="hide" sum="Tabela"/>
+                <field name="total_beneficio" optional="hide" sum="Benefício"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

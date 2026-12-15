@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Adiciona CPF e CEP ao modal de inscrição de evento — só quando
+        o evento tem "Simplificar Checkout" ativo (gz_simplify_checkout).
+        Esses dois campos, junto com nome/e-mail/telefone já coletados
+        pelo modal nativo, permitem montar um parceiro "completo" o
+        bastante pra pular a tela de endereço do checkout (ver
+        controllers/event_registration.py e models/sale_order.py).
+
+        ⚠️ Âncora escolhida: div.modal-footer — estrutura padrão do
+        Bootstrap presente em qualquer modal, inclusive os do Odoo,
+        portanto o alvo mais estável disponível sem ver o HTML real
+        renderizado deste modal específico. Se o formulário não tiver
+        essa classe (pouco provável), o campo simplesmente não aparece
+        — teste após instalar e ajuste o xpath se necessário.
+
+        CORRIGIDO: o modal certo é website_event.registration_attendee_details
+        (o modal "Participantes", que pede nome/e-mail/telefone e faz POST
+        para /event/.../registration/confirm — a mesma rota que o
+        controller GzEventRegistrationController intercepta). O modal
+        website_event.modal_ticket_registration é o de seleção de
+        INGRESSOS (POST para /registration/new, rota diferente) — colocar
+        os campos lá fazia o CPF/CEP nunca chegarem no controller certo.
+    -->
+    <template id="gz_event_registration_cpf_cep_fields"
+        inherit_id="website_event.registration_attendee_details"
+        priority="30"
+        name="GZ Eventos - Campos CPF/CEP no checkout simplificado">
+        <xpath expr="//div[hasclass('modal-footer')]" position="before">
+            <div t-if="event.gz_simplify_checkout" class="modal-body border-top o_wevent_registration_question_global">
+                <div class="row">
+                    <div class="col-lg-6 mt-2">
+                        <label for="gz_event_cpf" class="form-label">CPF *</label>
+                        <input type="text" name="cpf" id="gz_event_cpf"
+                            class="form-control" placeholder="000.000.000-00"
+                            required="required" maxlength="14"
+                            inputmode="numeric"
+                            oninput="this.value=this.value.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')"/>
+                    </div>
+                    <div class="col-lg-6 mt-2">
+                        <label for="gz_event_cep" class="form-label">CEP *</label>
+                        <input type="text" name="cep" id="gz_event_cep"
+                            class="form-control" placeholder="00000-000"
+                            required="required" maxlength="9"
+                            inputmode="numeric"
+                            oninput="this.value=this.value.replace(/\D/g,'').slice(0,8).replace(/(\d{5})(\d)/,'$1-$2')"/>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        
+    </template>
+</odoo>

@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_plano_tratamento_form" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.form</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="arch" type="xml">
+            <form string="Plano de Tratamento">
+                <header>
+                <!-- Para o orçamento montado antes de o convênio existir
+                     ou antes de a regra ser cadastrada. Só em rascunho
+                     ou apresentado: depois de aprovado, o valor é o que
+                     o paciente aceitou. -->
+                <button name="action_atualizar_precos_convenio"
+                        type="object" string="Atualizar preços do convênio"
+                        invisible="estado not in ('rascunho', 'apresentado') or not financeiro_habilitado"
+                        confirm="Os preços das linhas ainda NÃO executadas serão recalculados pela regra vigente do convênio. As já executadas não mudam."/>
+                    <button name="action_voltar_consulta" type="object"
+                            string="↩ Voltar à Consulta"
+                            invisible="not consulta_id"/>
+                    <button name="action_apresentar" type="object"
+                            string="Apresentar ao Paciente"
+                            class="btn-primary"
+                            invisible="estado != 'rascunho'"/>
+                    <button name="action_aprovar" type="object"
+                            string="✅ Aprovar"
+                            class="btn-primary"
+                            invisible="estado != 'apresentado'"/>
+                    <button name="action_recusar" type="object"
+                            string="Recusar"
+                            invisible="estado != 'apresentado'"
+                            confirm="Registrar que o paciente recusou este plano?"/>
+                    <button name="action_iniciar_execucao" type="object"
+                            string="▶ Iniciar Execução"
+                            class="btn-primary"
+                            invisible="estado != 'aprovado'"/>
+                    <button name="action_concluir" type="object"
+                            string="🎉 Concluir Tratamento"
+                            class="btn-primary"
+                            invisible="estado != 'em_execucao'"/>
+                    <button name="action_voltar_rascunho" type="object"
+                            string="↩ Voltar a Rascunho"
+                            invisible="estado not in ('apresentado', 'recusado')"/>
+                    <button name="action_gerar_do_odontograma" type="object"
+                            string="🦷 Gerar do Odontograma"
+                            invisible="not odontograma_id or estado not in ('rascunho', 'apresentado')"
+                            help="Cria os procedimentos automaticamente a partir dos dentes com problema no odontograma."/>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="rascunho,apresentado,aprovado,em_execucao,concluido"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="paciente_id"
+                                   options="{'no_create': True}"
+                                   readonly="estado not in ('rascunho',)"/>
+                            <field name="profissional_id"
+                                   options="{'no_create': True}"/>
+                            <field name="consulta_id"
+                                   options="{'no_create': True}"/>
+                            <field name="odontograma_id"
+                                   options="{'no_create': True}"
+                                   domain="[('paciente_id', '=', paciente_id)]"/>
+                        </group>
+                        <group>
+                            <field name="data"/>
+                            <field name="validade"/>
+                            <field name="company_id" string="Filial"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Procedimentos" name="procedimentos">
+                            <field name="financeiro_habilitado" invisible="1"/>
+                            <field name="linha_ids" nolabel="1">
+                                <list editable="bottom"
+                                      decoration-success="executado">
+                                    <field name="sequencia" widget="handle"/>
+                                    <field name="dente_numero"/>
+                                    <field name="procedimento_id"
+                                           options="{'no_create_edit': True}"/>
+                                    <field name="descricao"/>
+                                    <field name="regiao" optional="hide"/>
+                                    <field name="quantidade"/>
+                                    <!-- Particular ao lado do que o
+                                         associado paga: é o CONTRASTE
+                                         que revela o benefício. O
+                                         número sozinho não diz nada. -->
+                                    <field name="valor_particular" readonly="1"
+                                           optional="show"
+                                           column_invisible="not parent.financeiro_habilitado"/>
+                                    <field name="tipo_valor" readonly="1"
+                                           optional="hide"
+                                           column_invisible="not parent.financeiro_habilitado"/>
+                                    <field name="valor_unitario"
+                                           column_invisible="not parent.financeiro_habilitado"/>
+                                    <field name="valor_beneficio" readonly="1"
+                                           optional="show"
+                                           column_invisible="not parent.financeiro_habilitado"/>
+                                    <field name="valor_total" readonly="1"
+                                           sum="Total"
+                                           column_invisible="not parent.financeiro_habilitado"/>
+                                    <field name="executado" widget="boolean_toggle"/>
+                                    <field name="data_execucao" optional="show"/>
+                                    <!-- Sem consulta de execução, marcar
+                                         executado NÃO gera cobrança —
+                                         ela precisa estar presa a um
+                                         atendimento. Por isso `show`, e
+                                         não `hide`. -->
+                                    <field name="consulta_execucao_id"
+                                           optional="show"
+                                           options="{'no_create': True}"/>
+                                    <field name="consulta_procedimento_id"
+                                           readonly="1" optional="hide"
+                                           column_invisible="not parent.financeiro_habilitado"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+
+                            <group class="oe_subtotal_footer"
+                                   invisible="not financeiro_habilitado">
+                                <field name="valor_particular_total"
+                                       readonly="1"
+                                       invisible="not valor_beneficio_total"/>
+                                <field name="valor_beneficio_total"
+                                       readonly="1"
+                                       invisible="not valor_beneficio_total"/>
+                                <field name="valor_total" readonly="1"/>
+                                <field name="valor_desconto"/>
+                                <div class="oe_subtotal_footer_separator">
+                                    <label for="valor_final"/>
+                                </div>
+                                <field name="valor_final" nolabel="1"
+                                       class="oe_subtotal_footer_separator"
+                                       readonly="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Acompanhamento" name="acompanhamento">
+                            <group>
+                                <group string="Progresso">
+                                    <field name="total_procedimentos" readonly="1"/>
+                                    <field name="total_concluidos" readonly="1"/>
+                                    <field name="percentual_concluido"
+                                           widget="progressbar" readonly="1"/>
+                                </group>
+                                <group string="Financeiro"
+                                       invisible="not financeiro_habilitado">
+                                    <field name="valor_executado" readonly="1"/>
+                                    <field name="valor_pendente" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Observações" name="observacoes">
+                            <field name="observacoes" nolabel="1"
+                                   placeholder="Orientações ao paciente, sequência recomendada de execução, condições de pagamento, alternativas discutidas..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_plano_tratamento_list" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.list</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="arch" type="xml">
+            <list string="Planos de Tratamento"
+                  decoration-muted="estado == 'recusado'"
+                  decoration-success="estado == 'concluido'"
+                  decoration-info="estado == 'em_execucao'">
+                <field name="name"/>
+                <field name="data"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="total_procedimentos" string="Proced."/>
+                <field name="valor_final" string="Valor" sum="Total"/>
+                <field name="percentual_concluido" widget="progressbar"
+                       string="Progresso"/>
+                <field name="company_id" string="Filial"
+                       groups="base.group_multi_company"/>
+                <field name="estado" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_plano_tratamento_search" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.search</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <filter string="Aguardando Aprovação" name="apresentados"
+                        domain="[('estado', '=', 'apresentado')]"/>
+                <filter string="Em Execução" name="em_execucao"
+                        domain="[('estado', '=', 'em_execucao')]"/>
+                <filter string="Concluídos" name="concluidos"
+                        domain="[('estado', '=', 'concluido')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_plano_tratamento" model="ir.actions.act_window">
+        <field name="path">clinica-plano-tratamento</field>
+        <field name="name">Planos de Tratamento</field>
+        <field name="res_model">gz.clinica.plano.tratamento</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_plano_tratamento_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crie o primeiro plano de tratamento
+            </p>
+            <p>
+                O plano de tratamento reúne os procedimentos indicados,
+                com valores, para apresentar ao paciente como orçamento.
+                Em odontologia, pode ser gerado automaticamente a partir
+                do odontograma.
+            </p>
+        </field>
+    </record>
+
+</odoo>

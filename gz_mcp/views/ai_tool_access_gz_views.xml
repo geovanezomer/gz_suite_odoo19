@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Botões de liberação em massa no topo da lista de regras.
+             Odoo 19: <tree> foi substituído por <list>. -->
+        <record id="view_ai_tool_access_list_gz" model="ir.ui.view">
+            <field name="name">ai.tool.access.list.gz</field>
+            <field name="model">ai.tool.access</field>
+            <field name="inherit_id" ref="gz_mcp.ai_tool_access_view_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="inside">
+                    <header>
+                        <button name="action_gz_liberar_leitura" type="object"
+                                string="Liberar Leitura (todas as áreas)"
+                                class="btn-secondary"
+                                help="Concede apenas leitura em todos os modelos mapeados: financeiro, vendas, compras, produtos, estoque, projetos, RH, produção, cadastros e metadados do sistema."/>
+                        <button name="action_gz_liberar_operacao" type="object"
+                                string="Liberar Operação (ler + escrever)"
+                                class="btn-primary"
+                                confirm="Isto permite que o assistente crie e edite registros nas áreas operacionais (financeiro, vendas, compras, produtos, cadastros). Exclusão continua bloqueada. Confirma?"
+                                help="Configuração recomendada para o dia a dia: permite lançar notas, criar faturas e conciliar, mas não apagar nada."/>
+                        <button name="action_gz_liberar_total" type="object"
+                                string="Liberar Tudo (inclui exclusão)"
+                                class="btn-danger"
+                                confirm="ATENÇÃO: isto concede também permissão de EXCLUSÃO de registros. Registros contábeis apagados não são recuperáveis. Use apenas em ambiente de testes. Confirma?"
+                                help="Concede exclusão além de leitura e escrita. Usuários, grupos, empresa e parâmetros do sistema permanecem somente-leitura."/>
+                    </header>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_ai_tool_access_list_gz_liberacao" model="ir.ui.view">
+            <field name="name">ai.tool.access.list.gz.liberacao</field>
+            <field name="model">ai.tool.access</field>
+            <field name="inherit_id" ref="gz_mcp.ai_tool_access_view_list"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list/field[@name='allow_unlink']" position="after">
+                    <field name="gz_expira_em" optional="show"/>
+                    <field name="gz_liberado_por" optional="hide"/>
+                    <field name="gz_motivo" optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_ai_tool_access_form_gz_liberacao" model="ir.ui.view">
+            <field name="name">ai.tool.access.form.gz.liberacao</field>
+            <field name="model">ai.tool.access</field>
+            <field name="inherit_id" ref="gz_mcp.ai_tool_access_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="inside">
+                    <group string="Liberação">
+                        <group>
+                            <field name="gz_liberado_por"/>
+                            <field name="gz_liberado_em"/>
+                            <field name="gz_expira_em"/>
+                        </group>
+                        <group>
+                            <field name="gz_motivo" colspan="2"/>
+                        </group>
+                    </group>
+                    <group string="Histórico">
+                        <field name="gz_historico" nolabel="1" colspan="2"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,550 @@
+@keyframes gzPulsar {
+    0%   { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+}
+
+// =====================================================================
+// GZ | Fluxo de Caixa — base compartilhada (tema claro)
+//
+// Tokens e componentes usados pelos dois paineis (Projetado e Direto).
+// Tudo escopado em .o_gz_fluxo para nao vazar para o resto do Odoo.
+//
+// Tema claro alinhado ao padrao Odoo: superficie branca, borda cinza fria,
+// texto quase preto. A identidade fica no que carrega significado --
+// verde/vermelho semanticos, azul de projecao, numero em fonte monoespacada
+// com tabular-nums para as colunas alinharem.
+// =====================================================================
+
+.o_gz_fluxo {
+    --gz-fundo: #f6f7f9;
+    --gz-superficie: #ffffff;
+    --gz-superficie-alta: #f2f4f8;
+    --gz-borda: #dde2ea;
+    --gz-borda-suave: #edf0f5;
+    --gz-texto: #1b2432;
+    --gz-texto-fraco: #5b6a7e;
+    --gz-texto-tenue: #8a97a9;
+    --gz-entrada: #0b7d47;
+    --gz-entrada-fundo: #eaf6ef;
+    --gz-entrada-borda: #cfe9db;
+    --gz-saida: #c02c31;
+    --gz-saida-fundo: #fdeded;
+    --gz-saida-borda: #f5cfd0;
+    --gz-linha: #1b6ec2;
+    --gz-linha-fundo: #eaf1fa;
+
+    --gz-num: "JetBrains Mono", "SFMono-Regular", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+    --gz-sombra: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+
+    position: relative;
+    min-height: 100%;
+    padding: 26px 30px 56px;
+    background: var(--gz-fundo);
+    color: var(--gz-texto);
+    font-size: 14px;
+    overflow: auto;
+
+    * { box-sizing: border-box; }
+
+    .is-entrada { color: var(--gz-entrada); }
+    .is-saida   { color: var(--gz-saida); }
+    .is-zero    { color: var(--gz-texto-tenue); }
+
+    // ---- cabecalho -----------------------------------------------------
+    .gz-topo {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .gz-titulo {
+        margin: 0 0 5px;
+        font-size: 26px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+    }
+
+    .gz-subtitulo {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        color: var(--gz-texto-fraco);
+        font-size: 13px;
+    }
+
+    .gz-selo {
+        padding: 2px 9px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 999px;
+        background: var(--gz-superficie);
+        font-size: 11px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+
+        &--fraco { color: var(--gz-texto-tenue); }
+    }
+
+    .gz-controles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .gz-periodo {
+        display: inline-flex;
+        padding: 3px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 10px;
+        background: var(--gz-superficie-alta);
+    }
+
+    .gz-periodo__btn {
+        padding: 6px 15px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--gz-texto-fraco);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+
+        &:hover { color: var(--gz-texto); }
+
+        &.is-ativo {
+            background: var(--gz-superficie);
+            color: var(--gz-texto);
+            box-shadow: var(--gz-sombra);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--gz-linha);
+            outline-offset: 2px;
+        }
+    }
+
+    // ---- KPIs -----------------------------------------------------------
+    .gz-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .gz-kpi {
+        position: relative;
+        padding: 17px 19px 15px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 12px;
+        background: var(--gz-superficie);
+        box-shadow: var(--gz-sombra);
+
+        &--destaque { border-color: var(--gz-linha); }
+    }
+
+    .gz-kpi__rotulo {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--gz-texto-fraco);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    .gz-kpi__valor {
+        display: block;
+        font-family: var(--gz-num);
+        font-variant-numeric: tabular-nums;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+    }
+
+    .gz-kpi__nota {
+        display: block;
+        margin-top: 8px;
+        color: var(--gz-texto-tenue);
+        font-size: 11.5px;
+    }
+
+    .gz-kpi__icone {
+        position: absolute;
+        top: 15px;
+        right: 17px;
+        display: grid;
+        place-items: center;
+        width: 29px;
+        height: 29px;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1;
+
+        &--neutro   { background: var(--gz-linha-fundo);   color: var(--gz-linha); }
+        &--entrada  { background: var(--gz-entrada-fundo); color: var(--gz-entrada); }
+        &--saida    { background: var(--gz-saida-fundo);   color: var(--gz-saida); }
+        &--projecao { background: var(--gz-linha-fundo);   color: var(--gz-linha); }
+    }
+
+    // ---- avisos ----------------------------------------------------------
+    .gz-alerta,
+    .gz-erro {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 16px;
+        padding: 12px 17px;
+        border: 1px solid var(--gz-saida-borda);
+        border-radius: 11px;
+        background: var(--gz-saida-fundo);
+        font-size: 13px;
+    }
+
+    .gz-alerta__marca,
+    .gz-erro__marca {
+        padding: 3px 9px;
+        border-radius: 5px;
+        background: var(--gz-saida);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    // ---- prontidão dos dados ---------------------------------------------
+    //
+    // Fica ACIMA dos números de propósito: saber que 12 títulos estão
+    // fora da conta muda como se lê tudo o que vem depois.
+    //
+    // Usa o âmbar e não o vermelho do alerta: não é ruptura de caixa, é
+    // dado incompleto. Reservar o vermelho para o que exige ação hoje é o
+    // que impede o painel inteiro de virar ruído.
+    .gz-prontidao {
+        margin-bottom: 16px;
+        padding: 12px 17px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 11px;
+        background: var(--gz-superficie-alta);
+    }
+
+    .gz-prontidao__cabecalho {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .gz-prontidao__marca {
+        padding: 3px 9px;
+        border-radius: 5px;
+        background: var(--gz-texto-fraco);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+
+        &.is-alta {
+            background: var(--gz-saida);
+        }
+    }
+
+    .gz-prontidao__resumo {
+        color: var(--gz-texto-fraco);
+        font-size: 13px;
+    }
+
+    .gz-prontidao__lista {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 6px;
+    }
+
+    .gz-prontidao__item {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: baseline;
+        width: 100%;
+        padding: 8px 11px;
+        border: 1px solid var(--gz-borda-suave);
+        border-radius: 8px;
+        background: var(--gz-superficie);
+        color: var(--gz-texto);
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.12s ease, background 0.12s ease;
+
+        &:hover {
+            border-color: var(--gz-linha);
+            background: var(--gz-linha-fundo);
+        }
+
+        strong {
+            font-weight: 600;
+        }
+
+        .is-alta & strong {
+            color: var(--gz-saida);
+        }
+    }
+
+    .gz-prontidao__detalhe {
+        flex: 1 1 220px;
+        color: var(--gz-texto-tenue);
+        font-size: 12px;
+    }
+
+    .gz-prontidao__valor {
+        margin-left: auto;
+        font-family: var(--gz-num);
+        font-variant-numeric: tabular-nums;
+        color: var(--gz-texto-fraco);
+    }
+
+    .gz-aviso {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 16px;
+        padding: 12px 17px;
+        border: 1px solid #f0d9a8;
+        border-radius: 11px;
+        background: #fdf6e6;
+        color: #6b4e12;
+        font-size: 13px;
+    }
+
+    .gz-aviso__marca {
+        padding: 3px 9px;
+        border-radius: 5px;
+        background: #b7791f;
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .gz-btn-texto {
+        border: 0;
+        background: none;
+        color: var(--gz-linha);
+        font-size: 13px;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .gz-vazio {
+        padding: 34px 20px;
+        color: var(--gz-texto-fraco);
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .gz-nota {
+        margin: 16px 0 0;
+        color: var(--gz-texto-tenue);
+        font-size: 11.5px;
+        line-height: 1.55;
+    }
+
+    // ---- cartoes ----------------------------------------------------------
+    .gz-cartao {
+        margin-bottom: 16px;
+        padding: 19px 21px 21px;
+        border: 1px solid var(--gz-borda);
+        border-radius: 12px;
+        background: var(--gz-superficie);
+        box-shadow: var(--gz-sombra);
+    }
+
+    .gz-cartao__cabecalho {
+        margin-bottom: 18px;
+
+        h2 {
+            margin: 0 0 4px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        p {
+            margin: 0;
+            color: var(--gz-texto-tenue);
+            font-size: 12px;
+        }
+    }
+
+    // ---- tabelas -----------------------------------------------------------
+    .gz-tabela-rolagem {
+        overflow-x: auto;
+        margin: 0 -6px;
+        padding: 0 6px;
+    }
+
+    .gz-tabela {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+
+        th, td {
+            padding: 8px 14px;
+            text-align: right;
+            font-size: 12.5px;
+        }
+
+        td {
+            font-family: var(--gz-num);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.01em;
+        }
+
+        thead th {
+            padding-bottom: 11px;
+            border-bottom: 1px solid var(--gz-borda);
+            color: var(--gz-texto);
+            font-size: 12px;
+            font-weight: 600;
+
+            small {
+                display: block;
+                margin-top: 2px;
+                color: var(--gz-texto-tenue);
+                font-size: 10.5px;
+                font-weight: 400;
+            }
+        }
+    }
+
+    .gz-tabela__descricao {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: var(--gz-superficie);
+        font-family: inherit !important;
+        text-align: left !important;
+        font-weight: 500;
+    }
+
+    .gz-linha--filha td {
+        color: var(--gz-texto-fraco);
+        font-size: 12px;
+
+        &.gz-tabela__descricao {
+            padding-left: 28px;
+            font-weight: 400;
+        }
+    }
+
+    .gz-linha--saldo td {
+        background: var(--gz-superficie-alta);
+        font-weight: 600;
+    }
+
+    .gz-linha--final td {
+        border-top: 1px solid var(--gz-borda);
+        background: var(--gz-linha-fundo);
+        font-weight: 700;
+    }
+
+    // ---- curva de saldo ------------------------------------------------------
+    .gz-curva { position: relative; }
+
+    .gz-curva__svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 340px;
+    }
+
+    .gz-curva__grade {
+        line {
+            stroke: var(--gz-borda-suave);
+            stroke-width: 1;
+        }
+
+        text {
+            fill: var(--gz-texto-tenue);
+            font-family: var(--gz-num);
+            font-size: 11px;
+        }
+    }
+
+    .gz-curva__zero {
+        stroke: var(--gz-saida);
+        stroke-width: 1;
+        stroke-dasharray: 4 4;
+        opacity: 0.55;
+    }
+
+    .gz-curva__linha {
+        fill: none;
+        stroke: var(--gz-linha);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .gz-curva__datas text {
+        fill: var(--gz-texto-tenue);
+        font-family: var(--gz-num);
+        font-size: 11px;
+    }
+
+    // ---- legenda -------------------------------------------------------------
+    .gz-legenda {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 13px;
+        color: var(--gz-texto-fraco);
+        font-size: 12px;
+
+        span { display: inline-flex; align-items: center; gap: 7px; }
+    }
+
+    .gz-ponto {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+
+        &--entrada { background: var(--gz-entrada); }
+        &--saida   { background: var(--gz-saida); }
+    }
+
+    // ---- carregando ------------------------------------------------------------
+    .gz-skeleton {
+        border-radius: 12px;
+        background: linear-gradient(90deg, #eef1f5 25%, #f7f9fb 50%, #eef1f5 75%);
+        background-size: 300% 100%;
+        animation: gzPulsar 1.4s ease-in-out infinite;
+
+        &--kpis  { height: 106px; margin-bottom: 16px; }
+        &--bloco { height: 320px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .gz-skeleton { animation: none; }
+        * { transition: none !important; }
+    }
+
+    @media (max-width: 900px) {
+        padding: 18px 14px 40px;
+    }
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Obra 0811 (N1a, CD-1): a página pública em que a pessoa digita, no PRÓPRIO aparelho, o
+         código da troca de contato. Layout próprio (sem website.layout), sem nada inline (a CSP
+         é `style-src 'self'; script-src 'self'`), funciona sem JS. Nunca nome, CPF ou contato:
+         só o nome da unidade. -->
+    <template id="contato_confirmar_pagina" name="Confirmar contato (página pública)">&lt;!DOCTYPE html&gt;
+        <t t-set="e_celular" t-value="canal != 'email'"/>
+        <html lang="pt-BR">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <meta name="referrer" content="no-referrer"/>
+                <title>Convsul</title>
+                <link rel="stylesheet" href="/gz_clinica/static/src/css/contato_publico.css"/>
+            </head>
+            <body class="gz-cp">
+                <main class="gz-cp-caixa">
+                    <p class="gz-cp-marca">Convsul</p>
+                    <t t-if="estado == 'formulario'">
+                        <h1 t-if="e_celular">Confirme o seu celular</h1>
+                        <h1 t-else="">Confirme o seu e-mail</h1>
+                        <p t-if="e_celular">A recepção da Convsul <t t-out="unidade"/> vai usar este celular no seu cadastro. Digite o código que veio na mensagem.</p>
+                        <p t-else="">A recepção da Convsul <t t-out="unidade"/> vai usar este e-mail no seu cadastro. Digite o código que veio na mensagem.</p>
+                        <p t-if="erro == 'codigo'" class="gz-cp-erro" role="alert">Código errado. Confira os 6 números na mensagem da Convsul. <t t-if="restam == 1">Resta 1 tentativa.</t><t t-else="">Restam <t t-out="restam"/> tentativas.</t></p>
+                        <form method="post" t-att-action="request.httprequest.path"
+                              class="gz-cp-form" autocomplete="off">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label for="gz_cp_codigo">Código (6 números)</label>
+                            <input id="gz_cp_codigo" name="codigo" type="text" inputmode="numeric"
+                                   autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"
+                                   minlength="6" required="required" class="gz-cp-codigo"/>
+                            <button type="submit" class="gz-cp-botao">Confirmar</button>
+                            <button type="submit" name="acao" value="nao_pedi" formnovalidate="formnovalidate"
+                                    class="gz-cp-link">Não pedi esta troca</button>
+                        </form>
+                    </t>
+                    <t t-elif="estado == 'pronto'">
+                        <h1>Pronto!</h1>
+                        <p t-if="e_celular">Seu celular foi confirmado. Pode voltar ao atendimento.</p>
+                        <p t-else="">Seu e-mail foi confirmado. Pode voltar ao atendimento.</p>
+                    </t>
+                    <t t-elif="estado == 'nao_pedi'">
+                        <h1>Tudo bem</h1>
+                        <p>Tudo bem: nada foi trocado. A recepção já sabe.</p>
+                    </t>
+                    <t t-elif="estado == 'tentativas'">
+                        <h1>Muitas tentativas</h1>
+                        <p>Muitas tentativas. Peça um código novo na recepção.</p>
+                    </t>
+                    <t t-else="">
+                        <h1>Link sem validade</h1>
+                        <p>Este link não vale mais. Peça um novo na recepção.</p>
+                    </t>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

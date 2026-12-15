@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_pj_aceitar_diferenca" model="ir.ui.view">
+        <field name="name">gz.pj.aceitar.diferenca.form</field>
+        <field name="model">gz.pj.aceitar.diferenca</field>
+        <field name="arch" type="xml">
+            <form string="Aceitar diferença">
+                <group>
+                    <field name="repasse_id" readonly="1"/>
+                    <field name="diferenca" readonly="1"/>
+                    <field name="motivo" colspan="2"
+                           placeholder="Ex.: arredondamento do ISS na prefeitura"/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object"
+                            string="Aceitar e conferir" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

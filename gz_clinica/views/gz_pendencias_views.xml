@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- B2 (0811r): "O que falta configurar" (tela do gz_base) também para o gestor, em
+         "Pendências do gestor" — as cinco unidades, o que impede e o que atrapalha. O gestor só
+         VÊ a lista (ACL do modelo transitório); o atalho abre o que o perfil dele já abre. -->
+    <menuitem id="menu_gz_pendencias_configuracao" name="O que falta configurar"
+              parent="menu_pendencias_gestor" sequence="90"
+              action="gz_base.action_gz_configuracao_pendencia"
+              groups="group_gestor,base.group_system"/>
+</odoo>

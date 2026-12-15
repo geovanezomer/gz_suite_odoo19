@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_atestado" model="ir.actions.report">
+        <field name="name">Atestado Médico</field>
+        <field name="model">gz.clinica.atestado</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica.atestado_document</field>
+        <field name="report_file">gz_clinica.atestado_document</field>
+        <field name="print_report_name">'Atestado - %s - %s' % (object.paciente_id.name, object.name)</field>
+        <field name="binding_model_id" ref="model_gz_clinica_atestado"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="atestado_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <h2>ATESTADO MÉDICO</h2>
+                                <small class="text-muted"><span t-esc="o.name"/></small>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 mb-5" style="font-size: 14px; line-height: 1.8;">
+                            <t t-if="o.texto">
+                                <p t-field="o.texto"/>
+                            </t>
+                            <t t-else="">
+                                <p>
+                                    Atesto para os devidos fins que
+                                    <b><span t-field="o.paciente_id.name"/></b>
+                                    <t t-if="o.paciente_id.vat">
+                                        , portador(a) do CPF <b><span t-field="o.paciente_id.vat"/></b>,
+                                    </t>
+
+                                    <t t-if="o.tipo == 'trabalho'">
+                                        esteve sob meus cuidados médicos e necessita afastamento
+                                        de suas atividades laborais por
+                                        <b><span t-field="o.dias_afastamento"/> (<span t-esc="o.dias_afastamento"/>) dia(s)</b>,
+                                        a partir de
+                                        <b><span t-field="o.data_inicio" t-options='{"format": "dd/MM/yyyy"}'/></b>.
+                                    </t>
+
+                                    <t t-if="o.tipo == 'escolar'">
+                                        esteve sob meus cuidados e necessita afastamento
+                                        de suas atividades escolares por
+                                        <b><span t-field="o.dias_afastamento"/> dia(s)</b>,
+                                        a partir de
+                                        <b><span t-field="o.data_inicio" t-options='{"format": "dd/MM/yyyy"}'/></b>.
+                                    </t>
+
+                                    <t t-if="o.tipo == 'comparecimento'">
+                                        compareceu a este serviço para atendimento médico
+                                        no dia <b><span t-field="o.data_emissao" t-options='{"format": "dd/MM/yyyy"}'/></b>.
+                                    </t>
+
+                                    <t t-if="o.tipo == 'apto'">
+                                        encontra-se apto(a) para as atividades habituais,
+                                        conforme avaliação clínica realizada em
+                                        <b><span t-field="o.data_emissao" t-options='{"format": "dd/MM/yyyy"}'/></b>.
+                                    </t>
+                                </p>
+
+                                <t t-if="o.incluir_cid and o.cid_ids">
+                                    <p>
+                                        <b>CID-10:</b>
+                                        <span t-esc="', '.join(o.cid_ids.mapped('codigo'))"/>
+                                        <br/>
+                                        <small class="text-muted">
+                                            (inclusão autorizada expressamente pelo paciente)
+                                        </small>
+                                    </p>
+                                </t>
+                            </t>
+                        </div>
+
+                        <div class="mt-5">
+                            <p>
+                                <span t-field="o.company_id.city"/>,
+                                <span t-field="o.data_emissao" t-options='{"format": "dd/MM/yyyy"}'/>.
+                            </p>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6 offset-3 text-center">
+                                <div style="border-top: 1px solid #333; padding-top: 8px; margin-top: 60px;">
+                                    <b><span t-field="o.profissional_id.name"/></b>
+                                    <t t-if="o.profissional_id.registro_conselho">
+                                        <br/><span t-field="o.profissional_id.registro_conselho"/>
+                                    </t>
+                                    <t t-if="o.profissional_id.especialidade_id">
+                                        <br/><small class="text-muted"><span t-field="o.profissional_id.especialidade_id.name"/></small>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

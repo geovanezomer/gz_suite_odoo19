@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.AbaCasar">
+        <div class="o_gzc_aba_casar d-flex flex-column gap-2">
+            <div t-if="irmas.length" class="small text-muted o_gzc_irmas">
+                <i class="fa fa-link me-1" aria-hidden="true"/>
+                Matching together with <t t-esc="irmas.length"/> other line(s) selected in the queue.
+            </div>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text" aria-hidden="true"><i class="fa fa-search"/></span>
+                <input t-ref="busca" type="search" class="form-control o_gzc_busca_candidatos"
+                       placeholder="Name, document number or amount (=1500-20)  (F)"
+                       aria-label="Search open items" t-on-input="onBusca"/>
+            </div>
+            <!-- 2611: one payment, many bills (28 invoices of the same supplier in one Pix) -->
+            <div class="d-flex flex-wrap align-items-center gap-2 o_gzc_marcar_varios">
+                <button type="button" class="btn btn-sm btn-outline-secondary o_gzc_marcar_todos"
+                        t-att-disabled="model.marcandoTodos or !model.candidatos.total" t-on-click="() => model.marcarTodos()">
+                    <i class="fa fa-check-square-o me-1" aria-hidden="true"/>Mark all of this search (<t t-esc="model.candidatos.total"/>)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary o_gzc_cobrir"
+                        t-att-disabled="model.marcandoTodos or !model.candidatos.total" t-on-click="() => model.cobrirPorVencimento()"
+                        title="Clears the marks and takes the oldest due dates first until the bank amount is covered">
+                    <i class="fa fa-sort-amount-asc me-1" aria-hidden="true"/>Cover the amount, oldest first
+                </button>
+                <button t-if="proposta.aml_ids.length" type="button" class="btn btn-sm btn-link o_gzc_desmarcar"
+                        t-on-click="() => model.desmarcarTodos()">Clear marks (<t t-esc="proposta.aml_ids.length"/>)</button>
+                <span class="small text-muted">Type the partner's name to see all of their open items.</span>
+            </div>
+            <div t-if="model.candidatos.avisoTodos" class="small o_gzc_texto_aviso" role="status" t-esc="model.candidatos.avisoTodos"/>
+            <div t-if="model.candidatos.erro" class="alert alert-danger py-1 px-2 mb-0 small" role="alert" t-esc="model.candidatos.erro.mensagem"/>
+            <div class="table-responsive o_gzc_grade">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="o_gzc_col_check"><span class="visually-hidden">Selected</span></th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Document</th>
+                            <th scope="col">Partner</th>
+                            <th scope="col" class="text-end">Original</th>
+                            <th scope="col" class="text-end">Open</th>
+                            <th scope="col" class="text-end">To use</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="!linhasGrade.length">
+                            <td colspan="7" class="text-muted text-center py-3">
+                                <t t-if="model.candidatos.carregando">Searching…</t>
+                                <t t-else="">No open item found. Try another name, number or amount.</t>
+                            </td>
+                        </tr>
+                        <t t-foreach="linhasGrade" t-as="item" t-key="item.aml_id">
+                            <tr class="o_gzc_candidato" t-att-class="{ 'o_gzc_candidato_marcado': selecionado(item) }" t-att-data-aml-id="item.aml_id">
+                                <td>
+                                    <input type="checkbox" class="form-check-input o_gzc_candidato_check"
+                                           t-att-checked="selecionado(item)"
+                                           t-att-aria-label="item.documento or item.parceiro"
+                                           t-on-change="() => model.alternarCandidato(item)"/>
+                                </td>
+                                <td class="text-nowrap"><t t-esc="data(item.data)"/><div t-if="item.vencimento" class="small text-muted">due <t t-esc="data(item.vencimento)"/></div></td>
+                                <td>
+                                    <t t-esc="item.documento"/>
+                                    <div t-if="item.reservado_por" class="small o_gzc_texto_aviso">
+                                        <i class="fa fa-exclamation-triangle me-1" aria-hidden="true"/><t t-esc="textoReservado(item)"/>
+                                    </div>
+                                </td>
+                                <td class="text-truncate" t-esc="item.parceiro"/>
+                                <td class="text-end o_gzc_num" t-esc="fmt(item.original)"/>
+                                <td class="text-end o_gzc_num" t-esc="fmt(item.em_aberto)"/>
+                                <td class="text-end">
+                                    <input t-if="selecionado(item)" type="text" inputmode="decimal"
+                                           class="form-control form-control-sm text-end o_gzc_num o_gzc_valor_usar"
+                                           t-att-value="valorUsado(item)" aria-label="Amount to use"
+                                           t-on-change="(ev) => this.onValor(item, ev)"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="model.candidatos.total > limite" class="d-flex justify-content-end">
+                <Pager offset="model.candidatos.offset" limit="limite" total="model.candidatos.total" onUpdate.bind="onPager" withAccessKey="false" isEditable="false"/>
+            </div>
+            <BlocoDiferenca t-if="mostrarDiferenca" model="model"/>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         ATENDIMENTOS (REL-01) e CONSUMO POR CONVÊNIO (REL-02)
+
+         Direto sobre gz.clinica.consulta (decisão D8): os dados já estão
+         lá — paciente, convênio, profissional, tipo, serviço, canal,
+         valores cobrados e benefício.
+
+         Padrão único de relatório (upgrade clínico, T10, §4.6):
+           pivô → gráfico → lista; lista sem criar nem editar;
+           filtro "Período" nativo aberto no mês; busca por Unidade,
+           Profissional, Paciente e Convênio; Quantidade (`__count`)
+           primeiro e NUNCA `id` — o `id` não tem agregador
+           (`odoo/orm/fields_misc.py`) e o pivô do Odoo 19 lança "No
+           aggregate function" ao abrir a tela (`pivot_model.js`,
+           `_getMeasureSpecs`); favoritos compartilhados.
+
+         Este arquivo vem ANTES de menus.xml (que usa as duas ações).
+         Os relatórios novos ficam em relatorios_extra_views.xml.
+         ════════════════════════════════════════════════════════════ -->
+
+    <!-- ── LISTA ── -->
+    <record id="view_relatorio_atendimentos_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.relatorio.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Atendimentos" create="0" edit="0"
+                  default_order="data_hora desc">
+                <field name="data_hora" string="Data / Hora"/>
+                <field name="company_id" string="Unidade" optional="hide"
+                       groups="base.group_multi_company"/>
+                <field name="paciente_id" string="Paciente"/>
+                <field name="convenio_id" string="Convênio"/>
+                <field name="tipo_visita"/>
+                <field name="tipo_consulta_id" optional="show"/>
+                <field name="gz_canal" optional="hide"/>
+                <field name="gz_especialidade_id" optional="hide"/>
+                <field name="triagem_responsavel_id" string="Triagem por"
+                       optional="hide"/>
+                <field name="consultorio_id" string="Consultório"
+                       optional="hide"/>
+                <field name="profissional_id" string="Profissional"/>
+                <field name="hora_checkin" string="Hora Entrada"
+                       optional="hide"/>
+                <field name="hora_finalizacao" string="Hora Saída"
+                       optional="hide"/>
+                <field name="estado" widget="badge"/>
+                <field name="gz_cancelamento_motivo" optional="hide"/>
+                <field name="valor_total" string="Cobrado" sum="Total"
+                       optional="show"/>
+                <field name="valor_beneficio_total" string="Benefício"
+                       sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="tipo_profissional" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── PIVÔ (Atendimentos: mês × profissional) ── -->
+    <record id="view_relatorio_atendimentos_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.relatorio.pivot</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- `display_quantity`: a contagem nativa entra como primeira
+                 medida ao lado dos valores (`pivot_view.js`). -->
+            <pivot string="Atendimentos" display_quantity="1">
+                <field name="data_hora" type="row" interval="month"/>
+                <field name="profissional_id" type="col"/>
+                <!-- Os dois números da conversa com a cooperativa: quanto
+                     foi cobrado dos associados e quanto o programa entregou
+                     de benefício. -->
+                <field name="valor_total" type="measure" string="Cobrado"/>
+                <field name="valor_beneficio_total" type="measure"
+                       string="Benefício"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ── GRÁFICO (barras por tipo de agendamento, mês a mês) ── -->
+    <record id="view_relatorio_atendimentos_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.relatorio.graph</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <graph string="Atendimentos" type="bar" stacked="1">
+                <field name="data_hora" type="row" interval="month"/>
+                <field name="tipo_visita" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── PIVÔ e GRÁFICO do Consumo por convênio (convênio × mês) ── -->
+    <record id="view_rel_por_convenio_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.relatorio.convenio.pivot</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <pivot string="Consumo por convênio" display_quantity="1">
+                <field name="convenio_id" type="row"/>
+                <field name="data_hora" type="col" interval="month"/>
+                <field name="valor_total" type="measure" string="Cobrado"/>
+                <field name="valor_beneficio_total" type="measure"
+                       string="Benefício"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_rel_por_convenio_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.relatorio.convenio.graph</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <graph string="Consumo por convênio" type="bar" stacked="1">
+                <field name="data_hora" type="row" interval="month"/>
+                <field name="convenio_id" type="col"/>
+                <field name="valor_beneficio_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ── BUSCA ── -->
+    <record id="view_relatorio_atendimentos_search" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.relatorio.search</field>
+        <field name="model">gz.clinica.consulta</field>
+        <!-- Prioridade 99: esta busca é ESPECÍFICA do relatório e não deve
+             ser a padrão do modelo (com as duas em 16, o desempate ficava
+             pela ordem de carga do XML). As ações a referenciam pelo
+             search_view_id. -->
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Filtrar Atendimentos">
+                <field name="company_id" string="Unidade"/>
+                <field name="profissional_id" string="Profissional"/>
+                <field name="paciente_id" string="Paciente"/>
+                <field name="convenio_id" string="Convênio"/>
+
+                <!-- Período: o filtro de data nativo, aberto no mês atual
+                     (`search_arch_parser.js`); substitui "Últimos 30 dias",
+                     "Este mês" e "Este ano". -->
+                <filter name="f_periodo" string="Período" date="data_hora"/>
+                <separator/>
+                <filter name="f_realizados" string="Realizados"
+                        domain="[('estado', '=', 'finalizada')]"/>
+                <filter name="f_faltas" string="Faltas"
+                        domain="[('estado', '=', 'falta')]"/>
+                <filter name="f_cancelados" string="Cancelados"
+                        domain="[('estado', '=', 'cancelada')]"/>
+                <separator/>
+                <filter name="f_encaixes" string="Encaixes"
+                        domain="[('tipo_visita', '=', 'encaixe')]"/>
+                <filter name="f_teleatendimento" string="Teleatendimento"
+                        domain="[('tipo_visita', '=', 'teleatendimento')]"/>
+                <separator/>
+                <filter name="f_particular" string="Particular"
+                        domain="[('convenio_id', '=', False)]"/>
+                <filter name="f_com_valor" string="Com valor a receber"
+                        domain="[('valor_total', '&gt;', 0)]"/>
+
+                <group>
+                    <filter name="g_unidade" string="Unidade"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="g_profissional" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter name="g_especialidade" string="Especialidade"
+                            context="{'group_by': 'gz_especialidade_id'}"/>
+                    <filter name="g_convenio" string="Convênio"
+                            context="{'group_by': 'convenio_id'}"/>
+                    <filter name="g_tipo" string="Tipo de agendamento"
+                            context="{'group_by': 'tipo_visita'}"/>
+                    <filter name="g_servico" string="Serviço"
+                            context="{'group_by': 'tipo_consulta_id'}"/>
+                    <filter name="g_canal" string="Origem"
+                            context="{'group_by': 'gz_canal'}"/>
+                    <filter name="g_motivo" string="Motivo do cancelamento"
+                            context="{'group_by': 'gz_cancelamento_motivo'}"/>
+                    <filter name="g_situacao" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="g_paciente" string="Paciente"
+                            context="{'group_by': 'paciente_id'}"/>
+                    <separator/>
+                    <filter name="g_dia" string="Dia"
+                            context="{'group_by': 'data_hora:day'}"/>
+                    <filter name="g_mes" string="Mês"
+                            context="{'group_by': 'data_hora:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── AÇÃO — Atendimentos (REL-01) ── -->
+    <record id="action_relatorio_atendimentos" model="ir.actions.act_window">
+        <field name="path">clinica-relatorio-atendimentos</field>
+        <field name="name">Atendimentos</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_relatorio_atendimentos_search"/>
+        <field name="context">{
+            'search_default_f_periodo': 1,
+            'search_default_f_realizados': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum atendimento realizado no período
+            </p>
+            <p>Quantos atendimentos cada profissional fez, mês a mês, quanto
+               foi cobrado dos pacientes e quanto o convênio deu de
+               benefício. "Realizados" são as consultas finalizadas; tire o
+               filtro para ver faltas e cancelamentos.</p>
+        </field>
+    </record>
+
+    <record id="action_relatorio_atendimentos_pivot_view"
+            model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_relatorio_atendimentos_pivot"/>
+        <field name="act_window_id" ref="action_relatorio_atendimentos"/>
+    </record>
+
+    <record id="action_relatorio_atendimentos_graph_view"
+            model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_relatorio_atendimentos_graph"/>
+        <field name="act_window_id" ref="action_relatorio_atendimentos"/>
+    </record>
+
+    <record id="action_relatorio_atendimentos_list_view"
+            model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_relatorio_atendimentos_list"/>
+        <field name="act_window_id" ref="action_relatorio_atendimentos"/>
+    </record>
+
+    <!-- ── AÇÃO — Consumo por convênio (REL-02) ── -->
+    <!-- Era "Faturamento por Convênio": quanto cada cooperativa consumiu
+         e quanto o programa entregou de benefício. "Consumo" porque não é
+         faturamento — a mensalidade nem passa por aqui. -->
+    <record id="action_rel_por_data" model="ir.actions.act_window">
+        <field name="path">clinica-rel-por-data</field>
+        <field name="name">Consumo por convênio</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_relatorio_atendimentos_search"/>
+        <field name="context">{
+            'search_default_f_periodo': 1,
+            'search_default_f_realizados': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum atendimento realizado no período
+            </p>
+            <p>Quanto cada convênio consumiu, mês a mês: atendimentos
+               realizados, valor cobrado dos associados e benefício
+               concedido (preço de tabela − cobrado). A linha "Indefinido"
+               é a dos particulares.</p>
+        </field>
+    </record>
+
+    <record id="action_rel_por_data_pivot_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_rel_por_convenio_pivot"/>
+        <field name="act_window_id" ref="action_rel_por_data"/>
+    </record>
+
+    <record id="action_rel_por_data_graph_view" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_rel_por_convenio_graph"/>
+        <field name="act_window_id" ref="action_rel_por_data"/>
+    </record>
+
+    <record id="action_rel_por_data_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_relatorio_atendimentos_list"/>
+        <field name="act_window_id" ref="action_rel_por_data"/>
+    </record>
+
+    <!-- ── FAVORITOS compartilhados (user_ids vazio = todos,
+         `ir_filters.py`). O nome é a pergunta; o contexto traz o pivô
+         pronto (`pivot_model.js`). Sem o período: abre o histórico todo,
+         e o "Período" se acrescenta na hora. ── -->
+    <record id="filtro_atendimentos_tipo_mes" model="ir.filters">
+        <field name="name">Atendimentos por tipo, mês a mês</field>
+        <field name="model_id">gz.clinica.consulta</field>
+        <field name="action_id" ref="action_relatorio_atendimentos"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '=', 'finalizada')]</field>
+        <field name="context">{'pivot_row_groupby': ['tipo_visita'], 'pivot_column_groupby': ['data_hora:month'], 'pivot_measures': ['__count']}</field>
+    </record>
+
+    <record id="filtro_atendimentos_convenio_profissional" model="ir.filters">
+        <field name="name">Atendimentos por convênio e profissional</field>
+        <field name="model_id">gz.clinica.consulta</field>
+        <field name="action_id" ref="action_relatorio_atendimentos"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '=', 'finalizada')]</field>
+        <field name="context">{'pivot_row_groupby': ['convenio_id'], 'pivot_column_groupby': ['profissional_id'], 'pivot_measures': ['__count', 'valor_total', 'valor_beneficio_total']}</field>
+    </record>
+
+    <record id="filtro_atendimentos_canal" model="ir.filters">
+        <field name="name">Por onde os pacientes marcam (canal), mês a mês</field>
+        <field name="model_id">gz.clinica.consulta</field>
+        <field name="action_id" ref="action_relatorio_atendimentos"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[]</field>
+        <field name="context">{'pivot_row_groupby': ['gz_canal'], 'pivot_column_groupby': ['data_hora:month'], 'pivot_measures': ['__count']}</field>
+    </record>
+
+    <record id="filtro_consumo_convenio_unidade" model="ir.filters">
+        <field name="name">Consumo por convênio e unidade</field>
+        <field name="model_id">gz.clinica.consulta</field>
+        <field name="action_id" ref="action_rel_por_data"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '=', 'finalizada')]</field>
+        <field name="context">{'pivot_row_groupby': ['convenio_id'], 'pivot_column_groupby': ['company_id'], 'pivot_measures': ['__count', 'valor_total', 'valor_beneficio_total']}</field>
+    </record>
+
+    <record id="filtro_consumo_convenio_servico" model="ir.filters">
+        <field name="name">Consumo por convênio e serviço</field>
+        <field name="model_id">gz.clinica.consulta</field>
+        <field name="action_id" ref="action_rel_por_data"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '=', 'finalizada')]</field>
+        <field name="context">{'pivot_row_groupby': ['convenio_id'], 'pivot_column_groupby': ['tipo_consulta_id'], 'pivot_measures': ['__count', 'valor_beneficio_total']}</field>
+    </record>
+
+</odoo>

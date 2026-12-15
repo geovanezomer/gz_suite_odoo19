@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="painel_chamada_template" name="Painel de Chamada">
+        <html lang="pt-BR">
+        <head>
+            <meta charset="utf-8"/>
+            <meta http-equiv="refresh" content="8"/>
+            <title>Painel de Chamada — Clínica</title>
+            <link rel="stylesheet" href="/gz_clinica/static/src/css/painel_chamada.css"/>
+        </head>
+        <body>
+            <div class="gz-painel">
+                <header class="gz-painel-header">
+                    <h1>🏥 Painel de Chamada</h1>
+                    <div class="gz-painel-relogio" id="gz-relogio"></div>
+                </header>
+
+                <t t-if="chamado_atual">
+                    <t t-foreach="chamado_atual" t-as="item">
+                        <div class="gz-chamado-atual">
+                            <div class="gz-chamado-label">Chamando agora</div>
+                            <div class="gz-chamado-nome">
+                                <t t-esc="item.paciente_id.name"/>
+                            </div>
+                            <div class="gz-chamado-detalhe">
+                                <span t-esc="item.profissional_id.name"/>
+                                <span class="gz-separador">•</span>
+                                <span t-esc="item.consultorio_id.name or 'Consultório não definido'"/>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+                <t t-else="">
+                    <div class="gz-chamado-vazio">Aguardando próxima chamada...</div>
+                </t>
+
+                <div class="gz-proximos">
+                    <div class="gz-proximos-titulo">Próximos</div>
+                    <t t-if="proximos">
+                        <div class="gz-proximos-lista">
+                            <t t-foreach="proximos" t-as="p">
+                                <div class="gz-proximo-item">
+                                    <span class="gz-proximo-nome" t-esc="p.paciente_id.name"/>
+                                    <span class="gz-proximo-info">
+                                        <t t-esc="p.profissional_id.name"/> —
+                                        <t t-esc="p.consultorio_id.name or '—'"/>
+                                    </span>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="gz-proximos-vazio">Nenhum paciente aguardando.</div>
+                    </t>
+                </div>
+            </div>
+            <script type="text/javascript">
+                function gzAtualizarRelogio() {
+                    var el = document.getElementById('gz-relogio');
+                    if (el) {
+                        var agora = new Date();
+                        el.textContent = agora.toLocaleTimeString('pt-BR');
+                    }
+                }
+                gzAtualizarRelogio();
+                setInterval(gzAtualizarRelogio, 1000);
+            </script>
+        </body>
+        </html>
+    </template>
+
+</odoo>

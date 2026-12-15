@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FR8 (conselho, 24/10/2026): o início da aba Auditoria é gravado na instalação ou no -u, só
+         nas unidades em que está vazio (como o corte do arquivo diário da FR7). -->
+    <function model="res.company" name="_gz_rc_coop_gravar_desde"/>
+</odoo>

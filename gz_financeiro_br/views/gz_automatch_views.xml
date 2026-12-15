@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AUTO-MATCH RATE — "isto está ficando melhor?"
+
+    É o indicador que resume o motor num número: quantos por cento das
+    linhas foram resolvidas SEM toque humano.
+
+    Não é modelo novo nem relatório novo. É uma view pivô sobre
+    `account.bank.statement.line`, agrupada por mês e por como a linha
+    foi resolvida. O Odoo já soma e mostra percentual.
+
+    A leitura que interessa é a TENDÊNCIA entre os meses, não o número
+    de um mês. Um mês ruim pode ser um extrato atípico; três meses
+    caindo é o motor piorando — regra que deixou de casar, fornecedor
+    que mudou de nome, memória contaminada.
+
+    AS CINCO CATEGORIAS, e por que são cinco e não duas:
+
+      aceita      um clique, conferindo         → o motor acertou
+      lote        "aceitar todas as verdes"     → o motor acertou muito
+      regra_lote  "aplicar às semelhantes"      → o motor acertou e ensinou
+      ajustada    havia sugestão, mudou         → o motor ERRA, mas tenta
+      manual      não havia sugestão            → o motor NÃO SABE
+
+    "Automático" x "manual" seria simples demais. A diferença entre
+    AJUSTADA e MANUAL é onde está a informação útil: ajuste pede
+    corrigir a regra; manual pede criar uma.
+-->
+<odoo>
+
+    <record id="view_gz_automatch_pivot" model="ir.ui.view">
+        <field name="name">gz.automatch.pivot</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Como as linhas são resolvidas"
+                   sample="0">
+                <field name="gz_resolucao_em" type="row" interval="month"/>
+                <field name="gz_resolucao" type="col"/>
+                <field name="amount" type="measure" string="Valor"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_gz_automatch_graph" model="ir.ui.view">
+        <field name="name">gz.automatch.graph</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <graph string="Evolução da conciliação automática"
+                   type="bar" stacked="1" sample="0">
+                <field name="gz_resolucao_em" interval="month"/>
+                <field name="gz_resolucao"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_gz_automatch_search" model="ir.ui.view">
+        <field name="name">gz.automatch.search</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <search string="Conciliação automática">
+                <field name="journal_id"/>
+                <field name="company_id"/>
+                <separator/>
+                <!-- As três primeiras são o motor acertando. Somadas,
+                     dão o auto-match rate. -->
+                <filter name="f_auto" string="Sem toque humano"
+                        domain="[('gz_resolucao', 'in', ['aceita', 'lote', 'regra_lote'])]"/>
+                <filter name="f_ajustada" string="Sugestão ajustada"
+                        domain="[('gz_resolucao', '=', 'ajustada')]"/>
+                <filter name="f_manual" string="Resolvida à mão"
+                        domain="[('gz_resolucao', '=', 'manual')]"/>
+                <separator/>
+                <filter name="f_mes" string="Este mês"
+                        domain="[('gz_resolucao_em', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="f_ano" string="Este ano"
+                        domain="[('gz_resolucao_em', '&gt;=', (context_today() + relativedelta(month=1, day=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="g_mes" string="Mês"
+                        context="{'group_by': 'gz_resolucao_em:month'}"/>
+                <filter name="g_resolucao" string="Como foi resolvida"
+                        context="{'group_by': 'gz_resolucao'}"/>
+                <filter name="g_diario" string="Diário"
+                        context="{'group_by': 'journal_id'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_automatch" model="ir.actions.act_window">
+        <field name="path">financeiro-automatch</field>
+        <field name="name">Conciliação Automática</field>
+        <field name="res_model">account.bank.statement.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="view_gz_automatch_search"/>
+        <field name="domain">[('gz_resolucao', '!=', False)]</field>
+        <field name="context">{'search_default_g_mes': 1, 'search_default_g_resolucao': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma linha resolvida ainda.
+            </p>
+            <p>
+                Aqui aparece <b>como</b> cada linha foi resolvida, mês a
+                mês. As três primeiras categorias — aceita, em lote e
+                aplicada a semelhantes — são o motor acertando.
+                <br/>
+                <b>Ajustada</b> quer dizer que havia sugestão e ela
+                estava errada: corrija a regra.
+                <b>À mão</b> quer dizer que não havia sugestão: crie uma.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_automatch"
+              name="Conciliação Automática"
+              parent="account.menu_finance_reports"
+              action="action_gz_automatch"
+              sequence="35"/>
+
+</odoo>

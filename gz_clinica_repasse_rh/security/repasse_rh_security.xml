@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Meus repasses" — tarefa B1 do upgrade clínico (§3.6).
+
+     Médico e dentista leem o próprio fechamento do RH (`gz.repasse`), com
+     os acréscimos e descontos dele; a ACL de leitura está no CSV desta
+     ponte, junto com esta regra (ACL sem regra entregaria os repasses de
+     todos os colegas).
+
+     Regras de grupo se SOMAM (OU) e a global de empresa do RH vale para
+     todos (E) — o mesmo padrão "próprio × todos" do repasse da clínica.
+     Por isso a regra do RH: sem ela, quem é do RH E médico passaria a ver
+     só o próprio repasse ao ganhar a regra do médico.
+
+     * médico e dentista: `employee_id.user_id = user.id` (o caminho de
+       `rule_consulta_profissional`, e não `user.employee_ids`, que se
+       limita às empresas do contexto);
+     * RH (`hr.group_hr_user`, e o gerente por herança): todos, dentro das
+       empresas do seletor (a regra global do RH continua valendo).
+
+     Sem noupdate: o `-u` reescreve o domínio se ele mudar. -->
+<odoo>
+
+    <!-- ── Repasse (fechamento) ─────────────────────────────────────── -->
+    <record id="rule_gz_repasse_meus" model="ir.rule">
+        <field name="name">Repasse PJ: médico e dentista leem só o próprio</field>
+        <field name="model_id" ref="gz_rh_clts_pjs.model_gz_repasse"/>
+        <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_medico')), Command.link(ref('gz_clinica.group_dentista'))]"/>
+    </record>
+
+    <record id="rule_gz_repasse_rh" model="ir.rule">
+        <field name="name">Repasse PJ: o RH vê todos</field>
+        <field name="model_id" ref="gz_rh_clts_pjs.model_gz_repasse"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <!-- ── Acréscimo ────────────────────────────────────────────────── -->
+    <record id="rule_gz_repasse_acrescimo_meus" model="ir.rule">
+        <field name="name">Repasse PJ (acréscimo): médico e dentista leem só o próprio</field>
+        <field name="model_id" ref="gz_rh_clts_pjs.model_gz_repasse_acrescimo"/>
+        <field name="domain_force">[('repasse_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_medico')), Command.link(ref('gz_clinica.group_dentista'))]"/>
+    </record>
+
+    <record id="rule_gz_repasse_acrescimo_rh" model="ir.rule">
+        <field name="name">Repasse PJ (acréscimo): o RH vê todos</field>
+        <field name="model_id" ref="gz_rh_clts_pjs.model_gz_repasse_acrescimo"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <!-- ── Desconto / retenção ──────────────────────────────────────── -->
+    <record id="rule_gz_repasse_desconto_meus" model="ir.rule">
+        <field name="name">Repasse PJ (desconto): médico e dentista leem só o próprio</field>
+        <field name="model_id" ref="gz_rh_clts_pjs.model_gz_repasse_desconto"/>
+        <field name="domain_force">[('repasse_id.employee_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('gz_clinica.group_medico')), Command.link(ref('gz_clinica.group_dentista'))]"/>
+    </record>
+
+    <record id="rule_gz_repasse_desconto_rh" model="ir.rule">
+        <field name="name">Repasse PJ (desconto): o RH vê todos</field>
+        <field name="model_id" ref="gz_rh_clts_pjs.model_gz_repasse_desconto"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('hr.group_hr_user'))]"/>
+    </record>
+
+</odoo>

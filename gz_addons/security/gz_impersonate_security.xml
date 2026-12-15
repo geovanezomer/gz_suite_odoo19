@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- **Dois grupos, e a separação é o ponto.**
+
+             Personificar um paciente para ver o portal é rotina de
+             conferência. Personificar um MÉDICO dá acesso ao prontuário
+             de todos os pacientes dele, sem que nenhum saiba — e isso
+             não é rotina, é exceção que alguém responde por ela.
+
+             Juntar os dois num grupo só transformaria "quero ver a tela
+             do associado" em "posso ler qualquer prontuário". -->
+
+        <!-- **Sem `category_id`.** O campo NÃO existe em `res.groups`
+             no Odoo 19 — `ValueError: Invalid field 'category_id'`, e
+             a instalação aborta.
+
+             Copiei o padrão dos módulos de mercado sem verificar; os
+             nossos grupos já usavam só `name`, `comment` e
+             `implied_ids`. -->
+        <record id="group_gz_impersonate" model="res.groups">
+            <field name="name">Personificar usuário</field>
+            <field name="comment">Permite assumir a sessão de outro
+                usuário para ver o sistema pelos olhos dele. Toda
+                personificação fica registrada numa trilha imutável.
+
+                NÃO permite assumir a sessão de administradores do
+                sistema nem de profissionais de saúde.</field>
+        </record>
+
+        <record id="group_gz_impersonate_clinico" model="res.groups">
+            <field name="name">Personificar profissional de saúde</field>
+            <field name="implied_ids" eval="[(4, ref('group_gz_impersonate'))]"/>
+            <field name="comment">Estende a permissão anterior aos
+                profissionais de saúde.
+
+                A sessão de um médico dá acesso ao histórico clínico de
+                todos os pacientes dele. Conceda a quem responde pela
+                LGPD na clínica, não a todo administrador.</field>
+        </record>
+
+        <!-- O administrador do sistema recebe o básico.
+
+             Não o clínico: quem instala o Odoo não é necessariamente
+             quem responde pelo dado de saúde. -->
+        <record id="base.group_system" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('group_gz_impersonate'))]"/>
+        </record>
+
+        <!-- ── Regra de registro ────────────────────────────────────
+             Cada um vê a própria trilha; o administrador vê todas.
+
+             Não é sigilo entre pares — é para a lista não virar um
+             mural de "quem andou personificando quem", que constrange
+             sem proteger ninguém. -->
+        <record id="rule_gz_impersonate_log_propria" model="ir.rule">
+            <field name="name">Trilha: cada um vê a sua</field>
+            <field name="model_id" ref="model_gz_impersonate_log"/>
+            <field name="domain_force">[('autor_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_gz_impersonate'))]"/>
+        </record>
+
+        <record id="rule_gz_impersonate_log_admin" model="ir.rule">
+            <field name="name">Trilha: administrador vê todas</field>
+            <field name="model_id" ref="model_gz_impersonate_log"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,541 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_nfe_recebida_list" model="ir.ui.view">
+            <field name="name">gz.nfe.recebida.list</field>
+            <field name="model">gz.nfe.recebida</field>
+            <field name="arch" type="xml">
+                <!-- Ordem das decorações importa: o Odoo aplica a
+                     primeira que casar. Nota cancelada vem antes de tudo
+                     porque é a informação que muda a decisão — de nada
+                     serve saber que o prazo está urgente numa nota que
+                     não existe mais. -->
+                <list string="NF-e Recebidas" create="false" sample="1"
+                      default_order="data_emissao desc"
+                      decoration-bf="cancelada_apos_lancamento"
+                      decoration-danger="cancelada_apos_lancamento or prazo_situacao == 'vencido'"
+                      decoration-muted="not aproveitavel or estado_lancamento == 'ignorada'"
+                      decoration-success="estado_lancamento == 'lancada' and aproveitavel"
+                      decoration-warning="prazo_situacao == 'urgente' and aproveitavel">
+                    <header>
+                        <button name="action_baixar_zip" type="object"
+                                string="Baixar XML + DANFE (ZIP)"
+                                class="btn-secondary"/>
+                        <button name="action_ciencia" type="object"
+                                string="Registrar Ciência"
+                                class="btn-primary"
+                                confirm="A ciência será registrada na Receita Federal para todas as notas selecionadas que ainda não têm manifestação. É o passo que libera o XML completo. Confirma?"/>
+                    </header>
+                    <field name="data_emissao" string="Emissão"/>
+                    <field name="numero" string="Número"/>
+                    <field name="serie" string="Série" optional="hide"/>
+                    <!-- Tipo com badge: distingue no relance sem ocupar
+                         largura. optional="show" porque quem filtra por um
+                         tipo só não precisa da coluna. -->
+                    <field name="tipo_documento" widget="badge"
+                           string="Tipo" optional="show"
+                           decoration-info="tipo_documento == 'nfse'"/>
+                    <field name="emitente_nome" string="Emitente"/>
+                    <field name="servico_descricao" string="Serviço"
+                           optional="hide"/>
+                    <field name="emitente_cnpj" string="CNPJ" optional="hide"/>
+                    <field name="destinatario_cnpj" string="CNPJ destinatário"
+                           optional="hide"/>
+                    <field name="partner_id" string="Parceiro" optional="show"/>
+                    <field name="valor_total" string="Valor" sum="Total"/>
+                    <!-- SUGESTÃO DE TRIAGEM.
+                         Com 177 linhas idênticas em "A lançar", a
+                         pergunta do operador é "por onde começo?".
+                         Verde = rotina (fornecedor conhecido, valor no
+                         padrão, nada impede); âmbar = algo foge do
+                         habitual, e o motivo vem junto.
+
+                         `optional="show"` e não fixa: quem já conhece a
+                         caixa de entrada pode esconder. -->
+                    <field name="gz_triagem_e_rotina" column_invisible="1"/>
+                    <field name="gz_triagem" string="Sugestão"
+                           optional="show"
+                           decoration-success="gz_triagem_e_rotina"
+                           decoration-warning="not gz_triagem_e_rotina"/>
+                    <!-- Badge, não checkbox: checkbox em lista parece
+                         algo a marcar. "Sim" em azul diz de cara que o
+                         extrato vai casar com a PARCELA, não com o
+                         total. -->
+                    <field name="gz_parcelado_badge" string="Parcelada"
+                           optional="show" widget="badge"
+                           decoration-info="gz_parcelado_badge == 'sim'"
+                           decoration-muted="gz_parcelado_badge == 'nao'"/>
+                    <field name="gz_parcelas_qtd" string="Nº parc."
+                           optional="show"/>
+                    <field name="gz_primeiro_vencimento" string="1º venc."
+                           optional="show"/>
+                    <field name="situacao_tipo" string="Situação"
+                           widget="badge"
+                           decoration-success="situacao_tipo == 'autorizada'"
+                           decoration-danger="situacao_tipo in ['cancelada', 'denegada', 'inutilizada']"/>
+                    <field name="aproveitavel" column_invisible="1"/>
+                    <field name="cancelada_apos_lancamento"
+                           column_invisible="1"/>
+                    <field name="prazo_dias" string="Prazo (dias)"/>
+                    <field name="prazo_situacao" column_invisible="1"/>
+                    <field name="manifestacao" string="Manifestação"
+                           widget="badge"/>
+                    <field name="estado_lancamento" string="Lançamento"
+                           widget="badge"
+                           decoration-success="estado_lancamento == 'lancada'"
+                           decoration-warning="estado_lancamento == 'pendente'"
+                           decoration-muted="estado_lancamento == 'ignorada'"/>
+                    <field name="move_id" string="Fatura" optional="show"/>
+                    <field name="chave" optional="hide"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <button name="action_ciencia" type="object"
+                            string="Ciência" icon="fa-eye"
+                            invisible="manifestacao != 'pendente' or tipo_documento == 'nfse'"
+                            help="Registra ciência na Receita. Sem isso a nota
+                                  vem só como resumo, sem itens nem duplicatas."/>
+                    <button name="action_lancar" type="object"
+                            string="Lançar" icon="fa-file-text-o"
+                            invisible="estado_lancamento != 'pendente' or (manifestacao == 'pendente' and tipo_documento != 'nfse')"/>
+                    <button name="action_abrir_fatura" type="object"
+                            string="Abrir" icon="fa-external-link"
+                            invisible="not move_id"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_nfe_recebida_form" model="ir.ui.view">
+            <field name="name">gz.nfe.recebida.form</field>
+            <field name="model">gz.nfe.recebida</field>
+            <field name="arch" type="xml">
+                <form string="NF-e Recebida" create="false">
+                    <header>
+                        <button name="action_ciencia" type="object"
+                                string="Registrar Ciência" class="btn-primary"
+                                invisible="manifestacao != 'pendente' or not aproveitavel or tipo_documento == 'nfse'"
+                                confirm="A ciência é registrada na Receita Federal e libera o XML completo da nota. Confirma?"/>
+                        <button name="action_confirmacao" type="object"
+                                string="Confirmar Operação"
+                                invisible="manifestacao in ('confirmacao', 'desconhecimento', 'nao_realizada') or not aproveitavel or tipo_documento == 'nfse'"
+                                confirm="Confirmar a operação é uma declaração à Receita de que a compra ocorreu. Confirma?"/>
+                        <button name="action_desconhecimento" type="object"
+                                string="Desconhecer" class="btn-secondary"
+                                invisible="manifestacao in ('confirmacao', 'desconhecimento', 'nao_realizada')"
+                                confirm="Desconhecer a operação declara à Receita que esta nota não corresponde a nenhuma compra sua. Confirma?"/>
+                        <!-- Em NFS-e o botão lança direto: não há prévia
+                             de itens a conferir. O rótulo muda junto para
+                             não prometer uma tela que não vem. -->
+                        <button name="action_importar_xml" type="object"
+                                string="Importar XML" class="btn-primary"
+                                invisible="tipo_documento == 'nfse' or estado_lancamento != 'pendente' or manifestacao == 'pendente' or not aproveitavel"
+                                help="Baixa o XML na Focus e abre a prévia de importação, com conferência de titularidade, itens, vencimentos e divergências de cadastro."/>
+                        <button name="action_lancar" type="object"
+                                string="Lançar Fatura" class="btn-primary"
+                                invisible="tipo_documento != 'nfse' or estado_lancamento != 'pendente' or not aproveitavel"
+                                help="Cria a fatura de compra a partir dos dados da nota: prestador, serviço, valor e competência."/>
+                        <button name="action_lancar" type="object"
+                                string="Lançar Direto"
+                                invisible="tipo_documento == 'nfse' or estado_lancamento != 'pendente' or manifestacao == 'pendente' or not aproveitavel"
+                                help="Lança sem passar pela prévia. Use quando já conferiu a nota."/>
+                        <button name="action_baixar_xml" type="object"
+                                string="Baixar XML" icon="fa-file-code-o"
+                                invisible="manifestacao == 'pendente' and tipo_documento != 'nfse'"/>
+                        <!-- Rebusca o detalhe: as notas que entraram só
+                             com o resumo ficam sem número, serviço e ISS
+                             até alguém pedir de novo. -->
+                        <button name="action_atualizar_dados" type="object"
+                                string="Atualizar Dados"
+                                invisible="tipo_documento != 'nfse'"
+                                help="Busca de novo na Focus a descrição do serviço, número, ISS e retenções."/>
+                        <button name="action_baixar_danfe" type="object"
+                                string="Baixar DANFE" icon="fa-file-pdf-o"/>
+                        <button name="action_ignorar" type="object"
+                                string="Ignorar"
+                                invisible="estado_lancamento != 'pendente'"/>
+                        <field name="manifestacao" widget="statusbar"
+                               statusbar_visible="pendente,ciencia,confirmacao"/>
+                        <field name="estado_lancamento" widget="statusbar"
+                               statusbar_visible="pendente,lancada"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_abrir_fatura" type="object"
+                                    class="oe_stat_button" icon="fa-pencil-square-o"
+                                    invisible="not move_id">
+                                <span class="o_stat_text">Fatura</span>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Cancelada"
+                                bg_color="text-bg-danger"
+                                invisible="situacao_tipo != 'cancelada'"/>
+                        <widget name="web_ribbon" title="Denegada"
+                                bg_color="text-bg-danger"
+                                invisible="situacao_tipo != 'denegada'"/>
+
+                        <!-- O caso mais caro deste modelo: a nota foi
+                             lançada e o emitente cancelou depois. A fatura
+                             continua no Odoo com vencimento programado, e
+                             o cancelamento acontece do lado do fornecedor
+                             — ninguém é avisado. -->
+                        <div class="alert alert-danger" role="alert"
+                             invisible="not cancelada_apos_lancamento">
+                            <b>Esta nota foi CANCELADA depois de lançada.</b>
+                            <p class="mb-0 mt-2">
+                                A fatura
+                                <field name="move_id" readonly="1" nolabel="1"
+                                       class="d-inline"/>
+                                continua no sistema, possivelmente com
+                                pagamento programado — mas o documento
+                                fiscal não existe mais na Receita.
+                            </p>
+                            <p class="mb-0 mt-2">
+                                Pagar contra nota cancelada é desembolso sem
+                                documento, e o crédito fiscal aproveitado é
+                                glosável. Cancele ou estorne a fatura, e
+                                cobre nota nova do fornecedor se a operação
+                                realmente ocorreu.
+                            </p>
+                        </div>
+
+                        <div class="alert alert-warning" role="alert"
+                             invisible="aproveitavel or cancelada_apos_lancamento">
+                            <b>Nota
+                                <field name="situacao_tipo" readonly="1"
+                                       nolabel="1" class="d-inline"/>
+                                na Receita Federal.</b>
+                            <p class="mb-0 mt-2">
+                                Não gera obrigação a pagar nem direito a
+                                crédito, e por isso não pode ser lançada. A
+                                DANFE continua disponível, com o carimbo da
+                                situação.
+                            </p>
+                            <p class="mb-0 mt-2">
+                                <b>Desconhecer</b> segue disponível: é a
+                                declaração cabível quando a nota não
+                                corresponde a nenhuma operação sua.
+                            </p>
+                        </div>
+
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Documento">
+                                <field name="numero"/>
+                                <field name="serie"/>
+                                <field name="data_emissao"/>
+                                <field name="valor_total"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="chave"/>
+                            </group>
+                            <group string="Emitente">
+                                <field name="emitente_nome"/>
+                                <field name="tipo_documento" readonly="1"/>
+                                <field name="emitente_cnpj"/>
+                                <!-- Visível para o operador CONFERIR
+                                     antes de lançar. A trava em
+                                     _gz_conferir_destinatario impede o
+                                     erro; mostrar o dado evita a
+                                     surpresa. -->
+                                <field name="destinatario_cnpj"
+                                       string="CNPJ do destinatário"/>
+                                <field name="partner_id"/>
+                            </group>
+                            <!-- Bloco de serviço: só em NFS-e.
+                                 Numa nota de mercadoria seriam campos
+                                 sempre vazios ocupando meia tela. -->
+                            <group string="Serviço"
+                                   invisible="tipo_documento != 'nfse'">
+                                <field name="servico_descricao"/>
+                                <field name="municipio_prestacao"/>
+                                <field name="data_competencia"/>
+                                <field name="codigo_servico"/>
+                                <field name="iss_aliquota"/>
+                                <field name="iss_valor"/>
+                                <field name="valor_liquido"/>
+                                <field name="tributos_federais"/>
+                            </group>
+
+                            <!-- IBS e CBS: já vêm destacados nas notas do
+                                 Ambiente Nacional, antes de a cobrança
+                                 começar. Só aparecem quando há valor. -->
+                            <group string="Reforma tributária"
+                                   invisible="not ibs_valor and not cbs_valor">
+                                <field name="ibs_cbs_base"/>
+                                <field name="ibs_valor"/>
+                                <field name="cbs_valor"/>
+                            </group>
+
+                            <!-- Retenções: aparecem só quando existem.
+                                 Nota sem retenção mostrando cinco zeros
+                                 faria o operador conferir o que não há. -->
+                            <group string="Retenções federais"
+                                   invisible="not tem_retencao">
+                                <field name="tem_retencao" invisible="1"/>
+                                <field name="retencao_irrf"/>
+                                <field name="retencao_csll"/>
+                                <field name="retencao_pis"/>
+                                <field name="retencao_cofins"/>
+                                <field name="retencao_inss"/>
+                            </group>
+
+                            <group string="Situação">
+                                <field name="tem_retencao" invisible="1"/>
+                                <field name="prestador_simples" readonly="1"
+                                       invisible="tipo_documento != 'nfse'"/>
+                                <field name="situacao_tipo" readonly="1"/>
+                                <field name="aproveitavel" invisible="1"/>
+                                <field name="cancelada_apos_lancamento"
+                                       invisible="1"/>
+                                <field name="situacao"/>
+                                <field name="manifestado_em"/>
+                                <field name="estado_lancamento"/>
+                                <field name="move_id"/>
+                            </group>
+                            <group string="Controle">
+                                <field name="company_id"/>
+                                <field name="versao"/>
+                            </group>
+                        </group>
+                        <!-- Cronograma ANTES de importar.
+
+                             Vem acima da observação porque é o que se
+                             consulta ao conferir extrato: sem ele, o
+                             operador compara o pagamento contra o total
+                             da nota, e nota parcelada nunca bate assim. -->
+                        <group string="Cronograma de vencimentos" col="1"
+                               invisible="tipo_documento != 'nfe'">
+                            <field name="gz_parcelas_html" nolabel="1"
+                                   readonly="1" colspan="2"/>
+                        </group>
+
+                        <group string="Observação">
+                            <field name="observacao" nolabel="1"
+                                   placeholder="Anotações internas sobre esta nota..." colspan="2"/>
+                        </group>
+                        <!-- O retorno LEGÍVEL vem primeiro; o JSON cru
+                             fica numa aba recolhida, para quem precisa
+                             depurar por que um campo não foi lido. -->
+                        <group string="Retorno da Focus" col="1">
+                            <field name="dados_html" nolabel="1" readonly="1" colspan="2"/>
+                        </group>
+                        <group string="Retorno bruto (diagnóstico)" col="1"
+                               groups="base.group_no_one">
+                            <field name="dados_json" nolabel="1" readonly="1" colspan="2"/>
+                        </group>
+                    </sheet>
+                    <!-- Chatter (08/09/2026): o modelo passou a herdar
+                         mail.thread. Sem expor aqui, a trilha existiria
+                         no banco e ninguém a veria — manifestação,
+                         divergência de valor e edição da fatura são
+                         fatos que se pergunta depois. -->
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_nfe_recebida_search" model="ir.ui.view">
+            <field name="name">gz.nfe.recebida.search</field>
+            <field name="model">gz.nfe.recebida</field>
+            <field name="arch" type="xml">
+                <search string="NF-e Recebidas">
+                    <!-- Tipo com badge: distingue no relance sem ocupar
+                         largura. optional="show" porque quem filtra por um
+                         tipo só não precisa da coluna. -->
+                    <field name="tipo_documento" widget="badge"
+                           string="Tipo" optional="show"
+                           decoration-info="tipo_documento == 'nfse'"/>
+                    <field name="emitente_nome" string="Emitente"/>
+                    <field name="servico_descricao" string="Serviço"
+                           optional="hide"/>
+                    <field name="numero"/>
+                    <field name="chave"/>
+                    <field name="partner_id"/>
+                    <field name="servico_descricao" string="Serviço"/>
+
+                    <!-- Produtos x serviços: o corte mais grosso, e o
+                         primeiro que o operador faz.
+
+                         São documentos com regras diferentes — mercadoria
+                         tem ICMS e IPI, serviço tem ISS e retenção
+                         federal —, e quem confere as notas do mês trata os
+                         dois em momentos separados. -->
+                    <filter name="f_produtos" string="Produtos (NF-e)"
+                            domain="[('tipo_documento', '=', 'nfe')]"/>
+                    <filter name="f_servicos" string="Serviços (NFS-e)"
+                            domain="[('tipo_documento', '=', 'nfse')]"/>
+                    <filter name="f_funcionarios_pj"
+                            string="Funcionários PJ"
+                            domain="[('partner_id.gz_is_prestador_pj', '=', True)]"/>
+                    <separator/>
+
+                    <!-- Situação na Receita vem depois:
+                         é o corte que muda o que fazer com a nota. Prazo
+                         de manifestação vencido numa nota cancelada é
+                         informação irrelevante. -->
+                    <filter name="f_autorizadas" string="Autorizadas"
+                            domain="[('situacao_tipo', '=', 'autorizada')]"/>
+                    <filter name="f_canceladas" string="Canceladas"
+                            domain="[('situacao_tipo', '=', 'cancelada')]"/>
+                    <filter name="f_denegadas" string="Denegadas ou inutilizadas"
+                            domain="[('situacao_tipo', 'in', ['denegada', 'inutilizada'])]"/>
+                    <separator/>
+                    <filter name="f_cancelada_apos_lancamento"
+                            string="Canceladas APÓS lançamento"
+                            domain="[('cancelada_apos_lancamento', '=', True)]"/>
+                    <separator/>
+                    <!-- Retenção: só faz sentido em serviço, e é o que
+                         exige conferência antes de pagar. -->
+                    <filter name="f_com_retencao" string="Com retenção federal"
+                            domain="[('tem_retencao', '=', True)]"/>
+                    <filter name="f_prestador_simples"
+                            string="Prestador no Simples"
+                            domain="[('prestador_simples', '=', True)]"
+                            help="Optante do Simples em regra não sofre retenção de IRRF, CSLL, PIS e COFINS."/>
+                    <separator/>
+                    <filter name="f_prazo_vencido" string="Prazo vencido"
+                            domain="[('prazo_situacao', '=', 'vencido')]"/>
+                    <filter name="f_prazo_urgente" string="Prazo urgente"
+                            domain="[('prazo_situacao', 'in', ['urgente', 'vencido'])]"/>
+                    <separator/>
+                    <filter name="f_sem_ciencia" string="Sem ciência"
+                            domain="[('manifestacao', '=', 'pendente')]"/>
+                    <filter name="f_a_lancar" string="A lançar"
+                            domain="[('estado_lancamento', '=', 'pendente')]"/>
+                    <filter name="f_lancadas" string="Lançadas"
+                            domain="[('estado_lancamento', '=', 'lancada')]"/>
+                    <filter name="f_ignoradas" string="Ignoradas"
+                            domain="[('estado_lancamento', '=', 'ignorada')]"/>
+                    <separator/>
+                    <filter name="f_sem_parceiro" string="Emitente não cadastrado"
+                            domain="[('partner_id', '=', False)]"/>
+                    <separator/>
+                    <filter name="g_situacao" string="Situação na Receita"
+                            context="{'group_by': 'situacao_tipo'}"/>
+                    <filter name="g_tipo" string="Tipo de documento"
+                            context="{'group_by': 'tipo_documento'}"/>
+                    <filter name="g_emitente" string="Emitente"
+                            context="{'group_by': 'emitente_nome'}"/>
+                    <filter name="g_mes" string="Emissão (mês)"
+                            context="{'group_by': 'data_emissao:month'}"/>
+                    <filter name="g_prazo" string="Prazo"
+                            context="{'group_by': 'prazo_situacao'}"/>
+                    <filter name="g_manifestacao" string="Manifestação"
+                            context="{'group_by': 'manifestacao'}"/>
+                    <filter name="g_lancamento" string="Lançamento"
+                            context="{'group_by': 'estado_lancamento'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_nfe_recebida" model="ir.actions.act_window">
+            <field name="path">mcp-nfe-recebida</field>
+            <field name="name">NF-e Recebidas</field>
+            <field name="res_model">gz.nfe.recebida</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_nfe_recebida_search"/>
+            <field name="context">{'search_default_f_a_lancar': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Nenhuma nota recebida sincronizada
+                </p>
+                <p>
+                    Use "Sincronizar com a Focus" para buscar as notas emitidas
+                    contra o CNPJ da empresa. Registre a ciência para liberar o
+                    XML completo e então lance a fatura.
+                </p>
+            </field>
+        </record>
+
+        <record id="action_gz_nfe_sincronizar" model="ir.actions.server">
+            <field name="name">Sincronizar com a Focus</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <!-- binding_model_id põe a ação no menu de engrenagem da lista.
+                 Sem ele a ação existia e era inalcançável pela interface —
+                 o texto de tela vazia mandava usar um botão que não estava
+                 em lugar nenhum. -->
+            <field name="binding_model_id" ref="model_gz_nfe_recebida"/>
+            <field name="binding_view_types">list,form</field>
+            <field name="state">code</field>
+            <field name="code">
+# TODAS as empresas do seletor, não só a ativa. Ver
+# gz_sincronizar_empresas: antes o botão trazia as notas de uma
+# empresa e não dizia qual.
+resultado = model.gz_sincronizar_empresas()
+
+partes = ['%s nova(s), %s atualizada(s) em %s empresa(s).' % (
+    resultado['criadas'], resultado['atualizadas'],
+    resultado['sincronizadas'])]
+
+# Parou no teto de páginas: o restante fica para a próxima execução.
+# Sem este aviso, uma recuperação de histórico ficaria incompleta em
+# silêncio e ninguém rodaria de novo.
+if resultado['incompletas']:
+    partes.append('Há mais notas a buscar em: %s. Sincronize de novo.'
+                  % ', '.join(resultado['incompletas']))
+
+# Empresa sem token não derruba o lote, mas precisa aparecer.
+if resultado['erros']:
+    partes.append('Não sincronizaram: %s.' % ', '.join(
+        '%s (%s)' % (e['empresa'], e['erro'][:60])
+        for e in resultado['erros']))
+
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'title': 'Sincronização concluída',
+        'message': ' '.join(partes),
+        'type': 'warning' if (resultado['erros']
+                              or resultado['incompletas']) else 'success',
+        'sticky': bool(resultado['erros'] or resultado['incompletas']),
+        'next': {'type': 'ir.actions.act_window_close'},
+    },
+}
+            </field>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════
+             AÇÕES EM LOTE
+
+             A caixa de entrada chega a 177 notas. Sem estas ações, cada
+             uma exigia abrir o formulário e clicar — e a ferramenta de
+             lote existia só no gateway MCP, fora do alcance de quem
+             opera a tela.
+
+             `binding_model_id` põe a ação no menu de engrenagem da
+             lista, ao lado de "Sincronizar". Sem ele a ação existiria e
+             seria inalcançável — erro que já aconteceu aqui antes.
+             ══════════════════════════════════════════════════════════ -->
+
+        <record id="action_gz_nfe_lancar_lote" model="ir.actions.server">
+            <field name="name">Lançar selecionadas</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <field name="binding_model_id" ref="model_gz_nfe_recebida"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">
+action = records.action_lancar_selecionadas()
+            </field>
+        </record>
+
+        <record id="action_gz_nfe_ciencia_lote" model="ir.actions.server">
+            <field name="name">Dar ciência nas selecionadas</field>
+            <field name="model_id" ref="model_gz_nfe_recebida"/>
+            <field name="binding_model_id" ref="model_gz_nfe_recebida"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">
+# A ciência JÁ funcionava em lote no modelo — só não havia como
+# acioná-la da tela. É o passo que destrava o XML completo, e é inócua:
+# declara apenas que a empresa tomou conhecimento.
+#
+# Confirmação e desconhecimento continuam SEM lote, de propósito:
+# afirmar em massa que 50 compras ocorreram, sem olhar uma a uma, é
+# assumir risco fiscal.
+action = records.action_ciencia()
+            </field>
+        </record>
+
+    </data>
+</odoo>

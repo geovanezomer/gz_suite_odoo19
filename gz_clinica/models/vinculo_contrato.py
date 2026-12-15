@@ -1,0 +1,1308 @@
+# -*- coding: utf-8 -*-
+"""O contrato aplicado no vínculo — ver `plano_comercial.py`.
+
+A TRAVA FICA NO MODELO. A recepção inclui e exclui dependente direto na
+lista editável do cadastro, ligando e desligando "Ativo". Regra que só
+existisse num assistente seria contornada pelo caminho mais curto.
+"""
+import logging
+
+import pytz
+
+from dateutil.relativedelta import relativedelta
+from markupsafe import Markup, escape
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
+
+from odoo.addons.gz_base.hoje import hoje as hoje_da_unidade
+
+from .gz_marcas import MARCA, gz_marca
+
+_logger = logging.getLogger(__name__)
+
+#: CDC art. 49: a desistência em até 7 dias da assinatura é sem multa (CLI-5; a mesma conta da
+#: Gestão de Contratos, `gz_portal_recepcao/models/desistencia.py`)
+DIAS_DESISTENCIA = 7
+#: CLI-8 (Q6, dono 12/11 07:51): a idade máxima do dependente vale para filho e enteado; "Outro"
+#: (o padrão da Gestão de Contratos) pede a confirmação da recepção. Os códigos são os do
+#: parentesco do pedido (`gz_clinica_adesao`, `PARENTESCO`).
+PARENTESCOS_DA_IDADE = ("filho", "enteado")
+#: a chave da trava por família (`pg_advisory_xact_lock(73011, titular)`): inclusão, "Desfazer
+#: saída", cancelamento e a cascata (ODO-4) — `_gz_travar_familia`
+TRAVA_FAMILIA = 73011
+#: C4 / SEG-3 (D7, dono: "isenção de multa só o gestor"): a marca do SERVIDOR (a sentinela `MARCA`)
+#: com que um caminho que JÁ conferiu a isenção chama `gz_cancelar_contrato(isentar_multa=True)` —
+#: a Gestão de Contratos (`gz_portal_recepcao`, termo de saída: os 7 dias com a data provada pelo
+#: servidor, ou a multa que vai à conferência do gestor, V4). Do cliente não vale (`_gz_marca`).
+MARCA_ISENCAO = "gz_isencao_conferida"
+
+
+class PacienteConvenioContrato(models.Model):
+    _inherit = "gz.clinica.paciente.convenio"
+
+    plano_id = fields.Many2one(
+        "gz.clinica.plano.comercial", string="Plano", readonly=True,
+        index=True, ondelete="restrict",
+        help="Congelado na adesão. Uma versão nova do plano vale para as "
+             "próximas adesões, não para esta.")
+    data_inicio_contrato = fields.Date(
+        string="Início do contrato da família", readonly=True,
+        help="Base da permanência mínima. Passa para o novo titular na "
+             "transferência — a família não ganha fidelidade nova.")
+    gz_permanencia_ate = fields.Date(
+        string="Permanência até", compute="_compute_gz_permanencia_ate", help="Até quando a família tem permanência mínima. Sair antes gera a multa do plano.")
+    evento_ids = fields.One2many(
+        "gz.clinica.vinculo.evento", "vinculo_id", string="Histórico", help="Histórico imutável deste vínculo: adesão, inclusão, exclusão, troca, cancelamento, multa.")
+
+    @api.depends("plano_id.permanencia_meses", "data_inicio_contrato")
+    def _compute_gz_permanencia_ate(self):
+        for v in self:
+            meses = v.plano_id.permanencia_meses
+            v.gz_permanencia_ate = (
+                v.data_inicio_contrato + relativedelta(months=meses)
+                if meses and v.data_inicio_contrato else False)
+
+    # ------------------------------------------------------------------
+    # Marcas de fluxo: só do servidor (F2-M1, FF3, 19/10/2026)
+    # ------------------------------------------------------------------
+    # `gz_transferencia` (o "caminho de gravação de sistema": pula o retroativo, a trava de pessoa,
+    # convênio e titularidade, os eventos de entrada e saída, a multa e a readesão) e
+    # `gz_cancelamento_registrado` (pula a multa, já registrada por `gz_cancelar_contrato`) vinham
+    # do CONTEXTO — e o contexto de uma RPC é do cliente: a recepção desligava um titular por
+    # `call_kw` com a marca e a família saía sem evento, sem multa e sem termo. A mesma correção do
+    # E1-3 (FE2, `gz_contratos`): a marca só vale no caminho do servidor, `sudo` (`env.su` não vem
+    # do cliente).
+    # FF3c (19/10/2026, 1910b): só o `sudo` não bastava — um BOTÃO que eleva a `sudo` ("Cancelar
+    # contrato", a remessa, a aprovação da solicitação do portal e a do autoatendimento) leva junto
+    # o contexto de quem apertou, e a gravação chegava com `su` E com a marca forjada. Agora a marca
+    # é a SENTINELA do servidor (`gz_marcas.MARCA`, um objeto que o JSON de uma RPC não produz): o
+    # servidor marca com `with_context(gz_transferencia=MARCA)`, e `True` (ou qualquer valor que o
+    # cliente mande) não vale em caminho nenhum. O `sudo` fica como defesa a mais (quem marca de
+    # dentro grava em `sudo` depois de conferir quem pede: `gz_cancelar_contrato`,
+    # `gz_transferir_titularidade`, a remessa, o autoatendimento). A limpeza da marca forjada na
+    # entrada (FF3) saiu: o valor do cliente já não vale em nenhuma gravação, nem na cascata da
+    # família, que corre em `sudo` com o contexto de quem chamou.
+    def _gz_marca(self, chave):
+        """A marca de fluxo `chave` vale? Só a do servidor (a sentinela), no caminho do servidor
+        (`sudo`)."""
+        return bool(self.env.su and gz_marca(self.env, chave))
+
+    # ------------------------------------------------------------------
+    # Ciclo de vida
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        hoje = fields.Date.context_today(self)
+        Plano = self.env["gz.clinica.plano.comercial"]
+        for vals in vals_list:
+            vals.setdefault("data_adesao", hoje)
+            self._gz_conferir_retroativo(vals.get("data_adesao"))
+            if not vals.get("plano_id") and vals.get("convenio_id"):
+                # Dependente entra no plano DA FAMÍLIA (auditoria
+                # 22/09/2026): antes recebia o plano vigente na data da
+                # inclusão, e uma família da versão 1 passava a ter as
+                # trocas regidas pela versão 2 — o congelamento só valia
+                # para o titular.
+                plano = self._gz_plano_da_familia(
+                    vals.get("titular_id"), vals["convenio_id"]) \
+                    if vals.get("tipo_titularidade") == "dependente" \
+                    else Plano.browse()
+                if not plano:
+                    plano = Plano.gz_vigente(
+                        self.env["res.partner"].browse(vals["convenio_id"]),
+                        vals["data_adesao"])
+                vals["plano_id"] = plano.id or False
+        registros = super().create(vals_list)
+        if self._gz_marca("gz_transferencia"):
+            return registros
+        for v in registros:
+            if v.tipo_titularidade == "titular":
+                # C8/D5 (onda 2, O2D): o "Contrato novo" no backend de quem já teve contrato
+                # encerrado neste convênio é READESÃO — o rótulo e a multa em aberto, pelo servidor
+                readesao = v._gz_e_readesao()
+                v.sudo().data_inicio_contrato = v.data_adesao
+                v._gz_evento("adesao", valor=v.plano_id.taxa_adesao,
+                             motivo=_("Readesão") if readesao else None)
+                if readesao:
+                    # D5 (dono, 24/11 19:09): não bloqueia — a multa anterior em aberto vai à
+                    # fila "a conferir" do gestor
+                    v._gz_registrar_multa_em_aberto()
+                v._gz_cobrar_taxa(v.plano_id.taxa_adesao,
+                                  _("Taxa de adesão"))
+            elif v.ativo:
+                v._gz_incluir_dependente()
+        return registros
+
+    def write(self, vals):
+        if self._gz_marca("gz_transferencia"):
+            return super().write(vals)
+        # D6 (onda 1 do ciclo do contrato, 24/11/2026; C2/ODO-1): religar pela lista o TITULAR de
+        # um contrato que já existiu é proibido. Reaproveitar a linha misturava dois contratos e
+        # apagava a prova do anterior (o aceite). A readesão é "Contrato novo": linha nova, como o
+        # balcão e o site fazem (`gz_clinica_adesao`, `_gz_cadastrar_titular`). Barra também a
+        # aprovação da "Solicitação de convênio" do portal que religava a linha antiga. O caminho de
+        # sistema (`gz_transferencia`, a sentinela) já saiu acima.
+        if vals.get("ativo"):
+            antigos = self.filtered(
+                lambda v: not v.ativo and v.tipo_titularidade == "titular"
+                and v._gz_tem_contrato_anterior())
+            if antigos:
+                raise UserError(_(
+                    "%s já teve contrato neste convênio, encerrado, e o titular não é religado "
+                    "pela lista. Para voltar, faça um 'Contrato novo' (é contrato novo: prazos e "
+                    "permanência recomeçam).") % antigos[0].paciente_id.name)
+        if "data_adesao" in vals:
+            self._gz_conferir_retroativo(vals["data_adesao"])
+        # A PESSOA e o CONVÊNIO de um vínculo com histórico não mudam
+        # (auditoria 22/09/2026): trocar o paciente de um vínculo ativo
+        # era uma troca de dependente sem regra nem registro, possível
+        # pela API. Muda-se desativando este e criando outro.
+        if {"paciente_id", "convenio_id"} & set(vals):
+            for v in self.filtered("evento_ids"):
+                if ("paciente_id" in vals and vals["paciente_id"]
+                        != v.paciente_id.id) or ("convenio_id" in vals
+                        and vals["convenio_id"] != v.convenio_id.id):
+                    raise UserError(_(
+                        "Não se troca a pessoa nem o convênio de um vínculo "
+                        "com histórico. Desative este vínculo e crie outro "
+                        "— assim a troca passa pelas regras do plano."))
+        # TITULARIDADE não muda por edição (auditoria 22/09/2026): a
+        # extensão de recepção transformava dependente em titular sem
+        # evento nem início de contrato — uma saída da família por baixo
+        # das regras. O caminho é "Transferir titularidade" (família
+        # continua) ou desativar e criar outro vínculo (família nova).
+        if "tipo_titularidade" in vals:
+            for v in self.filtered("evento_ids"):
+                if v.tipo_titularidade != vals["tipo_titularidade"]:
+                    raise UserError(_(
+                        "A titularidade de %s não muda por edição. Use "
+                        "\"Transferir titularidade\" para passar a família "
+                        "a outra pessoa, ou desative este vínculo e crie "
+                        "outro para começar uma família nova."
+                    ) % v.paciente_id.name)
+        # Dependente que MUDA DE FAMÍLIA: sai de uma, entra na outra.
+        mudando = {}
+        if "titular_id" in vals:
+            for v in self.filtered(
+                    lambda x: x.ativo and x.tipo_titularidade == "dependente"
+                    and x.titular_id.id != vals["titular_id"]):
+                mudando[v.id] = v.titular_id
+        entrando = saindo = self.browse()
+        if "ativo" in vals:
+            entrando = self.filtered(lambda v: not v.ativo) \
+                if vals["ativo"] else self.browse()
+            saindo = self.filtered("ativo") \
+                if not vals["ativo"] else self.browse()
+        # Saída do TITULAR por qualquer caminho — inclusive desligar
+        # "Ativo" na lista — cobra a multa. A multa é calculada ANTES de
+        # gravar: depois, a família já está inativa e a mensalidade que
+        # serve de base vale zero.
+        multas = {}
+        if not self._gz_marca("gz_cancelamento_registrado"):
+            for v in saindo.filtered(
+                    lambda x: x.tipo_titularidade == "titular"):
+                multas[v.id] = v.gz_calcular_multa()
+        resultado = super().write(vals)
+        motivo = self.env.context.get("gz_motivo")
+        # CLI-2 (pacote 0811p): a saída que a família NÃO escolheu (a idade máxima do plano) não
+        # gasta troca. Marca do servidor (a sentinela): `gz_sem_troca` do cliente não vale.
+        sem_troca = gz_marca(self.env, "gz_sem_troca")
+        for v in saindo:
+            if v.tipo_titularidade == "dependente":
+                # Integração da onda 2 (achado da O2F): o dependente que FALECEU sai sem gastar troca,
+                # como a saída por idade — a família não escolheu trocar ninguém. O fato é do
+                # servidor (o cadastro da pessoa), não do cliente.
+                pessoa = v.paciente_id.sudo()
+                faleceu = bool(pessoa.falecido or pessoa.data_falecimento
+                               or pessoa.gz_falecimento_informado)
+                v._gz_evento("exclusao", motivo=motivo, sem_troca=sem_troca or faleceu)
+            elif v.id in multas:
+                v._gz_registrar_cancelamento(
+                    v._gz_motivo_desistencia(motivo or _("Desativado no cadastro")),
+                    multas[v.id])
+        for v in entrando:
+            if v.tipo_titularidade == "dependente":
+                # Quem volta entra no plano ATUAL da família (após uma
+                # readesão, o titular pode estar numa versão mais nova).
+                plano = self._gz_plano_da_familia(v.titular_id.id,
+                                                  v.convenio_id.id)
+                if plano and plano != v.plano_id:
+                    v.sudo().with_context(gz_transferencia=MARCA).write(
+                        {"plano_id": plano.id})
+                v._gz_incluir_dependente(reinclusao=True)
+            else:
+                v._gz_readesao()
+        for v in self.filtered(lambda x: x.id in mudando):
+            v._gz_evento("exclusao", titular=mudando[v.id],
+                         motivo=_("Mudou para a família de %s") %
+                         v.titular_id.name)
+            plano = self._gz_plano_da_familia(v.titular_id.id,
+                                              v.convenio_id.id)
+            if plano and plano != v.plano_id:
+                v.sudo().with_context(gz_transferencia=MARCA).write(
+                    {"plano_id": plano.id})
+            v._gz_incluir_dependente(reinclusao=True)
+        return resultado
+
+    def unlink(self):
+        if self.filtered("evento_ids"):
+            raise UserError(_(
+                "Este vínculo tem histórico de contrato e não se apaga — "
+                "desative-o. O histórico é o que prova trocas, "
+                "cancelamentos e multas."))
+        return super().unlink()
+
+    # ------------------------------------------------------------------
+    # Dependentes: incluir pagando é livre; trocar é limitado
+    # ------------------------------------------------------------------
+    def _gz_tem_contrato_anterior(self):
+        """O vínculo já foi um contrato (D6)? Tem no histórico algum evento além do "aceite".
+
+        O "aceite" sozinho é o termo de adesão assinado ANTES da aprovação, no vínculo que o
+        pedido do site/balcão criou desligado e que nunca esteve ativo (`_gz_cadastrar_titular`,
+        o mesmo critério de `_gz_passar_vinculo_do_pedido` no `gz_clinica_adesao`): ligá-lo é a
+        adesão deste contrato, não a volta de um anterior. Qualquer outro evento ("adesao",
+        "cancelamento", "multa", "transferencia", "aditivo", "reajuste"…) só existe num vínculo que
+        já esteve ativo: religá-lo seria reaproveitar a linha de um contrato encerrado.
+
+        Exceção: o pré-cadastro AGUARDANDO a aprovação cujo histórico é só "adesao" (e "aceite") —
+        o vínculo de titular criado desligado SEM o caminho de sistema registra a adesão já na
+        criação (`create`), e nunca saiu (sem "cancelamento", "transferencia"…). É o formato dos
+        pré-cadastros que o teste `gz_clinica_adesao/tests/test_ff3c_aprovacao_marcas.py` monta.
+        """
+        self.ensure_one()
+        eventos = self.sudo().evento_ids.filtered(lambda e: e.tipo != "aceite")
+        if self.aguardando_aprovacao and not eventos.filtered(lambda e: e.tipo != "adesao"):
+            return False
+        return bool(eventos)
+
+    def _gz_readesao(self):
+        """Ligar o titular é ADESÃO na linha que nunca foi contrato (decidido em 23/09/2026).
+
+        D6 (24/11/2026): a linha que JÁ foi contrato não chega aqui — o `write` recusa (o caminho é
+        "Contrato novo", linha nova). Chegam a linha que o pedido do site/balcão criou desligada
+        (`gz_adesao_nova`, na aprovação) e a linha sem histórico nenhum (legado sem eventos).
+
+        Contrato novo: adesão e início do contrato hoje (permanência e
+        prazos recomeçam), plano VIGENTE hoje e taxa de adesão. As trocas
+        e a quarentena contam só dentro do contrato atual — então a
+        família pode trazer de volta quem saiu no cancelamento.
+        """
+        self.ensure_one()
+        # C8/D5 (onda 2, O2D): quem já teve contrato ENCERRADO neste convênio (outra linha, D6)
+        # volta por READESÃO — o rótulo é do servidor, igual no site, no balcão e no backend
+        readesao = self._gz_e_readesao()
+        hoje = fields.Date.context_today(self)
+        plano = self.env["gz.clinica.plano.comercial"].gz_vigente(
+            self.convenio_id, hoje)
+        self.sudo().with_context(gz_transferencia=MARCA).write({
+            "data_adesao": hoje, "data_inicio_contrato": hoje,
+            "plano_id": plano.id or self.plano_id.id,
+        })
+        # O cadastro do autoatendimento ativa o titular por aqui, na
+        # aprovação (02/10/2026): é ADESÃO nova — salvo a pessoa que já teve contrato neste
+        # convênio (C8: o site gravava "adesão" para a readesão). A marca é do servidor (FF3c):
+        # `gz_adesao_nova` vindo do cliente não troca o rótulo do histórico.
+        if readesao:
+            motivo = _("Readesão")
+        else:
+            motivo = (_("Adesão pelo autoatendimento") if gz_marca(self.env, "gz_adesao_nova")
+                      else _("Readesão"))
+        self._gz_evento("adesao", motivo=motivo, valor=self.plano_id.taxa_adesao)
+        self._gz_cobrar_taxa(self.plano_id.taxa_adesao, _("Taxa de adesão"))
+        if readesao:
+            # D5 (dono, 24/11 19:09): a readesão conclui; a multa anterior em aberto vai à fila
+            # "a conferir" do gestor, sem efeito sobre o contrato novo
+            self._gz_registrar_multa_em_aberto()
+
+    @api.model
+    def _gz_inicio_contrato_familia(self, titular_id, convenio_id):
+        """Início do contrato ATUAL da família, como datetime (00:00).
+
+        Trocas e quarentena contam só dele em diante: depois de uma
+        readesão, o que aconteceu no contrato anterior não pesa.
+        """
+        vinc = self.sudo().search([
+            ("paciente_id", "=", titular_id),
+            ("convenio_id", "=", convenio_id),
+            ("tipo_titularidade", "=", "titular"), ("ativo", "=", True),
+        ], limit=1)
+        if not vinc:
+            return False
+        # O MOMENTO da última adesão, não só o dia: cancelar e readerir no
+        # mesmo dia deixaria as exclusões do cancelamento dentro da janela
+        # nova — e a quarentena barraria quem a readesão traz de volta.
+        adesao = self.env["gz.clinica.vinculo.evento"].sudo().search([
+            ("vinculo_id", "=", vinc.id), ("tipo", "=", "adesao"),
+        ], order="data desc, id desc", limit=1)
+        if adesao:
+            # Devolve o EVENTO: o horário tem precisão de segundos, e
+            # cancelar e readerir no mesmo segundo empataria. A ordem de
+            # registro (id) desempata sem ambiguidade.
+            return adesao
+        # Transferência de titularidade: o novo titular não tem adesão
+        # própria — o contrato é o mesmo da família.
+        inicio = vinc.data_inicio_contrato or vinc.data_adesao
+        return fields.Datetime.to_datetime(inicio) if inicio else False
+
+    @api.model
+    def _gz_depois_do_inicio(self, inicio):
+        """Filtro de domínio: eventos do contrato atual."""
+        if not inicio:
+            return []
+        if isinstance(inicio, models.BaseModel):
+            return [("id", ">", inicio.id)]
+        return [("data", ">=", inicio)]
+
+    def _gz_travar_familia(self, titular, convenio=None):
+        """A trava por titular (até o fim da transação) que serializa quem CONTA a família antes de
+        pôr alguém nela: a inclusão e o "Desfazer saída" (A10, 11/11/2026) — dois ao mesmo tempo
+        passariam os dois pela contagem do limite do plano.
+
+        ODO-4 (obra 2011, onda 1, tarefa D): o CANCELAMENTO (`gz_cancelar_contrato` e a cascata
+        `_gz_desativar_dependentes`) e a ENTRADA de um dependente ativo (`_check_familia_integra`:
+        a aprovação, a inclusão, o "Desfazer saída") pegam esta MESMA trava antes de ler a família.
+
+        **Por que a trava sozinha não basta.** O Odoo roda em REPEATABLE READ: a fotografia do
+        banco é tirada na PRIMEIRA consulta da transação (a sessão, o usuário), muito antes de
+        chegar aqui. Quem espera a trava e a recebe depois do commit do outro continua lendo a
+        fotografia velha — o cancelamento não via o dependente que a aprovação acabara de ligar, e
+        a aprovação via o titular ainda ativo. Por isso a trava também GRAVA (sem mudar nada) a
+        linha do titular: quem chega depois de um commit que gravou essa linha recebe do banco o
+        erro de concorrência (`SerializationFailure`), e o Odoo repete a requisição inteira, já
+        com a fotografia nova — o padrão das exceções do 20 (`vinculo_excecoes.py`, "ainda GRAVAM
+        na linha do vínculo do titular"). `convenio`: só a linha do titular neste convênio."""
+        if not titular:
+            return
+        self.env.cr.execute("SELECT pg_advisory_xact_lock(%s, %s)", (TRAVA_FAMILIA, titular.id))
+        consulta = ("UPDATE gz_clinica_paciente_convenio SET write_date = write_date "
+                    "WHERE paciente_id = %s AND tipo_titularidade = 'titular'")
+        parametros = [titular.id]
+        if convenio:
+            consulta += " AND convenio_id = %s"
+            parametros.append(convenio.id)
+        self.env.cr.execute(consulta, parametros)
+
+    def _gz_incluir_dependente(self, reinclusao=False):
+        """Valida e registra a entrada de um dependente na família.
+
+        Chamado DEPOIS de gravar: a recusa levanta, e o rollback desfaz a
+        inclusão inteira. O prazo de uso do desconto conta desta data —
+        quem entra por troca começa o próprio prazo.
+        """
+        self.ensure_one()
+        plano = self.plano_id
+        titular = self.titular_id
+        agora = fields.Datetime.now()
+        # REINCLUSÃO recomeça o prazo de uso do desconto: quem volta,
+        # volta do zero. Na criação a data informada é respeitada —
+        # cadastrar um associado antigo usa a adesão verdadeira dele.
+        if reinclusao:
+            self.sudo().data_adesao = fields.Date.context_today(self)
+        eh_troca = False
+        dispensada = ""
+        if plano and titular:
+            # Duas inclusões simultâneas na mesma família passariam ambas
+            # pela contagem de trocas: a checagem vive na transação, e
+            # uma não enxerga a outra. A trava serializa por titular.
+            self._gz_travar_familia(titular)
+            if plano.dependentes_max:
+                # A família pela primitiva única (T5; integrador da onda
+                # 1, A10): a mesma contagem do portal e da mensalidade.
+                ativos = len(self._gz_vinculos_familia(
+                    titular, convenio=self.convenio_id))
+                if ativos > plano.dependentes_max:
+                    raise UserError(_(
+                        "O plano %(plano)s permite até %(max)s "
+                        "dependente(s) por família."
+                    ) % {"plano": plano.name, "max": plano.dependentes_max})
+            inicio_contrato = self._gz_inicio_contrato_familia(
+                titular.id, self.convenio_id.id)
+            do_contrato = self._gz_depois_do_inicio(inicio_contrato)
+            # C13 (onda 2, O2D): a quarentena pelo PONTO ÚNICO da regra (`_gz_quarentena`), o
+            # mesmo que a prévia (`gz_previa_entrada`) confere antes de a família assinar
+            quarentena = self._gz_quarentena(plano, titular, self.paciente_id, self.convenio_id,
+                                             do_contrato, agora)
+            # a quarentena dispensada pelo administrador (exceção, com motivo no evento)
+            dispensada = self._gz_quarentena_dispensada() if quarentena else ""
+            if quarentena and not dispensada:
+                raise UserError(quarentena["texto"])
+            exclusoes, trocas = self._gz_trocas_no_periodo(
+                plano, titular, self.convenio_id, do_contrato, agora)
+            if exclusoes > trocas:
+                # Entra no lugar de alguém que saiu: é troca.
+                eh_troca = True
+                if trocas >= plano.trocas_max:
+                    raise UserError(_(
+                        "Esta família já usou as %(n)s vaga(s) de substituição "
+                        "dos últimos %(meses)s meses — o limite do plano "
+                        "%(plano)s.\n\nIncluir alguém A MAIS continua "
+                        "possível: a família cresce e a mensalidade "
+                        "acompanha. O que o plano limita é substituir "
+                        "quem saiu."
+                    ) % {"n": trocas, "meses": plano.trocas_periodo_meses,
+                         "plano": plano.name})
+        self._gz_evento("inclusao", eh_troca=eh_troca,
+                        valor=plano.taxa_inclusao_dependente,
+                        motivo=dispensada or None)
+        self._gz_cobrar_taxa(plano.taxa_inclusao_dependente,
+                             _("Taxa de inclusão de dependente"))
+
+    def _gz_quarentena_da_volta(self, plano, titular, do_contrato, agora):
+        """(saída no fuso da unidade, dia da volta) ou None — a janela S4 (O2F). Integração da
+        onda 2: delega ao PONTO ÚNICO da regra (`_gz_quarentena`, O2D), que já conta a família
+        pela linhagem (O2B)."""
+        self.ensure_one()
+        quarentena = self._gz_quarentena(plano, titular, self.paciente_id, self.convenio_id,
+                                         do_contrato, agora)
+        if not quarentena:
+            return None
+        fuso = (self.convenio_id.convenio_company_id or self.env.company)._gz_fuso()
+        return pytz.UTC.localize(quarentena["saiu"].data).astimezone(fuso), quarentena["volta"]
+
+    @api.model
+    def _gz_quarentena(self, plano, titular, pessoa, convenio, do_contrato, agora):
+        """A QUARENTENA de reinclusão — o PONTO ÚNICO da regra (C13, onda 2, O2D): a inclusão
+        (`_gz_incluir_dependente`, na aprovação) e a prévia (`gz_previa_entrada`, antes de a
+        família assinar) leem daqui.
+
+        `pessoa` saiu desta família (do `titular`), no contrato atual (`do_contrato`), há menos
+        dias que a quarentena do plano? Devolve {"saiu": evento, "volta": date, "texto": recusa}
+        ou {} (sem quarentena). A dispensa do administrador (`_gz_quarentena_dispensada`) é de quem
+        chama: só a inclusão a conhece."""
+        if not (plano and plano.quarentena_reinclusao_dias and titular and pessoa):
+            return {}
+        limite = agora - relativedelta(days=plano.quarentena_reinclusao_dias)
+        # a saída desfeita (engano) não conta (`vinculo_excecoes.py`)
+        # BUG-05 (O2B): a família pela LINHAGEM — a transferência não zera a quarentena
+        saiu = self.env["gz.clinica.vinculo.evento"].sudo().search(Domain.AND([
+            self._gz_dominio_eventos_familia(titular, convenio), [
+            ("paciente_id", "=", pessoa.id),
+            ("tipo", "=", "exclusao"), ("anulacao_ids", "=", False),
+            ("data", ">=", limite)], do_contrato or []]), order="data desc", limit=1)
+        if not saiu:
+            return {}
+        # A10 (11/11/2026): as datas no dia da UNIDADE — a saída às 22h30 de Brasília (01h30 UTC)
+        # aparecia com o dia seguinte
+        fuso = (convenio.convenio_company_id or self.env.company)._gz_fuso()
+        saiu_local = pytz.UTC.localize(saiu.data).astimezone(fuso)
+        volta = (saiu_local + relativedelta(days=plano.quarentena_reinclusao_dias)).date()
+        # conselho V3, OPS-6: a recepção sabe que é regra (não defeito) e a quem levar a exceção
+        texto = _(
+            "%(p)s saiu desta família em %(saida)s e só pode "
+            "voltar a partir de %(volta)s.\n\nA regra do "
+            "plano impede (a quarentena evita o revezamento de "
+            "pessoas no mesmo benefício). Só o administrador "
+            "pode abrir exceção (com motivo); se "
+            "a saída foi engano, o gestor pode desfazê-la "
+            "(\"Exceções\" no contrato)."
+        ) % {"p": pessoa.name, "saida": saiu_local.strftime("%d/%m/%Y"),
+             "volta": volta.strftime("%d/%m/%Y")}
+        return {"saiu": saiu, "volta": volta, "texto": texto}
+
+    @api.model
+    def _gz_trocas_no_periodo(self, plano, titular, convenio, do_contrato, agora):
+        """(exclusões, trocas) da família no período de trocas do plano — a MESMA conta da
+        inclusão (`_gz_incluir_dependente`) e da prévia (`gz_previa_entrada`)."""
+        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
+        desde = agora - relativedelta(months=plano.trocas_periodo_meses)
+        # BUG-05 (O2B): a família pela LINHAGEM (`_gz_dominio_eventos_familia`) — os eventos de
+        # cada titular desde que recebeu a família até a entregar; a transferência não zera trocas
+        # O5B (D1, troca de cooperativa): o convênio pela LINHAGEM também — a família que mudou de
+        # cooperativa traz as trocas do convênio anterior (`_gz_dominio_convenio_familia`)
+        dominio = Domain.AND([self._gz_dominio_eventos_familia(titular, convenio),
+                              self._gz_dominio_convenio_familia(titular, convenio),
+                              [("data", ">=", desde)], do_contrato])
+        # a saída desfeita (engano) não conta como troca (`vinculo_excecoes.py`)
+        # nem a saída por idade (CLI-2, `gz_sem_troca`): a família não escolheu trocar ninguém
+        return (Evento.search_count(dominio & Domain([("tipo", "=", "exclusao"),
+                                                      ("anulacao_ids", "=", False),
+                                                      ("gz_sem_troca", "=", False)])),
+                Evento.search_count(dominio & Domain([("tipo", "=", "inclusao"),
+                                                      ("eh_troca", "=", True)])))
+
+    @api.model
+    def _gz_dominio_convenio_familia(self, titular, convenio):
+        """Os eventos de que CONVÊNIO contam para a família de `titular` em `convenio` (as trocas).
+        Aqui, só o próprio; a troca de cooperativa (O5B, `vinculo_troca_convenio.py`) acrescenta o
+        convênio anterior até o momento da troca."""
+        return Domain("convenio_id", "=", convenio.id)
+
+    @api.private
+    def gz_quarentena_na_familia(self, pessoa):
+        """C13 (onda 2, O2D): a QUARENTENA de `pessoa` para entrar na família DESTE titular,
+        ANTES de a família assinar — a mesma conta da aprovação (`_gz_quarentena`, chamada também
+        por `_gz_incluir_dependente`). Devolve o texto da recusa, ou "".
+
+        O titular que ainda não está ativo (o pré-cadastro, a readesão) começa o contrato na
+        aprovação: as saídas do contrato anterior não contam (`_gz_inicio_contrato_familia`) —
+        nada a recusar."""
+        self.ensure_one()
+        vinculo = self.sudo()
+        plano = vinculo.plano_id
+        if not (plano and pessoa and vinculo.ativo and vinculo.tipo_titularidade == "titular"):
+            return ""
+        titular = vinculo.paciente_id
+        do_contrato = self._gz_depois_do_inicio(
+            self._gz_inicio_contrato_familia(titular.id, vinculo.convenio_id.id))
+        quarentena = self._gz_quarentena(plano, titular, pessoa.sudo(), vinculo.convenio_id,
+                                         do_contrato, fields.Datetime.now())
+        return quarentena.get("texto", "")
+
+    @api.private
+    def gz_previa_entrada(self, saem=0, entram=0, pessoas=None):
+        """FR15 (26/10/2026): a PRÉVIA, sem gravar, de "saem N e entram M" na família DESTE
+        titular — o limite de dependentes e o de trocas do plano, pela mesma conta da inclusão.
+        Antes, a regra só rodava na aprovação, quando quem saía JÁ tinha saído: com as trocas
+        esgotadas, A saía e B era recusado (sem volta).
+
+        C13 (onda 2, O2D): `pessoas` (res.partner) — quem ENTRA e já tem cadastro (achado pelo
+        CPF). A quarentena de cada uma é conferida pelo ponto único da regra (`_gz_quarentena`),
+        a mesma conta da aprovação: a família não assina um termo que a aprovação recusaria.
+        Quem não tem cadastro (o menor sem CPF, a pessoa nova) não tem saída a contar.
+
+        Devolve {"erro": texto ou "", "trocas": quantas entradas contam como troca} e, desde a
+        onda 3 (T1-A, porte do 20; as duas chaves acima não mudam), "ficariam" (dependentes ativos
+        depois da mudança), "trocas_usadas" (as do período, quando há entrada a contar),
+        "trocas_max" e "dependentes_max" do plano (0 = sem plano ou sem limite)."""
+        self.ensure_one()
+        plano = self.sudo().plano_id
+        titular = self.paciente_id
+        ativos = len(self.sudo()._gz_vinculos_familia(titular, convenio=self.convenio_id)) \
+            if self.tipo_titularidade == "titular" else 0
+        base = {"ficariam": ativos - saem + entram, "trocas_usadas": 0,
+                "trocas_max": plano.trocas_max or 0, "dependentes_max": plano.dependentes_max or 0}
+        if not plano or not entram or self.tipo_titularidade != "titular":
+            return dict(base, erro="", trocas=0)
+        agora = fields.Datetime.now()
+        if plano.dependentes_max:
+            if ativos - saem + entram > plano.dependentes_max:
+                return dict(base, erro=_("O plano %(plano)s permite até %(max)s dependente(s) por "
+                                         "família: com esta mudança ficariam %(n)s.") % {
+                    "plano": plano.name, "max": plano.dependentes_max,
+                    "n": ativos - saem + entram}, trocas=0)
+        do_contrato = self._gz_depois_do_inicio(
+            self._gz_inicio_contrato_familia(titular.id, self.convenio_id.id))
+        for pessoa in (pessoas or self.env["res.partner"]).sudo():
+            quarentena = self.gz_quarentena_na_familia(pessoa)
+            if quarentena:
+                return dict(base, erro=quarentena, trocas=0)
+        exclusoes, trocas = self._gz_trocas_no_periodo(plano, titular, self.convenio_id,
+                                                       do_contrato, agora)
+        base["trocas_usadas"] = trocas
+        # cada entrada "no lugar" de uma saída (as do período + as desta mudança) é troca
+        novas = max(0, min(entram, exclusoes + saem - trocas))
+        if novas and trocas + novas > (plano.trocas_max or 0):
+            return dict(base, erro=_("Esta família já usou %(n)s vaga(s) de substituição nos últimos "
+                                     "%(meses)s meses, e o plano %(plano)s permite %(max)s. Incluir "
+                                     "alguém A MAIS (sem tirar ninguém) continua possível; trocar, "
+                                     "só depois do período.") % {
+                "n": trocas, "meses": plano.trocas_periodo_meses, "plano": plano.name,
+                "max": plano.trocas_max or 0}, trocas=novas)
+        return dict(base, erro="", trocas=novas)
+
+    # ------------------------------------------------------------------
+    # Prazo para uso do desconto
+    # ------------------------------------------------------------------
+    def gz_desconto_liberado_em(self, procedimento):
+        """Data a partir da qual ESTA pessoa tem o desconto, ou False."""
+        self.ensure_one()
+        if not (self.plano_id and self.data_adesao and procedimento):
+            return False
+        dias = self.plano_id.gz_dias_prazo(procedimento)
+        return self.data_adesao + relativedelta(days=dias) if dias \
+            else False
+
+    # ------------------------------------------------------------------
+    # Permanência e cancelamento
+    # ------------------------------------------------------------------
+    def _gz_assinatura_da_adesao(self):
+        """Quando o termo de adesão DESTE contrato foi assinado (UTC, sem fuso), ou False.
+
+        Ponto de contribuição (o padrão do 20): o módulo que guarda o termo assinado responde
+        (`gz_portal_recepcao`, pelo `gz.contrato`); sem ele, os 7 dias contam só da adesão."""
+        self.ensure_one()
+        return False
+
+    def _gz_janela_desistencia(self, dia):
+        """A janela da desistência em 7 dias (CDC art. 49) — o PONTO ÚNICO da regra no backend.
+
+        CLI-5 / FIX-14 (pacote 0811p; dono, Q7 de 12/11 07:51: "vale em todo caminho do
+        backend"): conta do dia seguinte à assinatura do termo de adesão (no fuso da unidade) ou da
+        adesão, o que for mais tarde — a regra mais favorável ao associado, a mesma da Gestão de
+        Contratos (`gz.recepcao.desistencia._gz_prazo`). {"prazo": date|False, "dentro": bool}."""
+        self.ensure_one()
+        vinculo = self.sudo()
+        bases = []
+        assinatura_em = vinculo._gz_assinatura_da_adesao()
+        if assinatura_em:
+            fuso = (vinculo.convenio_id.convenio_company_id or self.env.company)._gz_fuso()
+            bases.append(pytz.UTC.localize(assinatura_em).astimezone(fuso).date())
+        if vinculo.data_adesao:
+            bases.append(vinculo.data_adesao)
+        prazo = (max(bases) + relativedelta(days=DIAS_DESISTENCIA)) if bases else False
+        dia = fields.Date.to_date(dia) if dia else False
+        return {"prazo": prazo, "dentro": bool(prazo and dia and dia <= prazo)}
+
+    def _gz_motivo_desistencia(self, motivo, dia=None):
+        """O motivo do cancelamento, com "desistência em 7 dias" quando a saída cai na janela (o
+        histórico diz por que não houve multa)."""
+        self.ensure_one()
+        if self._gz_janela_desistencia(dia or fields.Date.context_today(self))["dentro"]:
+            return _("%s — desistência em até 7 dias da adesão: sem multa (CDC art. 49)") % motivo
+        return motivo
+
+    def gz_calcular_multa(self, data=None):
+        """(valor, meses_restantes) da saída antecipada da família.
+
+        Dentro dos 7 dias da desistência não há multa, por QUALQUER caminho (CLI-5): desligar o
+        titular na lista, "Cancelar contrato", a remessa, a prévia do assistente e a Gestão de
+        Contratos passam todos por aqui."""
+        self.ensure_one()
+        plano = self.plano_id
+        data = data or fields.Date.context_today(self)
+        if self._gz_janela_desistencia(data)["dentro"]:
+            return 0.0, 0
+        if not (plano and plano.permanencia_meses
+                and plano.multa_modelo != "nenhuma"
+                and self.gz_permanencia_ate and data < self.gz_permanencia_ate):
+            return 0.0, 0
+        delta = relativedelta(self.gz_permanencia_ate, data)
+        restantes = delta.years * 12 + delta.months + (1 if delta.days else 0)
+        if plano.multa_modelo == "fixa":
+            return plano.multa_valor_fixo or 0.0, restantes
+        mensalidade = self.gz_mensalidade_da_familia(
+            self.paciente_id, self.convenio_id)["total"]
+        return round(mensalidade * restantes
+                     * (plano.multa_percentual or 0.0) / 100.0, 2), restantes
+
+    # API em Python (assistentes, remessa, ponte dos termos), não RPC: recebe registro e grava em
+    # `sudo`; o papel é conferido, mas não a família/unidade dos ids — `@api.private` (INTA4,
+    # 16/10/2026, item A.5: pública quando a ponte `gz_contratos_clinica` não está instalada).
+    @api.private
+    def gz_cancelar_contrato(self, motivo, data=None, isentar_multa=False):
+        """Encerra o contrato da família, cobrando a multa se houver.
+
+        `isentar_multa`: saída sem multa (ex.: discordância de um reajuste
+        dentro da janela, falecimento). Fica registrado no motivo. Isentar é do
+        GESTOR (C4, D7 do dono), salvo as isenções que o próprio servidor confere
+        (`_gz_conferir_isencao`).
+
+        ODO-4: pega a trava da família ANTES de ler a família (a multa lê a
+        mensalidade; a cascata, os dependentes) — a mesma da inclusão e da
+        aprovação (`_gz_travar_familia`)."""
+        self.env["gz.clinica.papeis.mixin"]._gz_exigir_papel(
+            ("recepcao", "admin"), "gz_cancelar_contrato")
+        self.ensure_one()
+        # F2-M1 (FF3): a marca `gz_cancelamento_registrado` só vale em `sudo` — a gravação passa a
+        # ser do servidor, DEPOIS de conferir o papel (acima) e o acesso a este vínculo (o que a
+        # gravação como o usuário conferia). Sem o `sudo`, a marca não valeria e a multa seria
+        # calculada e registrada duas vezes. FF3c: a marca é a sentinela do servidor (`MARCA`) — as
+        # marcas que o cliente mande junto com o botão não valem nesta gravação nem na cascata.
+        self.check_access("write")
+        if self.tipo_titularidade != "titular":
+            raise UserError(_("O contrato se cancela pelo titular."))
+        # ODO-4: a trava ANTES de ler (a família, a multa e o próprio "ativo"): a aprovação de um
+        # dependente ao mesmo tempo espera, ou é repetida pelo Odoo com a família como ficou
+        self._gz_travar_familia(self.paciente_id, self.convenio_id)
+        # FR14 (26/10/2026, dono: "só não gere multas duplas"): o contrato JÁ cancelado não se
+        # cancela de novo. Antes, o segundo cancelamento (o gestor no Odoo depois da recepção, o
+        # assistente aberto duas vezes) calculava e faturava a multa outra vez — a multa fixa saía
+        # em dobro (a percentual dava zero só por acaso: a família inativa não tem mensalidade).
+        if not self.ativo:
+            raise UserError(_("O contrato de %s já está cancelado. Nada foi cobrado de novo.")
+                            % self.paciente_id.name)
+        self._gz_conferir_isencao(data, isentar_multa)
+        multa = (0.0, 0) if isentar_multa else self.gz_calcular_multa(data)
+        if not isentar_multa:
+            motivo = self._gz_motivo_desistencia(motivo, data)
+        self._gz_registrar_cancelamento(motivo, multa)
+        self.sudo().with_context(gz_cancelamento_registrado=MARCA,
+                                 gz_motivo=motivo).write({"ativo": False})
+        return multa[0]
+
+    @api.private
+    def _gz_pode_isentar(self):
+        """Quem isenta a multa por decisão própria: o gestor da clínica ou o administrador do
+        sistema (`base.group_system`). `env.su` NÃO conta: a Gestão de Contratos (o balcão) chama
+        em `sudo` com o usuário da recepção."""
+        usuario = self.env.user
+        return usuario.has_group("gz_clinica.group_gestor") \
+            or usuario.has_group("base.group_system")
+
+    @api.private
+    def _gz_conferir_isencao(self, data, isentar_multa):
+        """C4 (SEG-3 e o SEG-2 do backend; D7 do dono: "isenção de multa só o gestor").
+
+        Antes, `gz_cancelar_contrato(isentar_multa=True)` só pedia o papel recepção, e o assistente
+        "Cancelar contrato" deixava a recepção marcar "sem multa" (e escolher a data): a regra
+        "multa só pelo gestor" valia no balcão (V4) e não valia na tela ao lado.
+
+        Passa sem o gestor só o que o SERVIDOR confere:
+        (a) a janela de saída sem multa de um reajuste (`gz.clinica.reajuste.gz_janela_sem_multa`);
+        (b) os 7 dias da desistência (`_gz_janela_desistencia`, o ponto único da regra);
+        (c) o caminho do sistema que já conferiu (`MARCA_ISENCAO`, a sentinela, em `sudo`).
+        As janelas (a) e (b) valem na data de HOJE, ou na data informada se for depois: a data
+        para trás é declarada por quem cancela, e é ela que decidiria a isenção (SEG-2). Pelo mesmo
+        motivo, a data anterior a hoje que tira (ou baixa) a multa também é do gestor, mesmo sem
+        marcar "sem multa"."""
+        self.ensure_one()
+        if self._gz_pode_isentar() or self._gz_marca(MARCA_ISENCAO):
+            return
+        hoje = hoje_da_unidade(self.env)    # ARQ-1: o "hoje" da unidade, não o fuso do usuário
+        dia = fields.Date.to_date(data) if data else hoje
+        if isentar_multa:
+            base = max(dia, hoje)
+            if self.env["gz.clinica.reajuste"].sudo().gz_janela_sem_multa(
+                    self.convenio_id, base) or self._gz_janela_desistencia(base)["dentro"]:
+                return
+            raise AccessError(_(
+                "Isentar a multa é do gestor. Sem multa, pela recepção, só na janela de um "
+                "reajuste ou nos 7 dias da desistência contados até hoje. Cancele com a multa do "
+                "plano ou peça ao gestor da unidade."))
+        if dia < hoje:
+            na_data, _meses = self.gz_calcular_multa(dia)
+            hoje_valor, _meses = self.gz_calcular_multa(hoje)
+            if round(na_data or 0.0, 2) < round(hoje_valor or 0.0, 2):
+                raise AccessError(_(
+                    "Isentar a multa é do gestor. A data %(d)s, anterior a hoje, tira a multa de "
+                    "R$ %(v).2f do plano. Cancele com a data de hoje ou peça ao gestor da unidade "
+                    "(com o registro do pedido, se houver).") % {
+                    "d": dia.strftime("%d/%m/%Y"), "v": hoje_valor})
+
+    def _gz_registrar_cancelamento(self, motivo, multa):
+        """Evento de cancelamento e, se houver, a multa com a fatura.
+
+        `multa` é o par (valor, meses) calculado ANTES de desativar.
+        A multa sempre gera fatura quando há produto — nunca vai na conta
+        de energia, que o associado pode cancelar direto na distribuidora.
+        """
+        self.ensure_one()
+        valor, restantes = multa
+        self._gz_evento("cancelamento", motivo=motivo)
+        if valor:
+            fatura = self._gz_faturar(
+                valor, _("Multa por saída antecipada — %s mês(es) "
+                         "restante(s)") % restantes)
+            self._gz_evento("multa", valor=valor, fatura=fatura,
+                            motivo=_("%s mês(es) restante(s)") % restantes)
+
+    # ------------------------------------------------------------------
+    # Transferência de titularidade
+    # ------------------------------------------------------------------
+    # API em Python (assistentes, remessa, ponte dos termos), não RPC: recebe registro e grava em
+    # `sudo`; o papel é conferido, mas não a família/unidade dos ids — `@api.private` (INTA4,
+    # 16/10/2026, item A.5: pública quando a ponte `gz_contratos_clinica` não está instalada).
+    @api.private
+    def gz_transferir_titularidade(self, novo, antigo_fica="sai", motivo=None,
+                                   motivo_tipo=None, prova=None, prova_nome=None,
+                                   termo_novo=None, termo_novo_nome=None):
+        """Passa a família para `novo` (vínculo de um dependente).
+
+        O caso que isto resolve: o titular morre ou o casal se separa. A
+        cascata (titular sai → dependentes saem) derrubaria a família
+        inteira; aqui os dependentes são REAPONTADOS antes. O contrato
+        continua — início e permanência são os da família, e ninguém
+        recomeça prazo de uso do desconto.
+
+        O2B (onda 2 do ciclo do contrato; C5, SEG-4, BUG-05, D7 — `vinculo_transferencia.py`):
+        * só o gestor (ou o administrador do sistema) — o papel é conferido ANTES do `sudo`, e o
+          acesso aos dois vínculos também;
+        * motivo tipificado (`motivo_tipo`: óbito com a certidão, separação com a declaração,
+          "outro" com o texto do gestor) — `prova` em base64;
+        * o novo titular assina ANTES: `termo_novo` (base64) é o termo assinado por ele, e vira o
+          aceite do contrato na mesma gravação (`aceite_contrato.py`) — nunca "pendente" depois;
+        * a UC passa ao vínculo do novo titular (a conta de luz no nome dele; a tarefa "avisar a
+          cooperativa" vai aos gestores);
+        * trocas e quarentena continuam: o evento "transferencia" guarda o titular anterior, e a
+          família é contada pela linhagem; a saída do antigo NÃO gasta troca (`gz_sem_troca`).
+        """
+        self._gz_exigir_gestor_transferencia()
+        self.ensure_one()
+        novo = novo.with_env(self.env)
+        self.check_access("write")
+        novo.check_access("write")
+        texto_motivo = self._gz_conferir_transferencia(
+            novo, antigo_fica, motivo_tipo, motivo, prova, termo_novo)
+        # a trava da família ANTES de ler (a mesma da inclusão e do cancelamento)
+        self._gz_travar_familia(self.paciente_id, self.convenio_id)
+        antigo = self.paciente_id
+        # P1 da onda 1 (porte do 20, D6): a ORDEM respeita o índice "um titular por UC" (não
+        # diferido). Antes o novo virava titular com o antigo ainda titular ativo — dois titulares
+        # na mesma UC por um instante, e o índice recusava a transferência. Agora: (1) os irmãos
+        # apontam o novo; (2) o antigo vira DEPENDENTE do novo; (3) o novo vira titular; (4) se o
+        # antigo sai, sai já como dependente (a cascata "titular sai → dependentes saem" não
+        # dispara). A conferência da família (`_check_familia_integra`) espera o fim (marca do
+        # servidor `gz_transferencia_em_curso`) e roda uma vez na família inteira.
+        sistema = {"gz_transferencia": MARCA, "gz_transferencia_em_curso": MARCA}
+        Vinc = self.with_context(**sistema).sudo()
+        irmaos = Vinc.search([
+            ("titular_id", "=", self.paciente_id.id),
+            ("convenio_id", "=", self.convenio_id.id),
+            ("ativo", "=", True), ("id", "not in", (novo | self).ids),
+        ])
+        inicio = self.data_inicio_contrato or self.data_adesao
+        # O2B (C5): a UC da família vai com a titularidade (o vínculo do novo passa a ser o da UC)
+        da_uc = {}
+        if self.uc_id:
+            da_uc["uc_id"] = self.uc_id.id
+        if self.numero_identificacao:
+            da_uc["numero_identificacao"] = self.numero_identificacao
+        irmaos.write({"titular_id": novo.paciente_id.id})
+        self.with_context(**sistema).sudo().write({
+            "tipo_titularidade": "dependente", "titular_id": novo.paciente_id.id})
+        novo.with_context(**sistema).sudo().write(dict({
+            "tipo_titularidade": "titular", "titular_id": False,
+            "data_inicio_contrato": inicio,
+        }, **da_uc))
+        if antigo_fica != "dependente":
+            self.with_context(**sistema).sudo().write({"ativo": False})
+        (novo | irmaos | self).sudo()._check_familia_integra()
+        texto = _("Titularidade passou de %(de)s para %(para)s. Motivo: %(m)s") % {
+            "de": antigo.name, "para": novo.paciente_id.name, "m": texto_motivo}
+        elo = {"gz_titular_anterior_id": antigo.id, "gz_motivo_transferencia": motivo_tipo}
+        for v in novo | irmaos | self:
+            v._gz_evento("transferencia", motivo=texto, titular=novo.paciente_id, extra=elo)
+        if antigo_fica != "dependente":
+            # N4 (porte do 20, BUG-CLI-03): quem sai na transferência SAI — evento de exclusão, que
+            # a família NÃO escolheu: não gasta troca (`gz_sem_troca`, como a saída por idade)
+            self._gz_evento("exclusao", motivo=texto, titular=novo.paciente_id, sem_troca=True)
+        # as provas ficam no vínculo do novo titular (anexos soltos: não se trocam nem se apagam)
+        rotulo = dict(self.env["gz.clinica.vinculo.evento"]._fields[
+            "gz_motivo_transferencia"].selection).get(motivo_tipo, "")
+        if prova:
+            novo._gz_transferencia_anexar(
+                prova, _("Transferência — %(m)s — %(a)s") % {
+                    "m": rotulo.split(" (")[0], "a": prova_nome or "documento"},
+                _("Prova da transferência de %(de)s para %(para)s") % {
+                    "de": antigo.name, "para": novo.paciente_id.name})
+        # o termo assinado pelo novo titular vira o ACEITE dele (`aceite_contrato.py`)
+        novo._gz_transferencia_avisar_cooperativa(antigo)
+        return novo
+
+    # ------------------------------------------------------------------
+    # Idade máxima do dependente
+    # ------------------------------------------------------------------
+    @api.model
+    def _cron_gz_idade_dependentes(self, limite=500):
+        """Aviso ou saída pela idade máxima — só planos que a definem."""
+        hoje = fields.Date.context_today(self)
+        feitos = 0
+        planos = self.env["gz.clinica.plano.comercial"].sudo().search(
+            [("idade_max_dependente", ">", 0)], limit=200)
+        for plano in planos:
+            nascidos_ate = hoje - relativedelta(
+                years=plano.idade_max_dependente)
+            vinculos = self.sudo().search([
+                ("plano_id", "=", plano.id), ("ativo", "=", True),
+                ("tipo_titularidade", "=", "dependente"),
+                ("paciente_id.data_nascimento", "!=", False),
+                ("paciente_id.data_nascimento", "<=", nascidos_ate),
+            ], limit=max(limite - feitos, 0))
+            for v in vinculos:
+                # CLI-8 (Q6): só o parentesco que a regra alcança (cônjuge não sai pela idade);
+                # "Outro" pede a confirmação da recepção — vira AVISO, nunca saída automática
+                parentesco = v._gz_parentesco()
+                if not self._gz_idade_vale_para(parentesco):
+                    continue
+                with self.env.cr.savepoint():
+                    v._gz_aplicar_idade(plano, so_aviso=parentesco == "outro")
+                feitos += 1
+            if feitos >= limite:
+                break
+        return feitos
+
+    def _gz_parentesco(self):
+        """O parentesco deste dependente com o titular (código do pedido: "filho", "outro"...), ou
+        False quando não se sabe (o cadastro feito direto no Odoo). Ponto de contribuição: o
+        módulo que guarda o pedido responde (`gz_portal_recepcao`)."""
+        self.ensure_one()
+        return False
+
+    @api.model
+    def _gz_idade_vale_para(self, parentesco):
+        """A idade máxima do plano alcança este parentesco? Filho e enteado: sim; "Outro": a
+        recepção confirma (a rotina só AVISA, `_gz_aplicar_idade(so_aviso=True)`); sem parentesco
+        conhecido (cadastro direto no Odoo): como sempre, sim. Cônjuge, pai/mãe etc.: não."""
+        return not parentesco or parentesco in PARENTESCOS_DA_IDADE + ("outro",)
+
+    @api.model
+    def _gz_aviso_idade_dependente(self, plano, nascimento, parentesco, nome, dia=None):
+        """CLI-8: o AVISO da entrada (nunca trava) quando o dependente já passou da idade máxima do
+        plano — texto para a recepção confirmar, ou "". Sem data de nascimento, nada se exige."""
+        if not (plano and plano.idade_max_dependente and nascimento):
+            return ""
+        dia = dia or fields.Date.context_today(self)
+        anos = relativedelta(dia, fields.Date.to_date(nascimento)).years
+        maximo = plano.idade_max_dependente
+        if anos < maximo:
+            return ""
+        nome = nome or _("O dependente")
+        if parentesco in PARENTESCOS_DA_IDADE:
+            depois = (_("A rotina diária o tira do convênio no dia seguinte.")
+                      if plano.acao_idade == "saida"
+                      else _("A recepção recebe o aviso da idade."))
+            return _("%(nome)s tem %(anos)s anos e passa da idade máxima de dependente do plano "
+                     "(%(max)s anos). %(depois)s Confirmo a inclusão mesmo assim.") % {
+                "nome": nome, "anos": anos, "max": maximo, "depois": depois}
+        if parentesco == "outro" or not parentesco:
+            return _("%(nome)s tem %(anos)s anos e o parentesco é \"Outro\": a idade máxima do "
+                     "plano (%(max)s anos) vale para filho e enteado. Confirmo que %(nome)s não é "
+                     "filho(a) nem enteado(a) do titular.") % {
+                "nome": nome, "anos": anos, "max": maximo}
+        return ""
+
+    def _gz_aplicar_idade(self, plano, so_aviso=False):
+        self.ensure_one()
+        texto = _("%(p)s atingiu %(i)s anos, a idade máxima de dependente "
+                  "do plano %(plano)s.") % {
+            "p": self.paciente_id.name, "i": plano.idade_max_dependente,
+            "plano": plano.name}
+        if so_aviso:
+            texto += " " + _("O parentesco é \"Outro\": a idade máxima vale para filho e "
+                             "enteado — confira o parentesco.")
+        if plano.acao_idade == "saida" and not so_aviso:
+            # CLI-2: a exclusão da idade não conta como troca (a família não escolheu); o evento
+            # `saida_idade` fica como o porquê — o painel conta a pessoa UMA vez (a exclusão)
+            self.with_context(gz_motivo=texto, gz_sem_troca=MARCA).write({"ativo": False})
+            self._gz_evento("saida_idade", motivo=texto)
+            return
+        ja_avisado = self.env["gz.clinica.vinculo.evento"].sudo().search_count(
+            [("vinculo_id", "=", self.id), ("tipo", "=", "aviso_idade")])
+        if not ja_avisado:
+            self._gz_evento("aviso_idade", motivo=texto)
+            self.paciente_id.with_context(
+                gz_registro_clinico=True).message_post(body=texto)
+
+    def action_gz_cancelar_contrato(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window",
+                "name": _("Cancelar contrato"),
+                "res_model": "gz.clinica.contrato.cancelar.wizard",
+                "view_mode": "form", "target": "new",
+                "context": {"default_vinculo_id": self.id}}
+
+    def action_gz_transferir_titularidade(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window",
+                "name": _("Transferir titularidade"),
+                "res_model": "gz.clinica.contrato.transferir.wizard",
+                "view_mode": "form", "target": "new",
+                "context": {"default_vinculo_id": self.id}}
+
+    # ------------------------------------------------------------------
+    # Utilitários
+    # ------------------------------------------------------------------
+    @api.model
+    def _gz_plano_da_familia(self, titular_id, convenio_id):
+        """Plano congelado no vínculo ATIVO do titular neste convênio."""
+        if not (titular_id and convenio_id):
+            return self.env["gz.clinica.plano.comercial"]
+        return self.sudo().search([
+            ("paciente_id", "=", titular_id),
+            ("convenio_id", "=", convenio_id),
+            ("tipo_titularidade", "=", "titular"),
+            ("ativo", "=", True),
+        ], limit=1).plano_id
+
+    @api.model
+    def _gz_conferir_retroativo(self, data_adesao):
+        """Adesão retroativa só pelo ADMINISTRADOR DO ODOO (22/09/2026).
+
+        O prazo para uso do desconto conta da adesão: com a data livre, a
+        recepção incluía alguém "desde o ano passado" e o desconto valia
+        na hora. Retroagir tem uso legítimo — cadastrar quem já era
+        associado —, e é decisão do administrador geral.
+
+        `base.group_system`, e NÃO `gz_clinica.group_gestor`: o
+        "Administrador da Clínica" é atribuível em Configurações →
+        Usuários e pode entrar em perfis que a clínica monta
+        (`gz_perfil_acesso`, `implied_ids` editável na tela). Operação
+        sensível não pode ser delegável por configuração.
+        """
+        data = fields.Date.to_date(data_adesao) if data_adesao else False
+        if not data or data >= fields.Date.context_today(self):
+            return
+        if self.env.is_superuser() or self.env.user.has_group(
+                "base.group_system"):
+            return
+        raise UserError(_(
+            "Adesão com data passada (%s) só pode ser registrada pelo "
+            "administrador do sistema. A data de adesão define quando o "
+            "desconto passa a valer — retroagir antecipa o benefício."
+        ) % data.strftime("%d/%m/%Y"))
+
+    def _gz_evento(self, tipo, motivo=None, valor=0.0, eh_troca=False,
+                   fatura=None, titular=None, sem_troca=False, extra=None):
+        self.ensure_one()
+        return self.env["gz.clinica.vinculo.evento"].sudo().create(dict({
+            "vinculo_id": self.id, "paciente_id": self.paciente_id.id,
+            "titular_id": (titular or self.titular_id
+                           or self.paciente_id).id,
+            "convenio_id": self.convenio_id.id,
+            "plano_id": self.plano_id.id or False, "tipo": tipo,
+            "motivo": motivo or False, "valor": valor or 0.0,
+            "eh_troca": eh_troca, "gz_sem_troca": bool(sem_troca),
+            "fatura_id": fatura.id if fatura else False,
+        }, **(extra or {})))
+
+    def _gz_cobrar_taxa(self, valor, descricao):
+        """Taxa de adesão/inclusão: fatura só se o plano cobra na recepção."""
+        self.ensure_one()
+        if valor and self.plano_id.cobrar_taxas_em == "recepcao":
+            return self._gz_faturar(valor, descricao)
+        return False
+
+    def _gz_faturar(self, valor, descricao):
+        """Fatura em RASCUNHO no titular — a recepção confere e confirma."""
+        self.ensure_one()
+        produto = self.plano_id.produto_taxa_id
+        if not (valor and produto):
+            return False
+        titular = self.titular_id or self.paciente_id
+        # CLI-1 / FIX-8 (pacote 0811p, 12/11/2026; no 20, BUG-CLI-05): a fatura nasce na unidade
+        # que presta — a "Filial que atende" do convênio —, não na empresa ativa de quem clica (o
+        # gestor que conferia a multa com outra unidade no seletor lançava receita e nota no CNPJ
+        # errado). Convênio sem filial (válido em todas): a empresa ativa, como antes.
+        empresa = self.convenio_id.sudo().convenio_company_id or self.env.company
+        return self.env["account.move"].sudo().with_company(empresa).create({
+            "move_type": "out_invoice", "partner_id": titular.id, "company_id": empresa.id,
+            "invoice_date": fields.Date.context_today(self),
+            "invoice_origin": _("Convênio %s") % self.convenio_id.name,
+            "invoice_line_ids": [(0, 0, {
+                "product_id": produto.id,
+                "name": "%s — %s" % (descricao, self.paciente_id.name),
+                "quantity": 1, "price_unit": valor})],
+        })
+
+
+class ConvenioPrecoComPrazo(models.Model):
+    """O prazo para uso do desconto entra na FONTE ÚNICA de preço.
+
+    Portal, API, orçamento odontológico e atendimento chamam
+    `gz_preco_para` — então mostram "desconto a partir de…" sem mudar
+    mais nada. Durante o prazo, o preço é o particular: atendimento
+    normal, sem bloqueio.
+    """
+    _inherit = "gz.clinica.convenio.coparticipacao"
+
+    @api.private
+    @api.model
+    def gz_preco_para(self, paciente, procedimento, data=None, vinculo=None):
+        resultado = super().gz_preco_para(
+            paciente, procedimento, data, vinculo=vinculo)
+        if not resultado.get("regra_id") or not paciente:
+            return resultado
+        data = fields.Date.to_date(data) or self._gz_hoje_local()
+        # O MESMO vínculo que deu a regra (T4, 12/10/2026). Antes era uma
+        # busca própria com `limit=1`: com dois vínculos no mesmo
+        # convênio, o prazo podia vir da carteirinha errada.
+        vinculo = self.env["gz.clinica.paciente.convenio"].sudo().browse(
+            resultado.get("vinculo_id"))
+        liberado = vinculo.gz_desconto_liberado_em(procedimento) \
+            if vinculo else False
+        if liberado and data < liberado:
+            particular = resultado["valor_particular"]
+            resultado.update({
+                "tipo": "particular", "valor_associado": particular,
+                "valor_beneficio": 0.0, "regra_id": False,
+                "disponivel_em": liberado,
+                "texto": _("Desconto disponível a partir de %s") %
+                liberado.strftime("%d/%m/%Y"),
+            })
+        return resultado
+
+
+class ResPartnerConvenioPlano(models.Model):
+    _inherit = "res.partner"
+
+    plano_comercial_ids = fields.One2many(
+        "gz.clinica.plano.comercial", "convenio_id",
+        string="Planos comerciais", help="Versões do plano comercial deste convênio. A mais recente vigente vale para novas adesões.")
+    gz_evento_contrato_ids = fields.One2many(
+        "gz.clinica.vinculo.evento", "paciente_id",
+        string="Histórico do contrato", help="Tudo o que aconteceu no contrato desta pessoa. Não se altera nem se apaga.")
+
+    # ── Aviso do contrato no cadastro (22/09/2026) ─────────────────
+    # A recepção vê o estado ANTES de agir, em vez de descobrir pela
+    # recusa: azul = explicativo, amarelo = atenção, vermelho = bloqueio.
+    gz_contrato_alerta_nivel = fields.Selection(
+        [("info", "Informativo"), ("warning", "Atenção"),
+         ("danger", "Bloqueio")], compute="_compute_gz_contrato_alerta",
+        help="Nível do aviso do contrato: azul explica, amarelo pede "
+             "atenção, vermelho indica que a próxima ação será recusada.")
+    gz_contrato_alerta_texto = fields.Html(
+        compute="_compute_gz_contrato_alerta", sanitize=False,
+        help="Situação do contrato desta pessoa: trocas, permanência e "
+             "prazo para uso do desconto.")
+
+    def _compute_gz_contrato_alerta(self):
+        """Buscas EM LOTE para o conjunto, distribuídas em memória.
+
+        Regra `test_compute_nao_consulta_por_registro` (gz_padroes): a
+        primeira versão consultava vínculos e eventos por pessoa.
+        """
+        hoje = fields.Date.context_today(self)
+        agora = fields.Datetime.now()
+        Vinc = self.env["gz.clinica.paciente.convenio"].sudo()
+        Evento = self.env["gz.clinica.vinculo.evento"].sudo()
+        ordem = {"info": 1, "warning": 2, "danger": 3}
+        ids = [i for i in self.ids if isinstance(i, int)]
+        vinculos = Vinc.search([("paciente_id", "in", ids),
+                                ("ativo", "=", True)]) if ids else Vinc
+        meses = max(vinculos.mapped("plano_id.trocas_periodo_meses") or [0])
+        eventos = Evento.search([
+            ("titular_id", "in", ids),
+            ("tipo", "in", ("exclusao", "inclusao")),
+            ("data", ">=", agora - relativedelta(months=meses)),
+        ], order="data asc") if ids else Evento
+        # Limites de uso — também EM LOTE: uma busca de consultas e uma
+        # de procedimentos incluídos do mês para o conjunto.
+        planos = vinculos.mapped("plano_id")
+        dias_faltas = max(planos.mapped("faltas_periodo_dias") or [0])
+        consultas = self.env["gz.clinica.consulta"].sudo().search([
+            ("paciente_id", "in", ids),
+            "|", "&", ("estado", "=", "falta"),
+            ("data_hora", ">=", agora - relativedelta(days=dias_faltas)),
+            "&", ("estado", "=", "agendada"), ("data_hora", ">=", agora),
+        ]) if ids and planos else self.env["gz.clinica.consulta"]
+        inicio_mes = fields.Datetime.to_datetime(hoje.replace(day=1))
+        incluidos = self.env["gz.clinica.consulta.procedimento"].sudo().search([
+            ("consulta_id.paciente_id", "in", ids),
+            ("consulta_id.data_hora", ">=", inicio_mes),
+            ("consulta_id.data_hora", "<",
+             inicio_mes + relativedelta(months=1)),
+            ("consulta_id.estado", "!=", "cancelada"),
+            ("tipo_valor", "=", "incluido"),
+        ]) if ids and any(planos.mapped("teto_incluidos_mes")) \
+            else self.env["gz.clinica.consulta.procedimento"]
+        for parceiro in self:
+            linhas, nivel = [], False
+            plano_pessoa = vinculos.filtered(
+                lambda x: x.paciente_id.id == parceiro.id
+                and x.plano_id)[:1].plano_id
+            if plano_pessoa:
+                linhas += self._gz_linhas_limites(
+                    parceiro, plano_pessoa, consultas, incluidos, agora)
+            for v in vinculos.filtered(
+                    lambda x: x.paciente_id.id == parceiro.id):
+                plano = v.plano_id
+                if not plano:
+                    continue
+                if v.tipo_titularidade == "titular":
+                    desde = agora - relativedelta(
+                        months=plano.trocas_periodo_meses)
+                    inicio = v.data_inicio_contrato or v.data_adesao
+                    if inicio and fields.Datetime.to_datetime(inicio) > desde:
+                        desde = fields.Datetime.to_datetime(inicio)
+                    da_familia = eventos.filtered(
+                        lambda e: e.titular_id.id == parceiro.id
+                        and e.convenio_id == v.convenio_id
+                        and e.data >= desde)
+                    exclusoes = len(da_familia.filtered(
+                        lambda e: e.tipo == "exclusao" and not e.anulacao_ids))
+                    trocas = da_familia.filtered(
+                        lambda e: e.tipo == "inclusao" and e.eh_troca)
+                    if trocas and len(trocas) >= plano.trocas_max:
+                        libera = (trocas[0].data + relativedelta(
+                            months=plano.trocas_periodo_meses)).date()
+                        texto = _("Trocas esgotadas (%(n)s de %(m)s): "
+                                  "incluir alguém NO LUGAR de quem saiu será "
+                                  "recusado até %(d)s. Incluir a mais "
+                                  "continua livre.") % {
+                            "n": len(trocas), "m": plano.trocas_max,
+                            "d": libera.strftime("%d/%m/%Y")}
+                        linhas.append(("danger" if exclusoes > len(trocas)
+                                       else "warning", texto))
+                    elif trocas:
+                        linhas.append(("warning", _(
+                            "A família usou %(n)s de %(m)s vaga(s) de substituição nos "
+                            "últimos %(p)s meses.") % {
+                            "n": len(trocas), "m": plano.trocas_max,
+                            "p": plano.trocas_periodo_meses}))
+                    if v.aceite_estado != "aceito":
+                        linhas.append(("warning", _(
+                            "Contrato sem aceite registrado: a multa por "
+                            "saída antecipada não é cobrada. Use "
+                            "\"Registrar aceite\" no convênio.")))
+                    if v.gz_permanencia_ate and v.gz_permanencia_ate > hoje:
+                        linhas.append(("info", _(
+                            "Permanência mínima até %s — sair antes gera a "
+                            "multa do plano.") %
+                            v.gz_permanencia_ate.strftime("%d/%m/%Y")))
+                dias = max([p.dias for p in plano.prazo_ids] or [0])
+                if dias and v.data_adesao:
+                    fim = v.data_adesao + relativedelta(days=dias)
+                    if fim > hoje:
+                        linhas.append(("warning", _(
+                            "Em prazo para uso do desconto até %s: "
+                            "procedimentos do prazo saem pelo preço "
+                            "particular.") % fim.strftime("%d/%m/%Y")))
+            for lv, _t in linhas:
+                if not nivel or ordem[lv] > ordem[nivel]:
+                    nivel = lv
+            parceiro.gz_contrato_alerta_nivel = nivel
+            parceiro.gz_contrato_alerta_texto = Markup("<br/>").join(
+                escape(t) for _lv, t in linhas) if linhas else False
+
+    @api.model
+    def _gz_linhas_limites(self, parceiro, plano, consultas, incluidos, agora):
+        """Avisos dos limites de uso — dados já buscados em lote."""
+        linhas = []
+        if plano.faltas_max:
+            desde = agora - relativedelta(days=plano.faltas_periodo_dias)
+            faltas = len(consultas.filtered(
+                lambda c: c.paciente_id == parceiro and c.estado == "falta"
+                and c.data_hora >= desde))
+            if faltas >= plano.faltas_max:
+                linhas.append(("danger", _(
+                    "Agendamento pelo portal suspenso: %(n)s falta(s) nos "
+                    "últimos %(d)s dias. A recepção continua marcando.") % {
+                    "n": faltas, "d": plano.faltas_periodo_dias}))
+            elif faltas:
+                linhas.append(("warning", _(
+                    "%(n)s falta(s) nos últimos %(d)s dias — com %(m)s, o "
+                    "portal suspende o agendamento.") % {
+                    "n": faltas, "d": plano.faltas_periodo_dias,
+                    "m": plano.faltas_max}))
+        if plano.consultas_futuras_max:
+            futuras = len(consultas.filtered(
+                lambda c: c.paciente_id == parceiro
+                and c.estado == "agendada"))
+            if futuras >= plano.consultas_futuras_max:
+                linhas.append(("warning", _(
+                    "%(n)s consulta(s) marcada(s): o limite do plano. Pelo "
+                    "portal não marca outra; a recepção pode.") % {
+                    "n": futuras}))
+        if plano.teto_incluidos_mes:
+            usados = sum(incluidos.filtered(
+                lambda p: p.consulta_id.paciente_id == parceiro
+                and (not plano.teto_procedimento_ids
+                     or p.procedimento_id in plano.teto_procedimento_ids)
+            ).mapped("quantidade"))
+            if usados >= plano.teto_incluidos_mes:
+                linhas.append(("warning", _(
+                    "Teto de incluídos do mês atingido (%(u)s de %(t)s): os "
+                    "próximos saem pelo preço particular.") % {
+                    "u": int(usados), "t": plano.teto_incluidos_mes}))
+            elif usados:
+                linhas.append(("info", _(
+                    "Incluídos usados no mês: %(u)s de %(t)s.") % {
+                    "u": int(usados), "t": plano.teto_incluidos_mes}))
+        return linhas
+
+    def unlink(self):
+        """Paciente com histórico de contrato se ARQUIVA.
+
+        Excluir levaria o histórico junto — e apagar o dependente que
+        saiu zeraria a contagem de trocas da família. Mesma regra de
+        quem tem prontuário.
+        """
+        if self.sudo().filtered("gz_evento_contrato_ids"):
+            raise UserError(_(
+                "Este cadastro tem histórico de contrato no convênio e não "
+                "se apaga — arquive-o. O histórico é o que prova trocas, "
+                "cancelamentos e multas."))
+        return super().unlink()

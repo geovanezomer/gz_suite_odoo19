@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Cron: dispara campanhas agendadas cujo horário já chegou -->
+    <record id="cron_wl_process_scheduled_campaigns" model="ir.cron">
+        <field name="name">Whats MKT: processar campanhas agendadas</field>
+        <field name="model_id" ref="model_wl_campaign" />
+        <field name="state">code</field>
+        <field name="code">model._cron_process_scheduled()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">10</field>
+    </record>
+
+    <!-- Cron: sincroniza a contagem real de membros dos grupos com a
+         Evolution API — fonte de verdade pro estado "Cheio"/"Aberto",
+         em vez de depender só de sincronização manual. -->
+    <record id="cron_wl_sync_group_counts" model="ir.cron">
+        <field name="name">Whats MKT: sincronizar contagem de membros dos grupos</field>
+        <field name="model_id" ref="model_wl_group" />
+        <field name="state">code</field>
+        <field name="code">model._sync_live_member_counts()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">10</field>
+    </record>
+
+    <!-- Cron: limpa o registro de envios usado pelo teto por hora.
+
+         A janela do limitador e de 1 hora; os sete dias existem so para
+         o painel poder responder "quanto saiu ontem". Sem esta limpeza a
+         tabela cresce para sempre com dado que ninguem consulta. -->
+    <record id="cron_wl_gc_send_log" model="ir.cron">
+        <field name="name">Whats MKT: limpar registro de envios (teto por hora)</field>
+        <field name="model_id" ref="model_wl_send_log" />
+        <field name="state">code</field>
+        <field name="code">model._gc_send_log()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="priority">50</field>
+    </record>
+
+</odoo>

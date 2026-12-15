@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_termos" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.termos</field>
+        <field name="model">res.config.settings</field>
+        <!-- 03/10/2026: em Definições → CONTRATOS, e não na Clínica — os
+             termos são burocracia de contrato. O código continua neste
+             módulo; só a seção mudou de página. -->
+        <field name="inherit_id" ref="gz_contratos.res_config_settings_view_form_gz_contratos"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='gz_contratos']" position="inside">
+                <!-- Obra 2811 (F4.1, ENG-7): o modelo de cada termo é escolhido na implantação
+                     (o mesmo há meses nas cinco unidades) e fica no avançado (modo
+                     desenvolvedor); o valor gravado continua valendo. À mostra, só o caminho para
+                     editar os textos. -->
+                <block title="Termos do convênio" name="gz_clinica_termos">
+                    <setting string="Termo de adesão" groups="base.group_no_one"
+                             help="Enviado ao titular quando ele entra no convênio (inclui a transferência de titularidade). Assinado, registra o aceite do contrato.">
+                        <field name="gz_termo_adesao_modelo_id" options="{'no_create': True}"/>
+                        <div class="mt-1" groups="base.group_no_one"><field name="gz_termo_adesao_auto"/> Enviar automaticamente</div>
+                    </setting>
+                    <setting string="Termo de inclusão" groups="base.group_no_one"
+                             help="Enviado ao titular quando dependentes são incluídos. Vários incluídos juntos recebem um termo só.">
+                        <field name="gz_termo_inclusao_modelo_id" options="{'no_create': True}"/>
+                        <div class="mt-1" groups="base.group_no_one"><field name="gz_termo_inclusao_auto"/> Enviar automaticamente</div>
+                    </setting>
+                    <setting string="Termo de exclusão" groups="base.group_no_one"
+                             help="Enviado ao titular quando um dependente sai.">
+                        <field name="gz_termo_exclusao_modelo_id" options="{'no_create': True}"/>
+                        <div class="mt-1" groups="base.group_no_one"><field name="gz_termo_exclusao_auto"/> Enviar automaticamente</div>
+                    </setting>
+                    <setting string="Termo de cancelamento" groups="base.group_no_one"
+                             help="Enviado ao titular quando o contrato é cancelado. Os dependentes que saem junto não recebem termos separados.">
+                        <field name="gz_termo_cancelamento_modelo_id" options="{'no_create': True}"/>
+                        <div class="mt-1" groups="base.group_no_one"><field name="gz_termo_cancelamento_auto"/> Enviar automaticamente</div>
+                    </setting>
+                    <setting string="Textos dos termos"
+                             help="Para mudar um texto, abra o modelo e use Nova versão. Os termos já enviados continuam com o texto deles. Mudanças da remessa da cooperativa nunca geram termo.">
+                        <button name="%(gz_contratos.action_gz_contrato_modelo)d" type="action"
+                                string="Editar os textos" class="btn-link" icon="oi-arrow-right"/>
+                    </setting>
+                </block>
+                <!-- FR7 (24/10/2026): o arquivo diário dos termos assinados por e-mail. -->
+                <block title="Arquivo dos contratos assinados" name="gz_contratos_arquivo_email"
+                       groups="base.group_system">
+                    <setting string="E-mail de arquivo dos contratos" groups="base.group_no_one" company_dependent="1"
+                             help="Uma vez por dia, cada termo desta unidade (assinado e aprovado, ou cancelado) vai para este e-mail, com o PDF. Os tipos que vão: Contratos › Tipos de contrato › Arquivar por e-mail. Vazio: vale o e-mail de todas as unidades.">
+                        <field name="gz_contratos_email_arquivo" placeholder="arquivo@empresa.com.br"/>
+                    </setting>
+                    <setting string="E-mail de arquivo dos contratos (todas as unidades)"
+                             help="Para as unidades sem e-mail próprio. Sem nenhum dos dois, nada é enviado.">
+                        <field name="gz_contratos_email_arquivo_global" placeholder="arquivo@empresa.com.br"/>
+                    </setting>
+                    <setting string="Pendentes de arquivo" groups="base.group_no_one"
+                             help="Termos assinados e aprovados desde a instalação que ainda não foram enviados.">
+                        <field name="gz_contratos_arquivo_pendentes"/>
+                        <button name="action_gz_contratos_arquivo_enviar" type="object"
+                                string="Enviar agora os pendentes" class="btn-link" icon="oi-arrow-right"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 19/11/2026: o tipo diz se os termos dele vão para o e-mail de arquivo. -->
+    <record id="view_gz_contrato_tipo_form_arquivo_email" model="ir.ui.view">
+        <field name="name">gz.contrato.tipo.form.arquivo.email</field>
+        <field name="model">gz.contrato.tipo</field>
+        <field name="inherit_id" ref="gz_contratos.view_gz_contrato_tipo_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='efeito']" position="after">
+                <field name="gz_arquivo_email"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

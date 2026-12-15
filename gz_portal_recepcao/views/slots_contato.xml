@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- obra 0811 — SLOTS do contato (item 9). Quem PREENCHE é o lote R-SEG (parte 2, aqui); quem CHAMA
+     (t-call) é o lote da tela. Contexto de cada um: parecer UIX §5.3 / PLANO.md §5.3. Só o vocabulário
+     da base (area.css); sem estilo, script ou evento embutido; funciona sem JS. -->
+<odoo>
+    <!-- slot_ficha_contato: fim do cartão de dados da ficha/andamento (ficha, extra). `extra['contato']`
+         vem de `gz.recepcao.consulta._gz_ficha_extra` (models/contato.py): o "Atualizar contato" (nunca
+         na conferência), o selo do número errado e o "Desfazer". -->
+    <template id="slot_ficha_contato" name="Gestão de Contratos — slot_ficha_contato">
+        <t t-set="gz_contato" t-value="(extra or {}).get('contato') or {}"/>
+        <div t-if="gz_contato.get('numero_errado')" class="gz-linha-acoes">
+            <span class="gz-selo gz-selo-alerta">Número errado</span>
+            <span class="gz-dica" t-out="gz_contato['numero_errado']"/>
+            <form t-if="gz_contato.get('desfazer')" method="post" t-att-action="gz_contato['desfazer']" class="gz-form-linha">
+                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                <button type="submit" class="gz-btn-mini gz-btn-contorno" data-gz-uma-vez="1">Desfazer</button>
+            </form>
+        </div>
+        <a t-if="gz_contato.get('url')" class="gz-btn-mini gz-btn-contorno" t-att-href="gz_contato['url']">Atualizar contato</a>
+    </template>
+    <!-- slot_busca_contato: cada resultado da busca (r). O "Atualizar contato" do titular com contrato
+         assinado (`r['contato']`, de `gz.recepcao.contato._gz_url`). OP (25/11): o "Editar contrato" agora
+         leva à ficha da família; o endereço do contato vem pronto do servidor, secundário (contorno). -->
+    <template id="slot_busca_contato" name="Gestão de Contratos — slot_busca_contato">
+        <a t-if="r and r.get('contato')" class="gz-btn-mini gz-btn-contorno" t-att-href="r['contato']">Atualizar contato</a>
+    </template>
+    <!-- slot_titular_contato: cartão do titular no Contrato de dependentes (Editar) e na saída
+         (vinculo_id). A rota confere o vínculo (titular ativo, desta unidade, contrato assinado). -->
+    <template id="slot_titular_contato" name="Gestão de Contratos — slot_titular_contato">
+        <a t-if="vinculo_id" class="gz-btn-mini gz-btn-contorno" t-attf-href="/recepcao/contratos/editar/#{vinculo_id}/contato">Atualizar contato</a>
+    </template>
+    <!-- slot_corrigir_contato: dentro do form do Corrigir de pedido NÃO assinado (O7, 22:22): o celular e
+         o e-mail do cadastro novo (form). Depois de assinado, ou num pedido de inclusão, só a frase de
+         por onde muda. Quem CHAMA: L4 (telas_r3.xml, form do Corrigir). -->
+    <template id="slot_corrigir_contato" name="Gestão de Contratos — slot_corrigir_contato">
+        <t t-set="gz_c" t-value="(form or {}).get('contato') or {}"/>
+        <t t-set="gz_t" t-value="(form or {}).get('titular') or {}"/>
+        <div t-if="gz_c.get('pode')" class="gz-grade">
+            <div>
+                <label for="gz-c-celular">Celular (com WhatsApp)</label>
+                <input id="gz-c-celular" name="celular" type="tel" inputmode="tel" autocomplete="off" maxlength="20"
+                       placeholder="(48) 99999-9999" class="gz-campo"
+                       t-att-value="gz_t.get('celular', gz_c.get('celular'))" t-att-data-gz-orig="gz_c.get('celular')"/>
+            </div>
+            <div>
+                <label for="gz-c-email">E-mail</label>
+                <input id="gz-c-email" name="email" type="email" inputmode="email" autocomplete="off" maxlength="120"
+                       placeholder="nome@exemplo.com" class="gz-campo"
+                       t-att-value="gz_t.get('email', gz_c.get('email'))" t-att-data-gz-orig="gz_c.get('email')"/>
+            </div>
+            <p class="gz-dica gz-largo">Antes da assinatura, o contato muda aqui: o termo refeito vai para o contato novo e os links do anterior deixam de valer.</p>
+        </div>
+        <p t-elif="gz_c.get('motivo')" class="gz-dica" t-out="gz_c['motivo']"/>
+    </template>
+</odoo>

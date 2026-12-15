@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2611 (dono, 03/11/2026): os dois filtros salvos do CRM, públicos (sem usuário: todos veem).
+     Incluem os ARQUIVADOS: a limpeza de 29/10 arquivou como "Duplicado" os leads do site de quem
+     já tinha contrato — os que converteram. Abrem agrupados pela unidade do pedido; somar a coluna
+     "Titulares" conta famílias, "Dependentes" conta dependentes. noupdate: o dono pode editá-los. -->
+<odoo noupdate="1">
+    <record id="filtro_crm_site_contrato_dependente" model="ir.filters">
+        <field name="name">Site → contrato com dependente</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_ids" eval="[(5, 0, 0)]"/>
+        <field name="domain">[("gz_origem_site", "=", True), ("gz_contrato_concluido", "=", True), ("gz_com_dependente", "=", True), "|", ("active", "=", True), ("active", "=", False)]</field>
+        <field name="context">{"group_by": ["gz_unidade_id"], "pivot_measures": ["__count", "gz_titulares_com_dep", "gz_dependentes_aprovados"], "pivot_row_groupby": ["gz_unidade_id"]}</field>
+    </record>
+    <record id="filtro_crm_auto_contrato_dependente" model="ir.filters">
+        <field name="name">Autoatendimento → contrato com dependente</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_ids" eval="[(5, 0, 0)]"/>
+        <field name="domain">[("gz_autoatendimento", "=", True), ("gz_contrato_concluido", "=", True), ("gz_com_dependente", "=", True), "|", ("active", "=", True), ("active", "=", False)]</field>
+        <field name="context">{"group_by": ["gz_unidade_id"], "pivot_measures": ["__count", "gz_titulares_com_dep", "gz_dependentes_aprovados"], "pivot_row_groupby": ["gz_unidade_id"]}</field>
+    </record>
+    <!-- 2611 (dono, 03/11): os titulares que fecharam contrato com dependente, UM registro por
+         família (o lead do autoatendimento do primeiro pedido concluído que incluiu alguém). A
+         contagem de registros é a de titulares. 20/11 (dono): chamava "Fechamentos Comercial";
+         agora "Fechamentos Geral", agrupado por unidade e origem (a base que já existe é renomeada
+         pela migração 19.0.5.43.0: este arquivo é noupdate). -->
+    <record id="filtro_crm_fechamentos_comercial" model="ir.filters">
+        <field name="name">Fechamentos Geral</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_ids" eval="[(5, 0, 0)]"/>
+        <field name="domain">[("gz_autoatendimento", "=", True), ("gz_titulares_com_dep", "&gt;", 0), "|", ("active", "=", True), ("active", "=", False)]</field>
+        <field name="context">{"group_by": ["gz_unidade_id", "source_id"], "pivot_measures": ["__count", "gz_dependentes_aprovados"], "pivot_row_groupby": ["gz_unidade_id", "source_id"]}</field>
+    </record>
+    <!-- 20/11 (dono): "Fechamentos Comercial" — o Geral SEM os contratos assinados em papel (à mão,
+         no balcão); a recepção que assinou no celular continua, separada pela origem. -->
+    <record id="filtro_crm_fechamentos_comercial_sem_papel" model="ir.filters">
+        <field name="name">Fechamentos Comercial</field>
+        <field name="model_id">crm.lead</field>
+        <field name="user_ids" eval="[(5, 0, 0)]"/>
+        <field name="domain">[("gz_autoatendimento", "=", True), ("gz_titulares_com_dep", "&gt;", 0), ("gz_assinado_papel", "=", False), "|", ("active", "=", True), ("active", "=", False)]</field>
+        <field name="context">{"group_by": ["gz_unidade_id", "source_id"], "pivot_measures": ["__count", "gz_dependentes_aprovados"], "pivot_row_groupby": ["gz_unidade_id", "source_id"]}</field>
+    </record>
+    <!-- o "Ganho" do lead do site: desligado até o dono decidir sobre as conversões do Meta -->
+    <record id="param_crm_site_ganho" model="ir.config_parameter">
+        <field name="key">gz_clinica_adesao.crm_site_ganho</field>
+        <field name="value">False</field>
+    </record>
+</odoo>

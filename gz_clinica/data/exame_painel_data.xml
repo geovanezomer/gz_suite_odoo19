@@ -1,0 +1,1032 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Painéis de exame de fábrica — 26 rotinas.
+
+         Um check-up pede oito a doze exames. Antes desta funcionalidade
+         eram oito cadastros, oito vezes preenchendo paciente e
+         indicação clínica, e oito papéis para o paciente levar.
+
+         **Nascem de fábrica porque funcionalidade que nasce vazia não
+         é usada.** A tabela de procedimentos nasceu vazia e ficou meses
+         assim — o médico abriria "Aplicar painel", veria nada, e
+         voltaria a lançar exame por exame.
+
+         Cobrem as rotinas que uma clínica de convênio encontra:
+         check-ups por faixa e sexo, pré-operatório, cardiometabólico,
+         órgãos e sistemas, hematologia, saúde da mulher e do homem, e
+         infecciosas.
+
+         **Os nomes foram conferidos contra o catálogo REAL** da tabela
+         do parceiro, exame por exame. Referência a exame inexistente
+         aborta a instalação com "External ID not found", e o traceback
+         aponta este arquivo sem dizer a linha.
+
+         Cada clínica ajusta os seus: a lista é editável em
+         Configurações → Painéis de exames, liberada ao médico e ao
+         dentista.
+
+         `noupdate="1"`: painel ajustado pela clínica não volta ao
+         padrão na próxima atualização. -->
+    <data noupdate="1">
+
+        <record id="painel_checkup_adulto" model="gz.clinica.exame.painel">
+            <field name="categoria_id" ref="painel_categoria_rotina"/>
+            <field name="name">Check-up básico do adulto</field>
+            <field name="descricao">rotina anual, sem queixa específica</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_colesterol_total'), ref('exame_colesterol_hdl'), ref('exame_colesterol_ldl'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_tsh_db'), ref('exame_acido_urico'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+
+        <record id="painel_checkup_idoso" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_rotina"/>
+            <field name="name">Check-up do idoso</field>
+            <field name="descricao">rotina anual acima de 60 anos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_colesterol_total'), ref('exame_colesterol_hdl'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tsh_db'), ref('exame_vitamina_b12'), ref('exame_vitamina_d'), ref('exame_calcio'), ref('exame_parcial_de_urina'), ref('exame_pesquisa_de_sangue_oculto')])]"/>
+        </record>
+
+        <record id="painel_checkup_homem" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_homem"/>
+            <field name="name">Check-up do homem acima de 45</field>
+            <field name="descricao">inclui rastreio de próstata</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_colesterol_total'), ref('exame_colesterol_hdl'), ref('exame_creatinina_serica'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_psa_total_e_livre'), ref('exame_testosterona_total'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+
+        <record id="painel_checkup_mulher" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Check-up da mulher</field>
+            <field name="descricao">rotina anual, inclui rastreio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_colesterol_total'), ref('exame_colesterol_hdl'), ref('exame_tsh_db'), ref('exame_ferritina'), ref('exame_vitamina_d'), ref('exame_papanicolau'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+
+        <record id="painel_pre_operatorio" model="gz.clinica.exame.painel">
+            <field name="categoria_id" ref="painel_categoria_procedimentos"/>
+            <field name="name">Pré-operatório</field>
+            <field name="descricao">avaliação antes de procedimento cirúrgico</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_tap'), ref('exame_kptt'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tipagem_sanguinea'), ref('exame_sodio'), ref('exame_potassio')])]"/>
+        </record>
+
+        <record id="painel_perfil_lipidico" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Perfil lipídico</field>
+            <field name="descricao">acompanhamento de dislipidemia</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_colesterol_total'), ref('exame_colesterol_hdl'), ref('exame_colesterol_ldl'), ref('exame_colesterol_vldl'), ref('exame_lipidograma')])]"/>
+        </record>
+
+        <record id="painel_diabetes" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Acompanhamento de diabetes</field>
+            <field name="descricao">controle trimestral</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_microalbuminuria_isolada'), ref('exame_creatinina_serica'), ref('exame_colesterol_total'), ref('exame_colesterol_hdl')])]"/>
+        </record>
+
+        <record id="painel_resistencia_insulina" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Resistência à insulina</field>
+            <field name="descricao">suspeita de pré-diabetes ou síndrome metabólica</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_glicose'), ref('exame_insulina'), ref('exame_hemoglobina_glicada_db'), ref('exame_curva_de_tolerancia_a_glicose'), ref('exame_colesterol_vldl')])]"/>
+        </record>
+
+        <record id="painel_risco_cardiovascular" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Risco cardiovascular</field>
+            <field name="descricao">hipertenso ou histórico familiar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_colesterol_total'), ref('exame_colesterol_hdl'), ref('exame_colesterol_ldl'), ref('exame_glicose'), ref('exame_pcr_quantitativo'), ref('exame_lipoproteina_a'), ref('exame_creatinina_serica'), ref('exame_acido_urico')])]"/>
+        </record>
+
+        <record id="painel_dor_toracica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Dor torácica</field>
+            <field name="descricao">avaliação de evento cardíaco</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_troponina_i'), ref('exame_ckmb'), ref('exame_cpk'), ref('exame_ldh'), ref('exame_bnp'), ref('exame_d_dimero'), ref('exame_hemograma_completo')])]"/>
+        </record>
+
+        <record id="painel_funcao_renal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_nefrologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Função renal</field>
+            <field name="descricao">hipertenso, diabético ou queixa urinária</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_acido_urico'), ref('exame_parcial_de_urina'), ref('exame_microalbuminuria_isolada'), ref('exame_proteina_urinaria')])]"/>
+        </record>
+
+        <record id="painel_funcao_hepatica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_investigacao"/>
+            <field name="name">Função hepática</field>
+            <field name="descricao">uso de medicação contínua ou queixa digestiva</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_fosfatase_alcalina'), ref('exame_bilirrubina_total_e_fracoes'), ref('exame_proteinas_totais_e_fracoes')])]"/>
+        </record>
+
+        <record id="painel_tireoide" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Tireoide</field>
+            <field name="descricao">queixa de fadiga, peso ou ritmo cardíaco</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_t3_livre'), ref('exame_anti_tpo')])]"/>
+        </record>
+
+        <record id="painel_infeccao_urinaria" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Infecção urinária</field>
+            <field name="descricao">disúria, ardência, urgência</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_bacterioscopia_de_urina'), ref('exame_hemograma_completo')])]"/>
+        </record>
+
+        <record id="painel_gastro" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_investigacao"/>
+            <field name="name">Queixa digestiva</field>
+            <field name="descricao">dor abdominal, diarreia, má absorção</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_parasitologico_de_fezes'), ref('exame_coprologico_funcional'), ref('exame_pesquisa_de_sangue_oculto'), ref('exame_pesquisa_de_leucocitos_nas_fezes'), ref('exame_amilase'), ref('exame_lipase')])]"/>
+        </record>
+
+        <record id="painel_doenca_celiaca" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_investigacao"/>
+            <field name="name">Investigação de doença celíaca</field>
+            <field name="descricao">distensão, diarreia, perda de peso</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_transglutaminase_iga'), ref('exame_transglutaminase_igg'), ref('exame_endomisio_iga'), ref('exame_anti_gliadina_iga'), ref('exame_anti_gliadina_igg'), ref('exame_hemograma_completo')])]"/>
+        </record>
+
+        <record id="painel_anemia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_hematologia"/>
+            <field name="categoria_id" ref="painel_categoria_investigacao"/>
+            <field name="name">Investigação de anemia</field>
+            <field name="descricao">palidez, fadiga, queda de cabelo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_ferritina'), ref('exame_ferro'), ref('exame_capacidade_total_de_ligacao_do_ferro'), ref('exame_vitamina_b12'), ref('exame_acido_folico'), ref('exame_reticulocitos')])]"/>
+        </record>
+
+        <record id="painel_coagulacao" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_hematologia"/>
+            <field name="categoria_id" ref="painel_categoria_investigacao"/>
+            <field name="name">Avaliação de coagulação</field>
+            <field name="descricao">sangramento, hematoma ou pré-procedimento</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_coagulograma'), ref('exame_tap'), ref('exame_kptt'), ref('exame_tempo_de_sangramento'), ref('exame_tempo_de_coagulacao'), ref('exame_fibrinogenio'), ref('exame_plaquetas')])]"/>
+        </record>
+
+        <record id="painel_vitaminas" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_nutrologia"/>
+            <field name="categoria_id" ref="painel_categoria_rotina"/>
+            <field name="name">Perfil vitamínico e mineral</field>
+            <field name="descricao">fadiga, queda de cabelo, dieta restritiva</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_vitamina_b12'), ref('exame_vitamina_d'), ref('exame_vitamina_c'), ref('exame_acido_folico'), ref('exame_ferritina'), ref('exame_zinco'), ref('exame_selenio'), ref('exame_calcio'), ref('exame_calcio_ionizado')])]"/>
+        </record>
+
+        <record id="painel_pre_natal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Pré-natal — primeiro trimestre</field>
+            <field name="descricao">primeira consulta de gestante</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_tipagem_sanguinea'), ref('exame_glicose'), ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_vdrl'), ref('exame_anti_hbs'), ref('exame_anti_hcv'), ref('exame_hiv_1_e_2'), ref('exame_citomegalovirus_igg'), ref('exame_citomegalovirus_igm')])]"/>
+        </record>
+
+        <record id="painel_hormonal_feminino" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Perfil hormonal feminino</field>
+            <field name="descricao">irregularidade menstrual ou infertilidade</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_fsh'), ref('exame_lh'), ref('exame_estradiol'), ref('exame_progesterona'), ref('exame_cortisol'), ref('exame_tsh_db'), ref('exame_testosterona_total')])]"/>
+        </record>
+
+        <record id="painel_hormonal_masculino" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_homem"/>
+            <field name="name">Perfil hormonal masculino</field>
+            <field name="descricao">queda de libido, fadiga, infertilidade</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_testosterona_total'), ref('exame_testosterona_livre'), ref('exame_fsh'), ref('exame_lh'), ref('exame_estradiol'), ref('exame_tsh_db'), ref('exame_dht_di_hidrotestosterona')])]"/>
+        </record>
+
+        <record id="painel_prostata" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_homem"/>
+            <field name="name">Rastreio de próstata</field>
+            <field name="descricao">homem acima de 50, ou 45 com histórico familiar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_psa_total'), ref('exame_psa_livre'), ref('exame_psa_total_e_livre')])]"/>
+        </record>
+
+        <record id="painel_ist" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Rastreio de IST</field>
+            <field name="descricao">exposição de risco ou rotina</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hiv_1_e_2'), ref('exame_vdrl'), ref('exame_fta_abs_igg'), ref('exame_hbsag'), ref('exame_anti_hbs'), ref('exame_anti_hcv'), ref('exame_chlamydia_trachomatis_igg'), ref('exame_htlv')])]"/>
+        </record>
+
+        <record id="painel_sindrome_gripal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Síndrome gripal</field>
+            <field name="descricao">febre, tosse, dor de garganta</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_covid_19_influenza_a_e_b_teste_rapido'), ref('exame_hemograma_completo'), ref('exame_pcr_quantitativo'), ref('exame_painel_respiratorio_covid_19_influenza_a_e_b_e_rsv')])]"/>
+        </record>
+
+        <record id="painel_reumatologico" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_reumatologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Investigação reumatológica</field>
+            <field name="descricao">dor articular, rigidez matinal</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_fan'), ref('exame_fator_reumatoide'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_acido_urico'), ref('exame_hemograma_completo')])]"/>
+        </record>
+
+        <!-- Painéis acrescentados em 26/09/2026 (de 26 para 46). Só com
+             exames que já existem no catálogo: a produção tem exames
+             cadastrados à mão pela clínica, e criar exame aqui poderia
+             duplicá-los. REVISÃO CLÍNICA: a composição é ponto de partida;
+             a equipe médica ajusta ou desativa sem desenvolvedor. -->
+        <record id="painel_hipertensao" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Acompanhamento de hipertensão</field>
+            <field name="descricao">controle periódico da hipertensão</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_potassio'), ref('exame_sodio'), ref('exame_acido_urico'), ref('exame_glicose'), ref('exame_lipidograma'), ref('exame_parcial_de_urina'), ref('exame_microalbuminuria_isolada')])]"/>
+        </record>
+        <record id="painel_anticoagulacao" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Controle de anticoagulação</field>
+            <field name="descricao">uso de anticoagulante oral</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tap'), ref('exame_kptt'), ref('exame_hemograma_completo'), ref('exame_plaquetas')])]"/>
+        </record>
+        <record id="painel_infeccao_grave" model="gz.clinica.exame.painel">
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Suspeita de infecção grave</field>
+            <field name="descricao">febre com sinais de gravidade</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_pcr_quantitativo'), ref('exame_acido_lacteo_lactato'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_sodio'), ref('exame_potassio')])]"/>
+        </record>
+        <record id="painel_pancreatite" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Investigação de pancreatite</field>
+            <field name="descricao">dor abdominal alta intensa</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_amilase'), ref('exame_lipase'), ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_calcio'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt')])]"/>
+        </record>
+        <record id="painel_hepatites" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Rastreio de hepatites virais</field>
+            <field name="descricao">exposição de risco ou rotina de rastreio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hbsag'), ref('exame_anti_hbs'), ref('exame_anti_hcv'), ref('exame_tgo'), ref('exame_tgp')])]"/>
+        </record>
+        <record id="painel_sifilis" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Investigação de sífilis</field>
+            <field name="descricao">lesão suspeita, exposição ou rastreio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_vdrl'), ref('exame_fta_abs_igg'), ref('exame_fta_abs_igm')])]"/>
+        </record>
+        <record id="painel_dengue" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Suspeita de dengue</field>
+            <field name="descricao">febre aguda com dor no corpo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_dengue_igg_igm_teste_rapido'), ref('exame_hemograma_completo'), ref('exame_plaquetas'), ref('exame_prova_do_laco'), ref('exame_tgo'), ref('exame_tgp')])]"/>
+        </record>
+        <record id="painel_hiv_acompanhamento" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_infectologia"/>
+            <field name="categoria_id" ref="painel_categoria_infecto"/>
+            <field name="name">Acompanhamento de HIV</field>
+            <field name="descricao">monitoramento de pessoa vivendo com HIV</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_cd4'), ref('exame_cd8'), ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_creatinina_serica'), ref('exame_glicose'), ref('exame_lipidograma')])]"/>
+        </record>
+        <record id="painel_osteoporose" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Metabolismo ósseo</field>
+            <field name="descricao">investigação ou acompanhamento de osteoporose</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_calcio'), ref('exame_calcio_ionizado'), ref('exame_vitamina_d'), ref('exame_pth_paratormonio'), ref('exame_fosfatase_alcalina'), ref('exame_creatinina_serica'), ref('exame_fosforo')])]"/>
+        </record>
+        <record id="painel_gota" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_reumatologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Investigação de gota</field>
+            <field name="descricao">dor articular com suspeita de gota</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_acido_urico'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_vhs'), ref('exame_pcr_quantitativo')])]"/>
+        </record>
+        <record id="painel_fertilidade_feminina" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Investigação de fertilidade feminina</field>
+            <field name="descricao">dificuldade para engravidar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_fsh'), ref('exame_lh'), ref('exame_estradiol'), ref('exame_progesterona'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_prolactina'), ref('exame_hormonio_antimulleriano')])]"/>
+        </record>
+        <record id="painel_menopausa" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Climatério e menopausa</field>
+            <field name="descricao">sintomas de climatério</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_fsh'), ref('exame_lh'), ref('exame_estradiol'), ref('exame_tsh_db'), ref('exame_lipidograma'), ref('exame_glicose'), ref('exame_vitamina_d')])]"/>
+        </record>
+        <record id="painel_fertilidade_masculina" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_homem"/>
+            <field name="name">Investigação de fertilidade masculina</field>
+            <field name="descricao">dificuldade para engravidar (parceiro)</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_espermograma'), ref('exame_testosterona_total'), ref('exame_fsh'), ref('exame_lh')])]"/>
+        </record>
+        <record id="painel_litio" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Monitoramento de lítio</field>
+            <field name="descricao">uso contínuo de lítio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_litio'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_sodio'), ref('exame_potassio')])]"/>
+        </record>
+        <record id="painel_sintomas_depressivos" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Causas orgânicas de sintomas depressivos</field>
+            <field name="descricao">desânimo, fadiga ou humor deprimido</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_vitamina_b12'), ref('exame_vitamina_d'), ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_ferritina')])]"/>
+        </record>
+        <record id="painel_checkup_infantil" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Check-up infantil</field>
+            <field name="descricao">rotina da criança</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_ferro'), ref('exame_ferritina'), ref('exame_parasitologico_de_fezes'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+        <record id="painel_diarreia_infantil" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Diarreia na criança</field>
+            <field name="descricao">diarreia aguda na infância</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_pesquisa_de_rotavirus'), ref('exame_parasitologico_de_fezes'), ref('exame_pesquisa_de_leucocitos_nas_fezes'), ref('exame_pesquisa_de_sangue_oculto')])]"/>
+        </record>
+        <record id="painel_isotretinoina" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_dermatologia"/>
+            <field name="categoria_id" ref="painel_categoria_dermato"/>
+            <field name="name">Acompanhamento de isotretinoína</field>
+            <field name="descricao">antes e durante o tratamento com isotretinoína</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_lipidograma'), ref('exame_beta_hcg_quantitativo_db')])]"/>
+        </record>
+        <record id="painel_queda_cabelo" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_dermatologia"/>
+            <field name="categoria_id" ref="painel_categoria_dermato"/>
+            <field name="name">Investigação de queda de cabelo</field>
+            <field name="descricao">queda de cabelo persistente</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_ferritina'), ref('exame_ferro'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_vitamina_d'), ref('exame_zinco'), ref('exame_vitamina_b12'), ref('exame_hemograma_completo')])]"/>
+        </record>
+        <record id="painel_intolerancia_lactose" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_investigacao"/>
+            <field name="name">Investigação de intolerância à lactose</field>
+            <field name="descricao">desconforto após laticínios</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_teste_de_tolerancia_a_lactose'), ref('exame_parasitologico_de_fezes')])]"/>
+        </record>
+
+        <!-- 27/09/2026: painéis novos — cada área clínica com pelo menos seis.
+             Ponto de partida para a equipe médica revisar; editáveis sem
+             desenvolvedor. Exames desativados do catálogo só entram no
+             pedido depois de ativados. -->
+        <record id="painel_admissional" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_med_trabalho"/>
+            <field name="categoria_id" ref="painel_categoria_rotina"/>
+            <field name="name">Exame admissional e periódico</field>
+            <field name="descricao">admissão, periódico ou demissional (laboratorial)</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_colesterol_total'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+        <record id="painel_pre_esporte" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_med_esportiva"/>
+            <field name="categoria_id" ref="painel_categoria_rotina"/>
+            <field name="name">Avaliação pré-participação esportiva</field>
+            <field name="descricao">antes de iniciar ou intensificar atividade física</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_lipidograma'), ref('exame_creatinina_serica'), ref('exame_cpk'), ref('exame_tsh_db'), ref('exame_ferritina'), ref('exame_eletrocardiograma'), ref('exame_teste_ergometrico')])]"/>
+        </record>
+        <record id="painel_checkup_40" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_clinica_geral"/>
+            <field name="categoria_id" ref="painel_categoria_rotina"/>
+            <field name="name">Check-up completo (40 anos ou mais)</field>
+            <field name="descricao">rotina anual a partir dos 40 anos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_lipidograma'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_tsh_db'), ref('exame_vitamina_d'), ref('exame_vitamina_b12'), ref('exame_acido_urico'), ref('exame_parcial_de_urina'), ref('exame_pesquisa_de_sangue_oculto'), ref('exame_eletrocardiograma')])]"/>
+        </record>
+        <record id="painel_sindrome_metabolica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Síndrome metabólica e obesidade</field>
+            <field name="descricao">sobrepeso, circunferência abdominal aumentada, pressão alta</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_glicose'), ref('exame_insulina'), ref('exame_hemoglobina_glicada_db'), ref('exame_lipidograma'), ref('exame_triglicerideos'), ref('exame_acido_urico'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_pcr_quantitativo'), ref('exame_tsh_db')])]"/>
+        </record>
+        <record id="painel_estatina" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardiometabolico"/>
+            <field name="name">Acompanhamento de estatina</field>
+            <field name="descricao">controle de colesterol em tratamento</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_colesterol_total'), ref('exame_colesterol_ldl'), ref('exame_colesterol_hdl'), ref('exame_triglicerideos'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_cpk')])]"/>
+        </record>
+        <record id="painel_insuficiencia_cardiaca" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Insuficiência cardíaca</field>
+            <field name="descricao">falta de ar aos esforços, inchaço nas pernas</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_bnp'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_hemograma_completo'), ref('exame_tsh_db'), ref('exame_eletrocardiograma'), ref('exame_ecocardiograma')])]"/>
+        </record>
+        <record id="painel_arritmia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Palpitação e arritmia</field>
+            <field name="descricao">palpitação, batedeira, pulso irregular</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_eletrocardiograma'), ref('exame_holter_24h'), ref('exame_ecocardiograma'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_potassio'), ref('exame_magnesio'), ref('exame_hemograma_completo')])]"/>
+        </record>
+        <record id="painel_sincope" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cardiologia"/>
+            <field name="categoria_id" ref="painel_categoria_cardio_urgencia"/>
+            <field name="name">Síncope e pré-síncope</field>
+            <field name="descricao">desmaio ou quase desmaio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_eletrocardiograma'), ref('exame_holter_24h'), ref('exame_ecocardiograma'), ref('exame_doppler_carotidas'), ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_sodio'), ref('exame_potassio')])]"/>
+        </record>
+        <record id="painel_hipotireoidismo_seguimento" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Acompanhamento de hipotireoidismo</field>
+            <field name="descricao">ajuste de dose de levotiroxina</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_anti_tpo'), ref('exame_colesterol_total')])]"/>
+        </record>
+        <record id="painel_hipertireoidismo" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Hipertireoidismo</field>
+            <field name="descricao">perda de peso, tremor, palpitação, calor excessivo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_t3_livre'), ref('exame_anti_tpo'), ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_us_tireoide')])]"/>
+        </record>
+        <record id="painel_nodulo_tireoide" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Nódulo de tireoide</field>
+            <field name="descricao">nódulo palpável ou achado em exame</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_anti_tpo'), ref('exame_tireoglobulina'), ref('exame_calcio'), ref('exame_us_tireoide')])]"/>
+        </record>
+        <record id="painel_adrenal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Suspeita de alteração adrenal</field>
+            <field name="descricao">suspeita de Cushing ou de insuficiência adrenal</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_cortisol'), ref('exame_acth'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_glicose'), ref('exame_hemograma_completo')])]"/>
+        </record>
+        <record id="painel_galactorreia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Galactorreia e alteração menstrual</field>
+            <field name="descricao">saída de leite fora da gestação, ciclo irregular</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_prolactina'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_fsh'), ref('exame_lh'), ref('exame_estradiol'), ref('exame_beta_hcg_quantitativo_db')])]"/>
+        </record>
+        <record id="painel_paratireoide" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_endocrinologia"/>
+            <field name="categoria_id" ref="painel_categoria_hormonal"/>
+            <field name="name">Metabolismo do cálcio e paratireoide</field>
+            <field name="descricao">cálcio alterado, cálculo renal de repetição, osteoporose</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_calcio'), ref('exame_calcio_ionizado'), ref('exame_fosforo'), ref('exame_pth_paratormonio'), ref('exame_vitamina_d'), ref('exame_creatinina_serica'), ref('exame_fosfatase_alcalina'), ref('exame_magnesio')])]"/>
+        </record>
+        <record id="painel_drc_seguimento" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_nefrologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Doença renal crônica — acompanhamento</field>
+            <field name="descricao">seguimento de quem já tem doença renal</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_calcio'), ref('exame_fosforo'), ref('exame_pth_paratormonio'), ref('exame_hemograma_completo'), ref('exame_ferritina'), ref('exame_saturacao_transferrina'), ref('exame_microalbuminuria_isolada'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+        <record id="painel_nefropatia_rastreio" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_nefrologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Rastreio de lesão renal (diabético e hipertenso)</field>
+            <field name="descricao">anual em diabético ou hipertenso</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_creatinina_serica'), ref('exame_microalbuminuria_isolada'), ref('exame_creatinina_urinaria'), ref('exame_parcial_de_urina'), ref('exame_potassio')])]"/>
+        </record>
+        <record id="painel_litiase_renal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Cálculo renal</field>
+            <field name="descricao">cólica renal ou cálculo de repetição</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_creatinina_serica'), ref('exame_calcio'), ref('exame_acido_urico'), ref('exame_fosforo'), ref('exame_pth_paratormonio'), ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_us_rins_vias')])]"/>
+        </record>
+        <record id="painel_proteinuria" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_nefrologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Proteína na urina e inchaço</field>
+            <field name="descricao">urina espumosa, inchaço, proteína no exame de urina</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_proteina_urinaria_de_24h'), ref('exame_creatinina_de_24h'), ref('exame_proteinas_totais_e_fracoes'), ref('exame_creatinina_serica'), ref('exame_parcial_de_urina'), ref('exame_colesterol_total'), ref('exame_complemento_c3_c4'), ref('exame_fan')])]"/>
+        </record>
+        <record id="painel_eletrolitos" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_nefrologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Distúrbio de eletrólitos</field>
+            <field name="descricao">câimbras, fraqueza, alteração de sódio ou potássio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_sodio'), ref('exame_potassio'), ref('exame_calcio_ionizado'), ref('exame_magnesio'), ref('exame_fosforo'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_glicose'), ref('exame_gasometria_arterial')])]"/>
+        </record>
+        <record id="painel_itu_recorrente" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_renal"/>
+            <field name="name">Infecção urinária de repetição</field>
+            <field name="descricao">três ou mais infecções urinárias no ano</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_bacterioscopia_de_urina'), ref('exame_creatinina_serica'), ref('exame_glicose'), ref('exame_us_rins_vias')])]"/>
+        </record>
+        <record id="painel_pre_natal_2_3" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Pré-natal — 2º e 3º trimestres</field>
+            <field name="descricao">rotina do segundo e do terceiro trimestres</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_curva_de_tolerancia_a_glicose'), ref('exame_vdrl'), ref('exame_hiv_1_e_2'), ref('exame_hbsag'), ref('exame_toxoplasmose_igg'), ref('exame_toxoplasmose_igm'), ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_us_obstetrico')])]"/>
+        </record>
+        <record id="painel_sop" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Síndrome dos ovários policísticos</field>
+            <field name="descricao">ciclo irregular, acne, excesso de pelos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_testosterona_total'), ref('exame_testosterona_livre'), ref('exame_lh'), ref('exame_fsh'), ref('exame_prolactina'), ref('exame_tsh_db'), ref('exame_insulina'), ref('exame_glicose'), ref('exame_lipidograma'), ref('exame_us_pelvico_transvaginal')])]"/>
+        </record>
+        <record id="painel_gineco_anual" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ginecologia"/>
+            <field name="categoria_id" ref="painel_categoria_mulher"/>
+            <field name="name">Consulta ginecológica anual</field>
+            <field name="descricao">rotina ginecológica anual</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_papanicolau'), ref('exame_us_pelvico_transvaginal'), ref('exame_hemograma_completo'), ref('exame_glicose')])]"/>
+        </record>
+        <record id="painel_disfuncao_eretil" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_homem"/>
+            <field name="name">Disfunção erétil</field>
+            <field name="descricao">dificuldade de ereção</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_testosterona_total'), ref('exame_testosterona_livre'), ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_lipidograma'), ref('exame_tsh_db'), ref('exame_prolactina')])]"/>
+        </record>
+        <record id="painel_sintomas_urinarios" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_homem"/>
+            <field name="name">Sintomas urinários (próstata)</field>
+            <field name="descricao">jato fraco, urgência, acordar à noite para urinar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_psa_total_e_livre'), ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_creatinina_serica'), ref('exame_us_prostata')])]"/>
+        </record>
+        <record id="painel_pre_op_pequeno" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cirurgia_geral"/>
+            <field name="categoria_id" ref="painel_categoria_procedimentos"/>
+            <field name="name">Pré-operatório — pequeno porte</field>
+            <field name="descricao">até 45 anos, sem doenças, cirurgia pequena</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_glicose')])]"/>
+        </record>
+        <record id="painel_pre_op_cardiaco" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cirurgia_geral"/>
+            <field name="categoria_id" ref="painel_categoria_procedimentos"/>
+            <field name="name">Pré-operatório — acima de 60 anos ou com doença cardíaca</field>
+            <field name="descricao">cirurgia em paciente de maior risco</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_eletrocardiograma'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_pre_bariatrica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cirurgia_geral"/>
+            <field name="categoria_id" ref="painel_categoria_procedimentos"/>
+            <field name="name">Pré-operatório de cirurgia bariátrica</field>
+            <field name="descricao">avaliação antes da cirurgia de obesidade</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_insulina'), ref('exame_lipidograma'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_creatinina_serica'), ref('exame_tsh_db'), ref('exame_ferritina'), ref('exame_vitamina_b12'), ref('exame_vitamina_d'), ref('exame_acido_folico'), ref('exame_endoscopia_digestiva_alta'), ref('exame_us_abdome_total'), ref('exame_eletrocardiograma')])]"/>
+        </record>
+        <record id="painel_pre_odontologico" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cirurgia_bucomax"/>
+            <field name="categoria_id" ref="painel_categoria_procedimentos"/>
+            <field name="name">Antes de cirurgia odontológica</field>
+            <field name="descricao">extração, implante ou cirurgia oral</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_glicose'), ref('exame_plaquetas')])]"/>
+        </record>
+        <record id="painel_pre_plastica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cirurgia_plastica"/>
+            <field name="categoria_id" ref="painel_categoria_procedimentos"/>
+            <field name="name">Pré-operatório de cirurgia plástica</field>
+            <field name="descricao">avaliação antes de cirurgia estética</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_beta_hcg_quantitativo_db'), ref('exame_eletrocardiograma')])]"/>
+        </record>
+        <record id="painel_neonatal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Recém-nascido</field>
+            <field name="descricao">primeiras semanas de vida</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_teste_do_pezinho'), ref('exame_tipagem_sanguinea'), ref('exame_hemograma_completo'), ref('exame_bilirrubina_total_e_fracoes')])]"/>
+        </record>
+        <record id="painel_anemia_infantil" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Anemia na infância</field>
+            <field name="descricao">palidez, cansaço, dieta pobre em ferro</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_ferritina'), ref('exame_ferro'), ref('exame_reticulocitos'), ref('exame_parasitologico_de_fezes'), ref('exame_eletroforese_de_hemoglobina')])]"/>
+        </record>
+        <record id="painel_baixa_estatura" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Baixa estatura e crescimento</field>
+            <field name="descricao">criança crescendo abaixo do esperado</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_igf_1_somatomedina'), ref('exame_hemograma_completo'), ref('exame_creatinina_serica'), ref('exame_calcio'), ref('exame_fosforo'), ref('exame_fosfatase_alcalina'), ref('exame_transglutaminase_iga'), ref('exame_rx_punho_mao')])]"/>
+        </record>
+        <record id="painel_febre_sem_foco" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Febre sem causa aparente</field>
+            <field name="descricao">febre na criança sem foco evidente</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_pcr_quantitativo'), ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_faringoamigdalite" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pediatria"/>
+            <field name="categoria_id" ref="painel_categoria_pediatria"/>
+            <field name="name">Faringoamigdalite</field>
+            <field name="descricao">dor de garganta com febre</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_aslo'), ref('exame_pcr_quantitativo')])]"/>
+        </record>
+        <record id="painel_primeira_consulta_psiq" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Primeira consulta psiquiátrica</field>
+            <field name="descricao">descartar causas clínicas de sintomas psiquiátricos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_vitamina_b12'), ref('exame_acido_folico'), ref('exame_vitamina_d'), ref('exame_creatinina_serica'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_sodio'), ref('exame_vdrl'), ref('exame_hiv_1_e_2')])]"/>
+        </record>
+        <record id="painel_antipsicotico" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Acompanhamento de antipsicótico</field>
+            <field name="descricao">uso contínuo de antipsicótico</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_lipidograma'), ref('exame_prolactina'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_hemograma_completo'), ref('exame_eletrocardiograma')])]"/>
+        </record>
+        <record id="painel_estabilizador_humor" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Acompanhamento de valproato ou carbamazepina</field>
+            <field name="descricao">uso de estabilizador de humor</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_plaquetas'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_sodio'), ref('exame_amilase')])]"/>
+        </record>
+        <record id="painel_transtorno_alimentar" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Transtorno alimentar</field>
+            <field name="descricao">restrição alimentar, vômitos provocados, perda de peso</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_magnesio'), ref('exame_fosforo'), ref('exame_calcio'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tsh_db'), ref('exame_proteinas_totais_e_fracoes'), ref('exame_ferritina'), ref('exame_vitamina_b12'), ref('exame_eletrocardiograma')])]"/>
+        </record>
+        <record id="painel_alcool" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_psiquiatria"/>
+            <field name="categoria_id" ref="painel_categoria_mental"/>
+            <field name="name">Uso de álcool</field>
+            <field name="descricao">consumo frequente ou excessivo de álcool</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_bilirrubina_total_e_fracoes'), ref('exame_tap'), ref('exame_acido_folico'), ref('exame_vitamina_b12'), ref('exame_magnesio'), ref('exame_glicose'), ref('exame_triglicerideos')])]"/>
+        </record>
+        <record id="painel_artrite_reumatoide" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_reumatologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Suspeita de artrite reumatoide</field>
+            <field name="descricao">dor e inchaço nas juntas das mãos, rigidez pela manhã</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_fator_reumatoide'), ref('exame_anti_ccp'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_hemograma_completo'), ref('exame_fan'), ref('exame_rx_punho_mao')])]"/>
+        </record>
+        <record id="painel_espondiloartrite" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_reumatologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Dor lombar inflamatória</field>
+            <field name="descricao">dor lombar que melhora com movimento, em jovem</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hla_b27'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_hemograma_completo'), ref('exame_rx_quadril')])]"/>
+        </record>
+        <record id="painel_lupus" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_reumatologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Suspeita de lúpus</field>
+            <field name="descricao">dor articular, manchas na pele, cansaço</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_fan'), ref('exame_complemento_c3_c4'), ref('exame_hemograma_completo'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_creatinina_serica'), ref('exame_parcial_de_urina'), ref('exame_proteina_urinaria')])]"/>
+        </record>
+        <record id="painel_mialgia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_reumatologia"/>
+            <field name="categoria_id" ref="painel_categoria_musculo"/>
+            <field name="name">Dor muscular e fraqueza</field>
+            <field name="descricao">dor ou fraqueza muscular sem trauma</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_cpk'), ref('exame_ldh'), ref('exame_tgo'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_potassio'), ref('exame_calcio'), ref('exame_vitamina_d'), ref('exame_vhs')])]"/>
+        </record>
+        <record id="painel_urticaria" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_dermatologia"/>
+            <field name="categoria_id" ref="painel_categoria_dermato"/>
+            <field name="name">Urticária crônica</field>
+            <field name="descricao">placas que coçam há mais de seis semanas</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_ige_imunoglobulina_e'), ref('exame_tsh_db'), ref('exame_anti_tpo'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_parasitologico_de_fezes')])]"/>
+        </record>
+        <record id="painel_acne_adulta" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_dermatologia"/>
+            <field name="categoria_id" ref="painel_categoria_dermato"/>
+            <field name="name">Acne na mulher adulta</field>
+            <field name="descricao">acne persistente após os 25 anos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_testosterona_total'), ref('exame_testosterona_livre'), ref('exame_lh'), ref('exame_fsh'), ref('exame_prolactina'), ref('exame_glicose'), ref('exame_insulina')])]"/>
+        </record>
+        <record id="painel_imunossupressor" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_dermatologia"/>
+            <field name="categoria_id" ref="painel_categoria_dermato"/>
+            <field name="name">Acompanhamento de metotrexato</field>
+            <field name="descricao">uso de metotrexato ou imunossupressor</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_plaquetas'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_creatinina_serica'), ref('exame_proteinas_totais_e_fracoes'), ref('exame_hbsag'), ref('exame_anti_hcv')])]"/>
+        </record>
+        <record id="painel_pre_imunobiologico" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_dermatologia"/>
+            <field name="categoria_id" ref="painel_categoria_dermato"/>
+            <field name="name">Antes de imunobiológico</field>
+            <field name="descricao">antes de iniciar medicação biológica</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_creatinina_serica'), ref('exame_hbsag'), ref('exame_anti_hbs'), ref('exame_anti_hcv'), ref('exame_hiv_1_e_2'), ref('exame_vdrl'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_dispepsia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Dispepsia e gastrite</field>
+            <field name="descricao">azia, queimação, estômago pesado</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_ferritina'), ref('exame_h_pylori_antigeno_fecal'), ref('exame_endoscopia_digestiva_alta')])]"/>
+        </record>
+        <record id="painel_esteatose" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Gordura no fígado</field>
+            <field name="descricao">enzimas do fígado alteradas ou esteatose no ultrassom</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_fosfatase_alcalina'), ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_lipidograma'), ref('exame_ferritina'), ref('exame_hbsag'), ref('exame_anti_hcv'), ref('exame_us_abdome_total')])]"/>
+        </record>
+        <record id="painel_diarreia_cronica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Diarreia crônica</field>
+            <field name="descricao">diarreia por mais de quatro semanas</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_parasitologico_de_fezes'), ref('exame_pesquisa_de_leucocitos_nas_fezes'), ref('exame_calprotectina_fecal'), ref('exame_transglutaminase_iga'), ref('exame_tsh_db'), ref('exame_coprologico_funcional'), ref('exame_pcr_quantitativo')])]"/>
+        </record>
+        <record id="painel_dii" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Doença inflamatória intestinal</field>
+            <field name="descricao">suspeita ou acompanhamento de Crohn e retocolite</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_pcr_quantitativo'), ref('exame_vhs'), ref('exame_calprotectina_fecal'), ref('exame_ferritina'), ref('exame_vitamina_b12'), ref('exame_proteinas_totais_e_fracoes'), ref('exame_colonoscopia')])]"/>
+        </record>
+        <record id="painel_rastreio_colorretal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Rastreamento de câncer colorretal</field>
+            <field name="descricao">a partir dos 45 anos, ou história familiar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_pesquisa_de_sangue_oculto'), ref('exame_colonoscopia'), ref('exame_hemograma_completo'), ref('exame_cea')])]"/>
+        </record>
+        <record id="painel_ictericia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_gastroenterologia"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Icterícia</field>
+            <field name="descricao">pele ou olhos amarelados</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_bilirrubina_total_e_fracoes'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_fosfatase_alcalina'), ref('exame_tap'), ref('exame_hemograma_completo'), ref('exame_reticulocitos'), ref('exame_ldh'), ref('exame_us_abdome_total')])]"/>
+        </record>
+        <record id="painel_dor_abdominal" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_cirurgia_geral"/>
+            <field name="categoria_id" ref="painel_categoria_digestivo"/>
+            <field name="name">Dor abdominal aguda</field>
+            <field name="descricao">dor na barriga intensa ou de início recente</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_pcr_quantitativo'), ref('exame_amilase'), ref('exame_lipase'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_bilirrubina_total_e_fracoes'), ref('exame_creatinina_serica'), ref('exame_parcial_de_urina'), ref('exame_beta_hcg_qualitativo'), ref('exame_us_abdome_total')])]"/>
+        </record>
+        <record id="painel_asma" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">Asma</field>
+            <field name="descricao">chiado, falta de ar ou tosse que piora à noite</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_espirometria'), ref('exame_hemograma_completo'), ref('exame_ige_imunoglobulina_e'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_dpoc" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">DPOC</field>
+            <field name="descricao">fumante ou ex-fumante com falta de ar ou tosse</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_espirometria'), ref('exame_rx_torax'), ref('exame_hemograma_completo'), ref('exame_gasometria_arterial')])]"/>
+        </record>
+        <record id="painel_pneumonia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">Pneumonia</field>
+            <field name="descricao">febre, tosse com catarro, dor ao respirar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_pcr_quantitativo'), ref('exame_rx_torax'), ref('exame_ureia'), ref('exame_creatinina_serica'), ref('exame_sodio'), ref('exame_glicose')])]"/>
+        </record>
+        <record id="painel_tosse_cronica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">Tosse crônica</field>
+            <field name="descricao">tosse por mais de oito semanas</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_torax'), ref('exame_espirometria'), ref('exame_hemograma_completo'), ref('exame_ige_imunoglobulina_e'), ref('exame_rx_seios_face')])]"/>
+        </record>
+        <record id="painel_tuberculose" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">Suspeita de tuberculose</field>
+            <field name="descricao">tosse há mais de três semanas, febre à tarde, perda de peso</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_baar_escarro'), ref('exame_cultura_escarro'), ref('exame_rx_torax'), ref('exame_hiv_1_e_2'), ref('exame_hemograma_completo'), ref('exame_vhs')])]"/>
+        </record>
+        <record id="painel_apneia_sono" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">Apneia do sono e ronco</field>
+            <field name="descricao">ronco alto, pausas na respiração, sono não reparador</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_polissonografia'), ref('exame_tsh_db'), ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_lipidograma')])]"/>
+        </record>
+        <record id="painel_embolia_pulmonar" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_respiratorio"/>
+            <field name="name">Suspeita de embolia pulmonar</field>
+            <field name="descricao">falta de ar súbita, dor no peito</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_d_dimero'), ref('exame_gasometria_arterial'), ref('exame_eletrocardiograma'), ref('exame_troponina_i'), ref('exame_bnp'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_lombalgia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor lombar</field>
+            <field name="descricao">dor nas costas, parte de baixo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_coluna_lombar'), ref('exame_hemograma_completo'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_parcial_de_urina')])]"/>
+        </record>
+        <record id="painel_ciatalgia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor lombar irradiada para a perna</field>
+            <field name="descricao">dor que desce para a perna (ciática)</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_coluna_lombar'), ref('exame_rm_coluna_lombar'), ref('exame_eletroneuromiografia')])]"/>
+        </record>
+        <record id="painel_cervicalgia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor cervical</field>
+            <field name="descricao">dor no pescoço, com ou sem irradiação para o braço</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_coluna_cervical'), ref('exame_hemograma_completo'), ref('exame_vhs'), ref('exame_eletroneuromiografia')])]"/>
+        </record>
+        <record id="painel_joelho" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor no joelho</field>
+            <field name="descricao">dor, inchaço ou falseio do joelho</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_joelho'), ref('exame_us_articular'), ref('exame_rm_joelho'), ref('exame_acido_urico'), ref('exame_vhs'), ref('exame_pcr_quantitativo')])]"/>
+        </record>
+        <record id="painel_ombro" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor no ombro</field>
+            <field name="descricao">dor ao levantar o braço</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_ombro'), ref('exame_us_articular'), ref('exame_rm_ombro')])]"/>
+        </record>
+        <record id="painel_quadril" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor no quadril</field>
+            <field name="descricao">dor na virilha ou na lateral do quadril</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_quadril'), ref('exame_us_articular'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_densitometria_ossea')])]"/>
+        </record>
+        <record id="painel_mao_punho" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Dor e formigamento no punho e na mão</field>
+            <field name="descricao">formigamento nos dedos, dor no punho (túnel do carpo)</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_punho_mao'), ref('exame_eletroneuromiografia'), ref('exame_tsh_db'), ref('exame_glicose')])]"/>
+        </record>
+        <record id="painel_pre_op_protese" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Pré-operatório de prótese</field>
+            <field name="descricao">antes de prótese de quadril ou joelho</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_coagulograma'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_tipagem_sanguinea'), ref('exame_urocultura'), ref('exame_eletrocardiograma'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_cefaleia_alarme" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Dor de cabeça com sinal de alarme</field>
+            <field name="descricao">dor de cabeça nova, forte, diferente ou com outros sintomas</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tc_cranio'), ref('exame_rm_cranio'), ref('exame_hemograma_completo'), ref('exame_vhs'), ref('exame_pcr_quantitativo')])]"/>
+        </record>
+        <record id="painel_declinio_cognitivo" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Esquecimento e declínio cognitivo</field>
+            <field name="descricao">perda de memória: descartar causas tratáveis</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_vitamina_b12'), ref('exame_acido_folico'), ref('exame_tsh_db'), ref('exame_t4_livre'), ref('exame_vdrl'), ref('exame_hiv_1_e_2'), ref('exame_calcio'), ref('exame_sodio'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_rm_cranio')])]"/>
+        </record>
+        <record id="painel_primeira_crise" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Primeira crise convulsiva</field>
+            <field name="descricao">primeira convulsão</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_eletroencefalograma'), ref('exame_rm_cranio'), ref('exame_glicose'), ref('exame_sodio'), ref('exame_calcio'), ref('exame_magnesio'), ref('exame_hemograma_completo'), ref('exame_creatinina_serica')])]"/>
+        </record>
+        <record id="painel_neuropatia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Formigamento e neuropatia</field>
+            <field name="descricao">formigamento ou dormência em pés e mãos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_vitamina_b12'), ref('exame_acido_folico'), ref('exame_tsh_db'), ref('exame_creatinina_serica'), ref('exame_vdrl'), ref('exame_hiv_1_e_2'), ref('exame_eletroneuromiografia')])]"/>
+        </record>
+        <record id="painel_pos_avc" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Após AVC — prevenção de novo evento</field>
+            <field name="descricao">investigação e prevenção depois de um AVC</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_lipidograma'), ref('exame_glicose'), ref('exame_hemoglobina_glicada_db'), ref('exame_eletrocardiograma'), ref('exame_ecocardiograma'), ref('exame_doppler_carotidas'), ref('exame_holter_24h'), ref('exame_coagulograma')])]"/>
+        </record>
+        <record id="painel_tontura" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Tontura e vertigem</field>
+            <field name="descricao">tontura, sensação de girar, desequilíbrio</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_tsh_db'), ref('exame_vitamina_b12'), ref('exame_eletrocardiograma'), ref('exame_rm_cranio')])]"/>
+        </record>
+        <record id="painel_anticonvulsivante" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_neurologia"/>
+            <field name="categoria_id" ref="painel_categoria_neurologia"/>
+            <field name="name">Acompanhamento de anticonvulsivante</field>
+            <field name="descricao">uso contínuo de medicação para epilepsia</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_gama_gt'), ref('exame_sodio'), ref('exame_vitamina_d'), ref('exame_calcio')])]"/>
+        </record>
+        <record id="painel_rastreio_mama" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_mastologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Rastreamento de câncer de mama</field>
+            <field name="descricao">a partir dos 40 anos, ou história familiar</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_mamografia'), ref('exame_us_mamas')])]"/>
+        </record>
+        <record id="painel_rastreio_prostata" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_urologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Rastreamento de câncer de próstata</field>
+            <field name="descricao">a partir dos 50 anos (45 com risco), decisão compartilhada</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_psa_total_e_livre'), ref('exame_us_prostata')])]"/>
+        </record>
+        <record id="painel_rastreio_pulmao" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_pneumologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Rastreamento de câncer de pulmão</field>
+            <field name="descricao">fumante ou ex-fumante pesado, 50 a 80 anos</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_tc_torax'), ref('exame_hemograma_completo')])]"/>
+        </record>
+        <record id="painel_massa_pelvica" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_oncologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Massa pélvica e suspeita ovariana</field>
+            <field name="descricao">massa ou cisto complexo no ovário</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_ca_125'), ref('exame_cea'), ref('exame_alfa_fetoproteina'), ref('exame_beta_hcg_quantitativo_db'), ref('exame_us_pelvico_transvaginal')])]"/>
+        </record>
+        <record id="painel_seguimento_digestivo" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_oncologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Seguimento de tumor digestivo</field>
+            <field name="descricao">acompanhamento após tratamento de tumor digestivo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_cea'), ref('exame_ca_19_9'), ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_fosfatase_alcalina'), ref('exame_gama_gt'), ref('exame_tc_abdome')])]"/>
+        </record>
+        <record id="painel_quimioterapia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_oncologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Antes de cada ciclo de quimioterapia</field>
+            <field name="descricao">liberação para o próximo ciclo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_plaquetas'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_bilirrubina_total_e_fracoes'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_magnesio')])]"/>
+        </record>
+        <record id="painel_seguimento_mama" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_oncologia"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Seguimento de câncer de mama</field>
+            <field name="descricao">acompanhamento após tratamento</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_ca_15_3'), ref('exame_cea'), ref('exame_hemograma_completo'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_fosfatase_alcalina'), ref('exame_calcio'), ref('exame_mamografia')])]"/>
+        </record>
+        <record id="painel_perda_peso" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_clinica_geral"/>
+            <field name="categoria_id" ref="painel_categoria_oncologia"/>
+            <field name="name">Perda de peso sem explicação</field>
+            <field name="descricao">perda de mais de 5% do peso em seis meses</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_vhs'), ref('exame_pcr_quantitativo'), ref('exame_glicose'), ref('exame_tsh_db'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_creatinina_serica'), ref('exame_hiv_1_e_2'), ref('exame_pesquisa_de_sangue_oculto'), ref('exame_rx_torax'), ref('exame_us_abdome_total')])]"/>
+        </record>
+        <record id="painel_polifarmacia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_idoso"/>
+            <field name="name">Idoso com muitos medicamentos</field>
+            <field name="descricao">cinco ou mais medicamentos de uso contínuo</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_tgo'), ref('exame_tgp'), ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_tsh_db')])]"/>
+        </record>
+        <record id="painel_quedas" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_idoso"/>
+            <field name="name">Quedas e instabilidade</field>
+            <field name="descricao">quedas recentes ou medo de cair</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_sodio'), ref('exame_vitamina_d'), ref('exame_vitamina_b12'), ref('exame_tsh_db'), ref('exame_eletrocardiograma'), ref('exame_densitometria_ossea')])]"/>
+        </record>
+        <record id="painel_fragilidade" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_idoso"/>
+            <field name="name">Fragilidade e perda de massa muscular</field>
+            <field name="descricao">perda de peso, fraqueza, lentidão</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_proteinas_totais_e_fracoes'), ref('exame_vitamina_d'), ref('exame_vitamina_b12'), ref('exame_tsh_db'), ref('exame_creatinina_serica'), ref('exame_pcr_quantitativo'), ref('exame_densitometria_ossea')])]"/>
+        </record>
+        <record id="painel_delirium" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_idoso"/>
+            <field name="name">Confusão mental aguda</field>
+            <field name="descricao">confusão de início súbito no idoso</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_glicose'), ref('exame_sodio'), ref('exame_potassio'), ref('exame_calcio'), ref('exame_creatinina_serica'), ref('exame_ureia'), ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_pcr_quantitativo'), ref('exame_tsh_db'), ref('exame_rx_torax')])]"/>
+        </record>
+        <record id="painel_incontinencia" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_idoso"/>
+            <field name="name">Incontinência urinária</field>
+            <field name="descricao">perda de urina</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_parcial_de_urina'), ref('exame_urocultura'), ref('exame_glicose'), ref('exame_creatinina_serica'), ref('exame_us_rins_vias')])]"/>
+        </record>
+        <record id="painel_anemia_idoso" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_geriatria"/>
+            <field name="categoria_id" ref="painel_categoria_idoso"/>
+            <field name="name">Anemia no idoso</field>
+            <field name="descricao">anemia a esclarecer em pessoa idosa</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_hemograma_completo'), ref('exame_reticulocitos'), ref('exame_ferritina'), ref('exame_ferro'), ref('exame_saturacao_transferrina'), ref('exame_vitamina_b12'), ref('exame_acido_folico'), ref('exame_creatinina_serica'), ref('exame_pesquisa_de_sangue_oculto'), ref('exame_eletroforese_de_proteina')])]"/>
+        </record>
+        <record id="painel_entorse_tornozelo" model="gz.clinica.exame.painel">
+            <field name="especialidade_id" ref="esp_ortopedia"/>
+            <field name="categoria_id" ref="painel_categoria_ortopedia"/>
+            <field name="name">Entorse de tornozelo</field>
+            <field name="descricao">torção do tornozelo com dor ou inchaço</field>
+            <field name="exame_ids" eval="[(6, 0, [ref('exame_rx_tornozelo_pe'), ref('exame_us_articular')])]"/>
+        </record>
+    </data>
+</odoo>

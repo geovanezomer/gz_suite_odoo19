@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Regras do retrato da ocupação — tarefa R3 (decisao_admin §3.6).
+
+     Leitura só do gestor (ACL `access_gz_ocupacao_dia_gestor`, R); quem
+     grava é a rotina (sudo). Duas camadas:
+       * GLOBAL por empresa: o retrato das filiais marcadas no seletor — vale
+         para todos, inclusive para quem receber leitura no futuro;
+       * gestor `[(1, '=', 1)]`: dentro das filiais, a rede inteira de
+         profissionais. Explícita para que, se médico ou dentista ganharem
+         leitura (o "minha ocupação"), a regra deles — só o próprio — some
+         sem abrir a dos colegas (regras de grupo se somam, `ir_rule.py`). -->
+<odoo>
+    <record id="rule_ocupacao_dia_empresa" model="ir.rule">
+        <field name="name">Ocupação da agenda: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_ocupacao_dia"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_ocupacao_dia_gestor" model="ir.rule">
+        <field name="name">Ocupação da agenda: gestor vê todos os profissionais</field>
+        <field name="model_id" ref="model_gz_clinica_ocupacao_dia"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('group_gestor')])]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Especialidades médicas mais comuns -->
+    <record id="esp_clinica_geral" model="gz.clinica.especialidade">
+        <field name="name">Clínica Geral</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_pediatria" model="gz.clinica.especialidade">
+        <field name="name">Pediatria</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_ginecologia" model="gz.clinica.especialidade">
+        <field name="name">Ginecologia e Obstetrícia</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_cardiologia" model="gz.clinica.especialidade">
+        <field name="name">Cardiologia</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_dermatologia" model="gz.clinica.especialidade">
+        <field name="name">Dermatologia</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_ortopedia" model="gz.clinica.especialidade">
+        <field name="name">Ortopedia</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_psiquiatria" model="gz.clinica.especialidade">
+        <field name="name">Psiquiatria</field>
+        <field name="tipo">medica</field>
+    </record>
+    <record id="esp_endocrinologia" model="gz.clinica.especialidade">
+        <field name="name">Endocrinologia</field>
+        <field name="tipo">medica</field>
+    </record>
+
+    <!-- Especialidades odontológicas mais comuns -->
+    <record id="esp_odonto_geral" model="gz.clinica.especialidade">
+        <field name="name">Clínica Geral Odontológica</field>
+        <field name="tipo">odontologica</field>
+    </record>
+    <record id="esp_ortodontia" model="gz.clinica.especialidade">
+        <field name="name">Ortodontia</field>
+        <field name="tipo">odontologica</field>
+    </record>
+    <record id="esp_endodontia" model="gz.clinica.especialidade">
+        <field name="name">Endodontia</field>
+        <field name="tipo">odontologica</field>
+    </record>
+    <record id="esp_periodontia" model="gz.clinica.especialidade">
+        <field name="name">Periodontia</field>
+        <field name="tipo">odontologica</field>
+    </record>
+    <record id="esp_odontopediatria" model="gz.clinica.especialidade">
+        <field name="name">Odontopediatria</field>
+        <field name="tipo">odontologica</field>
+    </record>
+    <record id="esp_implantodontia" model="gz.clinica.especialidade">
+        <field name="name">Implantodontia</field>
+        <field name="tipo">odontologica</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_convenio_form" model="ir.ui.view">
+        <field name="name">gz.clinica.convenio.form</field>
+        <field name="model">gz.clinica.convenio</field>
+        <field name="arch" type="xml">
+            <form string="Convênio">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Nome do Convênio"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="cnpj"/>
+                            <field name="registro_ans"/>
+                        </group>
+                        <group>
+                            <field name="telefone"/>
+                            <field name="email"/>
+                            <field name="ativo"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="observacoes"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_convenio_list" model="ir.ui.view">
+        <field name="name">gz.clinica.convenio.list</field>
+        <field name="model">gz.clinica.convenio</field>
+        <field name="arch" type="xml">
+            <list string="Convênios">
+                <field name="name"/>
+                <field name="cnpj"/>
+                <field name="registro_ans"/>
+                <field name="telefone"/>
+                <field name="ativo" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_convenio" model="ir.actions.act_window">
+        <field name="name">Convênios</field>
+        <field name="res_model">gz.clinica.convenio</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Cadastre seu primeiro convênio
+            </p>
+        </field>
+    </record>
+
+</odoo>

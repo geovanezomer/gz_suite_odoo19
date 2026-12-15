@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    O dia do operador.
+
+    Três necessidades que, sem esta tela, viram telefonema para o
+    financeiro: o paciente voltou e perdeu o recibo; o operador digitou
+    errado e precisa desfazer; e no fim do turno alguém precisa saber
+    quanto entrou em dinheiro para conferir a gaveta.
+
+    Tudo restrito ao canal do próprio operador e ao próprio dia. Quem
+    atende em Imbituba não vê nem desfaz o que foi feito em Içara.
+-->
+<odoo>
+
+    <template id="pagina_dia" name="Emissão rápida — o dia">
+        <t t-call="gz_emissao_rapida.layout_base">
+            <t t-set="titulo">Atendimentos de hoje</t>
+
+            <div class="gz-card">
+
+                <div t-if="aviso" class="gz-aviso-topo">
+                    <t t-esc="aviso"/>
+                </div>
+
+                <!-- Faixa fixa, e nao so a mensagem do momento.
+
+                     O aviso que aparece logo apos cancelar some no
+                     primeiro F5, e quem cancelou as 14h ja esqueceu as
+                     18h. Enquanto houver nota valida de atendimento
+                     desfeito, isto fica na tela toda vez que ela abrir.
+
+                     A empresa e pequena e o aviso na tela resolve. Se um
+                     dia o volume crescer, o proximo passo e a lista no
+                     backoffice para o financeiro. -->
+                <t t-set="pendentes"
+                   t-value="registros.filtered(lambda r: r.cancelamento_fiscal_pendente)"/>
+                <div t-if="pendentes" class="gz-aviso-fiscal">
+                    <strong>Avise o departamento financeiro.</strong>
+                    <t t-esc="len(pendentes)"/> atendimento(s) foram
+                    cancelados, mas a nota fiscal continua VÁLIDA na
+                    prefeitura e precisa ser cancelada por lá — há prazo,
+                    e passado o prazo o cancelamento deixa de ser possível.
+                    <div class="gz-aviso-fiscal-lista">
+                        <t t-foreach="pendentes" t-as="p">
+                            <span>
+                                <t t-esc="p.numero_documento"/>
+                                — <t t-esc="p.partner_id.name or 'sem nome'"/>
+                                — <t t-esc="reais(p.valor)"/>
+                            </span>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Fechamento de turno.
+
+                     Fica no ALTO de propósito: é o que o operador abre
+                     esta tela para ver às 18h. Enterrar embaixo da lista
+                     obrigaria a rolar cinquenta atendimentos para achar
+                     o número que interessa. -->
+                <div class="gz-fechamento">
+                    <h2>Fechamento do turno</h2>
+                    <div class="gz-fechamento-grade">
+                        <t t-foreach="resumo['formas']" t-as="f">
+                            <div class="gz-fechamento-item">
+                                <span class="gz-fechamento-rotulo">
+                                    <t t-esc="f['rotulo']"/>
+                                </span>
+                                <span class="gz-fechamento-valor">
+                                    <t t-esc="reais(f['valor'])"/>
+                                </span>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="gz-fechamento-total">
+                        <span>
+                            <t t-esc="resumo['atendimentos']"/> atendimento(s)
+                            <t t-if="resumo['cancelados']">
+                                · <t t-esc="resumo['cancelados']"/> cancelado(s)
+                            </t>
+                        </span>
+                        <strong>Total: <t t-esc="reais(resumo['total'])"/></strong>
+                    </div>
+                    <p class="gz-ajuda">
+                        Só o que não foi cancelado entra no total. Confira
+                        o valor em Dinheiro contra a gaveta antes de fechar.
+                    </p>
+                </div>
+
+                <h2>Atendimentos</h2>
+
+                <p t-if="not registros" class="gz-ajuda">
+                    Nenhum atendimento hoje neste canal.
+                </p>
+
+                <table t-if="registros" class="gz-tabela-dia">
+                    <tr>
+                        <th>Hora</th>
+                        <th>Tomador</th>
+                        <th>Documento</th>
+                        <th>Pagamento</th>
+                        <th class="gz-num">Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                    <t t-foreach="registros" t-as="r">
+                        <tr t-att-class="'gz-cancelado' if r.cancelado else ''">
+                            <td>
+                                <t t-esc="r.data_local[-5:] if r.data_local else ''"/>
+                            </td>
+                            <td>
+                                <t t-esc="r.partner_id.name or '—'"/>
+                            </td>
+                            <td>
+                                <t t-esc="r.numero_documento"/>
+                                <small class="gz-situacao">
+                                    <t t-esc="dict(r._fields['situacao'].selection).get(r.situacao, '')"/>
+                                </small>
+                            </td>
+                            <td><t t-esc="r.formas_resumo"/></td>
+                            <td class="gz-num">
+                                <t t-esc="reais(r.valor)"/>
+                            </td>
+                            <td class="gz-acoes-linha">
+                                <!-- Segunda via sempre disponível, até
+                                     do cancelado: quem precisa provar
+                                     que algo foi desfeito também precisa
+                                     do papel. -->
+                                <a t-attf-href="/emitir/#{token}/recibo/#{r.id}?imprimir=1"
+                                   target="_blank" rel="noopener"
+                                   class="gz-mini-btn">2ª via</a>
+
+                                <a t-if="r.tipo == 'nota' and r.situacao == 'emitida'"
+                                   t-attf-href="/emitir/#{token}/baixar/#{r.id}/pdf"
+                                   target="_blank" rel="noopener"
+                                   class="gz-mini-btn">NFS-e</a>
+
+                                <t t-set="permissao" t-value="r.gz_pode_cancelar()"/>
+                                <form t-if="permissao[0]" method="post"
+                                      t-attf-action="/emitir/#{token}/cancelar/#{r.id}"
+                                      class="gz-form-cancelar"
+                                      onsubmit="return confirm('Cancelar este atendimento? O pagamento será desfeito.');">
+                                    <input type="hidden" name="csrf_token"
+                                           t-att-value="request.csrf_token()"/>
+                                    <input type="text" name="motivo"
+                                           placeholder="Motivo (obrigatório)"
+                                           aria-label="Motivo do cancelamento (obrigatório)"
+                                           class="gz-motivo" required="required"
+                                           minlength="10"/>
+                                    <button type="submit"
+                                            class="gz-mini-btn gz-mini-btn-perigo">
+                                        Cancelar
+                                    </button>
+                                </form>
+                                <span t-else="" class="gz-ajuda">
+                                    <t t-esc="permissao[1]"/>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr t-if="r.cancelado">
+                            <td colspan="6" class="gz-motivo-linha">
+                                Cancelado — <t t-esc="r.cancelado_motivo"/>
+                                <t t-if="r.cancelamento_fiscal_pendente">
+                                    <strong>· NFS-e ainda autorizada, pendente
+                                    de cancelamento pelo financeiro</strong>
+                                </t>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+
+                <div class="gz-acoes">
+                    <a t-attf-href="/emitir/#{token}" class="gz-btn">
+                        Voltar ao balcão
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

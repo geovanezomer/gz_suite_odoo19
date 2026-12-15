@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Multi-company: a user only sees rules scoped to (one of) their
+         allowed companies, or rules that target every company. -->
+    <record id="access_management_company_rule" model="ir.rule">
+        <field name="name">Access Management: multi-company</field>
+        <field name="model_id" ref="model_access_management"/>
+        <field name="domain_force">['|', ('company_ids', '=', False), ('company_ids', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Multi-company: Roles -->
+    <record id="access_role_company_rule" model="ir.rule">
+        <field name="name">Access Role: multi-company</field>
+        <field name="model_id" ref="model_access_role"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Multi-company: Access Groups -->
+    <record id="access_group_company_rule" model="ir.rule">
+        <field name="name">Access Group: multi-company</field>
+        <field name="model_id" ref="model_access_management_group"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Multi-company: Login Logs -->
+    <record id="access_log_company_rule" model="ir.rule">
+        <field name="name">Access Log: multi-company</field>
+        <field name="model_id" ref="model_access_login_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Multi-company: Missing Data Logs -->
+    <record id="access_missing_data_log_company_rule" model="ir.rule">
+        <field name="name">Missing Data Log: multi-company</field>
+        <field name="model_id" ref="model_access_missing_data_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Multi-company: Audit Logs -->
+    <record id="access_audit_log_company_rule" model="ir.rule">
+        <field name="name">Audit Log: multi-company</field>
+        <field name="model_id" ref="model_access_audit_log"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

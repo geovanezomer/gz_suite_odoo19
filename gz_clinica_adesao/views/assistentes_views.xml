@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pedir_documento_form" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.pedir.documento.form</field>
+        <field name="model">gz.clinica.adesao.pedir.documento</field>
+        <field name="arch" type="xml">
+            <form string="Pedir documento">
+                <p class="text-muted">O associado recebe pelo WhatsApp um link (válido por 7 dias) para enviar só o que for marcado. Já vêm marcados os que faltam. A mensagem sai pela fila, com o rodapé da unidade; a situação fica na aba Mensagens do pedido.</p>
+                <group>
+                    <field name="adesao_id" invisible="1"/>
+                    <field name="conta"/>
+                    <field name="documento"/>
+                    <field name="verso"/>
+                    <field name="pedir_selfie" invisible="1"/>
+                    <field name="selfie" invisible="not pedir_selfie"/>
+                    <field name="observacao" colspan="2" placeholder="Ex.: a foto da conta de luz está cortada."/>
+                </group>
+                <footer>
+                    <button name="action_enviar" type="object" string="Enviar pelo WhatsApp" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_pedir_documento" model="ir.actions.act_window">
+        <field name="name">Pedir documento</field>
+        <field name="res_model">gz.clinica.adesao.pedir.documento</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_recusar_form" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.recusar.form</field>
+        <field name="model">gz.clinica.adesao.recusar</field>
+        <field name="arch" type="xml">
+            <form string="Recusar ou encerrar o pedido">
+                <group>
+                    <field name="adesao_id" invisible="1"/>
+                    <field name="acao" widget="radio" options="{'horizontal': true}"/>
+                    <field name="motivo" colspan="2"
+                           placeholder="Ex.: o CPF informado não confere com o documento enviado."/>
+                    <field name="avisar"/>
+                </group>
+                <p class="text-muted" invisible="acao != 'recusar'">Recusar: o pedido não é aprovado. Os dependentes que ele criou e que não têm outro vínculo nem consulta são arquivados (o CPF fica; dá para desarquivar).</p>
+                <p class="text-muted" invisible="acao != 'cancelar'">Encerrar: o pedido não segue (desistência, pedido duplicado). Os dependentes que ele criou e que não têm outro vínculo nem consulta são arquivados (o CPF fica; dá para desarquivar).</p>
+                <p class="text-muted" invisible="not avisar">O associado recebe o motivo pelo WhatsApp (pela fila, com o rodapé da unidade).</p>
+                <footer>
+                    <button name="action_recusar" type="object" string="Recusar" class="btn-danger"
+                            invisible="acao != 'recusar'"/>
+                    <button name="action_recusar" type="object" string="Encerrar o pedido"
+                            class="btn-danger" invisible="acao != 'cancelar'"/>
+                    <button special="cancel" string="Voltar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_recusar" model="ir.actions.act_window">
+        <field name="name">Recusar ou encerrar com motivo</field>
+        <field name="res_model">gz.clinica.adesao.recusar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

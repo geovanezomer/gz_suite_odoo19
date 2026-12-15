@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 19/10/2026 (entrega 1910a): "quem assina" é de cada empresa. O representante global e o
+         "Contato do Encarregado" global saíram; o bloco mostra a regra, avisa quais empresas
+         estão sem certificado válido e leva à lista das empresas (só administrador). -->
+    <record id="res_config_settings_view_form_gz_contratos" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.contratos</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Contratos" string="Contratos" name="gz_contratos"
+                     groups="base.group_system">
+                    <block title="Quem assina pela empresa" name="gz_contratos_representante">
+                        <setting string="Cada empresa assina com o próprio certificado digital"
+                                 help="Nos termos da clínica, a empresa é a do convênio. O selo digital do documento usa o certificado dela; nos contratos que exigem a assinatura da empresa, a Contratada é o representante dela (em branco, a própria empresa).">
+                            <div class="alert alert-danger mt-2 mb-2" role="alert"
+                                 invisible="not gz_contratos_sem_certificado">
+                                <field name="gz_contratos_sem_certificado" readonly="1"
+                                       class="w-100"/>
+                            </div>
+                            <!-- FE2 (E1-M1): sem o canal do encarregado, o termo não é gerado. -->
+                            <div class="alert alert-danger mt-2 mb-2" role="alert"
+                                 invisible="not gz_contratos_sem_canal">
+                                <field name="gz_contratos_sem_canal" readonly="1" class="w-100"/>
+                            </div>
+                            <button name="%(gz_contratos.action_gz_contratos_empresas)d" type="action"
+                                    string="Conferir as empresas" class="btn-link" icon="oi-arrow-right"/>
+                            <div class="text-muted small mt-2">
+                                O canal do encarregado de dados citado nos contratos é o telefone do
+                                cadastro de cada empresa (sem telefone, o e-mail).
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Testemunhas e ordem de assinatura" name="gz_contratos_tipos">
+                        <setting string="Por tipo de contrato"
+                                 help="Exigir testemunhas, quantas, testemunhas padrão e a ordem de assinatura ficam em cada tipo — um contrato de adesão e um de CLT pedem regras diferentes.">
+                            <button name="%(gz_contratos.action_gz_contrato_tipo)d" type="action"
+                                    string="Configurar tipos de contrato" class="btn-link" icon="oi-arrow-right"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_gz_contratos_config" model="ir.actions.act_window">
+        <field name="path">contratos-config</field>
+        <field name="name">Configurações de contratos</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'gz_contratos', 'bin_size': False}</field>
+    </record>
+</odoo>

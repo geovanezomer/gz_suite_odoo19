@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_gz_relatorio_gerencial_wizard" model="ir.ui.view">
+            <field name="name">gz.relatorio.gerencial.wizard.form</field>
+            <field name="model">gz.relatorio.gerencial.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Relatórios gerenciais">
+                    <header>
+                        <button name="action_gerar" type="object"
+                                string="Gerar" class="btn-primary"/>
+                        <button name="action_pdf_caminho" type="object"
+                                string="PDF de uma página" icon="fa-file-pdf-o"
+                                invisible="tipo != 'caminho' or not resumo_pdf"/>
+                        <field name="resumo_pdf" invisible="1"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="tipo" widget="radio"/>
+                                <field name="empresa_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="atalho"/>
+                                <field name="data_inicio"/>
+                                <field name="data_fim"/>
+                            </group>
+                        </group>
+                        <field name="resultado" nolabel="1"
+                               invisible="not resultado"/>
+                        <!-- Caminho v2: cada valor tem a lupa na própria tela. -->
+                        <field name="linha_ids" nolabel="1"
+                               invisible="not linha_ids or tipo == 'caminho'">
+                            <list create="false" delete="false"
+                                  decoration-bf="subtotal">
+                                <field name="rotulo" string="Linha"/>
+                                <field name="valor" string="Grupo"/>
+                                <field name="pct_receita"
+                                       column_invisible="parent.tipo not in ('dre',)"/>
+                                <field name="subtotal" column_invisible="1"/>
+                                <button name="action_ver_lancamentos"
+                                        type="object" string="Lançamentos"
+                                        icon="fa-search"
+                                        invisible="subtotal"/>
+                            </list>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- A lupa do Caminho (10/10/2026): abre em outra aba os
+             lançamentos daquele valor. -->
+        <record id="view_gz_relatorio_gerencial_linha_form" model="ir.ui.view">
+            <field name="name">gz.relatorio.gerencial.linha.form</field>
+            <field name="model">gz.relatorio.gerencial.linha</field>
+            <field name="arch" type="xml">
+                <form string="Lançamentos" create="false" edit="false" delete="false">
+                    <sheet>
+                        <div class="oe_title"><h2><field name="rotulo" readonly="1"/></h2></div>
+                        <field name="aml_ids" nolabel="1" readonly="1">
+                            <list create="false" delete="false">
+                                <field name="date"/>
+                                <field name="company_id" optional="show"/>
+                                <field name="move_id"/>
+                                <field name="partner_id"/>
+                                <field name="account_id"/>
+                                <field name="product_id" optional="show"/>
+                                <field name="name" optional="show"/>
+                                <field name="balance" sum="Total"/>
+                            </list>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_gz_dre_gerencial" model="ir.actions.act_window">
+            <field name="path">financeiro-dre-gerencial</field>
+            <field name="name">DRE gerencial</field>
+            <field name="res_model">gz.relatorio.gerencial.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_tipo': 'dre'}</field>
+        </record>
+
+        <record id="action_gz_caminho_dinheiro" model="ir.actions.act_window">
+            <field name="path">financeiro-caminho-dinheiro</field>
+            <field name="name">Caminho do Dinheiro</field>
+            <field name="res_model">gz.relatorio.gerencial.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_tipo': 'caminho'}</field>
+        </record>
+
+        <!-- DENTRO DE "DEMONSTRAÇÕES" (21/09/2026), onde se procura um
+             DRE. A primeira versão ficava solta em "Relatórios" e, pior,
+             com ACL no grupo técnico `group_account_readonly` — sem
+             acesso ao modelo, o Odoo ESCONDE o menu em silêncio. O ACL
+             agora usa `group_account_user`, o mesmo do DRE do kit:
+             quem vê um, vê o outro.
+
+             Ordem: gerencial primeiro (a leitura do dono), contábil
+             IFRS 18 em seguida (a da contabilidade), depois o caixa. -->
+        <menuitem id="menu_gz_dre_gerencial" name="DRE gerencial"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_dre_gerencial" sequence="0"/>
+        <menuitem id="menu_gz_caminho_dinheiro" name="Caminho do Dinheiro"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_caminho_dinheiro" sequence="3"/>
+
+
+        <record id="action_gz_ind_resultado" model="ir.actions.act_window">
+            <field name="path">financeiro-ind-resultado</field>
+            <field name="name">Indicadores de Resultado</field>
+            <field name="res_model">gz.relatorio.gerencial.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_tipo': 'ind_resultado'}</field>
+        </record>
+
+        <record id="action_gz_ind_caixa" model="ir.actions.act_window">
+            <field name="path">financeiro-ind-caixa</field>
+            <field name="name">Indicadores de Caixa</field>
+            <field name="res_model">gz.relatorio.gerencial.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_tipo': 'ind_caixa'}</field>
+        </record>
+
+        <menuitem id="menu_gz_ind_resultado" name="Indicadores de Resultado"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_ind_resultado" sequence="4"/>
+        <menuitem id="menu_gz_ind_caixa" name="Indicadores de Caixa"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_ind_caixa" sequence="5"/>
+
+
+        <record id="action_gz_matriz" model="ir.actions.act_window">
+            <field name="path">financeiro-matriz</field>
+            <field name="name">Matriz Intragrupo</field>
+            <field name="res_model">gz.relatorio.gerencial.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_tipo': 'matriz'}</field>
+        </record>
+        <menuitem id="menu_gz_matriz" name="Matriz Intragrupo"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_matriz" sequence="6"/>
+
+        <record id="action_gz_sinistralidade" model="ir.actions.act_window">
+            <field name="path">financeiro-sinistralidade</field>
+            <field name="name">Sinistralidade</field>
+            <field name="res_model">gz.relatorio.gerencial.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_tipo': 'sinistralidade'}</field>
+        </record>
+        <menuitem id="menu_gz_sinistralidade" name="Sinistralidade"
+                  parent="base_accounting_kit.account_reports_generic_statements"
+                  action="action_gz_sinistralidade" sequence="7"/>
+
+        <!-- A sigla na tela da conta: é onde se ajusta o fallback. -->
+        <record id="view_account_form_gz_sigla" model="ir.ui.view">
+            <field name="name">account.account.form.gz.sigla</field>
+            <field name="model">account.account</field>
+            <field name="inherit_id" ref="account.view_account_form"/>
+            <field name="arch" type="xml">
+                <field name="account_type" position="after">
+                    <field name="gz_sigla_gerencial"/>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>

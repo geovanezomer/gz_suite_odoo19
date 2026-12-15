@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cooperativa_conferencia_list" model="ir.ui.view">
+        <field name="name">gz.clinica.cooperativa.conferencia.list</field>
+        <field name="model">gz.clinica.cooperativa.conferencia</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="mes"/>
+                <field name="company_id" optional="show"/>
+                <field name="cooperativa_id"/>
+                <field name="tipo" optional="show"/>
+                <field name="referencia"/>
+                <field name="empresa_lancamento_id" optional="hide"/>
+                <field name="valor_cobrado" sum="Cobrado"/>
+                <field name="valor_recebido" sum="Receita lançada"/>
+                <field name="diferenca" sum="Diferença"
+                       decoration-warning="diferenca &gt; 0"
+                       decoration-info="diferenca &lt; 0"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_abrir_documento" type="object"
+                        icon="fa-external-link" title="Abrir o documento"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cooperativa_conferencia_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.cooperativa.conferencia.pivot</field>
+        <field name="model">gz.clinica.cooperativa.conferencia</field>
+        <field name="arch" type="xml">
+            <pivot string="Cooperativa: cobrado × receita lançada">
+                <field name="cooperativa_id" type="row"/>
+                <field name="mes" interval="month" type="col"/>
+                <field name="valor_cobrado" type="measure"/>
+                <field name="valor_recebido" type="measure"/>
+                <field name="diferenca" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_cooperativa_conferencia_search" model="ir.ui.view">
+        <field name="name">gz.clinica.cooperativa.conferencia.search</field>
+        <field name="model">gz.clinica.cooperativa.conferencia</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="cooperativa_id"/>
+                <field name="company_id"/>
+                <field name="uc_id"/>
+                <field name="referencia"/>
+                <filter name="cobrado" string="Cobrado na conta de luz"
+                        domain="[('tipo', '=', 'cobrado')]"/>
+                <filter name="recebido" string="Receita lançada"
+                        domain="[('tipo', '=', 'recebido')]"/>
+                <separator/>
+                <filter name="mes" string="Mês" date="mes"/>
+                <separator/>
+                <filter name="por_unidade" string="Unidade"
+                        context="{'group_by': 'company_id'}"/>
+                <filter name="por_cooperativa" string="Cooperativa"
+                        context="{'group_by': 'cooperativa_id'}"/>
+                <filter name="por_mes" string="Mês"
+                        context="{'group_by': 'mes:month'}"/>
+                <filter name="por_lado" string="Lado"
+                        context="{'group_by': 'tipo'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cooperativa_conferencia" model="ir.actions.act_window">
+        <field name="name">Cooperativa: cobrado × receita</field>
+        <field name="path">cooperativa-cobrado-receita</field>
+        <field name="res_model">gz.clinica.cooperativa.conferencia</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_cooperativa_conferencia_search"/>
+        <field name="context">{'search_default_por_unidade': 1, 'search_default_por_cooperativa': 1, 'search_default_por_mes': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nada para conferir ainda</p>
+            <p>O <b>cobrado</b> vem das remessas da cooperativa importadas na
+               clínica (competências das UCs). A <b>receita lançada</b> é a
+               receita confirmada com a cooperativa como parceiro — o mesmo
+               cadastro ou o mesmo CNPJ —, na filial que atende a cooperativa.</p>
+            <p>O repasse costuma cair no mês seguinte ao da competência: olhe a
+               diferença somada da cooperativa (a linha do grupo). Positiva =
+               cobrado na conta de luz e ainda não lançado como receita.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cooperativa_conferencia"
+              name="Cooperativa: cobrado × receita"
+              parent="account.menu_finance_reports"
+              action="action_cooperativa_conferencia"
+              sequence="60"
+              groups="account.group_account_readonly,account.group_account_invoice"/>
+
+</odoo>

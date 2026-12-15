@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cofre de documentos assinados (24/09/2026). Depois dos menus. -->
+<odoo>
+    <record id="view_gz_sign_cofre_list" model="ir.ui.view">
+        <field name="name">gz.sign.request.cofre.list</field>
+        <field name="model">gz.sign.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" default_order="data_conclusao desc">
+                <field name="data_conclusao"/>
+                <field name="company_id" optional="show"/>
+                <field name="name"/>
+                <field name="assunto"/>
+                <field name="origem_nome" optional="hide"/>
+                <field name="signatarios_resumo"/>
+                <field name="documento_assinado_hash" optional="show"/>
+                <field name="selado" optional="show"/>
+                <button name="action_gz_baixar_assinado" type="object"
+                        icon="fa-download" title="Baixar o documento assinado"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_sign_cofre_search" model="ir.ui.view">
+        <field name="name">gz.sign.request.cofre.search</field>
+        <field name="model">gz.sign.request</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="assunto"/>
+                <field name="signatario_ids" string="Signatário"/>
+                <field name="company_id"/>
+                <filter name="selados" string="Selados com certificado" domain="[('selado', '=', True)]"/>
+                <filter name="concluido" string="Data de conclusão" date="data_conclusao"/>
+                <filter name="por_empresa" string="Empresa" context="{'group_by': 'company_id'}"/>
+                <filter name="por_mes" string="Mês de conclusão" context="{'group_by': 'data_conclusao:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_sign_cofre" model="ir.actions.act_window">
+        <field name="path">assinatura-sign-cofre</field>
+        <field name="name">Documentos assinados</field>
+        <field name="res_model">gz.sign.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'assinado')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_gz_sign_cofre_list')})]"/>
+        <field name="search_view_id" ref="view_gz_sign_cofre_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum documento assinado ainda</p>
+            <p>Tudo o que for assinado — contratos, espelhos de ponto, termos — fica aqui, com o código de integridade e o download.</p>
+            <p>Lista vazia? Confira as empresas marcadas no seletor (canto superior direito):
+               marque as cinco unidades para ver tudo.</p>
+        </field>
+    </record>
+
+    <record id="view_gz_sign_cofre_relatorio_form" model="ir.ui.view">
+        <field name="name">gz.sign.cofre.relatorio.form</field>
+        <field name="model">gz.sign.cofre.relatorio</field>
+        <field name="arch" type="xml">
+            <form string="Relatório de assinaturas">
+                <div class="alert alert-info" role="alert">
+                    Documentos concluídos no período. A listagem em PDF serve para
+                    conferência e auditoria; o pacote ZIP traz os PDFs assinados, para
+                    entregar a um advogado ou contador. Cada download fica registrado
+                    na trilha do documento.
+                </div>
+                <group>
+                    <group>
+                        <field name="data_inicio"/>
+                        <field name="data_fim"/>
+                    </group>
+                    <group>
+                        <field name="company_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_imprimir" type="object" string="Imprimir listagem" class="btn-primary"/>
+                    <button name="action_zip" type="object" string="Baixar pacote ZIP"/>
+                    <button string="Fechar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_sign_cofre_relatorio" model="ir.actions.act_window">
+        <field name="path">assinatura-sign-cofre-relatorio</field>
+        <field name="name">Relatório de assinaturas</field>
+        <field name="res_model">gz.sign.cofre.relatorio</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Listagem em PDF -->
+    <record id="action_report_gz_sign_cofre" model="ir.actions.report">
+        <field name="name">Relatório de assinaturas</field>
+        <field name="model">gz.sign.cofre.relatorio</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_sign.report_cofre_document</field>
+        <field name="report_file">gz_sign.report_cofre_document</field>
+        <field name="paperformat_id" ref="gz_sign.paperformat_gz_documento"/>
+    </record>
+
+    <template id="report_cofre_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="documentos" t-value="o._gz_documentos()"/>
+                <t t-call="gz_sign.gz_documento_layout">
+                    <t t-set="empresa" t-value="documentos[:1].company_id or o.env.company"/>
+                    <t t-set="rotulo" t-value="'Cofre de documentos · relatório de assinaturas'"/>
+                    <t t-set="referencia" t-value="'%s a %s' % (o.data_inicio.strftime('%d/%m/%Y'), o.data_fim.strftime('%d/%m/%Y'))"/>
+                    <p><b><t t-esc="len(documentos)"/> documento(s)</b> concluídos de
+                        <t t-esc="o.data_inicio.strftime('%d/%m/%Y')"/> a <t t-esc="o.data_fim.strftime('%d/%m/%Y')"/>.</p>
+                    <table class="gz-tabela">
+                        <thead>
+                            <tr><th>Concluído em</th><th>Referência</th><th>Assunto</th><th>Empresa</th><th>Signatários</th><th>Selo</th></tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="documentos" t-as="d">
+                                <tr>
+                                    <td t-esc="d.gz_hora_local(d.data_conclusao, segundos=False)"/>
+                                    <td t-esc="d.name"/>
+                                    <td t-esc="d.assunto"/>
+                                    <td t-esc="d.company_id.name"/>
+                                    <td t-esc="d.signatarios_resumo"/>
+                                    <td t-esc="'Sim' if d.selado else 'Não'"/>
+                                </tr>
+                                <tr>
+                                    <td colspan="6" style="font-family: monospace; font-size: 9.5px; color: #6B7280; border-bottom: 1px solid #9CA3AF;">
+                                        SHA-256: <t t-esc="d.documento_assinado_hash or d.documento_hash"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p style="color: #6B7280; font-size: 11px; margin-top: 10px;">Horários em UTC. A autenticidade de cada documento pode ser conferida pelo código de verificação impresso no seu comprovante.</p>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <menuitem id="menu_gz_sign_cofre" name="Cofre" parent="menu_gz_sign_root"
+              sequence="50" groups="group_gz_sign_manager"/>
+    <menuitem id="menu_gz_sign_cofre_docs" name="Documentos assinados"
+              parent="menu_gz_sign_cofre" action="action_gz_sign_cofre" sequence="10"/>
+    <menuitem id="menu_gz_sign_cofre_relatorio" name="Relatório de assinaturas"
+              parent="menu_gz_sign_cofre" action="action_gz_sign_cofre_relatorio" sequence="20"/>
+</odoo>

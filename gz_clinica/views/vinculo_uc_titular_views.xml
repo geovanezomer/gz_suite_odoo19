@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P1 da onda 1 (24/11/2026): a lista de trabalho "UC com mais de um titular" — as linhas que a
+     pré-migração 19.0.85.6.0 marcou como legado (`gz_uc_legado`), porque a UC já tinha mais de um
+     titular ativo no mesmo convênio quando o índice "um titular por UC" entrou. O sistema não
+     escolheu ninguém: o gestor cancela, transfere ou corrige a UC, e a marca sai sozinha. -->
+<odoo>
+    <record id="view_gz_vinculo_uc_legado_list" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.uc.legado.list</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list string="UC com mais de um titular" create="0" edit="0" delete="0">
+                <field name="convenio_id"/>
+                <field name="gz_uc_chave"/>
+                <field name="numero_identificacao"/>
+                <field name="paciente_id" string="Titular"/>
+                <field name="data_adesao"/>
+                <field name="ativo" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_vinculo_uc_legado_search" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.uc.legado.search</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="paciente_id" string="Titular"/>
+                <field name="gz_uc_chave"/>
+                <filter name="f_uc_legado" string="UC com mais de um titular"
+                        domain="[('gz_uc_legado', '=', True)]"/>
+                <group>
+                    <filter name="g_uc" string="UC" context="{'group_by': 'gz_uc_chave'}"/>
+                    <filter name="g_convenio" string="Convênio"
+                            context="{'group_by': 'convenio_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_uc_legado" model="ir.actions.act_window">
+        <field name="name">UC com mais de um titular</field>
+        <field name="path">clinica-uc-mais-de-um-titular</field>
+        <field name="res_model">gz.clinica.paciente.convenio</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_gz_vinculo_uc_legado_list"/>
+        <field name="search_view_id" ref="view_gz_vinculo_uc_legado_search"/>
+        <field name="domain">[('gz_uc_legado', '=', True), ('tipo_titularidade', '=', 'titular'), ('ativo', '=', True)]</field>
+        <field name="context">{'search_default_g_uc': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma UC com mais de um titular.</p>
+            <p>Quando a regra "um titular por UC" entrou, as UCs que já tinham dois titulares
+               ativos no mesmo convênio vieram para cá. Cancele, transfira ou corrija a UC: com um
+               titular só, a linha sai da lista sozinha.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_config_uc_legado" name="UC com mais de um titular"
+              parent="gz_clinica.menu_config_sec_convenios" sequence="25"
+              action="action_gz_uc_legado"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+</odoo>

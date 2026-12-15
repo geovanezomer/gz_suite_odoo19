@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Inherit the base Settings form view for WhatsApp messaging-->
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">
+            res.config.settings.view.form.inherit.whatsapp.mail.messaging
+        </field>
+        <field name="model">res.config.settings</field>
+        <!-- base_setup, não base: o bloco pwa_settings usado como
+             âncora é definido pelo base_setup. Herdando de base, o
+             xpath se aplicava a toda view derivada de
+             res.config.settings — inclusive as de apps que não carregam
+             o campo whatsapp_message, quebrando a tela no cliente.
+             Mesmo defeito encontrado na view de duplicados; este ainda
+             não tinha aparecido porque a aba não fora aberta. -->
+        <field name="inherit_id"
+               ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pwa_settings']" position="after">
+                <block title="WhatsApp" id="whatsapp_message">
+                    <setting company_dependent="1"
+                            help="Este modelo de mensagem do WhatsApp é usado em pedidos de venda e faturas.">
+                        <field name="whatsapp_message" placeholder="Mensagem..." widget="text_emojis"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

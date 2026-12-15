@@ -1,0 +1,613 @@
+/* Tela de emissão rápida.
+   Pensada para uso em balcão, muitas vezes em celular ou tablet: campos
+   grandes, alvos de toque generosos, e nenhuma navegação que permita
+   sair para outras partes do sistema. */
+
+/* Visual único (pacote 0811n, decisão do dono 11/11/2026): o padrão da Gestão de Contratos — teal e
+   Montserrat — por VARIÁVEIS. Os VALORES vêm da fonte única (UX-7, pacote B3, 12/11/2026):
+   gz_base/static/src/css/tokens_convsul.css, que o layout (gz_emissao_templates.xml) carrega ANTES
+   deste arquivo — só o tema claro (as fontes continuam deste módulo). A emissão também roda para
+   outras empresas: a cor se troca lá (a de ação é --cv-acao). Incremental: o desenho é o mesmo. */
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("../fonts/montserrat-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("../fonts/montserrat-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 600; font-display: swap;
+    src: url("../fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("../fonts/montserrat-latin-700-normal.woff2") format("woff2"); }
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--gz-fonte);
+    background: var(--cv-fundo);
+    color: var(--cv-tinta);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Tela cheia sem rolagem: o operador atende de pé, com o cliente na
+   frente. Rolar para achar um campo custa tempo e atenção — tudo precisa
+   estar visível de uma vez.
+
+   O seletor exige a classe .gz-emissao no <html> de propósito. Este
+   arquivo já esteve no web.assets_frontend, que entra em TODAS as páginas
+   do site — e a regra sem escopo travou a rolagem do site institucional
+   inteiro no desktop.
+
+   Mesmo agora que o bundle foi removido, o escopo fica: é a diferença
+   entre um defeito que não pode acontecer e um que depende de ninguém
+   reintroduzir a linha no manifest. */
+html.gz-emissao, html.gz-emissao body { height: 100%; overflow: hidden; }
+
+.gz-card {
+    background: var(--cv-superficie);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    padding: 18px 20px;
+}
+
+.gz-head { text-align: center; margin-bottom: 24px; }
+.gz-head h1 { margin: 0 0 4px; font-size: 20px; }
+.gz-head p { margin: 0; color: var(--cv-texto-2); font-size: 14px; }
+.gz-head small { color: var(--cv-texto-2); font-size: 12px; }
+
+fieldset {
+    border: none;
+    border-top: 1px solid var(--cv-borda);
+    padding: 12px 0 0;
+    margin: 0 0 4px;
+}
+legend {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--cv-texto-2);
+    padding: 0 8px 0 0;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0 0 3px;
+    color: var(--cv-texto-2);
+}
+.gz-obrig { color: var(--cv-perigo); }
+
+input[type=text], input[type=email], input[type=tel], textarea {
+    width: 100%;
+    /* Altura reduzida em relação ao padrão: com tudo numa tela só, cada
+       pixel vertical conta. 16px de fonte permanece, para o iOS não dar
+       zoom ao focar. */
+    /* 16px evita o zoom automático do iOS ao focar o campo — abaixo
+       disso o Safari amplia a página e o operador perde contexto. */
+    font-size: 16px;
+    padding: 9px 11px;
+    border: 1px solid var(--cv-borda-forte);
+    border-radius: 7px;
+    font-family: inherit;
+}
+input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--cv-acao);
+    box-shadow: 0 0 0 3px var(--cv-matiz);
+}
+
+.gz-valor { font-size: 22px; font-weight: 600; }
+
+.gz-linha { display: flex; gap: 12px; }
+.gz-linha > div { flex: 1; }
+
+.gz-formas { display: flex; gap: 10px; margin-top: 8px; }
+.gz-forma { flex: 1; margin: 0; }
+.gz-forma input { position: absolute; opacity: 0; }
+.gz-forma span {
+    display: block;
+    text-align: center;
+    padding: 14px 8px;
+    border: 2px solid var(--cv-borda-forte);
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.gz-forma input:checked + span {
+    border-color: var(--cv-acao);
+    background: var(--cv-matiz);
+    color: var(--cv-tinta);
+}
+
+.gz-check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.gz-check input { width: 18px; height: 18px; }
+
+.gz-btn {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--cv-sobre-acao);
+    background: var(--cv-acao);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+}
+.gz-btn:hover { background: var(--cv-tinta); }
+.gz-btn:disabled { background: var(--cv-texto-2); cursor: not-allowed; }
+.gz-btn-sec { background: var(--cv-texto-2); }
+.gz-btn-sec:hover { background: var(--cv-texto-2); }
+
+.gz-erro {
+    background: var(--cv-perigo-fundo);
+    border: 1px solid #fecaca;
+    color: var(--cv-perigo);
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+/* ---- recibo ---- */
+.gz-recibo { text-align: center; }
+.gz-ok {
+    background: var(--cv-ok-fundo);
+    color: var(--cv-ok);
+    font-weight: 600;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+.gz-cnpj { color: var(--cv-texto-2); font-size: 13px; margin: 0 0 20px; }
+
+.gz-tab { width: 100%; text-align: left; font-size: 14px; }
+.gz-tab th {
+    color: var(--cv-texto-2);
+    font-weight: 500;
+    padding: 7px 0;
+    width: 34%;
+    vertical-align: top;
+}
+.gz-tab td { padding: 7px 0; }
+
+.gz-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    padding: 16px;
+    background: var(--cv-fundo);
+    border-radius: 8px;
+}
+.gz-total strong { font-size: 24px; }
+
+.gz-nota-ok { color: var(--cv-ok); font-weight: 500; }
+.gz-nota-pend { color: var(--cv-atencao); }
+
+.gz-aviso {
+    font-size: 12px;
+    color: var(--cv-texto-2);
+    border-top: 1px dashed var(--cv-borda);
+    padding-top: 14px;
+    margin-top: 20px;
+}
+
+.gz-acoes { display: flex; gap: 10px; margin-top: 20px; }
+
+@media print {
+    /* No papel, botões não servem para nada e o fundo cinza gasta tinta. */
+    .gz-nao-imprimir { display: none; }
+    body { background: #fff; }
+    .gz-card { box-shadow: none; padding: 0; }
+}
+
+/* ==================================================================
+   Layout em duas colunas
+   ================================================================== */
+
+.gz-topo {
+    background: var(--cv-tinta);
+    color: var(--cv-sobre-fixo);
+    padding: 12px 16px;
+}
+.gz-topo-int {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+}
+.gz-emp h1 { margin: 0 0 5px; font-size: 17px; font-weight: 600; }
+.gz-emp-dados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+.gz-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+/* Cidade em destaque: filiais têm o mesmo nome, e enviar o link para o
+   operador errado faria a nota sair pelo CNPJ errado. */
+.gz-badge-cidade { background: #f59e0b; color: var(--cv-tinta); }
+.gz-cnpj-topo, .gz-im { color: var(--cv-borda-forte); font-variant-numeric: tabular-nums; }
+.gz-end { margin-top: 6px; font-size: 12px; color: var(--cv-texto-2); }
+
+.gz-operador { text-align: right; flex-shrink: 0; }
+.gz-operador small {
+    display: block;
+    font-size: 11px;
+    color: var(--cv-texto-2);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+.gz-operador strong { font-size: 14px; }
+
+.gz-colunas {
+    /* 100vh menos o cabeçalho: as colunas preenchem o que sobra, sem
+       gerar barra de rolagem na página. */
+    height: calc(100vh - var(--gz-topo, 92px));
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+    box-sizing: border-box;
+}
+.gz-col {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;      /* permite que o filho role, não a página */
+    overflow: auto;
+}
+
+.gz-sec {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cv-tinta);
+}
+
+/* Coluna direita antes da primeira emissão */
+.gz-vazio {
+    text-align: center;
+    color: var(--cv-texto-2);
+    padding: 20px;
+}
+.gz-vazio-ico { font-size: 40px; opacity: .35; margin-bottom: 10px; }
+.gz-vazio p { margin: 0; font-size: 14px; }
+
+/* Busca do documento */
+.gz-doc { position: relative; }
+.gz-doc-msg {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    min-height: 15px;
+}
+.gz-doc-buscando { color: var(--cv-texto-2); }
+.gz-doc-ok { color: var(--cv-ok); }
+.gz-doc-novo { color: #d97706; }
+
+/* Situação da nota */
+.gz-nota-ok {
+    background: var(--cv-ok-fundo);
+    border: 1px solid #a7f3d0;
+    color: var(--cv-ok);
+    padding: 14px;
+    border-radius: 8px;
+    margin: 16px 0 12px;
+}
+.gz-cod {
+    font-size: 11px;
+    color: var(--cv-ok);
+    margin-top: 5px;
+    word-break: break-all;
+    font-variant-numeric: tabular-nums;
+}
+.gz-nota-pend {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--cv-atencao-fundo);
+    border: 1px solid #fde68a;
+    color: var(--cv-atencao);
+    padding: 14px;
+    border-radius: 8px;
+    margin: 16px 0 12px;
+    font-size: 14px;
+}
+.gz-nota-erro {
+    background: var(--cv-perigo-fundo);
+    border: 1px solid #fecaca;
+    color: var(--cv-perigo);
+    padding: 14px;
+    border-radius: 8px;
+    margin: 16px 0 12px;
+}
+.gz-nota-erro p { margin: 6px 0 0; font-size: 13px; }
+.gz-nota-erro small { display: block; margin-top: 8px; opacity: .75; }
+
+.gz-spin {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fde68a;
+    border-top-color: var(--cv-atencao);
+    border-radius: 50%;
+    animation: gz-gira .8s linear infinite;
+    flex-shrink: 0;
+}
+@keyframes gz-gira { to { transform: rotate(360deg); } }
+
+/* Três botões na mesma linha ficariam estreitos demais para toque.
+   Grade de duas colunas com o primeiro ocupando a linha inteira: imprimir
+   é a ação mais frequente no balcão, baixar é exceção. */
+.gz-downloads {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+}
+.gz-downloads > :first-child { grid-column: 1 / -1; }
+.gz-btn-dl { margin-top: 0; padding: 11px; font-size: 14px; }
+.gz-link-pub {
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    color: var(--cv-texto-2);
+    margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+    /* Em celular as colunas viram uma só: no balcão o aparelho é vertical
+       e duas colunas espremeriam os campos. */
+    .gz-colunas { grid-template-columns: 1fr; }
+    .gz-topo-int { flex-direction: column; }
+    .gz-operador { text-align: left; }
+}
+
+/* Impressão da PRÓPRIA TELA — que não é mais o caminho do recibo.
+   O recibo tem documento e rota próprios (/emitir/<token>/recibo/<id>),
+   com timbre, valor por extenso e assinatura.
+
+   Esta regra cobre só o Ctrl+P acidental. O cabeçalho da empresa FICA:
+   escondê-lo era o que produzia aquela folha com uma tabela solta no
+   alto e nenhuma identificação de quem emitiu. */
+@media print {
+    .gz-col:first-child, .gz-nao-imprimir { display: none; }
+    .gz-colunas { grid-template-columns: 1fr; padding: 0; }
+    html.gz-emissao, html.gz-emissao body { height: auto; overflow: visible; }
+}
+
+.gz-oculto { display: none; }
+.gz-teto {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--cv-texto-2);
+}
+.gz-campo-erro {
+    border-color: var(--cv-perigo) !important;
+    box-shadow: 0 0 0 3px rgba(220,38,38,.1) !important;
+}
+
+/* ---- seletor nota / recibo ---- */
+.gz-tipos { display: flex; gap: 8px; margin-bottom: 14px; }
+.gz-tipo { flex: 1; margin: 0; }
+.gz-tipo input { position: absolute; opacity: 0; }
+.gz-tipo span {
+    display: block;
+    text-align: center;
+    padding: 9px 8px;
+    border: 2px solid var(--cv-borda-forte);
+    border-radius: 8px;
+    cursor: pointer;
+}
+.gz-tipo strong { display: block; font-size: 14px; }
+.gz-tipo small { display: block; font-size: 11px; color: var(--cv-texto-2); margin-top: 2px; }
+.gz-tipo input:checked + span {
+    border-color: var(--cv-acao);
+    background: var(--cv-matiz);
+}
+.gz-tipo input:checked + span strong { color: var(--cv-tinta); }
+/* Recibo em âmbar, não azul: a cor diferente lembra que não é o fluxo
+   fiscal padrão, sem parecer erro. */
+#gz-tipo-recibo:checked + span { border-color: #d97706; background: var(--cv-atencao-fundo); }
+#gz-tipo-recibo:checked + span strong { color: var(--cv-atencao); }
+
+.gz-alerta {
+    background: var(--cv-atencao-fundo);
+    border: 1px solid #fde68a;
+    color: var(--cv-atencao);
+    padding: 11px 13px;
+    border-radius: 7px;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.gz-recibo-num {
+    text-align: center;
+    background: var(--cv-fundo);
+    border: 1px dashed var(--cv-borda-forte);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 16px 0 12px;
+    font-size: 15px;
+}
+.gz-emitente {
+    text-align: center;
+    font-size: 13px;
+    color: var(--cv-texto-2);
+    margin: 10px 0;
+}
+.gz-aviso-forte {
+    background: var(--cv-atencao-fundo);
+    border: 1px solid #fde68a;
+    border-radius: 7px;
+    color: var(--cv-atencao);
+    padding: 11px;
+    font-size: 12px;
+}
+
+/* ==================================================================
+   Grade de campos
+
+   Doze colunas: permite pares de larguras diferentes na mesma linha
+   (documento estreito ao lado de nome largo), o que aproveita melhor a
+   largura maior das duas colunas e reduz a altura total.
+   ================================================================== */
+.gz-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 9px 10px;
+}
+.gz-c2  { grid-column: span 3; }
+.gz-c3  { grid-column: span 4; }
+.gz-c4  { grid-column: span 5; }
+.gz-c5  { grid-column: span 5; }
+.gz-c8  { grid-column: span 7; }
+
+/* A coluna do formulário rola internamente se a tela for muito baixa,
+   preservando a regra de a PÁGINA não rolar. */
+.gz-col form { display: flex; flex-direction: column; }
+
+@media (max-width: 1100px) {
+    .gz-grid > * { grid-column: span 6; }
+}
+@media (max-width: 900px) {
+    /* Em celular a restrição de altura sai: uma coluna só, rolagem
+       normal, que é o comportamento esperado no aparelho. */
+    html.gz-emissao, html.gz-emissao body { overflow: auto; height: auto; }
+    .gz-colunas { height: auto; grid-template-columns: 1fr; }
+    .gz-col { overflow: visible; }
+    .gz-grid > * { grid-column: span 12; }
+}
+
+/* Coluna do resultado: centraliza o "aguardando" verticalmente quando
+   ainda não há nota, para não ficar um vazio colado no topo. */
+.gz-col-res { justify-content: flex-start; }
+.gz-col-res:has(.gz-vazio) { justify-content: center; }
+
+/* ── Pagamento dividido ─────────────────────────────────────────────
+   Fechado por padrão. A divisão é minoria dos atendimentos, e mostrar
+   três linhas o tempo todo faz o caso comum parecer complicado — no
+   balcão, formulário que parece difícil vira atendimento mais lento. */
+.gz-dividir { margin-top: 14px; }
+.gz-oculto { display: none; }
+.gz-ajuda { font-size: 12px; color: var(--cv-texto-2); margin: 8px 0; }
+.gz-linha-dividida { display: flex; gap: 10px; margin-bottom: 8px; }
+.gz-select { flex: 1; padding: 12px; font-size: 16px;
+             border: 1px solid var(--cv-borda-forte); border-radius: 8px;
+             background: var(--cv-superficie); }
+.gz-valor-dividido { flex: 1; padding: 12px; font-size: 16px;
+                     border: 1px solid var(--cv-borda-forte); border-radius: 8px; }
+.gz-saldo-ok { color: var(--cv-ok); font-weight: 600; }
+.gz-saldo-erro { color: var(--cv-perigo); font-weight: 600; }
+
+/* ── A tela do dia ──────────────────────────────────────────────────
+   Fechamento no alto, lista embaixo. É o que o operador vem ver às
+   18h; enterrar embaixo de cinquenta linhas obrigaria a rolar para
+   achar o único número que importa naquele momento. */
+.gz-aviso-topo { background: var(--cv-matiz); border: 1px solid var(--cv-borda);
+                 color: var(--cv-tinta); padding: 12px 14px; border-radius: 8px;
+                 margin-bottom: 18px; font-size: 14px; }
+.gz-fechamento { border: 2px solid var(--cv-tinta); border-radius: 10px;
+                 padding: 16px 18px; margin-bottom: 26px; }
+.gz-fechamento h2 { margin: 0 0 12px; font-size: 15px;
+                    letter-spacing: .06em; text-transform: uppercase; }
+.gz-fechamento-grade { display: flex; flex-wrap: wrap; gap: 22px; }
+.gz-fechamento-item { display: flex; flex-direction: column; }
+.gz-fechamento-rotulo { font-size: 12px; color: var(--cv-texto-2); }
+.gz-fechamento-valor { font-size: 20px; font-weight: 700; }
+.gz-fechamento-total { display: flex; justify-content: space-between;
+                       align-items: baseline; margin-top: 14px;
+                       padding-top: 12px; border-top: 1px solid var(--cv-borda);
+                       font-size: 15px; }
+.gz-tabela-dia { width: 100%; border-collapse: collapse; font-size: 14px; }
+.gz-tabela-dia th, .gz-tabela-dia td {
+    border-bottom: 1px solid var(--cv-borda); padding: 10px 8px;
+    text-align: left; vertical-align: top; }
+.gz-tabela-dia th { font-size: 12px; color: var(--cv-texto-2); font-weight: 600; }
+.gz-num { text-align: right; }
+.gz-cancelado { opacity: .55; text-decoration: line-through; }
+.gz-motivo-linha { font-size: 12px; color: var(--cv-atencao); background: var(--cv-atencao-fundo);
+                   text-decoration: none; }
+.gz-situacao { display: block; font-size: 11px; color: var(--cv-texto-2); }
+.gz-acoes-linha { display: flex; flex-wrap: wrap; gap: 6px;
+                  align-items: center; }
+.gz-mini-btn { display: inline-block; padding: 6px 10px; font-size: 12px;
+               border-radius: 6px; border: 1px solid var(--cv-borda-forte);
+               background: var(--cv-superficie); color: var(--cv-tinta); text-decoration: none;
+               cursor: pointer; }
+.gz-mini-btn-perigo { border-color: #fca5a5; color: var(--cv-perigo); }
+.gz-form-cancelar { display: flex; gap: 6px; align-items: center; }
+.gz-motivo { padding: 6px 8px; font-size: 12px; width: 190px;
+             border: 1px solid var(--cv-borda-forte); border-radius: 6px; }
+
+/* Nota válida de atendimento cancelado. Vermelho e fixo: some só
+   quando a pendência acabar, não quando o operador atualizar a tela. */
+.gz-aviso-fiscal { border: 2px solid #fca5a5; background: var(--cv-perigo-fundo);
+                   color: var(--cv-perigo); padding: 14px 16px; border-radius: 8px;
+                   margin-bottom: 20px; font-size: 14px; line-height: 1.5; }
+.gz-aviso-fiscal-lista { display: flex; flex-direction: column; gap: 4px;
+                         margin-top: 10px; font-size: 13px;
+                         font-family: ui-monospace, monospace; }
+
+/* ── Últimas emissões ───────────────────────────────────────────────
+   Ocupam o painel da direita enquanto não há resultado. Cada item é
+   um link para o próprio atendimento, que reabre no mesmo lugar com
+   os botões de reimpressão. */
+.gz-ultimas { display: flex; flex-direction: column; gap: 8px; }
+.gz-ultima { display: block; padding: 11px 13px; border-radius: 9px;
+             border: 1px solid var(--cv-borda); background: var(--cv-superficie);
+             text-decoration: none; color: inherit;
+             transition: border-color .12s, background .12s; }
+.gz-ultima:hover { border-color: var(--cv-acao); background: var(--cv-fundo); }
+.gz-ultima-topo { display: flex; justify-content: space-between;
+                  align-items: baseline; gap: 10px; }
+.gz-ultima-nome { font-weight: 600; font-size: 14px;
+                  overflow: hidden; text-overflow: ellipsis;
+                  white-space: nowrap; }
+.gz-ultima-valor { font-weight: 700; font-size: 14px; flex: 0 0 auto; }
+.gz-ultima-baixo { display: flex; justify-content: space-between;
+                   align-items: center; gap: 10px; margin-top: 4px;
+                   font-size: 11.5px; color: var(--cv-texto-2); }
+.gz-ultima-cancelada { opacity: .55; }
+.gz-ultima-cancelada .gz-ultima-nome { text-decoration: line-through; }
+.gz-selo { padding: 2px 8px; border-radius: 999px; font-size: 10.5px;
+           font-weight: 600; white-space: nowrap; }
+.gz-selo-emitida { background: var(--cv-ok-fundo); color: var(--cv-ok); }
+.gz-selo-recibo { background: var(--cv-atencao-fundo); color: var(--cv-atencao); }
+.gz-selo-recebido { background: var(--cv-matiz); color: var(--cv-tinta); }
+.gz-selo-erro { background: var(--cv-perigo-fundo); color: var(--cv-perigo); }
+.gz-selo-cancelado { background: var(--cv-fundo); color: var(--cv-texto-2); }
+.gz-ultimas-rodape { margin-top: 6px; text-align: center; }
+
+/* Documento com dígito verificador errado. Âmbar, não vermelho: é
+   aviso para conferir, não recusa — o operador ainda pode emitir sem
+   identificar o tomador. */
+.gz-doc-invalido { color: var(--cv-atencao); font-weight: 600; }
+
+/* UIX-04/05 (avaliação de 11/11/2026): alvos de toque de 44 px e foco visível. */
+input[type=text], input[type=email], input[type=tel], .gz-select, .gz-valor-dividido {
+    min-height: var(--gz-alvo);
+}
+.gz-btn, .gz-btn-dl, .gz-mini-btn, .gz-check, .gz-tipo, .gz-forma span { min-height: var(--gz-alvo); }
+.gz-mini-btn { display: inline-flex; align-items: center; justify-content: center; }
+.gz-btn:focus-visible, .gz-mini-btn:focus-visible, .gz-forma input:focus-visible + span,
+.gz-tipo input:focus-visible + span, .gz-ultima:focus-visible {
+    outline: 3px solid var(--cv-acao);
+    outline-offset: 2px;
+}

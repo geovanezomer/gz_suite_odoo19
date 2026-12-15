@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Avisar por e-mail (03/10/2026): os templates PADRÃO de cada momento.
+         noupdate: depois de instalados, são seus — uma atualização do módulo
+         não sobrescreve o que você editar. O layout (marca, fundo e rodapé)
+         vem do campo "Layout": gz_base.layout_email_interno.
+         Variáveis: object (a solicitação), ctx.get('gz_texto') (a frase do
+         aviso) e ctx.get('gz_titulo').
+         15/10/2026 (AD2A, A14): a linha "onde se configura" aponta a tela de hoje (Definições →
+         Contratos); nos templates já gravados, a migração 19.0.5.8.0/post-40 troca o trecho só
+         onde ele está intacto. -->
+    <data noupdate="1">
+        <record id="mail_template_aviso_enviada" model="mail.template">
+            <field name="name">Autoatendimento: pedido enviado para conferência</field>
+            <field name="model_id" ref="gz_clinica_adesao.model_gz_clinica_adesao"/>
+            <field name="subject">{{ ctx.get('gz_titulo') or 'Pedido para conferir' }} · {{ object.name }}</field>
+            <field name="email_layout_xmlid">gz_base.layout_email_interno</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Pedido para conferir</p>
+    <p style="margin:0 0 20px 0;font-size:20px;line-height:27px;font-weight:700;color:#1d1d1f;"><t t-out="ctx.get('gz_texto') or ''"/></p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:22px;color:#1d1d1f;">
+        <tr><td style="color:#6e6e73;width:120px;padding:3px 0;">Solicitação</td><td><t t-out="object.name"/> · <t t-out="object.gz_email_tipo"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Titular</td><td><t t-out="object.gz_email_titular"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Convênio</td><td><t t-out="object.convenio_id.display_name or ''"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Dependentes</td><td><t t-out="object.gz_email_dependentes"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Situação</td><td><t t-out="object.gz_email_situacao"/></td></tr>
+        <tr t-if="object.motivo_pendencia or object.alertas"><td style="color:#6e6e73;padding:3px 0;vertical-align:top;">Conferir</td><td><t t-out="object.motivo_pendencia or ''"/> <t t-out="object.alertas or ''"/></td></tr>
+    </table>
+    <p style="margin:26px 0 0 0;"><a t-att-href="object.gz_email_link" style="background-color:#1f8a93;color:#ffffff;padding:11px 22px;border-radius:980px;text-decoration:none;font-weight:600;font-size:14px;">Abrir no Odoo</a></p>
+    <p style="margin:22px 0 0 0;font-size:12px;line-height:18px;color:#a1a1a6;">Quem recebe e em quais momentos: Definições → Contratos → Autoatendimento do convênio — avisos para a equipe → Avisar por e-mail.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_aviso_assinado" model="mail.template">
+            <field name="name">Autoatendimento: termo assinado (com o PDF)</field>
+            <field name="model_id" ref="gz_clinica_adesao.model_gz_clinica_adesao"/>
+            <field name="subject">Termo assinado: {{ object.gz_email_titular }} · {{ object.name }}</field>
+            <field name="email_layout_xmlid">gz_base.layout_email_interno</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Termo assinado</p>
+    <p style="margin:0 0 20px 0;font-size:20px;line-height:27px;font-weight:700;color:#1d1d1f;"><t t-out="object.gz_email_titular"/> assinou o termo. O PDF assinado está em anexo.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:22px;color:#1d1d1f;">
+        <tr><td style="color:#6e6e73;width:120px;padding:3px 0;">Solicitação</td><td><t t-out="object.name"/> · <t t-out="object.gz_email_tipo"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Convênio</td><td><t t-out="object.convenio_id.display_name or ''"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Dependentes</td><td><t t-out="object.gz_email_dependentes"/></td></tr>
+        <tr t-if="object.motivo_pendencia or object.alertas"><td style="color:#6e6e73;padding:3px 0;vertical-align:top;">Conferir</td><td><t t-out="object.motivo_pendencia or ''"/> <t t-out="object.alertas or ''"/></td></tr>
+    </table>
+    <p style="margin:26px 0 0 0;"><a t-att-href="object.gz_email_link" style="background-color:#1f8a93;color:#ffffff;padding:11px 22px;border-radius:980px;text-decoration:none;font-weight:600;font-size:14px;">Conferir e aprovar</a></p>
+    <p style="margin:22px 0 0 0;font-size:12px;line-height:18px;color:#a1a1a6;">Quem recebe e em quais momentos: Definições → Contratos → Autoatendimento do convênio — avisos para a equipe → Avisar por e-mail.</p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_aviso_atrasada" model="mail.template">
+            <field name="name">Autoatendimento: conferência atrasada</field>
+            <field name="model_id" ref="gz_clinica_adesao.model_gz_clinica_adesao"/>
+            <field name="subject">ATRASADA: {{ object.gz_email_titular }} · {{ object.name }}</field>
+            <field name="email_layout_xmlid">gz_base.layout_email_interno</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#c0392b;">Conferência atrasada</p>
+    <p style="margin:0 0 20px 0;font-size:20px;line-height:27px;font-weight:700;color:#1d1d1f;"><t t-out="ctx.get('gz_texto') or ''"/></p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:22px;color:#1d1d1f;">
+        <tr><td style="color:#6e6e73;width:120px;padding:3px 0;">Solicitação</td><td><t t-out="object.name"/> · <t t-out="object.gz_email_tipo"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Titular</td><td><t t-out="object.gz_email_titular"/></td></tr>
+        <tr><td style="color:#6e6e73;padding:3px 0;">Convênio</td><td><t t-out="object.convenio_id.display_name or ''"/></td></tr>
+    </table>
+    <p style="margin:26px 0 0 0;"><a t-att-href="object.gz_email_link" style="background-color:#f28c28;color:#ffffff;padding:11px 22px;border-radius:980px;text-decoration:none;font-weight:600;font-size:14px;">Resolver agora</a></p>
+    <p style="margin:22px 0 0 0;font-size:12px;line-height:18px;color:#a1a1a6;">Quem recebe e em quais momentos: Definições → Contratos → Autoatendimento do convênio — avisos para a equipe → Avisar por e-mail.</p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

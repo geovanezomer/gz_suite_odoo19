@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_convenio_remessa_form" model="ir.ui.view">
+        <field name="name">gz.clinica.convenio.remessa.form</field>
+        <field name="model">gz.clinica.convenio.remessa</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- Baixar o modelo vem ANTES de importar, e sempre
+                         visível: o importador procura nomes técnicos
+                         exatos, e antes disto não havia como descobrir
+                         quais são. Quem preenchia adivinhava e a
+                         importação recusava sem dizer o que faltava. -->
+                    <button name="action_gz_baixar_modelo" type="object"
+                            string="Baixar modelo em branco"
+                            icon="fa-download"/>
+                    <button name="action_gz_importar" type="object"
+                            string="Importar planilha" class="btn-primary"
+                            invisible="not arquivo"/>
+                    <button name="action_gz_conciliar" type="object"
+                            string="Conciliar novamente"
+                            invisible="estado == 'rascunho'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_gz_ver_divergencias" type="object"
+                                class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="total_divergencias" widget="statinfo"
+                                   string="Divergências"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="cooperativa_id"/>
+                            <field name="competencia"
+                                   placeholder="2026-07"/>
+                        </group>
+                        <group>
+                            <field name="arquivo" filename="arquivo_nome"/>
+                            <field name="arquivo_nome" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Totais" invisible="estado == 'rascunho'">
+                        <group>
+                            <field name="total_linhas"/>
+                            <field name="total_valor"/>
+                        </group>
+                        <group>
+                            <field name="total_ativos"/>
+                            <field name="total_cancelados"/>
+                        </group>
+                    </group>
+                    <notebook invisible="estado == 'rascunho'">
+                        <page string="Linhas" name="linhas">
+                            <field name="linha_ids" readonly="1">
+                                <list decoration-danger="divergencia in ('cancelado_ativo','ausente_remessa')"
+                                      decoration-warning="divergencia in ('sem_cadastro','dependentes','duplicada')"
+                                      decoration-muted="resolvida">
+                                    <field name="nome"/>
+                                    <field name="cpf" optional="show"/>
+                                    <field name="uc"/>
+                                    <field name="competencia"/>
+                                    <field name="situacao" widget="badge"/>
+                                    <field name="dependentes" optional="show"/>
+                                    <field name="valor" sum="Total"/>
+                                    <field name="paciente_id" optional="show"/>
+                                    <field name="divergencia" widget="badge"/>
+                                    <field name="resolvida" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_convenio_remessa_list" model="ir.ui.view">
+        <field name="name">gz.clinica.convenio.remessa.list</field>
+        <field name="model">gz.clinica.convenio.remessa</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="total_divergencias > 0">
+                <field name="competencia"/>
+                <field name="cooperativa_id"/>
+                <field name="total_linhas"/>
+                <field name="total_ativos"/>
+                <field name="total_cancelados"/>
+                <field name="total_divergencias"/>
+                <field name="total_valor" sum="Total"/>
+                <field name="estado" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_remessa_linha_list" model="ir.ui.view">
+        <field name="name">gz.clinica.convenio.remessa.linha.list</field>
+        <field name="model">gz.clinica.convenio.remessa.linha</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-muted="resolvida"
+                  decoration-danger="divergencia in ('cancelado_ativo','ausente_remessa') and not resolvida">
+                <field name="cooperativa_id"/>
+                <field name="competencia"/>
+                <field name="nome"/>
+                <field name="uc"/>
+                <field name="situacao" widget="badge"/>
+                <field name="divergencia" widget="badge"/>
+                <field name="dependentes" optional="hide"/>
+                <field name="dependentes_cadastrados" optional="hide"/>
+                <field name="valor" sum="Total"/>
+                <field name="paciente_id"/>
+                <field name="resolvida" widget="boolean_toggle"/>
+                <!-- currency_id ANTES dos botões: o RelaxNG da <list>
+                     não aceita <field> depois de <button>, e o erro
+                     ("Element search has extra content") aponta para
+                     outro elemento, o que atrasa o diagnóstico. -->
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_gz_abrir_paciente" type="object"
+                        icon="fa-user" string="Abrir paciente"
+                        invisible="not paciente_id"/>
+                <!-- S7 (2011): o botão abre "O que vai acontecer" (quem sai, multa, competência);
+                     o "Sim, prosseguir" da janela executa a desativação. -->
+                <button name="action_gz_confirmar_desativacao" type="object"
+                        icon="fa-ban" string="Desativar convênio"
+                        invisible="divergencia != 'cancelado_ativo' or resolvida"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_remessa_linha_search" model="ir.ui.view">
+        <field name="name">gz.clinica.convenio.remessa.linha.search</field>
+        <field name="model">gz.clinica.convenio.remessa.linha</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="nome"/>
+                <field name="cpf"/>
+                <field name="uc"/>
+                <field name="paciente_id"/>
+                <!-- A lista de trabalho: o que está aberto. Divergência
+                     resolvida vira ruído na tela e faz o operador parar
+                     de olhar. -->
+                <filter string="Em aberto" name="filter_aberto"
+                        domain="[('divergencia', '!=', False),
+                                 ('resolvida', '=', False)]"/>
+                <separator/>
+                <filter string="Cancelado, mas ativo na clínica"
+                        name="filter_cancelado_ativo"
+                        domain="[('divergencia', '=', 'cancelado_ativo')]"/>
+                <filter string="Cancelado de contrato anterior"
+                        name="filter_cancelado_anterior"
+                        domain="[('divergencia', '=', 'cancelado_anterior')]"/>
+                <filter string="Cadastrado, fora do relatório"
+                        name="filter_ausente"
+                        domain="[('divergencia', '=', 'ausente_remessa')]"/>
+                <filter string="Sem cadastro na clínica" name="filter_sem_cadastro"
+                        domain="[('divergencia', '=', 'sem_cadastro')]"/>
+                <filter string="Duplicadas" name="filter_dup"
+                        domain="[('divergencia', '=', 'duplicada')]"/>
+                <!-- Sem expand: não é atributo válido de <group> no RNG de
+                     search do Odoo 19. O erro de validação diz
+                     "Element search has extra content: field", que
+                     aponta para outro elemento — custou duas
+                     tentativas até eu validar contra a gramática
+                     real em vez de deduzir da mensagem. -->
+                <group name="group_by">
+                    <filter string="Divergência" name="group_div"
+                            context="{'group_by': 'divergencia'}"/>
+                    <filter string="Cooperativa" name="group_coop"
+                            context="{'group_by': 'cooperativa_id'}"/>
+                    <filter string="Competência" name="group_comp"
+                            context="{'group_by': 'competencia'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_convenio_remessa" model="ir.actions.act_window">
+        <field name="path">clinica-convenio-remessa</field>
+        <field name="name">Remessas das Cooperativas</field>
+        <field name="res_model">gz.clinica.convenio.remessa</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Importe a primeira remessa
+            </p>
+            <p>
+                Todo mês as cooperativas enviam a relação de associados com
+                desconto em fatura. Importar aqui cruza essa lista com o
+                cadastro de pacientes e mostra as divergências.
+            </p>
+            <p class="text-muted">
+                A mais cara é o <b>titular cancelado que continua ativo na
+                clínica</b>: o atendimento acontece e o desconto não.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_remessa_divergencias" model="ir.actions.act_window">
+        <field name="path">clinica-remessa-divergencias</field>
+        <field name="name">Divergências de Convênio</field>
+        <field name="res_model">gz.clinica.convenio.remessa.linha</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('divergencia', '!=', False)]</field>
+        <field name="context">{'search_default_filter_aberto': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma divergência na remessa</p>
+            <p>Quando a remessa do convênio não bate com o cadastro, a linha aparece aqui para conferir.</p>
+        </field>
+    </record>
+
+</odoo>

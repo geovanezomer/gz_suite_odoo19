@@ -1,0 +1,379 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_paciente_convenio_all,gz.clinica.paciente.convenio.all,model_gz_clinica_paciente_convenio,base.group_user,1,0,0,0
+access_cid10_all,gz.clinica.cid10.all,model_gz_clinica_cid10,,1,0,0,0
+access_especialidade_all,gz.clinica.especialidade.all,model_gz_clinica_especialidade,,1,0,0,0
+access_consultorio_all,gz.clinica.consultorio.all,model_gz_clinica_consultorio,,1,0,0,0
+access_tipo_consulta_all,gz.clinica.tipo.consulta.all,model_gz_clinica_tipo_consulta,,1,0,0,0
+access_paciente_convenio_admin,gz.clinica.paciente.convenio.admin,model_gz_clinica_paciente_convenio,base.group_system,1,1,1,1
+access_paciente_doenca_admin,gz.clinica.paciente.doenca.admin,model_gz_clinica_paciente_doenca,base.group_system,1,1,1,1
+access_paciente_vacina_admin,gz.clinica.paciente.vacina.admin,model_gz_clinica_paciente_vacina,base.group_system,1,1,1,1
+access_estilo_vida_admin,gz.clinica.estilo.vida.admin,model_gz_clinica_estilo_vida,base.group_system,1,1,1,1
+access_socioeconomico_admin,gz.clinica.socioeconomico.admin,model_gz_clinica_socioeconomico,base.group_system,1,1,1,1
+access_cid10_admin,gz.clinica.cid10.admin,model_gz_clinica_cid10,base.group_system,1,1,1,1
+access_especialidade_admin,gz.clinica.especialidade.admin,model_gz_clinica_especialidade,base.group_system,1,1,1,1
+access_consultorio_admin,gz.clinica.consultorio.admin,model_gz_clinica_consultorio,base.group_system,1,1,1,1
+access_tipo_consulta_admin,gz.clinica.tipo.consulta.admin,model_gz_clinica_tipo_consulta,base.group_system,1,1,1,1
+access_profissional_disp_admin,gz.clinica.profissional.disponibilidade.admin,model_gz_clinica_profissional_disponibilidade,base.group_system,1,1,1,1
+access_triagem_admin,gz.clinica.triagem.admin,model_gz_clinica_triagem,base.group_system,1,1,1,1
+access_consulta_admin,gz.clinica.consulta.admin,model_gz_clinica_consulta,base.group_system,1,1,1,1
+access_fila_admin,gz.clinica.fila.admin,model_gz_clinica_fila,base.group_system,1,1,1,1
+access_prescricao_admin,gz.clinica.prescricao.admin,model_gz_clinica_prescricao,base.group_system,1,1,1,1
+access_prescricao_item_admin,gz.clinica.prescricao.item.admin,model_gz_clinica_prescricao_item,base.group_system,1,1,1,1
+access_exame_admin,gz.clinica.exame.admin,model_gz_clinica_exame,base.group_system,1,1,1,1
+access_estilo_vida_medico,gz.clinica.estilo.vida.medico,model_gz_clinica_estilo_vida,group_medico,1,1,1,0
+access_estilo_vida_dentista,gz.clinica.estilo.vida.dentista,model_gz_clinica_estilo_vida,group_dentista,1,1,1,0
+access_estilo_vida_gestor,gz.clinica.estilo.vida.gestor,model_gz_clinica_estilo_vida,group_gestor,1,1,1,1
+access_socioeconomico_recepcao,gz.clinica.socioeconomico.recepcao,model_gz_clinica_socioeconomico,group_recepcao,1,1,1,0
+access_socioeconomico_medico,gz.clinica.socioeconomico.medico,model_gz_clinica_socioeconomico,group_medico,1,1,1,0
+access_socioeconomico_dentista,gz.clinica.socioeconomico.dentista,model_gz_clinica_socioeconomico,group_dentista,1,1,1,0
+access_socioeconomico_gestor,gz.clinica.socioeconomico.gestor,model_gz_clinica_socioeconomico,group_gestor,1,1,1,1
+access_paciente_convenio_recepcao,gz.clinica.paciente.convenio.recepcao,model_gz_clinica_paciente_convenio,group_recepcao,1,1,1,1
+access_paciente_convenio_medico,gz.clinica.paciente.convenio.medico,model_gz_clinica_paciente_convenio,group_medico,1,0,0,0
+access_paciente_convenio_dentista,gz.clinica.paciente.convenio.dentista,model_gz_clinica_paciente_convenio,group_dentista,1,0,0,0
+access_paciente_convenio_gestor,gz.clinica.paciente.convenio.gestor,model_gz_clinica_paciente_convenio,group_gestor,1,1,1,1
+access_paciente_doenca_medico,gz.clinica.paciente.doenca.medico,model_gz_clinica_paciente_doenca,group_medico,1,1,1,1
+access_paciente_doenca_dentista,gz.clinica.paciente.doenca.dentista,model_gz_clinica_paciente_doenca,group_dentista,1,1,1,1
+access_paciente_doenca_gestor,gz.clinica.paciente.doenca.gestor,model_gz_clinica_paciente_doenca,group_gestor,1,1,1,1
+access_paciente_vacina_medico,gz.clinica.paciente.vacina.medico,model_gz_clinica_paciente_vacina,group_medico,1,1,1,1
+access_paciente_vacina_dentista,gz.clinica.paciente.vacina.dentista,model_gz_clinica_paciente_vacina,group_dentista,1,1,1,1
+access_paciente_vacina_gestor,gz.clinica.paciente.vacina.gestor,model_gz_clinica_paciente_vacina,group_gestor,1,1,1,1
+access_profissional_disp_medico,gz.clinica.profissional.disponibilidade.medico,model_gz_clinica_profissional_disponibilidade,group_medico,1,0,0,0
+access_profissional_disp_dentista,gz.clinica.profissional.disponibilidade.dentista,model_gz_clinica_profissional_disponibilidade,group_dentista,1,0,0,0
+access_profissional_disp_gestor,gz.clinica.profissional.disponibilidade.gestor,model_gz_clinica_profissional_disponibilidade,group_gestor,1,1,1,1
+access_triagem_recepcao,gz.clinica.triagem.recepcao,model_gz_clinica_triagem,group_recepcao,1,1,1,0
+access_triagem_medico,gz.clinica.triagem.medico,model_gz_clinica_triagem,group_medico,1,0,0,0
+access_triagem_dentista,gz.clinica.triagem.dentista,model_gz_clinica_triagem,group_dentista,1,0,0,0
+access_triagem_gestor,gz.clinica.triagem.gestor,model_gz_clinica_triagem,group_gestor,1,1,1,1
+access_consulta_recepcao,gz.clinica.consulta.recepcao,model_gz_clinica_consulta,group_recepcao,1,1,1,1
+access_consulta_medico,gz.clinica.consulta.medico,model_gz_clinica_consulta,group_medico,1,1,1,0
+access_consulta_dentista,gz.clinica.consulta.dentista,model_gz_clinica_consulta,group_dentista,1,1,1,0
+access_consulta_gestor,gz.clinica.consulta.gestor,model_gz_clinica_consulta,group_gestor,1,1,1,1
+access_fila_recepcao,gz.clinica.fila.recepcao,model_gz_clinica_fila,group_recepcao,1,1,1,1
+access_fila_medico,gz.clinica.fila.medico,model_gz_clinica_fila,group_medico,1,1,0,0
+access_fila_dentista,gz.clinica.fila.dentista,model_gz_clinica_fila,group_dentista,1,1,0,0
+access_fila_gestor,gz.clinica.fila.gestor,model_gz_clinica_fila,group_gestor,1,1,1,1
+access_prescricao_medico,gz.clinica.prescricao.medico,model_gz_clinica_prescricao,group_medico,1,1,1,1
+access_prescricao_dentista,gz.clinica.prescricao.dentista,model_gz_clinica_prescricao,group_dentista,1,1,1,1
+access_prescricao_recepcao,gz.clinica.prescricao.recepcao,model_gz_clinica_prescricao,group_recepcao,1,0,0,0
+access_prescricao_gestor,gz.clinica.prescricao.gestor,model_gz_clinica_prescricao,group_gestor,1,1,1,1
+access_prescricao_item_medico,gz.clinica.prescricao.item.medico,model_gz_clinica_prescricao_item,group_medico,1,1,1,1
+access_prescricao_item_dentista,gz.clinica.prescricao.item.dentista,model_gz_clinica_prescricao_item,group_dentista,1,1,1,1
+access_prescricao_item_gestor,gz.clinica.prescricao.item.gestor,model_gz_clinica_prescricao_item,group_gestor,1,1,1,1
+access_exame_medico,gz.clinica.exame.medico,model_gz_clinica_exame,group_medico,1,1,1,1
+access_exame_dentista,gz.clinica.exame.dentista,model_gz_clinica_exame,group_dentista,1,1,1,1
+access_exame_recepcao,gz.clinica.exame.recepcao,model_gz_clinica_exame,group_recepcao,1,0,0,0
+access_exame_gestor,gz.clinica.exame.gestor,model_gz_clinica_exame,group_gestor,1,1,1,1
+access_especialidade_recepcao,gz.clinica.especialidade.recepcao,model_gz_clinica_especialidade,group_recepcao,1,0,0,0
+access_especialidade_medico,gz.clinica.especialidade.medico,model_gz_clinica_especialidade,group_medico,1,0,0,0
+access_especialidade_dentista,gz.clinica.especialidade.dentista,model_gz_clinica_especialidade,group_dentista,1,0,0,0
+access_especialidade_gestor,gz.clinica.especialidade.gestor,model_gz_clinica_especialidade,group_gestor,1,0,0,0
+access_gz_especialidade_configuracao,gz.clinica.especialidade.configuracao,model_gz_clinica_especialidade,gz_clinica.group_configuracao,1,1,1,1
+access_consultorio_recepcao,gz.clinica.consultorio.recepcao,model_gz_clinica_consultorio,group_recepcao,1,0,0,0
+access_consultorio_medico,gz.clinica.consultorio.medico,model_gz_clinica_consultorio,group_medico,1,0,0,0
+access_consultorio_dentista,gz.clinica.consultorio.dentista,model_gz_clinica_consultorio,group_dentista,1,0,0,0
+access_consultorio_gestor,gz.clinica.consultorio.gestor,model_gz_clinica_consultorio,group_gestor,1,0,0,0
+access_gz_consultorio_configuracao,gz.clinica.consultorio.configuracao,model_gz_clinica_consultorio,gz_clinica.group_configuracao,1,1,1,1
+access_cid10_recepcao,gz.clinica.cid10.recepcao,model_gz_clinica_cid10,group_recepcao,1,0,0,0
+access_cid10_medico,gz.clinica.cid10.medico,model_gz_clinica_cid10,group_medico,1,0,0,0
+access_cid10_dentista,gz.clinica.cid10.dentista,model_gz_clinica_cid10,group_dentista,1,0,0,0
+access_cid10_gestor,gz.clinica.cid10.gestor,model_gz_clinica_cid10,group_gestor,1,0,0,0
+access_gz_cid10_configuracao,gz.clinica.cid10.configuracao,model_gz_clinica_cid10,gz_clinica.group_configuracao,1,1,1,1
+access_tipo_consulta_recepcao,gz.clinica.tipo.consulta.recepcao,model_gz_clinica_tipo_consulta,group_recepcao,1,0,0,0
+access_tipo_consulta_medico,gz.clinica.tipo.consulta.medico,model_gz_clinica_tipo_consulta,group_medico,1,0,0,0
+access_tipo_consulta_dentista,gz.clinica.tipo.consulta.dentista,model_gz_clinica_tipo_consulta,group_dentista,1,0,0,0
+access_tipo_consulta_gestor,gz.clinica.tipo.consulta.gestor,model_gz_clinica_tipo_consulta,group_gestor,1,0,0,0
+access_gz_tipo_consulta_configuracao,gz.clinica.tipo_consulta.configuracao,model_gz_clinica_tipo_consulta,gz_clinica.group_configuracao,1,1,1,1
+access_procedimento_recepcao,gz.clinica.procedimento.recepcao,model_gz_clinica_procedimento,group_recepcao,1,0,0,0
+access_procedimento_medico,gz.clinica.procedimento.medico,model_gz_clinica_procedimento,group_medico,1,0,0,0
+access_procedimento_dentista,gz.clinica.procedimento.dentista,model_gz_clinica_procedimento,group_dentista,1,0,0,0
+access_procedimento_gestor,gz.clinica.procedimento.gestor,model_gz_clinica_procedimento,group_gestor,1,0,0,0
+access_gz_procedimento_configuracao,gz.clinica.procedimento.configuracao,model_gz_clinica_procedimento,gz_clinica.group_configuracao,1,1,1,1
+access_checkin_wizard_recepcao,gz.clinica.checkin.wizard.recepcao,model_gz_clinica_checkin_wizard,group_recepcao,1,1,1,1
+access_checkin_wizard_gestor,gz.clinica.checkin.wizard.gestor,model_gz_clinica_checkin_wizard,group_gestor,1,1,1,1
+access_chamar_proximo_wizard_medico,gz.clinica.chamar.proximo.wizard.medico,model_gz_clinica_chamar_proximo_wizard,group_medico,1,1,1,1
+access_chamar_proximo_wizard_dentista,gz.clinica.chamar.proximo.wizard.dentista,model_gz_clinica_chamar_proximo_wizard,group_dentista,1,1,1,1
+access_chamar_proximo_wizard_recepcao,gz.clinica.chamar.proximo.wizard.recepcao,model_gz_clinica_chamar_proximo_wizard,group_recepcao,1,1,1,1
+access_chamar_proximo_wizard_gestor,gz.clinica.chamar.proximo.wizard.gestor,model_gz_clinica_chamar_proximo_wizard,group_gestor,1,1,1,1
+access_atestado_medico,gz.clinica.atestado.medico,model_gz_clinica_atestado,group_medico,1,1,1,0
+access_atestado_dentista,gz.clinica.atestado.dentista,model_gz_clinica_atestado,group_dentista,1,1,1,0
+access_atestado_recepcao,gz.clinica.atestado.recepcao,model_gz_clinica_atestado,group_recepcao,1,0,0,0
+access_atestado_gestor,gz.clinica.atestado.gestor,model_gz_clinica_atestado,group_gestor,1,1,1,1
+access_prescricao_template_medico,gz.clinica.prescricao.template.medico,model_gz_clinica_prescricao_template,group_medico,1,1,1,1
+access_prescricao_template_dentista,gz.clinica.prescricao.template.dentista,model_gz_clinica_prescricao_template,group_dentista,1,1,1,1
+access_prescricao_template_recepcao,gz.clinica.prescricao.template.recepcao,model_gz_clinica_prescricao_template,group_recepcao,1,0,0,0
+access_prescricao_template_gestor,gz.clinica.prescricao.template.gestor,model_gz_clinica_prescricao_template,group_gestor,1,1,1,1
+access_prescricao_template_item_medico,gz.clinica.prescricao.template.item.medico,model_gz_clinica_prescricao_template_item,group_medico,1,1,1,1
+access_prescricao_template_item_dentista,gz.clinica.prescricao.template.item.dentista,model_gz_clinica_prescricao_template_item,group_dentista,1,1,1,1
+access_prescricao_template_item_gestor,gz.clinica.prescricao.template.item.gestor,model_gz_clinica_prescricao_template_item,group_gestor,1,1,1,1
+access_reagendar_wizard_recepcao,gz.clinica.reagendar.wizard.recepcao,model_gz_clinica_reagendar_wizard,group_recepcao,1,1,1,1
+access_reagendar_wizard_medico,gz.clinica.reagendar.wizard.medico,model_gz_clinica_reagendar_wizard,group_medico,1,1,1,1
+access_reagendar_wizard_dentista,gz.clinica.reagendar.wizard.dentista,model_gz_clinica_reagendar_wizard,group_dentista,1,1,1,1
+access_reagendar_wizard_gestor,gz.clinica.reagendar.wizard.gestor,model_gz_clinica_reagendar_wizard,group_gestor,1,1,1,1
+access_reagendar_vaga_recepcao,gz.clinica.reagendar.vaga.recepcao,model_gz_clinica_reagendar_vaga,group_recepcao,1,1,1,1
+access_reagendar_vaga_medico,gz.clinica.reagendar.vaga.medico,model_gz_clinica_reagendar_vaga,group_medico,1,1,1,1
+access_reagendar_vaga_dentista,gz.clinica.reagendar.vaga.dentista,model_gz_clinica_reagendar_vaga,group_dentista,1,1,1,1
+access_reagendar_vaga_gestor,gz.clinica.reagendar.vaga.gestor,model_gz_clinica_reagendar_vaga,group_gestor,1,1,1,1
+access_odontograma_admin,gz.clinica.odontograma.admin,model_gz_clinica_odontograma,base.group_system,1,1,1,1
+access_odontograma_dentista,gz.clinica.odontograma.dentista,model_gz_clinica_odontograma,group_dentista,1,1,1,0
+access_odontograma_medico,gz.clinica.odontograma.medico,model_gz_clinica_odontograma,group_medico,1,0,0,0
+access_odontograma_recepcao,gz.clinica.odontograma.recepcao,model_gz_clinica_odontograma,group_recepcao,1,0,0,0
+access_odontograma_gestor,gz.clinica.odontograma.gestor,model_gz_clinica_odontograma,group_gestor,1,1,1,1
+access_odontograma_dente_admin,gz.clinica.odontograma.dente.admin,model_gz_clinica_odontograma_dente,base.group_system,1,1,1,1
+access_odontograma_dente_dentista,gz.clinica.odontograma.dente.dentista,model_gz_clinica_odontograma_dente,group_dentista,1,1,1,1
+access_odontograma_dente_medico,gz.clinica.odontograma.dente.medico,model_gz_clinica_odontograma_dente,group_medico,1,0,0,0
+access_odontograma_dente_recepcao,gz.clinica.odontograma.dente.recepcao,model_gz_clinica_odontograma_dente,group_recepcao,1,0,0,0
+access_odontograma_dente_gestor,gz.clinica.odontograma.dente.gestor,model_gz_clinica_odontograma_dente,group_gestor,1,1,1,1
+access_plano_tratamento_admin,gz.clinica.plano.tratamento.admin,model_gz_clinica_plano_tratamento,base.group_system,1,1,1,1
+access_plano_tratamento_dentista,gz.clinica.plano.tratamento.dentista,model_gz_clinica_plano_tratamento,group_dentista,1,1,1,0
+access_plano_tratamento_medico,gz.clinica.plano.tratamento.medico,model_gz_clinica_plano_tratamento,group_medico,1,1,1,0
+access_plano_tratamento_recepcao,gz.clinica.plano.tratamento.recepcao,model_gz_clinica_plano_tratamento,group_recepcao,1,0,0,0
+access_plano_tratamento_gestor,gz.clinica.plano.tratamento.gestor,model_gz_clinica_plano_tratamento,group_gestor,1,1,1,1
+access_plano_linha_admin,gz.clinica.plano.tratamento.linha.admin,model_gz_clinica_plano_tratamento_linha,base.group_system,1,1,1,1
+access_plano_linha_dentista,gz.clinica.plano.tratamento.linha.dentista,model_gz_clinica_plano_tratamento_linha,group_dentista,1,1,1,1
+access_plano_linha_medico,gz.clinica.plano.tratamento.linha.medico,model_gz_clinica_plano_tratamento_linha,group_medico,1,1,1,1
+access_plano_linha_recepcao,gz.clinica.plano.tratamento.linha.recepcao,model_gz_clinica_plano_tratamento_linha,group_recepcao,1,0,0,0
+access_plano_linha_gestor,gz.clinica.plano.tratamento.linha.gestor,model_gz_clinica_plano_tratamento_linha,group_gestor,1,1,1,1
+access_cancelar_wizard_recepcao,gz.clinica.cancelar.wizard.recepcao,model_gz_clinica_cancelar_consulta_wizard,group_recepcao,1,1,1,1
+access_cancelar_wizard_medico,gz.clinica.cancelar.wizard.medico,model_gz_clinica_cancelar_consulta_wizard,group_medico,1,1,1,1
+access_cancelar_wizard_dentista,gz.clinica.cancelar.wizard.dentista,model_gz_clinica_cancelar_consulta_wizard,group_dentista,1,1,1,1
+access_cancelar_wizard_gestor,gz.clinica.cancelar.wizard.gestor,model_gz_clinica_cancelar_consulta_wizard,group_gestor,1,1,1,1
+access_profissional_ausencia_admin,gz.clinica.profissional.ausencia.admin,model_gz_clinica_profissional_ausencia,base.group_system,1,1,1,1
+access_profissional_ausencia_gestor,gz.clinica.profissional.ausencia.gestor,model_gz_clinica_profissional_ausencia,group_gestor,1,1,1,1
+access_profissional_ausencia_recepcao,gz.clinica.profissional.ausencia.recepcao,model_gz_clinica_profissional_ausencia,group_recepcao,1,1,1,0
+access_profissional_ausencia_medico,gz.clinica.profissional.ausencia.medico,model_gz_clinica_profissional_ausencia,group_medico,1,0,0,0
+access_profissional_ausencia_dentista,gz.clinica.profissional.ausencia.dentista,model_gz_clinica_profissional_ausencia,group_dentista,1,0,0,0
+access_gz_paciente_acesso_admin,gz.clinica.paciente.acesso admin,model_gz_clinica_paciente_acesso,base.group_system,1,1,1,1
+access_gz_paciente_sessao_admin,sessao admin,model_gz_clinica_paciente_sessao,base.group_system,1,1,1,1
+access_gz_api_auditoria_user,auditoria leitura,model_gz_clinica_api_auditoria,base.group_system,1,0,1,0
+access_gz_api_idempotencia_admin,idempotencia,model_gz_clinica_api_idempotencia,base.group_system,1,1,1,1
+access_gz_clinica_substancia_alergenica_user,gz.clinica.substancia.alergenica user,model_gz_clinica_substancia_alergenica,base.group_user,1,0,0,0
+access_gz_clinica_substancia_alergenica_manager,gz.clinica.substancia.alergenica manager,model_gz_clinica_substancia_alergenica,base.group_system,1,1,1,1
+access_gz_clinica_consentimento_recepcao,gz.clinica.consentimento recepcao,model_gz_clinica_consentimento,gz_clinica.group_recepcao,1,1,1,0
+access_gz_clinica_consentimento_medico,gz.clinica.consentimento medico,model_gz_clinica_consentimento,gz_clinica.group_medico,1,1,1,0
+access_gz_clinica_consentimento_dentista,gz.clinica.consentimento dentista,model_gz_clinica_consentimento,gz_clinica.group_dentista,1,1,1,0
+access_gz_clinica_consentimento_gestor,gz.clinica.consentimento gestor,model_gz_clinica_consentimento,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_consentimento_manager,gz.clinica.consentimento manager,model_gz_clinica_consentimento,base.group_system,1,1,1,1
+access_gz_clinica_pre_autorizacao_recepcao,gz.clinica.pre.autorizacao recepcao,model_gz_clinica_pre_autorizacao,gz_clinica.group_recepcao,1,1,1,0
+access_gz_clinica_pre_autorizacao_enfermagem,gz.clinica.pre.autorizacao enfermagem,model_gz_clinica_pre_autorizacao,gz_clinica.group_enfermagem,1,1,1,0
+access_gz_clinica_pre_autorizacao_medico,gz.clinica.pre.autorizacao medico,model_gz_clinica_pre_autorizacao,gz_clinica.group_medico,1,1,1,0
+access_gz_clinica_pre_autorizacao_dentista,gz.clinica.pre.autorizacao dentista,model_gz_clinica_pre_autorizacao,gz_clinica.group_dentista,1,1,1,0
+access_gz_clinica_pre_autorizacao_gestor,gz.clinica.pre.autorizacao gestor,model_gz_clinica_pre_autorizacao,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_pre_autorizacao_manager,gz.clinica.pre.autorizacao manager,model_gz_clinica_pre_autorizacao,base.group_system,1,1,1,1
+access_gz_clinica_consulta_versao_recepcao,gz.clinica.consulta.versao recepcao,model_gz_clinica_consulta_versao,gz_clinica.group_recepcao,1,0,0,0
+access_gz_clinica_consulta_versao_enfermagem,gz.clinica.consulta.versao enfermagem,model_gz_clinica_consulta_versao,gz_clinica.group_enfermagem,1,0,0,0
+access_gz_clinica_consulta_versao_medico,gz.clinica.consulta.versao medico,model_gz_clinica_consulta_versao,gz_clinica.group_medico,1,0,0,0
+access_gz_clinica_consulta_versao_dentista,gz.clinica.consulta.versao dentista,model_gz_clinica_consulta_versao,gz_clinica.group_dentista,1,0,0,0
+access_gz_clinica_consulta_versao_gestor,gz.clinica.consulta.versao gestor,model_gz_clinica_consulta_versao,gz_clinica.group_gestor,1,0,0,0
+access_gz_clinica_consulta_versao_sys,gz.clinica.consulta.versao sys,model_gz_clinica_consulta_versao,base.group_system,1,1,1,1
+access_gz_clinica_consulta_reabertura_recepcao,gz.clinica.consulta.reabertura recepcao,model_gz_clinica_consulta_reabertura,gz_clinica.group_recepcao,1,0,0,0
+access_gz_clinica_consulta_reabertura_enfermagem,gz.clinica.consulta.reabertura enfermagem,model_gz_clinica_consulta_reabertura,gz_clinica.group_enfermagem,1,0,0,0
+access_gz_clinica_consulta_reabertura_medico,gz.clinica.consulta.reabertura medico,model_gz_clinica_consulta_reabertura,gz_clinica.group_medico,1,0,0,0
+access_gz_clinica_consulta_reabertura_dentista,gz.clinica.consulta.reabertura dentista,model_gz_clinica_consulta_reabertura,gz_clinica.group_dentista,1,0,0,0
+access_gz_clinica_consulta_reabertura_gestor,gz.clinica.consulta.reabertura gestor,model_gz_clinica_consulta_reabertura,gz_clinica.group_gestor,1,0,0,0
+access_gz_clinica_consulta_reabertura_sys,gz.clinica.consulta.reabertura sys,model_gz_clinica_consulta_reabertura,base.group_system,1,1,1,1
+access_gz_clinica_acesso_log_gestor,gz.clinica.acesso.log gestor,model_gz_clinica_acesso_log,gz_clinica.group_gestor,1,0,0,0
+access_gz_clinica_acesso_log_user,gz.clinica.acesso.log user,model_gz_clinica_acesso_log,base.group_user,0,0,1,0
+access_gz_reabrir_consulta_wizard,gz.clinica.consulta.reabrir.wizard,model_gz_clinica_consulta_reabrir_wizard,gz_clinica.group_gestor,1,1,1,1
+access_gz_clinica_lista_espera_recepcao,gz.clinica.lista.espera recepcao,model_gz_clinica_lista_espera,gz_clinica.group_recepcao,1,1,1,0
+access_gz_clinica_lista_espera_medico,gz.clinica.lista.espera medico,model_gz_clinica_lista_espera,gz_clinica.group_medico,1,1,1,0
+access_gz_clinica_lista_espera_dentista,gz.clinica.lista.espera dentista,model_gz_clinica_lista_espera,gz_clinica.group_dentista,1,1,1,0
+access_gz_clinica_lista_espera_gestor,gz.clinica.lista.espera gestor,model_gz_clinica_lista_espera,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_lista_espera_manager,gz.clinica.lista.espera manager,model_gz_clinica_lista_espera,base.group_system,1,1,1,1
+access_gz_clinica_frequencia_recepcao,gz.clinica.frequencia recepcao,model_gz_clinica_frequencia,gz_clinica.group_recepcao,1,0,0,0
+access_gz_clinica_frequencia_enfermagem,gz.clinica.frequencia enfermagem,model_gz_clinica_frequencia,gz_clinica.group_enfermagem,1,0,0,0
+access_gz_clinica_frequencia_medico,gz.clinica.frequencia medico,model_gz_clinica_frequencia,gz_clinica.group_medico,1,0,0,0
+access_gz_clinica_frequencia_dentista,gz.clinica.frequencia dentista,model_gz_clinica_frequencia,gz_clinica.group_dentista,1,0,0,0
+access_gz_clinica_frequencia_gestor,gz.clinica.frequencia gestor,model_gz_clinica_frequencia,gz_clinica.group_gestor,1,1,1,1
+access_gz_perfil_acesso_wizard,gz.clinica.perfil.acesso.wizard,model_gz_clinica_perfil_acesso_wizard,gz_clinica.group_gestor,1,1,1,1
+access_gz_referral_evento_user,gz.clinica.referral.evento user,model_gz_clinica_referral_evento,base.group_user,1,0,0,0
+access_gz_referral_evento_gestor,gz.clinica.referral.evento gestor,model_gz_clinica_referral_evento,gz_clinica.group_gestor,1,0,0,0
+access_gz_referral_evento_configuracao,gz.clinica.referral_evento.configuracao,model_gz_clinica_referral_evento,gz_clinica.group_configuracao,1,1,1,1
+access_gz_ponto_movimento_recepcao,gz.clinica.ponto.movimento recepcao,model_gz_clinica_ponto_movimento,gz_clinica.group_recepcao,1,0,0,0
+access_gz_ponto_movimento_enfermagem,gz.clinica.ponto.movimento enfermagem,model_gz_clinica_ponto_movimento,gz_clinica.group_enfermagem,1,0,0,0
+access_gz_ponto_movimento_medico,gz.clinica.ponto.movimento medico,model_gz_clinica_ponto_movimento,gz_clinica.group_medico,1,0,0,0
+access_gz_ponto_movimento_dentista,gz.clinica.ponto.movimento dentista,model_gz_clinica_ponto_movimento,gz_clinica.group_dentista,1,0,0,0
+access_gz_ponto_movimento_gestor,gz.clinica.ponto.movimento gestor,model_gz_clinica_ponto_movimento,gz_clinica.group_gestor,1,1,1,0
+access_gz_indicacao_recepcao,gz.clinica.indicacao recepcao,model_gz_clinica_indicacao,gz_clinica.group_recepcao,1,1,1,0
+access_gz_indicacao_enfermagem,gz.clinica.indicacao enfermagem,model_gz_clinica_indicacao,gz_clinica.group_enfermagem,1,1,1,0
+access_gz_indicacao_medico,gz.clinica.indicacao medico,model_gz_clinica_indicacao,gz_clinica.group_medico,1,1,1,0
+access_gz_indicacao_dentista,gz.clinica.indicacao dentista,model_gz_clinica_indicacao,gz_clinica.group_dentista,1,1,1,0
+access_gz_indicacao_gestor,gz.clinica.indicacao gestor,model_gz_clinica_indicacao,gz_clinica.group_gestor,1,1,1,1
+access_gz_recompensa_user,gz.clinica.recompensa user,model_gz_clinica_recompensa,base.group_user,1,0,0,0
+access_gz_recompensa_gestor,gz.clinica.recompensa gestor,model_gz_clinica_recompensa,gz_clinica.group_gestor,1,0,0,0
+access_gz_recompensa_configuracao,gz.clinica.recompensa.configuracao,model_gz_clinica_recompensa,gz_clinica.group_configuracao,1,1,1,1
+access_gz_resgate_recepcao,gz.clinica.resgate recepcao,model_gz_clinica_resgate,gz_clinica.group_recepcao,1,1,1,0
+access_gz_resgate_enfermagem,gz.clinica.resgate enfermagem,model_gz_clinica_resgate,gz_clinica.group_enfermagem,1,1,1,0
+access_gz_resgate_medico,gz.clinica.resgate medico,model_gz_clinica_resgate,gz_clinica.group_medico,1,1,1,0
+access_gz_resgate_dentista,gz.clinica.resgate dentista,model_gz_clinica_resgate,gz_clinica.group_dentista,1,1,1,0
+access_gz_resgate_gestor,gz.clinica.resgate gestor,model_gz_clinica_resgate,gz_clinica.group_gestor,1,1,1,1
+access_gz_solicitacao_cadastro_recepcao,gz.clinica.solicitacao.cadastro recepcao,model_gz_clinica_solicitacao_cadastro,gz_clinica.group_recepcao,1,1,1,0
+access_gz_solicitacao_cadastro_enfermagem,gz.clinica.solicitacao.cadastro enfermagem,model_gz_clinica_solicitacao_cadastro,gz_clinica.group_enfermagem,1,1,1,0
+access_gz_solicitacao_cadastro_medico,gz.clinica.solicitacao.cadastro medico,model_gz_clinica_solicitacao_cadastro,gz_clinica.group_medico,1,1,1,0
+access_gz_solicitacao_cadastro_dentista,gz.clinica.solicitacao.cadastro dentista,model_gz_clinica_solicitacao_cadastro,gz_clinica.group_dentista,1,1,1,0
+access_gz_solicitacao_cadastro_gestor,gz.clinica.solicitacao.cadastro gestor,model_gz_clinica_solicitacao_cadastro,gz_clinica.group_gestor,1,1,1,1
+access_gz_clinica_triagem_enfermagem,gz.clinica.triagem enfermagem,model_gz_clinica_triagem,group_enfermagem,1,1,1,0
+access_gz_clinica_consulta_enfermagem,gz.clinica.consulta enfermagem,model_gz_clinica_consulta,group_enfermagem,1,1,0,0
+access_gz_clinica_fila_enfermagem,gz.clinica.fila enfermagem,model_gz_clinica_fila,group_enfermagem,1,1,1,0
+access_gz_clinica_paciente_doenca_enfermagem,gz.clinica.paciente.doenca enfermagem,model_gz_clinica_paciente_doenca,group_enfermagem,1,1,1,0
+access_gz_clinica_paciente_vacina_enfermagem,gz.clinica.paciente.vacina enfermagem,model_gz_clinica_paciente_vacina,group_enfermagem,1,1,1,0
+access_gz_clinica_paciente_convenio_enfermagem,gz.clinica.paciente.convenio enfermagem,model_gz_clinica_paciente_convenio,group_enfermagem,1,0,0,0
+access_gz_clinica_estilo_vida_enfermagem,gz.clinica.estilo.vida enfermagem,model_gz_clinica_estilo_vida,group_enfermagem,1,1,1,0
+access_gz_clinica_socioeconomico_enfermagem,gz.clinica.socioeconomico enfermagem,model_gz_clinica_socioeconomico,group_enfermagem,1,1,1,0
+access_gz_clinica_consultorio_enfermagem,gz.clinica.consultorio enfermagem,model_gz_clinica_consultorio,group_enfermagem,1,0,0,0
+access_gz_clinica_especialidade_enfermagem,gz.clinica.especialidade enfermagem,model_gz_clinica_especialidade,group_enfermagem,1,0,0,0
+access_gz_clinica_tipo_consulta_enfermagem,gz.clinica.tipo.consulta enfermagem,model_gz_clinica_tipo_consulta,group_enfermagem,1,0,0,0
+access_gz_clinica_procedimento_enfermagem,gz.clinica.procedimento enfermagem,model_gz_clinica_procedimento,group_enfermagem,1,0,0,0
+access_gz_clinica_cid10_enfermagem,gz.clinica.cid10 enfermagem,model_gz_clinica_cid10,group_enfermagem,1,0,0,0
+access_gz_clinica_substancia_alergenica_enfermagem,gz.clinica.substancia.alergenica enfermagem,model_gz_clinica_substancia_alergenica,group_enfermagem,1,0,0,0
+access_gz_clinica_prescricao_enfermagem,gz.clinica.prescricao enfermagem,model_gz_clinica_prescricao,group_enfermagem,1,0,0,0
+access_gz_clinica_exame_enfermagem,gz.clinica.exame enfermagem,model_gz_clinica_exame,group_enfermagem,1,0,0,0
+access_gz_clinica_lista_espera_enfermagem,gz.clinica.lista.espera enfermagem,model_gz_clinica_lista_espera,group_enfermagem,1,1,1,0
+access_gz_clinica_consentimento_enfermagem,gz.clinica.consentimento enfermagem,model_gz_clinica_consentimento,group_enfermagem,1,1,1,0
+access_gz_clinica_fechamento_user,gz.clinica.fechamento user,model_gz_clinica_fechamento,base.group_user,1,0,0,0
+access_gz_clinica_fechamento_gestor,gz.clinica.fechamento gestor,model_gz_clinica_fechamento,gz_clinica.group_gestor,1,0,0,0
+access_gz_fechamento_configuracao,gz.clinica.fechamento.configuracao,model_gz_clinica_fechamento,gz_clinica.group_configuracao,1,1,1,1
+access_gz_clinica_acesso_log_sysadmin,gz.clinica.acesso.log sysadmin,model_gz_clinica_acesso_log,base.group_system,1,1,1,1
+access_gz_clinica_atestado_sysadmin,gz.clinica.atestado sysadmin,model_gz_clinica_atestado,base.group_system,1,1,1,1
+access_gz_clinica_cancelar_consulta_wizard_sysadmin,gz.clinica.cancelar.consulta.wizard sysadmin,model_gz_clinica_cancelar_consulta_wizard,base.group_system,1,1,1,1
+access_gz_clinica_chamar_proximo_wizard_sysadmin,gz.clinica.chamar.proximo.wizard sysadmin,model_gz_clinica_chamar_proximo_wizard,base.group_system,1,1,1,1
+access_gz_clinica_checkin_wizard_sysadmin,gz.clinica.checkin.wizard sysadmin,model_gz_clinica_checkin_wizard,base.group_system,1,1,1,1
+access_gz_clinica_consulta_reabrir_wizard_sysadmin,gz.clinica.consulta.reabrir.wizard sysadmin,model_gz_clinica_consulta_reabrir_wizard,base.group_system,1,1,1,1
+access_gz_clinica_fechamento_sysadmin,gz.clinica.fechamento sysadmin,model_gz_clinica_fechamento,base.group_system,1,1,1,1
+access_gz_clinica_frequencia_sysadmin,gz.clinica.frequencia sysadmin,model_gz_clinica_frequencia,base.group_system,1,1,1,1
+access_gz_clinica_indicacao_sysadmin,gz.clinica.indicacao sysadmin,model_gz_clinica_indicacao,base.group_system,1,1,1,1
+access_gz_clinica_perfil_acesso_wizard_sysadmin,gz.clinica.perfil.acesso.wizard sysadmin,model_gz_clinica_perfil_acesso_wizard,base.group_system,1,1,1,1
+access_gz_clinica_ponto_movimento_sysadmin,gz.clinica.ponto.movimento sysadmin,model_gz_clinica_ponto_movimento,base.group_system,1,1,1,1
+access_gz_clinica_prescricao_template_sysadmin,gz.clinica.prescricao.template sysadmin,model_gz_clinica_prescricao_template,base.group_system,1,1,1,1
+access_gz_clinica_prescricao_template_item_sysadmin,gz.clinica.prescricao.template.item sysadmin,model_gz_clinica_prescricao_template_item,base.group_system,1,1,1,1
+access_gz_clinica_procedimento_sysadmin,gz.clinica.procedimento sysadmin,model_gz_clinica_procedimento,base.group_system,1,1,1,1
+access_gz_clinica_reagendar_wizard_sysadmin,gz.clinica.reagendar.wizard sysadmin,model_gz_clinica_reagendar_wizard,base.group_system,1,1,1,1
+access_gz_clinica_reagendar_vaga_sysadmin,gz.clinica.reagendar.vaga sysadmin,model_gz_clinica_reagendar_vaga,base.group_system,1,1,1,1
+access_gz_clinica_recompensa_sysadmin,gz.clinica.recompensa sysadmin,model_gz_clinica_recompensa,base.group_system,1,1,1,1
+access_gz_clinica_referral_evento_sysadmin,gz.clinica.referral.evento sysadmin,model_gz_clinica_referral_evento,base.group_system,1,1,1,1
+access_gz_clinica_resgate_sysadmin,gz.clinica.resgate sysadmin,model_gz_clinica_resgate,base.group_system,1,1,1,1
+access_gz_clinica_solicitacao_cadastro_sysadmin,gz.clinica.solicitacao.cadastro sysadmin,model_gz_clinica_solicitacao_cadastro,base.group_system,1,1,1,1
+access_gz_convenio_copart_user,gz.clinica.convenio.coparticipacao.user,model_gz_clinica_convenio_coparticipacao,gz_clinica.group_recepcao,1,0,0,0
+access_gz_convenio_copart_gestor,gz.clinica.convenio.coparticipacao.gestor,model_gz_clinica_convenio_coparticipacao,gz_clinica.group_gestor,1,0,0,0
+access_gz_convenio_coparticipacao_configuracao,gz.clinica.convenio_coparticipacao.configuracao,model_gz_clinica_convenio_coparticipacao,gz_clinica.group_configuracao,1,1,1,1
+access_gz_convenio_copart_portal,gz.clinica.convenio.coparticipacao.portal,model_gz_clinica_convenio_coparticipacao,base.group_portal,1,0,0,0
+access_gz_convenio_benef_user,gz.clinica.convenio.beneficio.user,model_gz_clinica_convenio_beneficio,gz_clinica.group_recepcao,1,0,0,0
+access_gz_convenio_benef_gestor,gz.clinica.convenio.beneficio.gestor,model_gz_clinica_convenio_beneficio,gz_clinica.group_gestor,1,0,0,0
+access_gz_convenio_beneficio_configuracao,gz.clinica.convenio_beneficio.configuracao,model_gz_clinica_convenio_beneficio,gz_clinica.group_configuracao,1,1,1,1
+access_gz_convenio_benef_portal,gz.clinica.convenio.beneficio.portal,model_gz_clinica_convenio_beneficio,base.group_portal,1,0,0,0
+access_gz_parceiro_desconto_user,gz.clinica.parceiro.desconto.user,model_gz_clinica_parceiro_desconto,gz_clinica.group_recepcao,1,0,0,0
+access_gz_parceiro_desconto_gestor,gz.clinica.parceiro.desconto.gestor,model_gz_clinica_parceiro_desconto,gz_clinica.group_gestor,1,0,0,0
+access_gz_parceiro_desconto_configuracao,gz.clinica.parceiro_desconto.configuracao,model_gz_clinica_parceiro_desconto,gz_clinica.group_configuracao,1,1,1,1
+access_gz_parceiro_desconto_portal,gz.clinica.parceiro.desconto.portal,model_gz_clinica_parceiro_desconto,base.group_portal,1,0,0,0
+access_gz_sorteio_user,gz.clinica.sorteio.user,model_gz_clinica_sorteio,gz_clinica.group_recepcao,1,0,0,0
+access_gz_sorteio_gestor,gz.clinica.sorteio.gestor,model_gz_clinica_sorteio,gz_clinica.group_gestor,1,1,1,1
+access_gz_sorteio_portal,gz.clinica.sorteio.portal,model_gz_clinica_sorteio,base.group_portal,1,0,0,0
+access_gz_sorteio_numero_user,gz.clinica.sorteio.numero.user,model_gz_clinica_sorteio_numero,gz_clinica.group_recepcao,1,0,0,0
+access_gz_sorteio_numero_gestor,gz.clinica.sorteio.numero.gestor,model_gz_clinica_sorteio_numero,gz_clinica.group_gestor,1,1,1,1
+access_gz_sorteio_numero_portal,gz.clinica.sorteio.numero.portal,model_gz_clinica_sorteio_numero,base.group_portal,1,0,0,0
+access_gz_consulta_proc_recepcao,gz.clinica.consulta.procedimento.recepcao,model_gz_clinica_consulta_procedimento,gz_clinica.group_recepcao,1,1,1,1
+access_gz_consulta_proc_medico,gz.clinica.consulta.procedimento.medico,model_gz_clinica_consulta_procedimento,gz_clinica.group_medico,1,1,1,0
+access_gz_consulta_proc_dentista,gz.clinica.consulta.procedimento.dentista,model_gz_clinica_consulta_procedimento,gz_clinica.group_dentista,1,1,1,0
+access_gz_consulta_proc_gestor,gz.clinica.consulta.procedimento.gestor,model_gz_clinica_consulta_procedimento,gz_clinica.group_gestor,1,1,1,1
+access_gz_consulta_proc_portal,gz.clinica.consulta.procedimento.portal,model_gz_clinica_consulta_procedimento,base.group_portal,1,0,0,0
+access_gz_uc_recepcao,gz.clinica.uc.recepcao,model_gz_clinica_uc,gz_clinica.group_recepcao,1,0,0,0
+access_gz_uc_gestor,gz.clinica.uc.gestor,model_gz_clinica_uc,gz_clinica.group_gestor,1,1,1,1
+access_gz_uc_portal,gz.clinica.uc.portal,model_gz_clinica_uc,base.group_portal,1,0,0,0
+access_gz_exame_catalogo_user,gz.clinica.exame.catalogo.user,model_gz_clinica_exame_catalogo,gz_clinica.group_recepcao,1,0,0,0
+access_gz_exame_catalogo_medico,gz.clinica.exame.catalogo.medico,model_gz_clinica_exame_catalogo,gz_clinica.group_medico,1,0,1,0
+access_gz_exame_catalogo_dentista,gz.clinica.exame.catalogo.dentista,model_gz_clinica_exame_catalogo,gz_clinica.group_dentista,1,0,1,0
+access_gz_exame_catalogo_gestor,gz.clinica.exame.catalogo.gestor,model_gz_clinica_exame_catalogo,gz_clinica.group_gestor,1,1,1,1
+access_gz_exame_catalogo_portal,gz.clinica.exame.catalogo.portal,model_gz_clinica_exame_catalogo,base.group_portal,1,0,0,0
+access_gz_voucher_wizard_recepcao,gz.clinica.voucher.wizard.recepcao,model_gz_clinica_voucher_wizard,gz_clinica.group_recepcao,1,1,1,1
+access_gz_voucher_wizard_gestor,gz.clinica.voucher.wizard.gestor,model_gz_clinica_voucher_wizard,gz_clinica.group_gestor,1,1,1,1
+access_gz_uc_competencia_recepcao,gz.clinica.uc.competencia.recepcao,model_gz_clinica_uc_competencia,gz_clinica.group_recepcao,1,0,0,0
+access_gz_uc_competencia_gestor,gz.clinica.uc.competencia.gestor,model_gz_clinica_uc_competencia,gz_clinica.group_gestor,1,1,1,1
+access_gz_exame_painel_medico,gz.clinica.exame.painel.medico,model_gz_clinica_exame_painel,gz_clinica.group_medico,1,1,1,0
+access_gz_exame_painel_dentista,gz.clinica.exame.painel.dentista,model_gz_clinica_exame_painel,gz_clinica.group_dentista,1,1,1,0
+access_gz_exame_painel_gestor,gz.clinica.exame.painel.gestor,model_gz_clinica_exame_painel,gz_clinica.group_gestor,1,1,1,1
+access_gz_exame_item_medico,gz.clinica.exame.item.medico,model_gz_clinica_exame_item,gz_clinica.group_medico,1,1,1,1
+access_gz_exame_item_dentista,gz.clinica.exame.item.dentista,model_gz_clinica_exame_item,gz_clinica.group_dentista,1,1,1,1
+access_gz_exame_item_recepcao,gz.clinica.exame.item.recepcao,model_gz_clinica_exame_item,gz_clinica.group_recepcao,1,1,1,0
+access_gz_exame_item_gestor,gz.clinica.exame.item.gestor,model_gz_clinica_exame_item,gz_clinica.group_gestor,1,1,1,1
+access_gz_exame_item_portal,gz.clinica.exame.item.portal,model_gz_clinica_exame_item,base.group_portal,1,0,0,0
+access_gz_cidade_user,gz.clinica.cidade.user,model_gz_clinica_cidade,base.group_user,1,0,1,0
+access_gz_cidade_gestor,gz.clinica.cidade.gestor,model_gz_clinica_cidade,gz_clinica.group_gestor,1,1,1,1
+access_gz_cidade_portal,gz.clinica.cidade.portal,model_gz_clinica_cidade,base.group_portal,1,0,0,0
+access_gz_papel_user,gz.clinica.papel.user,model_gz_clinica_papel,base.group_user,1,0,0,0
+access_gz_papel_gestor,gz.clinica.papel.gestor,model_gz_clinica_papel,gz_clinica.group_gestor,1,1,1,1
+access_gz_papel_portal,gz.clinica.papel.portal,model_gz_clinica_papel,base.group_portal,1,0,0,0
+access_convenio_remessa_gestor,gz.clinica.convenio.remessa.gestor,model_gz_clinica_convenio_remessa,gz_clinica.group_gestor,1,1,1,1
+access_convenio_remessa_recepcao,gz.clinica.convenio.remessa.recepcao,model_gz_clinica_convenio_remessa,gz_clinica.group_recepcao,1,0,0,0
+access_convenio_remessa_linha_gestor,gz.clinica.convenio.remessa.linha.gestor,model_gz_clinica_convenio_remessa_linha,gz_clinica.group_gestor,1,1,1,1
+access_convenio_remessa_linha_recepcao,gz.clinica.convenio.remessa.linha.recepcao,model_gz_clinica_convenio_remessa_linha,gz_clinica.group_recepcao,1,0,0,0
+access_gz_plano_comercial_gestor,gz.clinica.plano.comercial.gestor,model_gz_clinica_plano_comercial,gz_clinica.group_gestor,1,0,0,0
+access_gz_plano_comercial_admin,gz.clinica.plano.comercial.admin,model_gz_clinica_plano_comercial,base.group_system,1,1,1,1
+access_gz_plano_comercial_recepcao,gz.clinica.plano.comercial.recepcao,model_gz_clinica_plano_comercial,gz_clinica.group_recepcao,1,0,0,0
+access_gz_plano_prazo_gestor,gz.clinica.plano.prazo.gestor,model_gz_clinica_plano_prazo,gz_clinica.group_gestor,1,0,0,0
+access_gz_plano_prazo_admin,gz.clinica.plano.prazo.admin,model_gz_clinica_plano_prazo,base.group_system,1,1,1,1
+access_gz_plano_prazo_recepcao,gz.clinica.plano.prazo.recepcao,model_gz_clinica_plano_prazo,gz_clinica.group_recepcao,1,0,0,0
+access_gz_vinculo_evento_gestor,gz.clinica.vinculo.evento.gestor,model_gz_clinica_vinculo_evento,gz_clinica.group_gestor,1,0,0,0
+access_gz_vinculo_evento_admin,gz.clinica.vinculo.evento.admin,model_gz_clinica_vinculo_evento,base.group_system,1,0,0,0
+access_gz_vinculo_evento_recepcao,gz.clinica.vinculo.evento.recepcao,model_gz_clinica_vinculo_evento,gz_clinica.group_recepcao,1,0,0,0
+access_gz_contrato_cancelar_gestor,gz.clinica.contrato.cancelar.wizard.gestor,model_gz_clinica_contrato_cancelar_wizard,gz_clinica.group_gestor,1,1,1,1
+access_gz_contrato_cancelar_recepcao,gz.clinica.contrato.cancelar.wizard.recepcao,model_gz_clinica_contrato_cancelar_wizard,gz_clinica.group_recepcao,1,1,1,0
+access_gz_contrato_cancelar_consulta_gestor,gz.clinica.contrato.cancelar.consulta.gestor,model_gz_clinica_contrato_cancelar_consulta,gz_clinica.group_gestor,1,1,1,1
+access_gz_contrato_cancelar_consulta_recepcao,gz.clinica.contrato.cancelar.consulta.recepcao,model_gz_clinica_contrato_cancelar_consulta,gz_clinica.group_recepcao,1,1,1,1
+access_gz_contrato_transferir_gestor,gz.clinica.contrato.transferir.wizard.gestor,model_gz_clinica_contrato_transferir_wizard,gz_clinica.group_gestor,1,1,1,1
+access_gz_contrato_transferir_recepcao,gz.clinica.contrato.transferir.wizard.recepcao,model_gz_clinica_contrato_transferir_wizard,gz_clinica.group_recepcao,1,1,1,0
+access_gz_transferencia_gestor,gz.clinica.transferencia.gestor,model_gz_clinica_transferencia,gz_clinica.group_gestor,1,1,0,0
+access_gz_transferencia_admin,gz.clinica.transferencia.admin,model_gz_clinica_transferencia,base.group_system,1,1,0,0
+access_gz_transferencia_recepcao,gz.clinica.transferencia.recepcao,model_gz_clinica_transferencia,gz_clinica.group_recepcao,1,0,0,0
+access_gz_plano_comercial_configuracao,gz.clinica.plano_comercial.configuracao,model_gz_clinica_plano_comercial,gz_clinica.group_configuracao,1,1,1,1
+access_gz_plano_prazo_configuracao,gz.clinica.plano_prazo.configuracao,model_gz_clinica_plano_prazo,gz_clinica.group_configuracao,1,1,1,1
+access_gz_aceite_wizard_recepcao,gz.clinica.aceite.wizard.recepcao,model_gz_clinica_aceite_wizard,gz_clinica.group_recepcao,1,1,1,0
+access_gz_aceite_wizard_gestor,gz.clinica.aceite.wizard.gestor,model_gz_clinica_aceite_wizard,gz_clinica.group_gestor,1,1,1,1
+access_gz_aceite_wizard_admin,gz.clinica.aceite.wizard.admin,model_gz_clinica_aceite_wizard,base.group_system,1,1,1,1
+access_gz_reajuste_config,gz.clinica.reajuste.config,model_gz_clinica_reajuste,group_configuracao,1,1,1,0
+access_gz_reajuste_gestor,gz.clinica.reajuste.gestor,model_gz_clinica_reajuste,group_gestor,1,0,0,0
+access_gz_comunicado_config,gz.clinica.comunicado.config,model_gz_clinica_comunicado,group_configuracao,1,1,1,0
+access_gz_comunicado_gestor,gz.clinica.comunicado.gestor,model_gz_clinica_comunicado,group_gestor,1,0,0,0
+access_gz_comunicado_dest_config,gz.clinica.comunicado.destinatario.config,model_gz_clinica_comunicado_destinatario,group_configuracao,1,1,1,0
+access_gz_comunicado_dest_gestor,gz.clinica.comunicado.destinatario.gestor,model_gz_clinica_comunicado_destinatario,group_gestor,1,0,0,0
+access_gz_documento_revisao_config,gz.clinica.documento.revisao.config,model_gz_clinica_documento_revisao,group_configuracao,1,1,1,0
+access_gz_documento_revisao_publico,gz.clinica.documento.revisao.publico,model_gz_clinica_documento_revisao,,1,0,0,0
+access_gz_documento_publicar_config,gz.clinica.documento.publicar.config,model_gz_clinica_documento_publicar,group_configuracao,1,1,1,1
+access_gz_exame_painel_categoria_medico,gz.clinica.exame.painel.categoria.medico,model_gz_clinica_exame_painel_categoria,gz_clinica.group_medico,1,0,0,0
+access_gz_exame_painel_categoria_dentista,gz.clinica.exame.painel.categoria.dentista,model_gz_clinica_exame_painel_categoria,gz_clinica.group_dentista,1,0,0,0
+access_gz_exame_painel_categoria_gestor,gz.clinica.exame.painel.categoria.gestor,model_gz_clinica_exame_painel_categoria,gz_clinica.group_gestor,1,1,1,1
+access_gz_exame_subcategoria_recepcao,gz.clinica.exame.subcategoria.recepcao,model_gz_clinica_exame_subcategoria,gz_clinica.group_recepcao,1,0,0,0
+access_gz_exame_subcategoria_medico,gz.clinica.exame.subcategoria.medico,model_gz_clinica_exame_subcategoria,gz_clinica.group_medico,1,0,0,0
+access_gz_exame_subcategoria_dentista,gz.clinica.exame.subcategoria.dentista,model_gz_clinica_exame_subcategoria,gz_clinica.group_dentista,1,0,0,0
+access_gz_exame_subcategoria_portal,gz.clinica.exame.subcategoria.portal,model_gz_clinica_exame_subcategoria,base.group_portal,1,0,0,0
+access_gz_exame_subcategoria_gestor,gz.clinica.exame.subcategoria.gestor,model_gz_clinica_exame_subcategoria,gz_clinica.group_gestor,1,1,1,1
+access_gz_rel_atendimento_medico,gz.clinica.relatorio.atendimento.medico,model_gz_clinica_relatorio_atendimento,gz_clinica.group_medico,1,0,0,0
+access_gz_rel_atendimento_dentista,gz.clinica.relatorio.atendimento.dentista,model_gz_clinica_relatorio_atendimento,gz_clinica.group_dentista,1,0,0,0
+access_gz_rel_atendimento_gestor,gz.clinica.relatorio.atendimento.gestor,model_gz_clinica_relatorio_atendimento,gz_clinica.group_gestor,1,0,0,0
+access_gz_rel_paciente_recepcao,gz.clinica.relatorio.paciente.recepcao,model_gz_clinica_relatorio_paciente,gz_clinica.group_recepcao,1,0,0,0
+access_gz_rel_paciente_gestor,gz.clinica.relatorio.paciente.gestor,model_gz_clinica_relatorio_paciente,gz_clinica.group_gestor,1,0,0,0
+access_gz_contato_pendente_recepcao,gz.clinica.contato.pendente.recepcao,model_gz_clinica_contato_pendente,gz_clinica.group_recepcao,1,0,0,0
+access_gz_contato_pendente_gestor,gz.clinica.contato.pendente.gestor,model_gz_clinica_contato_pendente,gz_clinica.group_gestor,1,0,0,0
+access_gz_contato_registro_recepcao,gz.clinica.contato.registro.recepcao,model_gz_clinica_contato_registro,gz_clinica.group_recepcao,1,1,1,0
+access_gz_contato_registro_gestor,gz.clinica.contato.registro.gestor,model_gz_clinica_contato_registro,gz_clinica.group_gestor,1,1,1,0
+access_gz_ocupacao_dia_gestor,gz.clinica.ocupacao.dia.gestor,model_gz_clinica_ocupacao_dia,gz_clinica.group_gestor,1,0,0,0
+access_gz_clinica_contato_troca_gestor,gz.clinica.contato.troca gestor,model_gz_clinica_contato_troca,gz_clinica.group_gestor,1,0,0,0
+access_gz_clinica_contato_troca_system,gz.clinica.contato.troca admin,model_gz_clinica_contato_troca,base.group_system,1,0,0,0
+access_gz_clinica_contato_wizard_gestor,gz.clinica.contato.wizard gestor,model_gz_clinica_contato_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_contato_wizard_system,gz.clinica.contato.wizard admin,model_gz_clinica_contato_wizard,base.group_system,1,1,1,0
+access_gz_clinica_falecimento_wizard_gestor,gz.clinica.falecimento.wizard gestor,model_gz_clinica_falecimento_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_falecimento_wizard_system,gz.clinica.falecimento.wizard admin,model_gz_clinica_falecimento_wizard,base.group_system,1,1,1,0
+access_gz_clinica_vinculo_excecao_wizard_system,gz.clinica.vinculo.excecao.wizard admin,model_gz_clinica_vinculo_excecao_wizard,base.group_system,1,1,1,0
+access_gz_clinica_vinculo_excecao_wizard_gestor,gz.clinica.vinculo.excecao.wizard gestor,model_gz_clinica_vinculo_excecao_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_configuracao_pendencia_gestor,gz.configuracao.pendencia gestor,gz_base.model_gz_configuracao_pendencia,gz_clinica.group_gestor,1,1,1,1
+access_gz_clinica_remessa_desativar_wizard_gestor,gz.clinica.remessa.desativar.wizard gestor,model_gz_clinica_remessa_desativar_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_mudar_titular_wizard_recepcao,gz.clinica.vinculo.mudar.titular.wizard recepcao,model_gz_clinica_vinculo_mudar_titular_wizard,gz_clinica.group_recepcao,1,1,1,0
+access_gz_clinica_mudar_titular_wizard_gestor,gz.clinica.vinculo.mudar.titular.wizard gestor,model_gz_clinica_vinculo_mudar_titular_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_vinculo_confirmar_wizard_recepcao,gz.clinica.vinculo.confirmar.wizard recepcao,model_gz_clinica_vinculo_confirmar_wizard,gz_clinica.group_recepcao,1,1,1,0
+access_gz_clinica_vinculo_confirmar_wizard_gestor,gz.clinica.vinculo.confirmar.wizard gestor,model_gz_clinica_vinculo_confirmar_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_vinculo_confirmar_wizard_system,gz.clinica.vinculo.confirmar.wizard admin,model_gz_clinica_vinculo_confirmar_wizard,base.group_system,1,1,1,0
+access_gz_clinica_falecimento_confirmar_wizard_gestor,gz.clinica.falecimento.confirmar.wizard gestor,model_gz_clinica_falecimento_confirmar_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_falecimento_confirmar_wizard_system,gz.clinica.falecimento.confirmar.wizard admin,model_gz_clinica_falecimento_confirmar_wizard,base.group_system,1,1,1,0
+access_gz_clinica_multa_aberta_wizard_gestor,gz.clinica.multa.aberta.wizard gestor,model_gz_clinica_multa_aberta_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_multa_aberta_wizard_system,gz.clinica.multa.aberta.wizard admin,model_gz_clinica_multa_aberta_wizard,base.group_system,1,1,1,0
+access_gz_clinica_vinculo_desfazer_cancelamento_wizard_system,gz.clinica.vinculo.desfazer.cancelamento.wizard admin,model_gz_clinica_vinculo_desfazer_cancelamento_wizard,base.group_system,1,1,1,0
+access_gz_clinica_troca_convenio_wizard_gestor,gz.clinica.troca.convenio.wizard gestor,model_gz_clinica_troca_convenio_wizard,gz_clinica.group_gestor,1,1,1,0
+access_gz_clinica_troca_convenio_wizard_system,gz.clinica.troca.convenio.wizard admin,model_gz_clinica_troca_convenio_wizard,base.group_system,1,1,1,0

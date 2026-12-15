@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- res.partner: página "Esteira de notas" no notebook.
+         Xpath //notebook position=inside em base.view_partner_form:
+         o mesmo que gz_addons/res_partner_cnpj_views.xml usa. -->
+    <record id="view_partner_form_gz_esteira" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.esteira</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Esteira de notas" name="gz_esteira"
+                      invisible="not supplier_rank">
+                    <group>
+                        <group string="Confiança para auto-postagem">
+                            <field name="gz_confirmacoes_sem_edicao" readonly="1"/>
+                            <field name="gz_auto_postar" readonly="1"/>
+                            <field name="gz_auto_postar_bloqueado"/>
+                        </group>
+                        <group>
+                            <button name="action_gz_zerar_confianca" type="object"
+                                    string="Zerar confiança" class="btn-secondary"
+                                    invisible="gz_confirmacoes_sem_edicao == 0"
+                                    confirm="As próximas faturas deste fornecedor voltam à conferência manual. Continuar?"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Cada fatura provisória confirmada sem alterar conta,
+                        valor ou vencimento soma um. Ao atingir o limiar
+                        (parâmetro gz_mcp.confianca_limiar, padrão 5), as
+                        próximas postam sozinhas. Editar uma zera o contador.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- account.move: alertas no header (xpath confirmado na suíte). -->
+    <record id="view_move_form_gz_esteira" model="ir.ui.view">
+        <field name="name">account.move.form.gz.esteira</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="after">
+                <field name="gz_nota_cancelada" invisible="1"/>
+                <field name="gz_editada_apos_nota" invisible="1"/>
+                <field name="gz_total_original" invisible="1"/>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="not gz_nota_cancelada">
+                    <b>Nota fiscal CANCELADA pelo emitente.</b>
+                    Esta fatura não pode ser paga — estorne e peça nova
+                    nota ao fornecedor.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not gz_editada_apos_nota">
+                    <b>Total editado após nascer da nota fiscal.</b>
+                    A conferência com a nota está divergente — veja o
+                    chatter.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

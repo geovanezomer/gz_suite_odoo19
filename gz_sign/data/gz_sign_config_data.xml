@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Padrões das Configurações da Assinatura. noupdate: a escolha do cliente
+     prevalece sobre estes valores a cada -u. Booleano ligado = "True"; o
+     Odoo APAGA o parâmetro quando o campo é desmarcado. -->
+<odoo>
+    <data noupdate="1">
+        <record id="param_link_email" model="ir.config_parameter">
+            <field name="key">gz_sign.link_email</field><field name="value">True</field>
+        </record>
+        <record id="param_codigo_exigir" model="ir.config_parameter">
+            <field name="key">gz_sign.codigo_exigir</field><field name="value">True</field>
+        </record>
+        <record id="param_codigo_email" model="ir.config_parameter">
+            <field name="key">gz_sign.codigo_email</field><field name="value">True</field>
+        </record>
+        <record id="param_copia_conclusao" model="ir.config_parameter">
+            <field name="key">gz_sign.copia_conclusao</field><field name="value">True</field>
+        </record>
+        <record id="param_codigo_validade_min" model="ir.config_parameter">
+            <field name="key">gz_sign.codigo_validade_min</field><field name="value">10</field>
+        </record>
+        <record id="param_codigo_tentativas" model="ir.config_parameter">
+            <field name="key">gz_sign.codigo_tentativas</field><field name="value">5</field>
+        </record>
+        <record id="param_codigo_envios_max" model="ir.config_parameter">
+            <field name="key">gz_sign.codigo_envios_max</field><field name="value">10</field>
+        </record>
+        <record id="param_msg_link_whatsapp" model="ir.config_parameter">
+            <field name="key">gz_sign.msg_link_whatsapp</field>
+            <field name="value">Olá, {nome}. {empresa} enviou um documento para a sua assinatura: {documento}. Leia e assine pelo link: {link}{validade}</field>
+        </record>
+        <record id="param_msg_codigo_whatsapp" model="ir.config_parameter">
+            <field name="key">gz_sign.msg_codigo_whatsapp</field>
+            <field name="value">{empresa}: seu código para assinar "{documento}" é {codigo}. Vale por {minutos} minutos.</field>
+        </record>
+        <record id="param_comprovante_modelo" model="ir.config_parameter">
+            <field name="key">gz_sign.comprovante_modelo</field><field name="value">layout</field>
+        </record>
+        <record id="param_timbrado_topo_mm" model="ir.config_parameter">
+            <field name="key">gz_sign.timbrado_topo_mm</field><field name="value">45</field>
+        </record>
+        <record id="param_timbrado_base_mm" model="ir.config_parameter">
+            <field name="key">gz_sign.timbrado_base_mm</field><field name="value">30</field>
+        </record>
+        <record id="param_lembrete_ativo" model="ir.config_parameter">
+            <field name="key">gz_sign.lembrete_ativo</field><field name="value">True</field>
+        </record>
+        <record id="param_lembrete_intervalo_dias" model="ir.config_parameter">
+            <field name="key">gz_sign.lembrete_intervalo_dias</field><field name="value">2</field>
+        </record>
+        <record id="param_lembrete_max" model="ir.config_parameter">
+            <field name="key">gz_sign.lembrete_max</field><field name="value">3</field>
+        </record>
+        <record id="param_avisar_cada_assinatura" model="ir.config_parameter">
+            <field name="key">gz_sign.avisar_cada_assinatura</field><field name="value">True</field>
+        </record>
+        <record id="param_percorrer_documento" model="ir.config_parameter">
+            <field name="key">gz_sign.percorrer_documento</field><field name="value">True</field>
+        </record>
+    </data>
+    <data noupdate="0">
+        <record id="cron_gz_sign_diario" model="ir.cron">
+            <field name="name">Assinatura: lembretes e prazos vencidos</field>
+            <field name="model_id" ref="model_gz_sign_request"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_sign_diario()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+        <!-- 19/10/2026: cada empresa sela com o próprio certificado. 30 dias antes do fim da
+             validade, UMA atividade ao administrador ("O certificado digital de <empresa> vence
+             em dd/mm — renove e envie o novo"); vencido, a situação passa a "Vencido". Teto de
+             50 empresas por rodada, savepoint por empresa. -->
+        <record id="cron_gz_sign_certificado_vencimento" model="ir.cron">
+            <field name="name">Assinatura: aviso de vencimento do certificado digital (30 dias antes)</field>
+            <field name="model_id" ref="base.model_res_company"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_cert_vencimento()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

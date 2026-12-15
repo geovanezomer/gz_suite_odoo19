@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_wl_dashboard_form" model="ir.ui.view">
+        <field name="name">wl.dashboard.form</field>
+        <field name="model">wl.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Painel — Whats MKT" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_refresh" string="🔄 Atualizar" type="object"
+                        class="btn-secondary" />
+                </header>
+                <sheet>
+                    <h2>Whats MKT — Painel</h2>
+
+                    <!-- ═══ Provedor ═══════════════════════════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Provedor</span>
+                            <div class="content-group mt16">
+                                <div class="row">
+                                    <span class="col-lg-3 o_light_label o_form_label">Ativo</span>
+                                    <field name="provider_type" class="col-lg-4" />
+                                </div>
+                                <div class="row mt8">
+                                    <span class="col-lg-3 o_light_label o_form_label">Status</span>
+                                    <field name="provider_status_message" class="col-lg-8" />
+                                </div>
+                            </div>
+                            <div class="alert alert-success mt16" role="alert"
+                                invisible="not provider_connected">
+                                ✅ Conectado e pronto para enviar.
+                            </div>
+                            <div class="alert alert-danger mt16" role="alert"
+                                invisible="provider_connected">
+                                ⚠️ Não conectado — campanhas vão falhar até resolver isso
+                                em Configurações.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Envio ═══════════════════════════════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Envio</span>
+                            <div class="row mt16">
+                                <div class="col-lg-3">
+                                    <span class="o_light_label d-block o_form_label">Enviadas hoje</span>
+                                    <field name="sent_today" class="fs-3 fw-bold" />
+                                </div>
+                                <div class="col-lg-3">
+                                    <span class="o_light_label d-block o_form_label">Na última hora</span>
+                                    <field name="sent_this_hour" class="fs-3 fw-bold" />
+                                </div>
+                                <div class="col-lg-3">
+                                    <span class="o_light_label d-block o_form_label">Falharam hoje</span>
+                                    <field name="failed_today" class="fs-3 fw-bold text-danger" />
+                                </div>
+                                <div class="col-lg-3">
+                                    <span class="o_light_label d-block o_form_label">Na fila agora</span>
+                                    <field name="pending_count" class="fs-3 fw-bold" />
+                                </div>
+                            </div>
+                            <div class="row mt16">
+                                <span class="col-lg-4 o_light_label o_form_label">
+                                    Uso do limite por hora (<field name="hourly_limit" nolabel="1" />/h configurado)
+                                </span>
+                                <field name="hourly_used_pct" class="col-lg-2" widget="percentage" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Campanhas ═══════════════════════════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Campanhas</span>
+                            <div class="row mt16">
+                                <div class="col-lg-4">
+                                    <span class="o_light_label d-block o_form_label">Enviando agora</span>
+                                    <field name="campaigns_sending" class="fs-3 fw-bold" />
+                                </div>
+                                <div class="col-lg-4">
+                                    <span class="o_light_label d-block o_form_label">Agendadas</span>
+                                    <field name="campaigns_scheduled" class="fs-3 fw-bold" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══ Consentimento ═══════════════════════════════ -->
+                    <div class="o_setting_box">
+                        <div class="o_setting_left_pane" />
+                        <div class="o_setting_right_pane">
+                            <span class="o_form_label">Consentimento</span>
+                            <div class="row mt16">
+                                <div class="col-lg-4">
+                                    <span class="o_light_label d-block o_form_label">Opt-in registrados</span>
+                                    <field name="consent_opted_in" class="fs-3 fw-bold text-success" />
+                                </div>
+                                <div class="col-lg-4">
+                                    <span class="o_light_label d-block o_form_label">Opt-out registrados</span>
+                                    <field name="consent_opted_out" class="fs-3 fw-bold text-danger" />
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-lg-12">
+                                    <span class="o_light_label d-block o_form_label">Envios avulsos por origem (24h)</span>
+                                    <field name="other_sources_24h" readonly="1" nolabel="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wl_dashboard" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-dashboard</field>
+        <field name="name">Painel</field>
+        <field name="res_model">wl.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

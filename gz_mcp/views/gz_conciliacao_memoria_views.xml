@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_memoria_list" model="ir.ui.view">
+            <field name="name">gz.conciliacao.memoria.list</field>
+            <field name="model">gz.conciliacao.memoria</field>
+            <field name="arch" type="xml">
+                <list string="Memória de conciliação" create="false"
+                      decoration-muted="not ativo"
+                      decoration-success="confiavel">
+                    <header>
+                        <button name="action_aprender_do_historico"
+                                type="object"
+                                string="Aprender do histórico (12 meses)"
+                                class="btn-primary"
+                                confirm="Vamos varrer as linhas de extrato já conciliadas dos últimos 12 meses e montar a memória a partir delas. Nada é alterado na contabilidade — só a memória é preenchida. Confirma?"/>
+                    </header>
+                    <field name="assinatura"/>
+                    <field name="account_id"/>
+                    <field name="partner_id" optional="show"/>
+                    <field name="ocorrencias"/>
+                    <field name="valor_medio" optional="show"/>
+                    <field name="ultima_vez"/>
+                    <field name="origem" optional="hide"/>
+                    <field name="confiavel" widget="boolean_toggle"
+                           readonly="1"/>
+                    <field name="ativo" widget="boolean_toggle"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="company_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_gz_memoria_form" model="ir.ui.view">
+            <field name="name">gz.conciliacao.memoria.form</field>
+            <field name="model">gz.conciliacao.memoria</field>
+            <field name="arch" type="xml">
+                <form string="Memória de conciliação" create="false">
+                    <sheet>
+                        <widget name="web_ribbon" title="Inativa"
+                                bg_color="text-bg-secondary"
+                                invisible="ativo"/>
+                        <div class="oe_title">
+                            <label for="assinatura" string="Padrão"/>
+                            <h1><field name="assinatura" readonly="1"/></h1>
+                            <field name="exemplo" readonly="1"
+                                   class="text-muted"/>
+                        </div>
+                        <group>
+                            <group string="Contrapartida aprendida">
+                                <field name="account_id"/>
+                                <field name="partner_id"/>
+                            </group>
+                            <group string="Confiança">
+                                <field name="ocorrencias" readonly="1"/>
+                                <field name="valor_medio" readonly="1"/>
+                                <field name="ultima_vez" readonly="1"/>
+                                <field name="confiavel" readonly="1"/>
+                                <field name="origem" readonly="1"/>
+                                <field name="ativo"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                        <div class="text-muted">
+                            <p>
+                                Esta associação foi <b>aprendida do
+                                comportamento</b>, não cadastrada como regra.
+                                Ela influencia a ordem das sugestões de
+                                conciliação e nunca decide sozinha — a
+                                aplicação continua exigindo confirmação.
+                            </p>
+                            <p>
+                                Se o padrão estiver agrupando coisas
+                                diferentes, ou apontando para a conta errada,
+                                corrija a contrapartida ou desmarque
+                                <b>Ativa</b>. Desmarcar preserva o histórico
+                                de aprendizado; apagar não.
+                            </p>
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_memoria_search" model="ir.ui.view">
+            <field name="name">gz.conciliacao.memoria.search</field>
+            <field name="model">gz.conciliacao.memoria</field>
+            <field name="arch" type="xml">
+                <search string="Memória de conciliação">
+                    <field name="assinatura"/>
+                    <field name="account_id"/>
+                    <field name="partner_id"/>
+                    <filter name="f_confiavel" string="Confiáveis"
+                            domain="[('confiavel', '=', True)]"/>
+                    <filter name="f_aprendendo" string="Ainda aprendendo"
+                            domain="[('confiavel', '=', False), ('ativo', '=', True)]"/>
+                    <separator/>
+                    <filter name="f_inativas" string="Inativas"
+                            domain="[('ativo', '=', False)]"/>
+                    <!-- Filtros de agrupamento soltos, sem <group>.
+                         Diagnóstico do erro de carga: o RelaxNG do Odoo 19
+                         recusa o atributo `string` em <group> dentro de
+                         <search> ("Invalid attribute string for element
+                         group"). <group> com <filter> dentro é válido —
+                         gz_clinica e gz_tipo_documento fazem isso e rodam,
+                         usando `name` em vez de `string`.
+                         Optamos pelos filtros soltos porque é o padrão da
+                         search de NF-e recebidas, o mais usado na base. -->
+                    <separator/>
+                    <filter name="g_conta" string="Contrapartida"
+                            context="{'group_by': 'account_id'}"/>
+                    <filter name="g_origem" string="Origem"
+                            context="{'group_by': 'origem'}"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_gz_memoria" model="ir.actions.act_window">
+            <field name="path">mcp-memoria</field>
+            <field name="name">Memória de Conciliação</field>
+            <field name="res_model">gz.conciliacao.memoria</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_gz_memoria_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    A memória ainda está vazia
+                </p>
+                <p>
+                    Ela se preenche sozinha conforme você concilia: cada
+                    conciliação confirmada registra a associação entre a
+                    descrição do extrato e a contrapartida escolhida.
+                </p>
+                <p>
+                    Para não esperar meses, use <b>Aprender do histórico</b>
+                    e ela é montada a partir das conciliações que a base
+                    já tem.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_gz_memoria"
+                  name="Memória de Conciliação"
+                  parent="account.menu_finance_configuration"
+                  action="action_gz_memoria"
+                  sequence="90"/>
+
+    </data>
+</odoo>

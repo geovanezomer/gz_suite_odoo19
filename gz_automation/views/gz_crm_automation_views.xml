@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <!-- List view                                                     -->
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <record id="gz_crm_automation_view_list" model="ir.ui.view">
+    <field name="name">gz.crm.automation.list</field>
+    <field name="model">gz.crm.automation</field>
+    <field name="arch" type="xml">
+      <list string="Automações CRM" default_order="sequence">
+        <field name="sequence" widget="handle"/>
+        <field name="name"/>
+        <field name="trigger_keyword"/>
+        <field name="trigger_match_mode"/>
+        <field name="send_email" widget="boolean_toggle"/>
+        <field name="send_whatsapp" widget="boolean_toggle"/>
+        <field name="log_count" string="Execuções"/>
+        <field name="last_execution"/>
+        <field name="company_id" groups="base.group_multi_company"
+               optional="show"/>
+        <field name="active" widget="boolean_toggle"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <!-- Search view                                                   -->
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <record id="gz_crm_automation_view_search" model="ir.ui.view">
+    <field name="name">gz.crm.automation.search</field>
+    <field name="model">gz.crm.automation</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="trigger_keyword"/>
+        <field name="team_id"/>
+        <filter string="Ativas" name="active_filter" domain="[('active', '=', True)]"/>
+        <filter string="Inativas" name="inactive_filter" domain="[('active', '=', False)]"/>
+        <separator/>
+        <filter string="Com WhatsApp" name="with_whatsapp" domain="[('send_whatsapp', '=', True)]"/>
+        <filter string="Com E-mail" name="with_email" domain="[('send_email', '=', True)]"/>
+      </search>
+    </field>
+  </record>
+
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <!-- Form view                                                     -->
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <record id="gz_crm_automation_view_form" model="ir.ui.view">
+    <field name="name">gz.crm.automation.form</field>
+    <field name="model">gz.crm.automation</field>
+    <field name="arch" type="xml">
+      <form string="Regra de Automação">
+
+        <header>
+          <button name="action_test"
+                  type="object"
+                  string="Testar"
+                  class="btn-primary"
+                  invisible="not id"/>
+          <button name="action_toggle_active"
+                  type="object"
+                  string="Ativar"
+                  invisible="active"/>
+          <button name="action_toggle_active"
+                  type="object"
+                  string="Pausar"
+                  invisible="not active"/>
+        </header>
+
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button name="action_view_logs"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-history">
+              <field name="log_count" widget="statinfo" string="Execuções"/>
+            </button>
+          </div>
+
+          <widget name="web_ribbon" title="Inativa"
+                  bg_color="text-bg-danger"
+                  invisible="active"/>
+
+          <div class="oe_title">
+            <label for="name" class="oe_edit_only"/>
+            <h1><field name="name" placeholder="Ex: Isca Calculadora Investimentos"/></h1>
+          </div>
+
+          <group>
+            <group>
+              <field name="active" invisible="1"/>
+              <field name="whatsapp_module_available" invisible="1"/>
+              <field name="sequence"/>
+              <field name="company_id" groups="base.group_multi_company"
+                     options="{'no_create': True}"
+                     placeholder="Todas as empresas"/>
+              <field name="team_id" options="{'no_create': True}"/>
+              <field name="description" placeholder="Anotações internas (opcional)" colspan="2"/>
+            </group>
+          </group>
+
+          <notebook>
+
+            <!-- ─────────────── Gatilho ─────────────── -->
+            <page string="Gatilho" name="trigger">
+              <group>
+                <group>
+                  <field name="trigger_keyword"
+                         placeholder="Ex: CALCULADORA INVESTIDORES"/>
+                  <field name="trigger_match_mode"/>
+                  <field name="trigger_type"/>
+                </group>
+              </group>
+              <div class="alert alert-info" role="alert">
+                <strong>Como o gatilho funciona:</strong>
+                <p class="mb-0">
+                  Quando um lead é criado no CRM (por formulário do site,
+                  API ou manualmente), o Odoo verifica o campo "Assunto"
+                  (nome do lead) e dispara esta regra se corresponder ao
+                  modo selecionado. Não diferencia maiúsculas de minúsculas.
+                </p>
+              </div>
+            </page>
+
+            <!-- ─────────────── E-mail ─────────────── -->
+            <page string="E-mail" name="email">
+              <group>
+                <field name="send_email" widget="boolean_toggle"/>
+                <field name="email_subject"
+                       invisible="not send_email"
+                       placeholder="Ex: Seu acesso às calculadoras está liberado"/>
+                <field name="email_template_id"
+                       invisible="not send_email"
+                       required="send_email"
+                       options="{'no_create': True}"
+                       placeholder="Escolha um template para crm.lead"/>
+              </group>
+              <div class="alert alert-info" role="alert" invisible="not send_email">
+                <strong>Sintaxe do template no Odoo 19 (QWeb):</strong>
+                <ul class="mb-0">
+                  <li>Nome do contato:
+                    <code>&lt;t t-out="object.contact_name or object.partner_name or 'Cliente'"/&gt;</code>
+                  </li>
+                  <li>E-mail: <code>&lt;t t-out="object.email_from or ''"/&gt;</code></li>
+                  <li>Telefone: <code>&lt;t t-out="object.phone or ''"/&gt;</code></li>
+                  <li>Link da automação:
+                    <code>&lt;t t-out="object.gz_automation_link or ''"/&gt;</code>
+                  </li>
+                  <li>Link como botão:
+                    <code>&lt;a t-att-href="object.gz_automation_link"&gt;Acessar&lt;/a&gt;</code>
+                  </li>
+                </ul>
+                <p class="mb-0 mt-2">
+                  <strong>⚠️ Não use</strong> a sintaxe antiga
+                  <code>${'{'}{'{'}...{'}'}{'}'}</code> nem
+                  <code>{'{'}{'{'}...{'}'}{'}'}</code> — o Odoo 19 não
+                  reconhece mais e a variável sai literal no e-mail.
+                </p>
+                <p class="mb-0 mt-2">
+                  Para editar, vá em <b>Configurações ▸ Técnico ▸
+                  E-mail ▸ Modelos de e-mail</b>, abra o template e
+                  clique no ícone <b>&lt;/&gt;</b> para acessar o HTML.
+                </p>
+              </div>
+            </page>
+
+            <!-- ─────────────── WhatsApp ─────────────── -->
+            <page string="WhatsApp" name="whatsapp">
+              <group>
+                <field name="send_whatsapp" widget="boolean_toggle"/>
+              </group>
+              <div class="alert alert-warning" role="alert"
+                   invisible="whatsapp_module_available">
+                <strong>Módulo Whats MKT não instalado.</strong>
+                <p class="mb-0">
+                  Para enviar WhatsApp, instale o módulo
+                  <code>whatsapp_mkt</code> e configure a
+                  Evolution API ou Meta Cloud API. Se você marcar
+                  "Enviar WhatsApp" sem o módulo, as execuções serão
+                  registradas mas nenhuma mensagem será enviada.
+                </p>
+              </div>
+
+              <group invisible="not send_whatsapp">
+                <field name="whatsapp_body"
+                       nolabel="1"
+                       colspan="2"
+                       placeholder="Olá, {nome}!&#10;&#10;Seu acesso está liberado:&#10;{link}&#10;&#10;Geovane Zomer — Consultor CVM 3354-5"
+                       required="send_whatsapp"/>
+              </group>
+
+              <div class="alert alert-info" role="alert" invisible="not send_whatsapp">
+                <strong>Variáveis disponíveis:</strong>
+                <ul class="mb-0">
+                  <li><code>{nome}</code> — nome do contato ou empresa</li>
+                  <li><code>{email}</code> — e-mail do lead</li>
+                  <li><code>{telefone}</code> — telefone do lead</li>
+                  <li><code>{empresa}</code> — nome da empresa</li>
+                  <li><code>{assunto}</code> — assunto do lead (nome)</li>
+                  <li><code>{link}</code> — link configurado abaixo</li>
+                </ul>
+              </div>
+            </page>
+
+            <!-- ─────────────── Variáveis ─────────────── -->
+            <page string="Variáveis" name="variables">
+              <group>
+                <field name="custom_link"
+                       placeholder="https://ci.geovanezomer.com.br"/>
+              </group>
+              <p class="text-muted">
+                Este link fica disponível como <code>{link}</code> na
+                mensagem de WhatsApp e como
+                <code>&lt;t t-out="object.gz_automation_link or ''"/&gt;</code>
+                no template de e-mail (sintaxe QWeb do Odoo 19).
+              </p>
+            </page>
+
+            <!-- ─────────────── Controle ─────────────── -->
+            <page string="Controle e Auditoria" name="control">
+              <group>
+                <group string="Prevenção de reenvio">
+                  <field name="prevent_reexecution"/>
+                  <field name="tag_id"
+                         readonly="1"
+                         help="Criada automaticamente ao salvar"/>
+                </group>
+                <group string="Estatísticas">
+                  <field name="log_count" readonly="1"/>
+                  <field name="last_execution" readonly="1"/>
+                </group>
+              </group>
+              <separator string="Últimas execuções"/>
+              <field name="log_ids"
+                     nolabel="1"
+                     readonly="1">
+                <list decoration-success="state == 'success'"
+                      decoration-warning="state == 'partial'"
+                      decoration-muted="state == 'skipped'"
+                      decoration-danger="state == 'error'">
+                  <field name="create_date"/>
+                  <field name="lead_name_snapshot" string="Assunto"/>
+                  <field name="lead_email_snapshot" string="E-mail"/>
+                  <field name="state"/>
+                  <field name="email_status"/>
+                  <field name="whatsapp_status"/>
+                </list>
+              </field>
+            </page>
+
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <!-- Action                                                        -->
+  <!-- ═════════════════════════════════════════════════════════════ -->
+  <record id="gz_crm_automation_action" model="ir.actions.act_window">
+    <field name="path">automacao-crm-automation</field>
+    <field name="name">Automações do CRM</field>
+    <field name="res_model">gz.crm.automation</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'search_default_active_filter': 1}</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+        Crie sua primeira automação
+      </p>
+      <p>
+        Automações disparam ações (e-mail + WhatsApp) instantaneamente
+        quando um lead é criado no CRM. Use para iscas digitais,
+        confirmações automáticas ou boas-vindas.
+      </p>
+    </field>
+  </record>
+
+</odoo>

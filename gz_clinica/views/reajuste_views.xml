@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_reajuste_form" model="ir.ui.view">
+        <field name="name">gz.clinica.reajuste.form</field>
+        <field name="model">gz.clinica.reajuste</field>
+        <field name="arch" type="xml">
+            <form string="Reajuste">
+                <header>
+                    <button name="action_programar" type="object" string="Programar e avisar"
+                            class="btn-primary" invisible="estado != 'rascunho'"/>
+                    <button name="action_cancelar" type="object" string="Cancelar reajuste"
+                            invisible="estado != 'programado'"
+                            confirm="Cancelar este reajuste? Os valores e as regras continuam como estão."/>
+                    <field name="estado" widget="statusbar" statusbar_visible="rascunho,programado,aplicado"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="estado != 'rascunho'">
+                        Todos os titulares ativos recebem o aviso agora. Na data de vigência, os
+                        valores mudam sozinhos. Quem não concordar cancela sem multa até
+                        <field name="limite_sem_multa" readonly="1" nolabel="1" class="oe_inline"/>.
+                    </div>
+                    <group>
+                        <group string="Mensalidade">
+                            <field name="convenio_id"/>
+                            <field name="titular_antes" invisible="estado == 'rascunho'"/>
+                            <field name="titular_novo" readonly="estado != 'rascunho'"/>
+                            <field name="dependente_antes" invisible="estado == 'rascunho'"/>
+                            <field name="dependente_novo" readonly="estado != 'rascunho'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Quando e quem">
+                            <field name="vigencia" readonly="estado != 'rascunho'"/>
+                            <field name="familias"/>
+                            <field name="levar_para_plano" readonly="estado != 'rascunho'"/>
+                            <field name="plano_destino_id" invisible="not levar_para_plano"
+                                   required="levar_para_plano" readonly="estado != 'rascunho'"
+                                   options="{'no_create': True}"/>
+                            <field name="cooperativa_email" invisible="1"/>
+                            <field name="avisar_cooperativa" readonly="estado != 'rascunho' or not cooperativa_email"/>
+                            <div colspan="2" class="text-muted small" invisible="cooperativa_email">
+                                A cooperativa não tem e-mail no cadastro: avise por fora.
+                            </div>
+                        </group>
+                    </group>
+                    <group string="Avisos" invisible="estado == 'rascunho'">
+                        <group>
+                            <field name="avisados"/>
+                            <field name="sem_contato"/>
+                            <field name="na_fila"/>
+                        </group>
+                        <group>
+                            <field name="comunicado_id" string="Ver quem" readonly="1"/>
+                            <field name="aplicado_em" invisible="not aplicado_em"/>
+                        </group>
+                    </group>
+                    <field name="mensagem" readonly="estado != 'rascunho'"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_comunicado_form" model="ir.ui.view">
+        <field name="name">gz.clinica.comunicado.form</field>
+        <field name="model">gz.clinica.comunicado</field>
+        <field name="arch" type="xml">
+            <form string="Aviso" create="0" edit="0">
+                <sheet>
+                    <h2><field name="name" readonly="1"/></h2>
+                    <group>
+                        <group>
+                            <field name="total"/>
+                            <field name="enviados"/>
+                        </group>
+                        <group>
+                            <field name="sem_contato"/>
+                            <field name="pendentes"/>
+                        </group>
+                    </group>
+                    <field name="destinatario_ids" readonly="1">
+                        <list decoration-warning="estado == 'sem_contato'" decoration-muted="estado == 'pendente'">
+                            <field name="paciente_id"/>
+                            <field name="estado" widget="badge"/>
+                            <field name="canais"/>
+                            <field name="enviado_em"/>
+                            <field name="erro"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_partner_form_reajustes" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.reajustes</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_plano_comercial"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='conv_planos']" position="after">
+                <page string="Reajustes" name="conv_reajustes"
+                      groups="gz_clinica.group_configuracao,base.group_system">
+                    <button name="action_gz_programar_reajuste" type="object"
+                            string="Programar reajuste" class="btn-primary mb-2"/>
+                    <field name="gz_reajuste_ids">
+                        <list create="0" delete="0" decoration-muted="estado in ('cancelado',)" decoration-info="estado == 'programado'">
+                            <field name="vigencia"/>
+                            <field name="titular_antes"/>
+                            <field name="titular_novo"/>
+                            <field name="dependente_novo"/>
+                            <field name="plano_destino_id"/>
+                            <field name="avisados"/>
+                            <field name="sem_contato"/>
+                            <field name="estado" widget="badge"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

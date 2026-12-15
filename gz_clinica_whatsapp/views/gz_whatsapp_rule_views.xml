@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         FORM — Regra de WhatsApp Clínico
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_gz_whatsapp_rule_form" model="ir.ui.view">
+        <field name="name">gz.clinica.whatsapp.rule.form</field>
+        <field name="model">gz.clinica.whatsapp.rule</field>
+        <field name="arch" type="xml">
+            <form string="Regra de WhatsApp">
+                <header>
+                    <button name="action_send_test" type="object"
+                            string="Enviar teste agora"
+                            icon="fa-paper-plane"
+                            class="btn-primary"
+                            help="Envia UMA mensagem de teste imediatamente para o número configurado em Configurações → Telefone de teste. Usa dados de uma consulta real (se houver) ou de exemplo."/>
+                    <button name="action_toggle_active" type="object"
+                            string="Desativar"
+                            invisible="not active"
+                            class="btn-secondary"/>
+                    <button name="action_toggle_active" type="object"
+                            string="Ativar"
+                            invisible="active"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_messages" type="object"
+                                class="oe_stat_button" icon="fa-whatsapp">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="sent_count" widget="integer"/>
+                                    / <field name="message_count" widget="integer"/>
+                                </span>
+                                <span class="o_stat_text">Mensagens</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Inativa"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group string="Identificação">
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Destinatário">
+                            <field name="recipient_type"/>
+                            <field name="requires_opt_in"/>
+                            <field name="is_clinical_content"/>
+                            <field name="somente_com_preparo"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Gatilho" name="trigger">
+                            <group>
+                                <group>
+                                    <field name="trigger_mode" widget="radio"/>
+                                </group>
+                            </group>
+                            <group invisible="trigger_mode != 'evento'" string="Evento">
+                                <field name="trigger_estado"/>
+                            </group>
+                            <group invisible="trigger_mode != 'agendado'" string="Agendamento">
+                                <field name="anchor_field"/>
+                                <field name="offset_value"/>
+                                <field name="offset_unit"/>
+                            </group>
+                            <!-- Rotina (T6, A3): a regra não dispara com a
+                                 consulta. Sem este aviso, o gestor
+                                 procuraria em vão o gatilho. -->
+                            <div class="alert alert-info" role="status"
+                                 invisible="trigger_mode != 'cron'">
+                                Esta regra não dispara quando a consulta muda.
+                                Quem a usa é uma rotina do sistema — por
+                                exemplo, o recall de plano de tratamento
+                                parado, que roda toda semana.
+                            </div>
+                            <!-- A janela vale para todos os modos (o despacho
+                                 confere sempre); antes só aparecia no modo
+                                 Agendado, e ninguém via que uma regra de
+                                 evento também espera o horário abrir. -->
+                            <group string="Janela de envio (hora local da filial)">
+                                <field name="send_window_start" widget="float_time"/>
+                                <field name="send_window_end" widget="float_time"/>
+                            </group>
+                        </page>
+
+                        <page string="Filtros" name="filters">
+                            <group>
+                                <group>
+                                    <field name="tipo_consulta_ids" widget="many2many_tags"/>
+                                    <field name="especialidade_ids" widget="many2many_tags"/>
+                                </group>
+                                <group>
+                                    <field name="profissional_ids" widget="many2many_tags"/>
+                                    <field name="tipo_visita"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Mensagem" name="message">
+                            <group>
+                                <field name="body" placeholder="Olá {primeiro_nome}! Sua consulta está marcada para {data} às {hora} com {profissional}. Endereço: {endereco}. Até lá!" colspan="2"/>
+                                <field name="custom_link" placeholder="https://..."/>
+                                <field name="wl_template_id"/>
+                            </group>
+                            <group string="Confirmação Interativa">
+                                <field name="use_buttons"/>
+                                <field name="button_confirm_label"
+                                       invisible="not use_buttons"/>
+                                <field name="button_reschedule_label"
+                                       invisible="not use_buttons"/>
+                            </group>
+                            <group string="Documento Vinculado">
+                                <field name="document_type"/>
+                            </group>
+                        </page>
+
+                        <page string="Notas" name="notes">
+                            <field name="description"
+                                   placeholder="Anotações internas sobre esta regra..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         LIST — Regras
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_gz_whatsapp_rule_list" model="ir.ui.view">
+        <field name="name">gz.clinica.whatsapp.rule.list</field>
+        <field name="model">gz.clinica.whatsapp.rule</field>
+        <field name="arch" type="xml">
+            <list string="Regras de WhatsApp">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="trigger_mode"/>
+                <field name="trigger_estado"/>
+                <field name="recipient_type"/>
+                <field name="requires_opt_in"/>
+                <field name="sent_count"/>
+                <field name="message_count"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         ACTION
+         ════════════════════════════════════════════════════════════ -->
+    <record id="action_gz_whatsapp_rule" model="ir.actions.act_window">
+        <field name="path">clinica-whatsapp-whatsapp-rule</field>
+        <field name="name">Regras de WhatsApp</field>
+        <field name="res_model">gz.clinica.whatsapp.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crie sua primeira regra de WhatsApp clínico
+            </p>
+            <p>
+                Configure lembretes, confirmações e mensagens automáticas
+                que disparam de acordo com o fluxo da consulta.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,285 @@
+/* Gestão de Contratos — contratos.css (obra 0811, lote L4). Dono: L4 (PLANO §5.2).
+   Telas: Contrato novo (.gz-tela-contrato), acompanhar a assinatura (.gz-tela-acompanhar),
+   Contrato de dependentes — busca e Editar (.gz-tela-dependentes), Corrigir/Devolver
+   (.gz-tela-corrigir), Exclusão ou cancelamento e o termo (.gz-tela-saida), pedido de
+   cancelamento (.gz-tela-cancelamento).
+   Regras: só o vocabulário e os tokens do area.css (nenhuma cor literal, nenhum token novo);
+   seletor com o escopo da tela (não redefine componente da base); hover só em
+   @media (hover: hover); campo 16 px e alvo 44 px no toque vêm da base; celular = até 860 px. */
+
+/* ═══ 0. Ganchos que eram TRANSITÓRIOS no area.css (§7, "L4 · contratos.css") ═════════════
+   O coordenador apaga de lá; aqui ficam com o mesmo efeito. */
+/* a foto do contrato: o campo de arquivo cobre o chip (sem isto o chip vaza a 390 px) */
+.gz-foto-chip { position: relative; overflow: hidden; }
+.gz-arquivo-chip { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.gz-foto-chip:focus-within { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+/* regra funcional (test_v_base procura em qualquer CSS): a UC nova escondida sem JS */
+.gz-uc-nova[hidden] { display: none; }
+/* o campo alterado no Corrigir/Editar (correcao.js liga gz-mudou) */
+.gz-campo.gz-mudou {
+    border-color: var(--cv-atencao); background: var(--cv-atencao-fundo); box-shadow: 0 0 0 2px var(--cv-laranja);
+}
+
+/* ═══ 1. Comum às telas de contrato ═════════════════════════════════════════════════════ */
+:where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-corrigir, .gz-tela-saida,
+       .gz-tela-cancelamento, .gz-tela-acompanhar) .gz-campo-bloco {
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+:where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-corrigir) .gz-campo-uf { max-width: 120px; text-transform: uppercase; }
+/* lista simples dentro de aviso (sem marcador grande, quebra o texto longo) */
+:where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-saida, .gz-tela-acompanhar) .gz-lista-simples {
+    margin: 2px 0 0; padding-left: 18px; overflow-wrap: anywhere;
+}
+:where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-saida, .gz-tela-acompanhar) .gz-lista-simples li + li { margin-top: 2px; }
+/* e-mail longo, sem espaço: quebra em qualquer ponto */
+.gz-tela-dependentes .gz-quebra, .gz-tela-saida .gz-dados dd, .gz-tela-acompanhar h1 { overflow-wrap: anywhere; }
+/* a trava ("não muda aqui") */
+:where(.gz-tela-dependentes, .gz-tela-corrigir) .gz-trava {
+    display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--cv-raio-l);
+    background: var(--cv-superficie-2); border: 1px solid var(--cv-borda);
+}
+/* o rótulo da escolha (fieldset/legend) */
+:where(.gz-tela-saida, .gz-tela-contrato) legend.gz-rotulo-campo { margin-bottom: 10px; }
+
+/* o chip de foto (UI-18): CONTORNO; tirada = verde com o ✓ desenhado (o ✓ não está na Montserrat) */
+.gz-foto-chip .gz-foto-chip-ic { flex: none; }
+.gz-foto-chip.gz-chip-on {
+    background: var(--cv-ok-fundo); border-color: var(--cv-ok); color: var(--cv-ok); box-shadow: none;
+}
+/* V6 (conselho V5, T1/UIX-09): "Capturar …" é botão (abre a câmera), não filtro: retângulo como os botões */
+.gz-foto-chip { border-radius: var(--cv-raio-m); }
+.gz-foto-chip.gz-chip-on .gz-foto-chip-ic { display: none; }
+.gz-foto-chip.gz-chip-on::before {
+    content: ""; flex: none; width: 10px; height: 6px; margin: -3px 2px 0 2px;
+    border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg);
+}
+.gz-foto-chip .gz-foto-chip-txt { overflow-wrap: anywhere; }
+
+/* o bloco de um dependente novo (fieldset do Contrato novo e do Incluir) */
+fieldset.gz-dep-bloco {
+    position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0;
+    padding: 14px 16px 16px; border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l);
+    background: var(--cv-superficie-2);
+}
+fieldset.gz-dep-bloco > legend { float: left; width: 100%; padding: 0; font-size: 15px; }
+fieldset.gz-dep-bloco > legend + * { clear: both; }
+fieldset.gz-dep-bloco > .gz-dep-remover { position: absolute; top: 8px; right: 8px; }
+fieldset.gz-dep-bloco[disabled] { opacity: .6; }
+:where(.gz-tela-contrato, .gz-tela-dependentes) .gz-dep-no-lugar {
+    margin: 0; padding: 8px 12px; border-radius: var(--cv-raio-m); background: var(--cv-info-fundo); color: var(--cv-info);
+    font-weight: 600;
+}
+
+/* barra de botões: ação principal à direita; ordem visual por .gz-ordem-* (BF-01) */
+:where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-corrigir, .gz-tela-saida,
+       .gz-tela-cancelamento, .gz-tela-acompanhar) .gz-dialogo-botoes { align-items: center; }
+
+/* ═══ 2. Contrato novo (3 passos) ═══════════════════════════════════════════════════════ */
+.gz-tela-contrato .gz-passos { counter-reset: none; }
+.gz-tela-contrato .gz-passo-corpo { display: flex; flex-direction: column; gap: 18px; }
+.gz-tela-contrato .gz-passo-cab { display: flex; flex-direction: column; gap: 4px; }
+.gz-tela-contrato .gz-passo-cab > h2 { font-size: 18px; font-weight: 600; margin: 0; }
+.gz-tela-contrato .gz-passo-sub { margin: 0; font-size: 15px; font-weight: 600; }
+.gz-tela-contrato .gz-email-bloco { gap: 8px; }
+.gz-tela-contrato .gz-email-bloco > .gz-marca-linha { margin-top: 2px; }
+.gz-tela-contrato .gz-fotos-contrato { display: flex; flex-wrap: wrap; gap: 10px; }
+.gz-tela-contrato .gz-fotos-contrato .gz-chip { min-height: var(--gz-alvo); font-size: 14px; }
+/* o pé do passo (com JS): Voltar à esquerda, Continuar à direita — o .barra-acao do mockup */
+.gz-tela-contrato .gz-passo-acoes {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;
+    margin: 4px -22px -20px; padding: 14px 22px; border-top: 1px solid var(--cv-borda);
+    background: var(--cv-superficie-2); border-radius: 0 0 var(--cv-raio-xl) var(--cv-raio-xl);
+}
+.gz-tela-contrato .gz-passo-acoes[hidden] { display: none; }
+.gz-tela-contrato .gz-passo-acoes [data-gz-voltar-passo] { margin-right: auto; }
+/* o passo 3: o aviso D-V9, os canais e o envio */
+.gz-tela-contrato .gz-canais .gz-canal { overflow-wrap: anywhere; }
+.gz-tela-contrato .gz-envio { justify-content: flex-start; }
+.gz-tela-contrato .gz-papel-caixa {
+    display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px dashed var(--cv-borda-forte);
+}
+.gz-tela-contrato .gz-papel-caixa .gz-btn { align-self: flex-start; }
+/* a revisão (diálogo) */
+.gz-tela-contrato .gz-revisao {
+    display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--cv-raio-l);
+    background: var(--cv-superficie-2); font-size: 14px; overflow-wrap: anywhere;
+}
+.gz-tela-contrato .gz-revisao > p { margin: 6px 0 0; }
+
+/* ═══ 3. Acompanhar a assinatura ════════════════════════════════════════════════════════ */
+.gz-tela-acompanhar .gz-acompanhar { margin-top: 8px; }
+.gz-tela-acompanhar .gz-acompanhar > p { margin: 0; }
+.gz-tela-acompanhar .gz-acompanhar > .gz-selo { align-self: flex-start; }
+.gz-tela-acompanhar .gz-acompanhar-botoes { justify-content: flex-start; }
+:where(.gz-tela-acompanhar) .gz-plano-b {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cv-borda);
+    text-align: left;
+}
+
+:where(.gz-tela-acompanhar, .gz-tela-saida) .gz-anexar-papel {
+    display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 14px 16px;
+    border: 1px dashed var(--cv-borda-forte); border-radius: var(--cv-raio-l);
+}
+:where(.gz-tela-acompanhar, .gz-tela-saida) .gz-campo-arquivo { padding: 8px 12px; min-height: var(--gz-alvo); }
+
+/* ═══ 4. Corrigir, Devolver (cartão de ato) e o antes → depois ══════════════════════════ */
+.gz-tela-corrigir .gz-cartao-ato > div:first-of-type .gz-sobre { margin: 0 0 2px; }
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-uc-nova {
+    display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--cv-raio-l);
+    background: var(--cv-atencao-fundo); color: var(--cv-atencao);
+}
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-uc-nova .gz-chip { align-self: flex-start; }
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-uc-nova .gz-sub { color: inherit; }
+.gz-tela-corrigir .gz-corrigir-deps { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-corrigir .gz-corrigir-deps > .gz-dep-bloco {
+    padding: 14px 16px; border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l);
+}
+/* antes → depois (o servidor monta; corrigir_confirmar e editar_confirmar) */
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff {
+    border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l); overflow: hidden;
+}
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff-linha {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 12px 14px;
+    border-top: 1px solid var(--cv-borda); overflow-wrap: anywhere;
+}
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff-linha:first-child { border-top: 0; }
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff-rotulo { flex: 0 1 180px; min-width: 0; font-weight: 600; font-size: 14px; }
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff-valores {
+    flex: 1 1 260px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0;
+}
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-antes { color: var(--cv-texto-2); }
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-depois { color: var(--cv-ok); font-weight: 700; }
+:where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff-seta { color: var(--cv-texto-2); }
+
+/* ═══ 5. Contrato de dependentes ════════════════════════════════════════════════════════ */
+/* a busca do titular */
+.gz-tela-dependentes .gz-busca-titular { align-items: flex-end; }
+.gz-tela-dependentes .gz-busca-titular-campo { display: flex; flex-direction: column; gap: 6px; flex: 1 1 280px; min-width: 0; }
+.gz-tela-dependentes .gz-lista-titulares {
+    --gz-colunas: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+}
+/* celular: a pessoa e o botão na 1ª linha; CPF/UC e a situação embaixo, inteiros */
+@media (max-width: 860px) {
+    .gz-tela-dependentes .gz-lista-titulares { --gz-colunas-celular: minmax(0, 1fr) auto; }
+}
+
+/* o Editar: duas colunas (família | o que vai acontecer) que viram uma no celular */
+.gz-tela-dependentes .gz-dep-colunas { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gz-espaco); }
+/* dono (10/11): 3/4 para os dados e 1/4 para "O que vai acontecer" */
+.gz-tela-dependentes .gz-dep-principal { flex: 3 1 480px; min-width: 0; }
+.gz-tela-dependentes .gz-dep-lateral { flex: 1 1 260px; min-width: 0; }
+@media (min-width: 1100px) and (min-height: 600px) {
+    .gz-tela-dependentes .gz-dep-lateral { position: sticky; top: calc(var(--gz-topo-altura) + 16px); }
+}
+.gz-tela-dependentes .gz-titular-cartao .gz-cartao-cab { padding: 16px 20px 8px; }
+.gz-tela-dependentes .gz-titular-corpo { display: flex; flex-direction: column; gap: 14px; padding: 4px 20px 20px; }
+.gz-tela-dependentes .gz-titular-corpo .gz-cab-acoes:empty { display: none; }
+/* uma linha por dependente (mockup .dep): nome + botões; "Corrigir os dados" abre embaixo */
+.gz-tela-dependentes .gz-dep-atual { flex-direction: column; align-items: stretch; gap: 10px; }
+.gz-tela-dependentes .gz-dep-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.gz-tela-dependentes .gz-dep-quem { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.gz-tela-dependentes .gz-dep-quem b { overflow-wrap: anywhere; }
+.gz-tela-dependentes .gz-dep-botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gz-tela-dependentes .gz-dep-botoes:empty { display: none; }
+.gz-tela-dependentes .gz-dep-corrigir > summary {
+    display: inline-flex; align-items: center; min-height: var(--gz-alvo-mini); color: var(--cv-acao);
+    font-size: 14px; font-weight: 600; cursor: pointer; list-style-position: inside;
+}
+.gz-tela-dependentes .gz-dep-corrigir[open] > summary { margin-bottom: 10px; }
+@media (max-width: 860px), (pointer: coarse) {
+    .gz-tela-dependentes .gz-dep-corrigir > summary { min-height: var(--gz-alvo); }
+}
+.gz-tela-dependentes .gz-dep-sai:empty { display: none; }
+.gz-tela-dependentes .gz-dep-sai .gz-sub { display: inline; }
+.gz-tela-dependentes .gz-dep-motivo { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+/* com JS (correcao.js marca o form): o "Continua no contrato?" só aparece em quem sai */
+.gz-tela-dependentes [data-gz-pronto] .gz-dep-atual:not(.gz-dep-sai-on) .gz-dep-motivo { display: none; }
+/* quem sai: riscado, fundo neutro, o selo "Sai do contrato" */
+.gz-tela-dependentes .gz-dep-sai-on { background: var(--cv-superficie-2); border-color: var(--cv-borda-forte); }
+.gz-tela-dependentes .gz-dep-sai-on .gz-dep-nome { text-decoration: line-through; color: var(--cv-texto-2); }
+.gz-tela-dependentes .gz-dep-sai-on input.gz-campo { text-decoration: line-through; }
+/* a coluna "O que vai acontecer" */
+.gz-tela-dependentes .gz-o-que-vai { display: flex; flex-direction: column; gap: 14px; }
+.gz-tela-dependentes .gz-o-que-vai > h2 { margin: 0; }
+.gz-tela-dependentes .gz-o-que-vai > h2 + .gz-sub { margin: 0; }
+.gz-tela-dependentes .gz-o-que-vai .gz-dep > span:first-child { min-width: 0; flex: 1 1 160px; }
+.gz-tela-dependentes .gz-o-que-vai .gz-dep small { display: block; }
+.gz-tela-dependentes .gz-btn-largo { width: 100%; }
+/* a confirmação do servidor */
+.gz-tela-dependentes .gz-revisao, .gz-tela-cancelamento .gz-revisao {
+    display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--cv-raio-l);
+    background: var(--cv-superficie-2); overflow-wrap: anywhere;
+}
+.gz-tela-cancelamento dl.gz-revisao { display: grid; }
+.gz-tela-dependentes .gz-o-que-muda { margin: 6px 0 0; }
+
+/* ═══ 6. Exclusão ou cancelamento ═══════════════════════════════════════════════════════ */
+.gz-tela-saida .gz-saida-erro { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-saida .gz-saida-escolha { display: flex; flex-direction: column; }
+.gz-tela-saida .gz-opcao-cartao { color: var(--cv-tinta); text-decoration: none; }
+.gz-tela-saida .gz-opcao-cartao .gz-kpi-icone { margin-bottom: 4px; }
+.gz-tela-saida .gz-opcao-tit { font-weight: 600; font-size: 15px; }
+.gz-tela-saida .gz-opcao-desc { color: var(--cv-texto-2); font-size: 13px; }
+.gz-tela-saida .gz-saida-cpf, .gz-tela-saida .gz-saida-fim { display: flex; flex-direction: column; gap: 16px; }
+.gz-tela-saida .gz-titular .gz-pessoa { flex: 1 1 260px; }
+.gz-tela-saida .gz-titular .gz-pessoa small { overflow-wrap: anywhere; }
+.gz-tela-saida .gz-titular-acoes:empty { display: none; }
+.gz-tela-saida .gz-secao { display: flex; flex-direction: column; gap: 14px; }
+.gz-tela-saida .gz-secao > h2 { margin: 0; }
+.gz-tela-saida .gz-dep .gz-marca-linha { flex: 1 1 auto; min-width: 0; align-items: center; }
+/* V3b (mockup .dep): a caixa e o nome centrados na linha (sem o vão embaixo do nome) */
+.gz-tela-saida .gz-dep .gz-marca-linha > input { margin-top: 0; }
+.gz-tela-saida .gz-lista-termos { --gz-colunas: minmax(0, 2fr) auto auto; }
+@media (max-width: 860px) {
+    .gz-tela-saida .gz-lista-termos { --gz-colunas-celular: minmax(0, 1fr) auto; }
+}
+.gz-tela-saida .gz-saida-termo { max-width: 640px; }
+.gz-tela-saida .gz-saida-termo > p { margin: 0; }
+.gz-tela-saida .gz-saida-termo > .gz-selo { align-self: flex-start; }
+.gz-tela-saida .gz-lembrete {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0;
+    padding: 10px 14px; border: 1px dashed var(--cv-borda-forte); border-radius: var(--cv-raio-l);
+}
+.gz-tela-saida .gz-lembrete-texto { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+
+/* ═══ 7. Pedido de cancelamento ═════════════════════════════════════════════════════════ */
+.gz-tela-cancelamento .gz-cartao-ato > div:first-of-type .gz-sobre { margin: 0 0 2px; }
+.gz-tela-cancelamento .gz-cartao-centro > .gz-selo { align-self: flex-start; }
+.gz-tela-cancelamento .gz-cartao-centro > p { margin: 0; }
+
+/* ═══ 8. Celular (até 860 px) ════════════════════════════════════════════════════════════ */
+@media (max-width: 860px) {
+    /* os 3 passos numa linha só: número em cima, rótulo embaixo */
+    .gz-tela-contrato .gz-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .gz-tela-contrato .gz-passo {
+        flex-direction: column; justify-content: center; gap: 4px; width: 100%; padding: 6px 4px;
+        border-radius: var(--cv-raio-l); text-align: center; font-size: 12px;
+    }
+    .gz-tela-contrato .gz-passo-acoes { margin: 4px -22px -20px; }
+    .gz-tela-contrato .gz-passo-acoes .gz-btn { flex: 1 1 auto; }
+    .gz-tela-contrato .gz-envio .gz-btn, .gz-tela-contrato .gz-papel-caixa .gz-btn { width: 100%; }
+    :where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-corrigir, .gz-tela-saida,
+           .gz-tela-cancelamento, .gz-tela-acompanhar) .gz-dialogo-botoes > .gz-btn { flex: 1 1 auto; }
+    :where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-corrigir, .gz-tela-saida,
+           .gz-tela-cancelamento, .gz-tela-acompanhar) .gz-dialogo-botoes > form { flex: 1 1 auto; }
+    :where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-corrigir, .gz-tela-saida,
+           .gz-tela-cancelamento, .gz-tela-acompanhar) .gz-dialogo-botoes > form > .gz-btn { width: 100%; }
+    .gz-tela-dependentes .gz-titular-cartao .gz-cartao-cab, .gz-tela-dependentes .gz-titular-corpo { padding-left: 16px; padding-right: 16px; }
+    .gz-tela-dependentes .gz-dep-botoes { width: 100%; }
+    :where(.gz-tela-corrigir, .gz-tela-dependentes) .gz-diff-rotulo { flex-basis: 100%; }
+    .gz-tela-saida .gz-dialogo-botoes > .gz-btn { width: 100%; }
+}
+
+/* ═══ 9. Hover (só com mouse) ═════════════════════════════════════════════════════════════ */
+@media (hover: hover) {
+    .gz-tela-dependentes .gz-dep-corrigir > summary:hover { color: var(--cv-tinta); text-decoration: underline; }
+    .gz-tela-contrato .gz-passo:hover { color: var(--cv-tinta); }
+}
+
+/* ═══ 10. Impressão: só o que importa ═════════════════════════════════════════════════════ */
+@media print {
+    :where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-saida) .gz-passos,
+    :where(.gz-tela-contrato, .gz-tela-dependentes, .gz-tela-saida) .gz-passo-acoes { display: none; }
+}

@@ -1,0 +1,8 @@
+/* gz_clinica — personalizações de backend */
+
+/* Esconder o campo "Idioma" (lang) do formulário de contato — não faz
+   sentido no contexto clínico. */
+div[name="lang"],
+label[for="lang"] {
+    display: none !important;
+}

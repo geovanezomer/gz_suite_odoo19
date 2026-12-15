@@ -1,0 +1,292 @@
+/* Gestão de Contratos — casca.css (obra 0811, lote L1b): a casca do mockup aprovado.
+   Menu lateral em 4 grupos (D-V1), topo (D-V2), gaveta ☰ + barra de baixo no celular (D-V3), menu
+   recolhido (UIX-14), escolha da unidade (UIX-11), página neutra, a gaveta "Histórico e notas" por
+   dentro e a impressão. Usa os tokens e componentes do area.css (L1a) — não redefine componente; só
+   cor de token; hover só em @media (hover: hover); nada de overflow-x: hidden (os testes medem).
+   Celular = até 860 px. O tema vem do servidor (<html data-tema>, cookie gz_rc_tema). */
+
+/* ═══ 1. A grade: menu | coluna principal ══════════════════════════════════════════════════ */
+.gz-app { display: block; min-height: 100vh; min-height: 100dvh; }
+.gz-app-menu { display: grid; grid-template-columns: var(--gz-menu-largura) minmax(0, 1fr); }
+/* V3b (mockup .side min-height:100vh): a faixa do menu (superfície + divisória) desce até o fim da página
+   mesmo quando a página é mais alta que a janela (o menu é sticky e mede 100vh) */
+@media (min-width: 860.02px) {
+    .gz-app-menu {
+        background: linear-gradient(to right, var(--cv-superficie) calc(var(--gz-menu-largura) - 1px),
+                    var(--cv-borda) calc(var(--gz-menu-largura) - 1px) var(--gz-menu-largura), transparent var(--gz-menu-largura));
+    }
+    body[data-menu="recolhido"] .gz-app-menu {
+        background: linear-gradient(to right, var(--cv-superficie) calc(var(--gz-menu-recolhido) - 1px),
+                    var(--cv-borda) calc(var(--gz-menu-recolhido) - 1px) var(--gz-menu-recolhido), transparent var(--gz-menu-recolhido));
+    }
+}
+.gz-principal { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; }
+
+/* "Sem internet": por cima de tudo, no alto */
+.gz-offline {
+    position: fixed; top: 0; left: 0; right: 0; z-index: var(--gz-z-dialogo); padding: 10px 16px;
+    background: var(--cv-perigo); color: var(--cv-superficie); font-size: 14px; font-weight: 700; text-align: center;
+}
+
+/* ═══ 2. Menu lateral ═════════════════════════════════════════════════════════════════════
+   .gz-abas / a.gz-aba são ganchos dos testes (o mesmo nav): as regras abaixo dizem tudo. */
+.gz-menu.gz-abas {
+    position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; flex-wrap: nowrap;
+    gap: 2px; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 16px 12px; border: 0; border-right: 1px solid var(--cv-borda); background: var(--cv-superficie);
+}
+.gz-menu-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 10px; }
+.gz-topo-marca {
+    display: inline-flex; align-items: center; min-width: 0; min-height: var(--gz-alvo);
+    color: inherit; text-decoration: none; border-radius: var(--cv-raio-m);
+}
+.gz-marca { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.gz-marca-coracao { flex: none; width: 32px; height: auto; }
+.gz-marca-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gz-marca-nome { display: block; width: auto; height: 18px; }
+.gz-marca-area {
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; line-height: 1.2; text-transform: uppercase;
+    color: var(--cv-texto-2); white-space: nowrap;
+}
+.gz-menu-grupo {
+    margin: 0; padding: 10px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--cv-texto-2);
+}
+.gz-menu-lista { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.gz-menu .gz-menu-item {
+    position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+    margin: 0; padding: 4px 10px; border: 0; border-radius: var(--cv-raio-m); background: transparent;
+    color: var(--cv-texto-2); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.25;
+    text-align: left; text-decoration: none; cursor: pointer;
+}
+/* o item ativo: fundo, cor E a barra (estado nunca só por cor de fundo: UIX-05) */
+.gz-menu .gz-menu-item[aria-current="page"] {
+    background: var(--cv-matiz); color: var(--cv-acao); font-weight: 600; box-shadow: inset 3px 0 0 var(--cv-acao);
+}
+.gz-menu .gz-menu-item:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: -2px; }
+.gz-menu-rot { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }   /* nome longo quebra, não some */
+/* alvo de 44 px no toque (no mouse, 40 px: o menu inteiro cabe em 800 px de altura) */
+@media (pointer: coarse), (max-width: 860px) {
+    .gz-menu .gz-menu-item { min-height: var(--gz-alvo); }
+}
+.gz-menu-rodape {
+    display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding-top: 12px;
+    border-top: 1px solid var(--cv-borda);
+}
+.gz-menu-rodape form { margin: 0; }
+@media (hover: hover) {
+    .gz-menu .gz-menu-item:not([aria-current="page"]):hover { background: var(--cv-superficie-2); color: var(--cv-tinta); }
+}
+/* o véu do menu do celular (só existe aberto) */
+.gz-veu-menu { display: none; }
+
+/* ═══ 3. Topo ═════════════════════════════════════════════════════════════════════════════ */
+.gz-topo {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-height: var(--gz-topo-altura);
+    padding: 14px var(--gz-margem); background: var(--cv-superficie); border-bottom: 1px solid var(--cv-borda);
+}
+/* fixo só com altura ≥ 600 px: em paisagem ou com zoom, topo + barra comeriam a tela (UIX §6) */
+@media (min-height: 600px) {
+    .gz-topo { position: sticky; top: 0; z-index: var(--gz-z-topo); }
+}
+.gz-topo-espaco { flex: 1 1 0; }
+@media (min-width: 860.02px) {
+    .gz-topo { flex-wrap: nowrap; }
+}
+.gz-topo-busca {
+    display: flex; align-items: center; gap: 10px; flex: 1 1 280px; max-width: 520px; min-width: 180px;
+    min-height: var(--gz-alvo); margin: 0; padding: 0 6px 0 14px; border: 1px solid var(--cv-borda-forte);
+    border-radius: var(--cv-raio-m); background: var(--cv-superficie); color: var(--cv-texto-2);
+}
+.gz-topo-busca:focus-within { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-topo-busca input {
+    flex: 1 1 auto; min-width: 0; min-height: 42px; margin: 0; padding: 0; border: 0; background: transparent;
+    color: var(--cv-tinta); font-size: var(--gz-texto-campo);
+}
+.gz-topo-busca input:focus { outline: none; }    /* o anel é o da caixa (:focus-within) */
+.gz-topo-busca input::-webkit-search-decoration { -webkit-appearance: none; }
+.gz-topo-busca kbd {
+    flex: none; padding: 1px 6px; border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-xs);
+    color: var(--cv-texto-2); font: inherit; font-size: 11px; font-weight: 600;
+}
+.gz-topo-busca .gz-foco-mostra:focus { flex: none; }
+
+/* a unidade que atende: a escolha (mais de uma) ou o nome */
+.gz-unidade {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; min-height: var(--gz-alvo);
+    margin: 0; padding: 0 4px 0 12px; border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-m);
+    background: var(--cv-superficie-2); color: var(--cv-tinta); font-size: 14px; font-weight: 600;
+}
+.gz-unidade:focus-within { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-unidade select {
+    min-width: 0; max-width: 220px; min-height: 42px; margin: 0; padding: 0 4px; border: 0; background: transparent;
+    color: var(--cv-tinta); font-size: var(--gz-texto-campo); font-weight: 600; text-overflow: ellipsis; cursor: pointer;
+}
+.gz-unidade select:focus { outline: none; }      /* o anel é o da caixa (:focus-within) */
+.gz-unidade-fixa { padding: 0 14px; border-color: var(--cv-borda); }
+.gz-unidade-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gz-unidade-trocar { flex: none; }
+/* com JS, a unidade troca sozinha pelo mouse/dedo: o "Trocar" fica para o teclado (aparece no foco) */
+.gz-js .gz-unidade-trocar:not(:focus) {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.gz-sessao { display: inline-flex; align-items: center; gap: 6px; color: var(--cv-texto-2); font-size: 13px; white-space: nowrap; }
+.gz-relogio { color: var(--cv-tinta); font-variant-numeric: tabular-nums; }
+.gz-tema-form { display: contents; }
+.gz-avatar {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--cv-ambar); color: var(--cv-tinta-fixa); font-size: 14px; font-weight: 700;
+}
+.gz-topo .gz-sair-form { margin: 0; }
+.gz-topo .gz-sair {
+    min-height: var(--gz-alvo); padding: 0 4px; border: 0; background: none; color: var(--cv-acao);
+    font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+/* ═══ 4. Conteúdo e rodapé ════════════════════════════════════════════════════════════════ */
+.gz-conteudo {
+    display: flex; flex: 1 0 auto; flex-direction: column; gap: var(--gz-espaco); width: 100%; min-width: 0;
+    padding: var(--gz-margem);
+}
+/* V5 (dono, 10/11): layout FLUIDO — o conteúdo ocupa toda a largura ao lado do menu (sem teto no
+   bloco; sobrava uma faixa vazia à direita em 1600–1920 px). A medida de leitura (≈ 75ch) fica só
+   no TEXTO corrido (subtítulo do cabeçalho), nunca no cartão nem na tabela. */
+.gz-conteudo .gz-cab .gz-sub { max-width: 75ch; }
+.gz-rodape {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px;
+    width: 100%; padding: 4px var(--gz-margem) 20px; color: var(--cv-texto-2); font-size: 13px;
+}
+.gz-rodape a { display: inline-flex; align-items: center; min-height: var(--gz-alvo); }
+/* transição até o L2/REL tirarem a marcação: as abas antigas dentro das telas somem — o menu é o caminho */
+#gz-conteudo .gz-abas { display: none; }
+
+/* ═══ 5. Barra de baixo (celular) ═════════════════════════════════════════════════════════ */
+.gz-baixo { display: none; }
+
+/* ═══ 6. Menu recolhido (computador; UIX-14: os nomes ficam para o leitor e no title) ═════════ */
+@media (min-width: 860.02px) {
+    body[data-menu="recolhido"] .gz-app-menu { grid-template-columns: var(--gz-menu-recolhido) minmax(0, 1fr); }
+    body[data-menu="recolhido"] .gz-menu.gz-abas { padding-inline: 10px; }
+    body[data-menu="recolhido"] .gz-menu-cab { justify-content: center; padding-inline: 0; }
+    body[data-menu="recolhido"] .gz-marca-txt { display: none; }
+    body[data-menu="recolhido"] .gz-menu-rot,
+    body[data-menu="recolhido"] .gz-menu-grupo {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+        clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    body[data-menu="recolhido"] .gz-menu-lista + .gz-menu-grupo + .gz-menu-lista {
+        margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--cv-borda);
+    }
+    body[data-menu="recolhido"] .gz-menu .gz-menu-item { justify-content: center; padding: 0; }
+    /* o contador vira selo no canto do ícone (o "há trabalho" não some) */
+    body[data-menu="recolhido"] .gz-menu-item .gz-qtd {
+        position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px;
+    }
+}
+
+/* ═══ 7. Celular (≤ 860 px): uma coluna, menu em gaveta, barra de baixo ═══════════════════════ */
+@media (max-width: 860px) {
+    .gz-app-menu { display: block; }
+    /* o menu sai da tela (sem JS abre pelo #gz-menu; com JS, body[data-gz-menu-aberto]) */
+    .gz-menu.gz-abas {
+        position: fixed; top: 0; bottom: 0; left: 0; z-index: var(--gz-z-gaveta); width: min(300px, 86%);
+        height: auto; padding-top: max(16px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left));
+        padding-bottom: max(16px, env(safe-area-inset-bottom)); border-right: 1px solid var(--cv-borda);
+        box-shadow: var(--cv-sombra-alta); transform: translateX(-105%); visibility: hidden;
+        /* fechando, o "hidden" só vale no fim do deslize; abrindo, vale na hora (o foco já entra) */
+        transition: transform var(--gz-transicao), visibility 0s linear var(--gz-transicao);
+    }
+    #gz-menu:target, body[data-gz-menu-aberto="1"] #gz-menu {
+        transform: none; visibility: visible; transition: transform var(--gz-transicao), visibility 0s;
+    }
+    #gz-menu:target + .gz-veu-menu, body[data-gz-menu-aberto="1"] .gz-veu-menu {
+        display: block; position: fixed; inset: 0; z-index: var(--gz-z-veu); background: var(--cv-veu);
+    }
+    .gz-topo { gap: 10px; padding: 10px var(--gz-margem); }
+    .gz-topo-espaco { display: none; }
+    .gz-topo .gz-unidade { flex: 1 1 0; }
+    .gz-unidade select { flex: 1 1 auto; max-width: none; }
+    .gz-topo-busca { order: 5; flex: 1 1 100%; max-width: none; }
+    .gz-app-menu .gz-principal { padding-bottom: calc(var(--gz-baixo-altura) + env(safe-area-inset-bottom)); }
+    .gz-baixo {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--gz-z-baixo); display: flex; gap: 2px;
+        min-height: var(--gz-baixo-altura);
+        padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+        background: var(--cv-superficie); border-top: 1px solid var(--cv-borda);
+    }
+    .gz-baixo-item {
+        position: relative; display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center;
+        gap: 2px; min-width: 0; min-height: 52px; padding: 0 2px; border-radius: var(--cv-raio-m);
+        color: var(--cv-texto-2); font-size: 12px; font-weight: 600; text-decoration: none;
+    }
+    .gz-baixo-item[aria-current="page"] { color: var(--cv-acao); box-shadow: inset 0 3px 0 var(--cv-acao); }
+    .gz-baixo-item:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: -2px; }
+    .gz-baixo-rot { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gz-baixo-item .gz-qtd {
+        position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px;
+    }
+}
+
+/* V4 (UX-9): a 320 px o rótulo "Esperando" não cabia ("Espera…"): menos respiro entre os 5 itens e o rótulo
+   um pouco menor só nas telas estreitas (o resto do celular fica como está) */
+@media (max-width: 360px) {
+    .gz-baixo { gap: 0; padding-left: max(2px, env(safe-area-inset-left)); padding-right: max(2px, env(safe-area-inset-right)); }
+    .gz-baixo-item { padding: 0 1px; font-size: 11px; }
+}
+
+/* V6 (conselho V5, C2/APL-12): o topo e a barra de baixo do celular como material translúcido (o conteúdo
+   passa por baixo, desfocado). Sem backdrop-filter (ou sem color-mix), ficam opacos (o valor de antes); a busca e a unidade
+   têm o fundo próprio (opaco); o fio de 1 px continua. Só nas duas barras — nunca em cartão. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, currentColor 50%, transparent)) {
+    .gz-topo, .gz-baixo {
+        background: color-mix(in srgb, var(--cv-superficie) 86%, transparent);
+        -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+    }
+}
+
+/* ═══ 8. A gaveta "Histórico e notas" por dentro (a gaveta é da base) ═══════════════════════
+   A linha do tempo rola; a nota fica à vista no pé (mockup 837-852). */
+.gz-gaveta .gz-gaveta-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.gz-gaveta-tit > p { margin: 0; }
+.gz-gaveta-pagina .gz-tempo { padding: 6px 20px 16px; }
+.gz-gaveta-pagina .gz-tempo-mais { padding: 0 20px 16px; }
+
+/* ═══ 9. Escolha da unidade (UIX-11: classes próprias) e páginas de mensagem ═══════════════════ */
+.gz-cartao-unidade form { margin: 0; }
+.gz-unidade-opcao {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px;
+    border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-l); background: var(--cv-superficie);
+    color: var(--cv-tinta); font: inherit; text-align: left; cursor: pointer;
+}
+.gz-unidade-opcao-on { border-color: var(--cv-acao); box-shadow: 0 0 0 2px var(--cv-acao); }
+.gz-unidade-opcao-txt { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; }
+.gz-unidade-opcao-nome { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.gz-unidade-opcao-info { color: var(--cv-texto-2); font-size: 14px; }
+@media (hover: hover) {
+    .gz-unidade-opcao:hover { background: var(--cv-superficie-2); }
+}
+.gz-cartao-centro > p { margin: 0; }
+.gz-rc-neutro { min-height: 100vh; min-height: 100dvh; padding: 16px; }
+.gz-rc-neutro .gz-cartao-centro { margin-top: 12vh; }
+
+/* ═══ 10. Impressão: só o conteúdo ═══════════════════════════════════════════════════════════ */
+@media print {
+    .gz-app .gz-menu.gz-abas, .gz-app .gz-veu-menu, .gz-principal .gz-topo, .gz-app .gz-baixo,
+    .gz-principal .gz-rodape, body .gz-offline, body .gz-pular { display: none; }
+    .gz-app.gz-app-menu { display: block; }
+    .gz-app-menu .gz-principal { padding-bottom: 0; }
+}
+
+/* ═══ 11. Respiro do cartão centrado no celular (escolha da unidade, sem unidade, mensagem, neutra) ═ */
+@media (max-width: 860px) {
+    .gz-rc .gz-cartao-centro { margin-block: 16px; padding: 24px 18px; }
+    .gz-rc-neutro .gz-cartao-centro { margin-top: 8vh; }
+}
+
+/* dono (10/11): "Meu dia" e "Contrato novo" sempre com o visual de selecionado (fundo e cor); a barra
+   da esquerda continua só no item da página atual (onde estou) */
+.gz-menu .gz-menu-item.gz-menu-fixo { background: var(--cv-matiz); color: var(--cv-acao); font-weight: 600; }
+@media (hover: hover) {
+    .gz-menu .gz-menu-item.gz-menu-fixo:hover { background: var(--cv-matiz); color: var(--cv-acao); }
+}

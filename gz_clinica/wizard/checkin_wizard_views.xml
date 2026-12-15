@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_checkin_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.checkin.wizard.form</field>
+        <field name="model">gz.clinica.checkin.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Check-in de Paciente">
+                <!-- O alerta ANTES dos dados, não depois: quem confirma
+                     precisa ver o problema antes de clicar, e um aviso
+                     no rodapé é aviso que ninguém lê. -->
+                <field name="gz_bloqueia_sem_beneficio" invisible="1"/>
+                <!-- Vermelho só quando a filial BLOQUEIA; sem a trava, o
+                     mesmo caso é atenção (amarelo) e a recepção decide. -->
+                <div class="alert alert-danger" role="alert"
+                     invisible="gz_beneficio_situacao != 'sem_beneficio' or not gz_bloqueia_sem_beneficio">
+                    <b>Check-in bloqueado: sem benefício</b> — <field name="gz_beneficio_motivo"
+                    readonly="1" class="oe_inline" nolabel="1"/>.
+                    Regularize o cadastro ou registre como particular.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="gz_beneficio_situacao != 'sem_beneficio' or gz_bloqueia_sem_beneficio">
+                    <b>Sem benefício</b> — <field name="gz_beneficio_motivo"
+                    readonly="1" class="oe_inline" nolabel="1"/>.
+                    O check-in segue; confira o cadastro ou registre como
+                    particular.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="gz_beneficio_situacao != 'conferir'">
+                    <b>Conferir</b> — <field name="gz_beneficio_motivo"
+                    readonly="1" class="oe_inline" nolabel="1"/>.
+                    O atendimento pode seguir; aproveite que o associado
+                    está aqui para regularizar.
+                </div>
+                <field name="gz_beneficio_situacao" invisible="1"/>
+
+                <group string="Dados do Agendamento">
+                    <field name="paciente_id" readonly="1"/>
+                    <field name="data_hora_agendada" readonly="1"/>
+                </group>
+                <group string="Chegada">
+                    <field name="observacao_checkin"
+                           placeholder="Ex: paciente chegou em cadeira de rodas..."/>
+                </group>
+                <footer>
+                    <button name="action_confirmar_checkin" type="object"
+                            string="✅ Confirmar Chegada" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_checkin_wizard" model="ir.actions.act_window">
+        <field name="path">clinica-checkin-wizard</field>
+        <field name="name">Check-in de Paciente</field>
+        <field name="res_model">gz.clinica.checkin.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_consulta_checkin_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.checkin.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <!-- O SEMÁFORO colore a linha inteira. É onde a recepção
+                 olha antes de mandar para a sala de espera — e antes
+                 disto ela não tinha como saber que a carteirinha
+                 venceu. A divergência aparecia na cobrança, quando já
+                 não dava para resolver. -->
+            <list string="Check-in de Pacientes" create="false"
+                  decoration-danger="gz_beneficio_situacao == 'sem_beneficio'"
+                  decoration-warning="gz_beneficio_situacao == 'conferir'">
+                <field name="name"/>
+                <field name="data_hora"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="tipo_visita"/>
+                <field name="gz_beneficio_situacao" widget="badge"
+                       decoration-success="gz_beneficio_situacao == 'valido'"
+                       decoration-warning="gz_beneficio_situacao == 'conferir'"
+                       decoration-danger="gz_beneficio_situacao == 'sem_beneficio'"/>
+                <!-- O MOTIVO junto do semáforo: a recepção precisa
+                     saber o que dizer ao associado, não só que está
+                     vermelho. -->
+                <field name="gz_beneficio_motivo" optional="show"/>
+                <button name="%(action_checkin_wizard)d" type="action"
+                        string="Fazer Check-in" class="btn-primary"
+                        context="{'default_consulta_id': id}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_checkin_lista" model="ir.actions.act_window">
+        <field name="path">clinica-checkin-lista</field>
+        <field name="name">Check-in de Pacientes</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_checkin_list"/>
+        <field name="domain">[('estado', '=', 'agendada')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma consulta agendada aguardando check-in</p>
+            <p>As consultas marcadas aparecem aqui até o paciente chegar. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

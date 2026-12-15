@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Ações de download dos modelos XLSX de importação.
+         Cada uma abre uma URL estática servida pelo próprio módulo,
+         que faz o browser baixar o arquivo diretamente.
+
+         Os XLSX estão em /gz_clinica/static/src/import_templates/
+         Odoo serve arquivos de /static/ automaticamente sem controller.
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="action_download_modelo_pacientes" model="ir.actions.act_url">
+        <field name="name">Modelo — Pacientes</field>
+        <field name="url">/gz_clinica/static/src/import_templates/modelo_import_pacientes.xlsx</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_download_modelo_convenios" model="ir.actions.act_url">
+        <field name="name">Modelo — Convênios</field>
+        <field name="url">/gz_clinica/static/src/import_templates/modelo_import_convenios.xlsx</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_download_modelo_especialidades" model="ir.actions.act_url">
+        <field name="name">Modelo — Especialidades</field>
+        <field name="url">/gz_clinica/static/src/import_templates/modelo_import_especialidades.xlsx</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_download_modelo_cid10" model="ir.actions.act_url">
+        <field name="name">Modelo — CID-10</field>
+        <field name="url">/gz_clinica/static/src/import_templates/modelo_import_cid10.xlsx</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_download_modelo_consultorios" model="ir.actions.act_url">
+        <field name="name">Modelo — Consultórios</field>
+        <field name="url">/gz_clinica/static/src/import_templates/modelo_import_consultorios.xlsx</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_download_modelo_procedimentos" model="ir.actions.act_url">
+        <field name="name">Modelo — Procedimentos</field>
+        <field name="url">/gz_clinica/static/src/import_templates/modelo_import_procedimentos.xlsx</field>
+        <field name="target">self</field>
+    </record>
+
+</odoo>

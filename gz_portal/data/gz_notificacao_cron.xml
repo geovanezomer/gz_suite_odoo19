@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Expurgo das notificações LIDAS antigas.
+
+             Diário e com teto por rodada dentro do método. Melhor
+             remover cinco mil por dia sempre que cinquenta mil uma vez
+             e travar de madrugada.
+
+             noupdate="1": cada atualização do módulo devolveria o
+             intervalo ao padrão, desfazendo ajuste feito na tela. -->
+        <record id="cron_gz_notificacao_expurgar" model="ir.cron">
+            <field name="name">GZ Portal: expurgar notificações lidas</field>
+            <field name="model_id" ref="model_gz_clinica_notificacao"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_expurgar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+        <!-- Aviso de fatura vencida.
+
+             Vencimento nao e evento que alguem grava: e uma data que
+             passa, e nao ha `write` para escutar. Por isso este e o
+             unico aviso que precisa de cron.
+
+             Diario e de manha: avisar de madrugada faz a notificacao
+             chegar quando ninguem olha, e no dia seguinte ela ja nao e
+             novidade. -->
+        <record id="cron_gz_notificar_vencidas" model="ir.cron">
+            <field name="name">GZ Portal: avisar faturas vencidas</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_notificar_vencidas()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

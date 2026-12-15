@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gzc_importacao_operador,gzc.importacao operador,model_gzc_importacao,group_gzc_operador,1,0,0,0
+access_gzc_sugestao_operador,gzc.sugestao operador,model_gzc_sugestao,group_gzc_operador,1,0,0,0
+access_gzc_decisao_operador,gzc.decisao operador,model_gzc_decisao,group_gzc_operador,1,0,0,0
+access_gzc_decisao_gestor,gzc.decisao gestor,model_gzc_decisao,group_gzc_gestor,1,0,0,0
+access_gzc_decisao_sistema,gzc.decisao sistema,model_gzc_decisao,base.group_system,1,0,0,1
+access_gzc_lote_operador,gzc.lote operador,model_gzc_lote,group_gzc_operador,1,0,0,0
+access_gzc_padrao_operador,gzc.padrao operador,model_gzc_padrao,group_gzc_operador,1,0,0,0
+access_gzc_padrao_gestor,gzc.padrao gestor,model_gzc_padrao,group_gzc_gestor,1,1,1,0
+access_gzc_padrao_evento_operador,gzc.padrao.evento operador,model_gzc_padrao_evento,group_gzc_operador,1,0,0,0
+access_gzc_padrao_evento_gestor,gzc.padrao.evento gestor,model_gzc_padrao_evento,group_gzc_gestor,1,1,1,0
+access_gzc_par_empresa_operador,gzc.par.empresa operador,model_gzc_par_empresa,group_gzc_operador,1,0,0,0
+access_gzc_par_empresa_gestor,gzc.par.empresa gestor,model_gzc_par_empresa,group_gzc_gestor,1,1,1,1
+access_gzc_relatorio_mes_operador,gzc.relatorio.mes operador,model_gzc_relatorio_mes,group_gzc_operador,1,1,1,1

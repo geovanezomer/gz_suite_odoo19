@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloco "Agenda externa" do gz_clinica (decisao_admin §3.9): indicação
+     das credenciais do Google — tarefa T7. Só existe com o google_calendar
+     instalado, por isso mora na ponte. -->
+<odoo>
+    <record id="res_config_settings_view_form_gz_agenda_google" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.agenda.google</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_agenda_externa"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_clinica_agenda_externa']" position="inside">
+                <setting string="Google Agenda do profissional" id="gz_agenda_google_setting"
+                         help="A cópia da consulta vai ao Google do profissional como &quot;Ocupado&quot;: sem paciente, sem participantes e sem Meet. O que for mudado ou apagado no Google é desfeito.">
+                    <field name="gz_google_credenciais_ok" readonly="1"/>
+                    <div class="text-warning mt-2" invisible="gz_google_credenciais_ok">
+                        Preencha o Client ID e o Client Secret em Configurações › Calendário.
+                        Depois, cada profissional conecta o próprio Google no Calendário.
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rotina de liberação do repasse no recebido — tarefa T9 (Q4).
+
+     Previsto → liberado quando a fatura do item fica paga (ou não há nada
+     a receber); pagamento desfeito → liberado volta a previsto, apurado
+     gera ajuste. De hora em hora: a busca só traz as linhas que mudam de
+     situação, então rodar não custa nada quando não há o que fazer. -->
+<odoo>
+    <record id="cron_gz_repasse_liberar" model="ir.cron">
+        <field name="name">Clínica: liberar repasse recebido</field>
+        <field name="model_id" ref="model_gz_clinica_repasse_linha"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gz_repasse_liberar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

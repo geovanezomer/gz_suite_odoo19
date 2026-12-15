@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_crm_lead_form_inherit_wl" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.whats.mkt</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button class="oe_stat_button" icon="fa-whatsapp" type="object"
+                    name="action_view_whatsapp_history"
+                    invisible="wl_campaign_recipient_count == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="wl_campaign_recipient_count" />
+                        </span>
+                        <span class="o_stat_text">Msgs WhatsApp</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_send_whatsapp" type="object"
+                    string="📱 Enviar WhatsApp" class="btn-secondary" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

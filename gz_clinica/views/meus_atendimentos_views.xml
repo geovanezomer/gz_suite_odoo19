@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         TRIAGEM > Meus Atendimentos Hoje
+         Pacientes aguardando ou em triagem, hoje, com botão
+         "Iniciar Triagem".
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_consulta_meus_triagem_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.meus.triagem.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Meus Atendimentos Hoje — Triagem" create="false">
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="data_hora"/>
+                <field name="tipo_visita"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_iniciar_triagem_e_abrir" type="object"
+                        string="Iniciar Triagem" class="btn-primary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_meus_atendimentos_triagem" model="ir.actions.act_window">
+        <field name="path">clinica-meus-atendimentos-triagem</field>
+        <field name="name">Meus Atendimentos Hoje</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_meus_triagem_list"/>
+        <field name="domain">[
+            ('estado', 'in', ('sala_espera', 'aguardando_triagem', 'em_triagem')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente aguardando triagem hoje</p>
+            <p>O paciente aparece aqui quando a recepção faz o check-in. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         CONSULTÓRIO > Meus Atendimentos Hoje
+         A agenda do dia do profissional, em ordem de hora, com botão
+         "Iniciar Consulta" — só disponível após a triagem.
+
+         Inclui as AGENDADAS (A18, upgrade clínico T11, 12/10/2026): a
+         ação as escondia, e o profissional não via quem ainda ia chegar.
+         Quem ainda não está pronto para ele (agendado, em triagem) fica
+         esmaecido; o que já terminou (finalizada, cancelada, falta) fica
+         fora.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_consulta_meus_medico_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.meus.medico.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Meus Atendimentos Hoje" create="false"
+                  default_order="data_hora"
+                  decoration-muted="estado in ('agendada', 'aguardando_triagem', 'em_triagem')">
+                <field name="paciente_id"/>
+                <field name="data_hora"/>
+                <field name="tipo_visita"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_chamar_e_abrir" type="object"
+                        string="Iniciar Consulta" class="btn-primary"
+                        invisible="estado != 'aguardando_medico'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_meus_atendimentos_medico" model="ir.actions.act_window">
+        <field name="path">clinica-meus-atendimentos-medico</field>
+        <field name="name">Meus Atendimentos Hoje</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_meus_medico_list"/>
+        <field name="domain">[
+            ('profissional_id.user_id', '=', uid),
+            ('is_odontologica', '=', False),
+            ('estado', 'not in', ('finalizada', 'cancelada', 'falta')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente agendado com você hoje</p>
+            <p>Os pacientes marcados com você aparecem aqui ao longo do dia. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         CONSULTÓRIO > Chamar Paciente
+         Lista de hoje com hora, consultório e profissional visíveis e o
+         botão de chamar.
+
+         Declarada UMA vez (upgrade clínico T11, 12/10/2026). A lista e a
+         ação estavam duas vezes neste arquivo; o Odoo grava a segunda
+         por cima da primeira campo a campo, então valia a segunda (mais
+         o `path` da primeira) e quem lia a primeira acreditava numa tela
+         que não existia. Fica o conteúdo que a equipe já usava.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_consulta_chamar_paciente_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.chamar.paciente.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Chamar Paciente" create="false"
+                  decoration-info="estado == 'aguardando_medico'">
+                <field name="data_hora" string="Hora"/>
+                <field name="paciente_id"/>
+                <field name="consultorio_id" string="Consultório"/>
+                <field name="profissional_id" string="Profissional"/>
+                <field name="tipo_visita"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_chamar_e_abrir" type="object"
+                        string="Chamar e Atender" class="btn-primary"
+                        invisible="estado != 'aguardando_medico'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_chamar_paciente" model="ir.actions.act_window">
+        <field name="path">clinica-chamar-paciente</field>
+        <field name="name">Chamar Paciente</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_chamar_paciente_list"/>
+        <field name="domain">[
+            ('estado', 'not in', ('agendada', 'sala_espera', 'finalizada', 'cancelada', 'falta')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente aguardando atendimento agora</p>
+            <p>O paciente aparece aqui depois do check-in e da triagem. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- Ações segregadas por tipo de consulta (médica vs odontológica) -->
+    <record id="action_chamar_paciente_medico" model="ir.actions.act_window">
+        <field name="path">clinica-chamar-paciente-medico</field>
+        <field name="name">Chamar Paciente — Médico</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_chamar_paciente_list"/>
+        <field name="domain">[
+            ('is_odontologica', '=', False),
+            ('estado', 'not in', ('agendada', 'sala_espera', 'finalizada', 'cancelada', 'falta')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente aguardando consulta médica agora</p>
+            <p>O paciente aparece aqui depois do check-in e da triagem. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_chamar_paciente_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-chamar-paciente-odonto</field>
+        <field name="name">Chamar Paciente — Odontológico</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_chamar_paciente_list"/>
+        <field name="domain">[
+            ('is_odontologica', '=', True),
+            ('estado', 'not in', ('agendada', 'sala_espera', 'finalizada', 'cancelada', 'falta')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente aguardando consulta odontológica agora</p>
+            <p>O paciente aparece aqui depois do check-in. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- Ações de lista segregadas -->
+    <!-- Espelho odontológico do "Meus Atendimentos Hoje".
+         
+         Só a versão médica existia, e o menu do consultório
+         odontológico apontava para a lista completa. O dentista via a
+         fila de todos os consultórios — mesmo risco de chamar o
+         paciente do colega, sem a alternativa segura que o médico
+         tinha (e que o menu dele também não usava).
+         
+         Reusa a mesma view de lista: a informação que o dentista
+         precisa na fila é a mesma. -->
+    <record id="action_meus_atendimentos_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-meus-atendimentos-odonto</field>
+        <field name="name">Meus Atendimentos Hoje</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_meus_medico_list"/>
+        <field name="domain">[
+            ('profissional_id.user_id', '=', uid),
+            ('is_odontologica', '=', True),
+            ('estado', 'not in', ('finalizada', 'cancelada', 'falta')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum paciente agendado com você hoje
+            </p>
+            <p>
+                Aqui aparecem apenas os pacientes agendados com você.
+                Para ver a fila de todos os consultórios, use
+                <b>Todos os Atendimentos</b>.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_lista_atendimentos_medico" model="ir.actions.act_window">
+        <field name="path">clinica-lista-atendimentos-medico</field>
+        <field name="name">Lista de Atendimentos — Médico</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_lista_atendimentos_list"/>
+        <field name="domain">[('is_odontologica', '=', False), ('estado', '!=', 'agendada')]</field>
+        <!-- Filtro padrão nos MEUS pacientes.
+             Com 3 a 4 consultórios simultâneos, ver a fila inteira faz
+             um clique distraído em "Chamar Paciente" tirar da sala de
+             espera o paciente de outro consultório.
+             Padrão e não regra de acesso: substituição entre colegas é
+             rotina, e travar obrigaria a recepção a reatribuir a
+             consulta no meio do corredor. Quem precisa, tira o filtro. -->
+        <field name="context">{'search_default_filter_minhas': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum atendimento médico encontrado</p>
+            <p>Aqui ficam os atendimentos médicos; o filtro "Minhas Consultas" vem ligado; tire-o para ver os de todos. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_lista_atendimentos_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-lista-atendimentos-odonto</field>
+        <field name="name">Lista de Atendimentos — Odontológico</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_lista_atendimentos_list"/>
+        <field name="domain">[('is_odontologica', '=', True), ('estado', '!=', 'agendada')]</field>
+        <!-- Filtro padrão nos MEUS pacientes.
+             Com 3 a 4 consultórios simultâneos, ver a fila inteira faz
+             um clique distraído em "Chamar Paciente" tirar da sala de
+             espera o paciente de outro consultório.
+             Padrão e não regra de acesso: substituição entre colegas é
+             rotina, e travar obrigaria a recepção a reatribuir a
+             consulta no meio do corredor. Quem precisa, tira o filtro. -->
+        <field name="context">{'search_default_filter_minhas': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum atendimento odontológico encontrado</p>
+            <p>Aqui ficam os atendimentos odontológicos; o filtro "Minhas Consultas" vem ligado; tire-o para ver os de todos. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_prescricao_medico" model="ir.actions.act_window">
+        <field name="path">clinica-prescricao-medico</field>
+        <field name="name">Prescrições</field>
+        <field name="res_model">gz.clinica.prescricao</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('consulta_id.is_odontologica', '=', False)]</field>
+        <field name="context">{'gz_filtro_odonto': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma prescrição</p>
+            <p>A prescrição é feita no atendimento: botão Prescrições, no alto da consulta. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_prescricao_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-prescricao-odonto</field>
+        <field name="name">Prescrições</field>
+        <field name="res_model">gz.clinica.prescricao</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('consulta_id.is_odontologica', '=', True)]</field>
+        <field name="context">{'gz_filtro_odonto': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma prescrição</p>
+            <p>A prescrição é feita no atendimento: botão Prescrições, no alto da consulta. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_exame_medico" model="ir.actions.act_window">
+        <field name="path">clinica-exame-medico</field>
+        <field name="name">Exames</field>
+        <field name="res_model">gz.clinica.exame</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('consulta_id.is_odontologica', '=', False)]</field>
+        <field name="context">{'gz_filtro_odonto': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum pedido de exame</p>
+            <p>O pedido de exame é feito no atendimento: botão Exames, no alto da consulta. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_exame_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-exame-odonto</field>
+        <field name="name">Exames</field>
+        <field name="res_model">gz.clinica.exame</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('consulta_id.is_odontologica', '=', True)]</field>
+        <field name="context">{'gz_filtro_odonto': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum pedido de exame</p>
+            <p>O pedido de exame é feito no atendimento: botão Exames, no alto da consulta. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_atestado_medico" model="ir.actions.act_window">
+        <field name="path">clinica-atestado-medico</field>
+        <field name="name">Atestados</field>
+        <field name="res_model">gz.clinica.atestado</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('consulta_id.is_odontologica', '=', False)]</field>
+        <field name="context">{'gz_filtro_odonto': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum atestado emitido</p>
+            <p>O atestado é feito dentro do atendimento do paciente. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_atestado_odonto" model="ir.actions.act_window">
+        <field name="path">clinica-atestado-odonto</field>
+        <field name="name">Atestados</field>
+        <field name="res_model">gz.clinica.atestado</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('consulta_id.is_odontologica', '=', True)]</field>
+        <field name="context">{'gz_filtro_odonto': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum atestado emitido</p>
+            <p>O atestado é feito dentro do atendimento do paciente. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Tipos padrão do Brasil. noupdate=1 para não sobrescrever
+         customizações feitas pelo usuário depois. -->
+
+    <record id="tipo_documento_cpf" model="gz.tipo.documento">
+        <field name="name">CPF</field>
+        <field name="codigo">CPF</field>
+        <field name="sequence">10</field>
+        <field name="obrigatorio" eval="False"/>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">Foto legível do CPF (frente).</field>
+    </record>
+
+    <record id="tipo_documento_rg" model="gz.tipo.documento">
+        <field name="name">RG</field>
+        <field name="codigo">RG</field>
+        <field name="sequence">20</field>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">Envie frente e verso num único arquivo, legíveis.</field>
+    </record>
+
+    <record id="tipo_documento_cnh" model="gz.tipo.documento">
+        <field name="name">CNH</field>
+        <field name="codigo">CNH</field>
+        <field name="sequence">30</field>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">CNH em vigor. Valida como RG e CPF simultaneamente.</field>
+    </record>
+
+    <record id="tipo_documento_cnpj" model="gz.tipo.documento">
+        <field name="name">Cartão CNPJ</field>
+        <field name="codigo">CNPJ</field>
+        <field name="sequence">40</field>
+        <field name="aplica_a_pessoa_fisica" eval="False"/>
+        <field name="aplica_a_pessoa_juridica" eval="True"/>
+        <field name="descricao">Comprovante de inscrição e situação cadastral (Receita Federal).</field>
+    </record>
+
+    <record id="tipo_documento_comprovante_residencia" model="gz.tipo.documento">
+        <field name="name">Comprovante de residência</field>
+        <field name="codigo">COMPROV_RES</field>
+        <field name="sequence">50</field>
+        <field name="validade_dias">90</field>
+        <field name="descricao">Conta de água, luz, telefone ou internet emitida nos últimos 90 dias, em nome do titular.</field>
+    </record>
+
+    <record id="tipo_documento_carteirinha_convenio" model="gz.tipo.documento">
+        <field name="name">Carteirinha do convênio</field>
+        <field name="codigo">CARTEIRINHA</field>
+        <field name="sequence">60</field>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">Frente e verso da carteirinha do plano de saúde.</field>
+    </record>
+
+    <record id="tipo_documento_termo_consentimento" model="gz.tipo.documento">
+        <field name="name">Termo de consentimento</field>
+        <field name="codigo">TERMO_CONS</field>
+        <field name="sequence">70</field>
+        <field name="confidencial" eval="True"/>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">Termo assinado autorizando o tratamento/procedimento.</field>
+    </record>
+
+    <record id="tipo_documento_laudo" model="gz.tipo.documento">
+        <field name="name">Laudo / Exame</field>
+        <field name="codigo">LAUDO</field>
+        <field name="sequence">80</field>
+        <field name="confidencial" eval="True"/>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">Laudo ou resultado de exame externo. Dado sensível — acesso restrito.</field>
+    </record>
+
+    <record id="tipo_documento_receita_externa" model="gz.tipo.documento">
+        <field name="name">Receita médica externa</field>
+        <field name="codigo">RECEITA_EXT</field>
+        <field name="sequence">90</field>
+        <field name="confidencial" eval="True"/>
+        <field name="aplica_a_pessoa_fisica" eval="True"/>
+        <field name="aplica_a_pessoa_juridica" eval="False"/>
+        <field name="descricao">Receita emitida por outro médico, trazida pelo paciente.</field>
+    </record>
+
+    <record id="tipo_documento_procuracao" model="gz.tipo.documento">
+        <field name="name">Procuração</field>
+        <field name="codigo">PROCURACAO</field>
+        <field name="sequence">100</field>
+        <field name="descricao">Procuração para representação legal (menor de idade, tutelado etc.).</field>
+    </record>
+
+</odoo>

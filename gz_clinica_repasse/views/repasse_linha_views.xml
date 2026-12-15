@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Repasses (REL-06), "Meu repasse" e a conferência do repasse (REL-07) —
+     tarefa T9 do upgrade clínico.
+
+     Padrão do catálogo (§4.6): pivô, gráfico e lista; lista sem criar nem
+     editar; filtro de período (competência) aberto no mês; contagem como
+     primeira medida e nunca `id`; grupos de <search> sem string/expand.
+
+     O isolamento do profissional vem da REGRA DE ACESSO (só o próprio). O
+     domínio do "Meu repasse" é só para o médico que também é gestor ver, na
+     tela dele, o que é dele. -->
+<odoo>
+
+    <!-- ── Linha de repasse ─────────────────────────────────────────── -->
+    <record id="view_repasse_linha_search" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.linha.search</field>
+        <field name="model">gz.clinica.repasse.linha</field>
+        <field name="arch" type="xml">
+            <search string="Repasses">
+                <field name="profissional_id"/>
+                <field name="procedimento_id"/>
+                <field name="paciente_id"/>
+                <field name="company_id" string="Unidade"/>
+                <field name="consulta_id"/>
+                <filter name="f_periodo" string="Competência" date="competencia"
+                        default_period="month"/>
+                <separator/>
+                <filter name="f_previsto" string="Previsto"
+                        domain="[('estado', '=', 'previsto')]"/>
+                <filter name="f_liberado" string="Liberado"
+                        domain="[('estado', '=', 'liberado')]"/>
+                <filter name="f_apurado" string="Apurado"
+                        domain="[('estado', '=', 'apurado')]"/>
+                <filter name="f_cancelado" string="Cancelado"
+                        domain="[('estado', '=', 'cancelado')]"/>
+                <separator/>
+                <filter name="f_normal" string="Normal"
+                        domain="[('tipo_linha', '=', 'normal')]"/>
+                <filter name="f_ajuste" string="Ajuste"
+                        domain="[('tipo_linha', '=', 'ajuste')]"/>
+                <separator/>
+                <filter name="f_executado" string="Executado"
+                        domain="[('momento', '=', 'executado')]"/>
+                <filter name="f_recebido" string="Recebido"
+                        domain="[('momento', '=', 'recebido')]"/>
+                <separator/>
+                <filter name="f_validos" string="Sem os cancelados"
+                        domain="[('estado', '!=', 'cancelado')]"/>
+                <group>
+                    <filter name="g_profissional" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter name="g_competencia" string="Competência"
+                            context="{'group_by': 'competencia:month'}"/>
+                    <filter name="g_procedimento" string="Procedimento"
+                            context="{'group_by': 'procedimento_id'}"/>
+                    <filter name="g_paciente" string="Paciente"
+                            context="{'group_by': 'paciente_id'}"/>
+                    <filter name="g_unidade" string="Unidade"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="g_tipo" string="Tipo de linha"
+                            context="{'group_by': 'tipo_linha'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_repasse_linha_list" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.linha.list</field>
+        <field name="model">gz.clinica.repasse.linha</field>
+        <field name="arch" type="xml">
+            <list string="Repasses" create="0" edit="0" delete="0"
+                  decoration-muted="estado == 'cancelado'"
+                  decoration-info="tipo_linha == 'ajuste'">
+                <field name="competencia" widget="date"/>
+                <field name="data_execucao" optional="show"/>
+                <field name="profissional_id"/>
+                <field name="procedimento_id"/>
+                <field name="paciente_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="quantidade" optional="show" sum="Quantidade"/>
+                <field name="valor_cobrado" optional="hide" sum="Cobrado"/>
+                <field name="valor_base" optional="show" sum="Base"/>
+                <field name="valor_repasse" sum="Repasse"/>
+                <field name="momento" optional="hide"/>
+                <field name="tipo_linha" optional="show"/>
+                <field name="motivo" optional="hide"/>
+                <field name="estado" widget="badge"
+                       decoration-warning="estado == 'previsto'"
+                       decoration-success="estado == 'liberado'"
+                       decoration-info="estado == 'apurado'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_repasse_linha_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.linha.pivot</field>
+        <field name="model">gz.clinica.repasse.linha</field>
+        <field name="arch" type="xml">
+            <pivot string="Repasses" display_quantity="1" sample="1">
+                <field name="profissional_id" type="row"/>
+                <field name="competencia" type="col" interval="month"/>
+                <field name="quantidade" type="measure"/>
+                <field name="valor_base" type="measure"/>
+                <field name="valor_repasse" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_repasse_linha_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.linha.graph</field>
+        <field name="model">gz.clinica.repasse.linha</field>
+        <field name="arch" type="xml">
+            <graph string="Repasses" type="bar" stacked="1" sample="1">
+                <field name="competencia" type="row" interval="month"/>
+                <field name="profissional_id" type="col"/>
+                <field name="valor_repasse" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_repasse_linha_form" model="ir.ui.view">
+        <field name="name">gz.clinica.repasse.linha.form</field>
+        <field name="model">gz.clinica.repasse.linha</field>
+        <field name="arch" type="xml">
+            <form string="Linha de repasse" create="0" edit="0" delete="0">
+                <header>
+                    <field name="estado" widget="statusbar"
+                           statusbar_visible="previsto,liberado,apurado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h2><field name="display_name" readonly="1"/></h2>
+                    </div>
+                    <group>
+                        <group string="Execução">
+                            <field name="profissional_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="consulta_id"/>
+                            <field name="procedimento_id"/>
+                            <field name="paciente_id"/>
+                            <field name="data_execucao"/>
+                            <field name="competencia"/>
+                            <field name="quantidade"/>
+                        </group>
+                        <group string="Cálculo (congelado)">
+                            <field name="regra_id"/>
+                            <field name="modo"/>
+                            <field name="valor_fixo" invisible="modo != 'fixo'"/>
+                            <field name="percentual" invisible="modo != 'percentual'"/>
+                            <field name="base_percentual" invisible="modo != 'percentual'"/>
+                            <field name="valor_tabela"/>
+                            <field name="valor_cobrado"/>
+                            <field name="valor_base" invisible="modo != 'percentual'"/>
+                            <field name="valor_repasse"/>
+                            <field name="valor_liquido" invisible="not ajuste_ids"/>
+                            <field name="momento"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Ajuste" invisible="tipo_linha != 'ajuste'">
+                            <field name="tipo_linha"/>
+                            <field name="linha_origem_id"/>
+                            <field name="motivo" colspan="2"/>
+                        </group>
+                        <group string="Apuração" invisible="estado != 'apurado'">
+                            <field name="apurado_em"/>
+                            <field name="apuracao_ref"/>
+                        </group>
+                    </group>
+                    <field name="ajuste_ids" invisible="not ajuste_ids" readonly="1">
+                        <list>
+                            <field name="competencia" widget="date"/>
+                            <field name="motivo"/>
+                            <field name="valor_repasse" sum="Total"/>
+                            <field name="estado" widget="badge"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- REL-06: Repasses (gestor) -->
+    <record id="action_rel_repasses" model="ir.actions.act_window">
+        <field name="name">Repasses</field>
+        <field name="res_model">gz.clinica.repasse.linha</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_repasse_linha_search"/>
+        <field name="context">{'search_default_f_periodo': 1, 'search_default_f_validos': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Nenhum repasse na competência</p>
+            <p><b>Quanto cabe a cada profissional pelo que executou?</b>
+               Repasse = valor fixo × quantidade, ou percentual × base (o cobrado antes
+               do voucher, ou a tabela), pela regra vigente na data da execução. Sem
+               regra, o repasse é R$ 0,00. Previsto: aguardando a fatura ser paga (no
+               recebido). Liberado: pronto para o repasse do RH. Ajuste: correção do
+               que mudou depois de apurado.</p>
+        </field>
+    </record>
+
+    <record id="action_rel_repasses_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_repasse_linha_pivot"/>
+        <field name="act_window_id" ref="action_rel_repasses"/>
+    </record>
+
+    <menuitem id="menu_rel_repasses" name="Repasses"
+              parent="gz_clinica.menu_rel_sec_financeiro" sequence="30"
+              action="action_rel_repasses"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- "Meu repasse" (médico / dentista) -->
+    <record id="action_meu_repasse" model="ir.actions.act_window">
+        <field name="name">Meu repasse</field>
+        <field name="res_model">gz.clinica.repasse.linha</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="search_view_id" ref="view_repasse_linha_search"/>
+        <field name="domain">[('profissional_id.user_id', '=', uid)]</field>
+        <field name="context">{'search_default_f_periodo': 1, 'search_default_f_validos': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">Nenhum repasse na competência</p>
+            <p>O seu repasse, pelo combinado com a clínica. Sem regra cadastrada, o
+               repasse é R$ 0,00. Previsto: aguardando a fatura do paciente ser paga.
+               Liberado: entra no próximo repasse.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_meu_repasse_med" name="Meu repasse"
+              parent="gz_clinica.menu_consultorio" sequence="90"
+              action="action_meu_repasse"
+              groups="gz_clinica.group_medico"/>
+    <menuitem id="menu_meu_repasse_odo" name="Meu repasse"
+              parent="gz_clinica.menu_odontologia" sequence="90"
+              action="action_meu_repasse"
+              groups="gz_clinica.group_dentista"/>
+
+    <!-- ── REL-07: Conferência do repasse (listas) ───────────────────── -->
+    <menuitem id="menu_repasse_conferencia" name="Conferência do repasse"
+              parent="gz_clinica.menu_rel_sec_financeiro" sequence="35"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- 1. Executado sem regra -->
+    <record id="view_conf_sem_regra_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.procedimento.repasse.sem.regra</field>
+        <field name="model">gz.clinica.consulta.procedimento</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Executado sem regra" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_gz_repasse_gerar" type="object"
+                            string="Gerar repasse" class="btn-primary"
+                            groups="gz_clinica.group_gestor,base.group_system"/>
+                </header>
+                <field name="consulta_id"/>
+                <field name="data_hora" optional="show"/>
+                <field name="profissional_id" optional="show"/>
+                <field name="procedimento_id"/>
+                <field name="paciente_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="quantidade"/>
+                <field name="valor_associado" optional="show"/>
+                <field name="total" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_conf_sem_regra" model="ir.actions.act_window">
+        <field name="name">Executado sem regra</field>
+        <field name="res_model">gz.clinica.consulta.procedimento</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_conf_sem_regra_list"/>
+        <!-- Sem linha normal VIVA: depois do A-01, trocar o procedimento por um
+             sem regra cancela a linha, que continua ligada ao procedimento. -->
+        <field name="domain">[('consulta_id.estado', '=', 'finalizada'), ('gz_repasse_linha_ids', 'not any', [('tipo_linha', '=', 'normal'), ('estado', '!=', 'cancelado')])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todo procedimento executado tem repasse</p>
+            <p><b>O que foi executado e não gerou repasse?</b> Procedimento de consulta
+               finalizada sem linha de repasse: não havia regra para o profissional, o
+               procedimento e a data. Sem regra, o repasse é R$ 0,00. Se faltou cadastrar
+               a regra, cadastre e use "Gerar repasse".</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_conf_sem_regra" name="Executado sem regra"
+              parent="menu_repasse_conferencia" sequence="10"
+              action="action_conf_sem_regra"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- 2. Finalizada sem procedimento -->
+    <record id="view_conf_sem_procedimento_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.repasse.sem.procedimento</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Finalizada sem procedimento" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="data_hora"/>
+                <field name="profissional_id"/>
+                <field name="paciente_id"/>
+                <field name="tipo_consulta_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_conf_sem_procedimento" model="ir.actions.act_window">
+        <field name="name">Finalizada sem procedimento</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_conf_sem_procedimento_list"/>
+        <field name="domain">[('estado', '=', 'finalizada'), ('procedimento_ids', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Toda consulta finalizada tem procedimento</p>
+            <p><b>O que foi atendido e não tem o que foi feito?</b> Consulta finalizada
+               sem nenhuma linha de procedimento: não entra na produção, no repasse nem
+               no teto do convênio. Normalmente o serviço não tem procedimento ligado.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_conf_sem_procedimento" name="Finalizada sem procedimento"
+              parent="menu_repasse_conferencia" sequence="20"
+              action="action_conf_sem_procedimento"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- 3. Aguardando pagamento -->
+    <record id="action_conf_aguardando" model="ir.actions.act_window">
+        <field name="name">Repasse aguardando pagamento</field>
+        <field name="res_model">gz.clinica.repasse.linha</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_repasse_linha_list"/>
+        <field name="search_view_id" ref="view_repasse_linha_search"/>
+        <field name="domain">[('estado', '=', 'previsto')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nada aguardando pagamento</p>
+            <p><b>Que repasse depende de o paciente pagar?</b> Linha prevista no
+               recebido: liberada quando a fatura do item fica paga. Fatura em aberto,
+               parcial ou atendimento sem fatura ficam aqui.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_conf_aguardando" name="Aguardando pagamento"
+              parent="menu_repasse_conferencia" sequence="30"
+              action="action_conf_aguardando"
+              groups="gz_clinica.group_gestor,base.group_system"/>
+
+</odoo>

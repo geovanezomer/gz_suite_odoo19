@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         FORMULÁRIO DE TRIAGEM
+         Mesmos controles do header da consulta, adaptados pra etapa
+         de triagem. O profissional preenche os sinais vitais e clica
+         em "Finalizar Triagem" — o paciente vai automaticamente pra
+         fila do médico.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_triagem_form" model="ir.ui.view">
+        <field name="name">gz.clinica.triagem.form</field>
+        <field name="model">gz.clinica.triagem</field>
+        <field name="arch" type="xml">
+            <form string="Triagem">
+                <header>
+                    <!-- Barra de status mostrando onde estamos no fluxo geral -->
+                    <field name="consulta_estado" widget="statusbar"
+                           statusbar_visible="sala_espera,aguardando_triagem,em_triagem,aguardando_medico,em_atendimento,finalizada"
+                           readonly="1"/>
+                    <!-- Ação principal: finaliza a triagem e manda pra fila do médico -->
+                    <button name="action_concluir_triagem" type="object"
+                            string="✅ Finalizar Triagem" class="btn-primary"
+                            invisible="concluida"
+                            confirm="⚠️ Tem certeza que deseja finalizar esta etapa?&#10;&#10;Ela não poderá ser desfeita ou retornar ao procedimento anterior — apenas cancelada."/>
+                    <button string="Triagem já Finalizada" class="btn-secondary"
+                            invisible="not concluida" disabled="1"/>
+                    <!-- Voltar Etapa só disponível ANTES de finalizar -->
+                    <button name="action_voltar_etapa" type="object"
+                            string="↩ Voltar Etapa"
+                            invisible="concluida"/>
+                    <!-- Cancelar disponível enquanto a consulta como um todo
+                         não estiver finalizada. Uma vez que TUDO terminou
+                         (triagem concluída + consulta finalizada), não é
+                         mais possível cancelar — só visualizar. -->
+                    <button name="action_cancelar_atendimento" type="object"
+                            string="Cancelar Atendimento"
+                            invisible="concluida and consulta_estado == 'finalizada'"
+                            confirm="⚠️ Cancelar o atendimento reverte todos os procedimentos anteriores ao check-in. Esta ação ficará registrada no histórico do paciente. Deseja continuar?"/>
+                    <button string="Consulta já Finalizada" class="btn-secondary"
+                            invisible="not (concluida and consulta_estado == 'finalizada')"
+                            disabled="1"/>
+                </header>
+                <sheet>
+
+                    <!-- Identificação do paciente em destaque -->
+                    <div class="oe_title">
+                        <div class="o_form_label text-muted mb-1"
+                             style="font-size: 14px; font-weight: 600;">Paciente em Triagem</div>
+                        <h1><field name="paciente_id" readonly="1"/></h1>
+                        <div class="o_row">
+                            <span class="text-muted">Destino: </span>
+                            <field name="profissional_destino_id" readonly="1"
+                                   class="oe_inline ms-1"/>
+                        </div>
+                    </div>
+
+                    <!-- Responsável e data/hora logo abaixo do Destino -->
+                    <group>
+                        <group>
+                            <field name="responsavel_id" required="1"/>
+                        </group>
+                        <group>
+                            <field name="data_hora" readonly="1"/>
+                            <!-- A triagem é o gargalo típico de uma
+                                 clínica, e não era medida. -->
+                            <field name="hora_fim" readonly="1"
+                                   invisible="not hora_fim"/>
+                            <field name="duracao_min" readonly="1"
+                                   invisible="not duracao_min"/>
+                        </group>
+                    </group>
+
+                    <!-- Sinais vitais + Antropometria -->
+                    <group>
+                        <group string="Sinais Vitais">
+                            <field name="pressao_sistolica"
+                                   placeholder="Ex: 120"/>
+                            <field name="pressao_diastolica"
+                                   placeholder="Ex: 80"/>
+                            <field name="frequencia_cardiaca"
+                                   placeholder="bpm"/>
+                            <field name="frequencia_respiratoria"
+                                   placeholder="irpm"/>
+                            <field name="temperatura"
+                                   placeholder="°C"/>
+                            <field name="saturacao_o2"
+                                   placeholder="%"/>
+                        </group>
+                        <group string="Antropometria">
+                            <field name="peso"/>
+                            <field name="altura"/>
+                            <field name="imc" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Atendimento Preferencial (Lei 10.048/2000)
+                         Aplicável em TODAS as triagens -->
+                    <group>
+                        <group string="Situação Especial">
+                            <field name="is_gestante" widget="boolean_toggle"/>
+                            <field name="gestante_semanas"
+                                   invisible="not is_gestante"/>
+                            <field name="is_amamentando" widget="boolean_toggle"/>
+                            <field name="is_pcd" widget="boolean_toggle"/>
+                            <field name="is_idoso" readonly="1"
+                                   widget="boolean_toggle"/>
+                        </group>
+                        <group string="Prioridade">
+                            <field name="is_preferencial" readonly="1"
+                                   widget="boolean_toggle"/>
+                        </group>
+                    </group>
+
+                    <!-- Label Preferencial em destaque -->
+                    <div class="alert alert-warning mt-1 mb-2" role="alert"
+                         invisible="not is_preferencial"
+                         style="font-weight:700; font-size:15px;">
+                        ⭐ ATENDIMENTO PREFERENCIAL
+                        <span invisible="not is_gestante"> — Gestante</span>
+                        <span invisible="not is_amamentando"> — Amamentando</span>
+                        <span invisible="not is_pcd"> — PCD</span>
+                        <span invisible="not is_idoso"> — Idoso (60+)</span>
+                    </div>
+
+                    <!-- Alertas clínicos automáticos + manuais -->
+                    <div class="alert alert-danger mt-2" role="alert"
+                         invisible="not tem_alerta">
+                        <strong>⚠️ ALERTAS CLÍNICOS</strong>
+                        <field name="alertas_computados" nolabel="1" readonly="1"/>
+                    </div>
+                    <field name="tem_alerta" invisible="1"/>
+
+                    <!-- Queixa, alertas e observações — cada campo texto
+                         em seu próprio bloco sem <group> wrapper, pra
+                         garantir largura 100% em qualquer resolução. -->
+                    <separator string="Queixa e Observações"/>
+                    <field name="queixa_inicial"
+                           placeholder="O que o paciente relata..."/>
+
+                    <separator string="Alerta Adicional ao Médico"/>
+                    <field name="alerta_manual"
+                           placeholder="Observações críticas para o médico. Ex: paciente relatou dor no peito, alergia recente, gestante..."/>
+
+                    <separator string="Observações da Triagem"/>
+                    <field name="observacoes"
+                           placeholder="Observações adicionais da triagem..."/>
+
+                    <!-- ══════════════════════════════════════════════
+                         ANAMNESE ESTRUTURADA ODONTOLÓGICA
+                         Aparece SOMENTE em consultas odontológicas —
+                         em consulta médica a aba nem existe, pra não
+                         poluir o fluxo da enfermagem.
+                         ══════════════════════════════════════════════ -->
+                    <field name="is_odontologica" invisible="1"/>
+                    <notebook invisible="not is_odontologica">
+                        <page string="🦷 Anamnese Estruturada"
+                              name="anamnese_odonto">
+
+                            <div class="alert alert-info" role="alert">
+                                <strong>Anamnese odontológica</strong> —
+                                exigida pelo CFO no prontuário. Cada resposta
+                                aqui gera orientação automática de conduta
+                                para o dentista.
+                            </div>
+
+                            <!-- Alertas consolidados -->
+                            <field name="anam_tem_alerta" invisible="1"/>
+                            <div class="alert alert-warning mt-2" role="alert"
+                                 invisible="not anam_tem_alerta">
+                                <strong>⚠️ ATENÇÃO — CONDUTA CLÍNICA</strong>
+                                <field name="anam_alertas" nolabel="1" readonly="1"/>
+                            </div>
+
+                            <group>
+                                <group string="Cardiovascular">
+                                    <field name="anam_hipertensao"/>
+                                    <field name="anam_cardiopatia"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_endocardite"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_marcapasso"
+                                           widget="boolean_toggle"/>
+                                </group>
+                                <group string="Risco Hemorrágico">
+                                    <field name="anam_anticoagulante"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_anticoagulante_qual"
+                                           invisible="not anam_anticoagulante"
+                                           placeholder="Ex: Varfarina, Xarelto..."/>
+                                    <field name="anam_disturbio_coagulacao"
+                                           widget="boolean_toggle"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Metabólico / Cicatrização">
+                                    <field name="anam_diabetes"/>
+                                    <field name="anam_bifosfonato"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_imunossupressao"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_radioterapia_cabeca"
+                                           widget="boolean_toggle"/>
+                                </group>
+                                <group string="Alergias">
+                                    <field name="anam_alergia_latex"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_alergia_anestesico"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_alergia_penicilina"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_alergia_dipirona"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_alergia_outras"
+                                           placeholder="Outras alergias..."/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Hábitos">
+                                    <field name="anam_tabagismo"/>
+                                    <field name="anam_etilismo"/>
+                                    <field name="anam_bruxismo"
+                                           widget="boolean_toggle"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Histórico Odontológico">
+                                    <field name="anam_ultima_visita"/>
+                                    <field name="anam_higiene_escovacao"/>
+                                    <field name="anam_usa_fio_dental"
+                                           widget="boolean_toggle"/>
+                                    <field name="anam_fobia_dental"
+                                           widget="boolean_toggle"/>
+                                </group>
+                            </group>
+
+                            <separator string="Complicações em Tratamentos Anteriores"/>
+                            <field name="anam_complicacao_anterior"
+                                   placeholder="Ex: sangramento prolongado após extração, reação ao anestésico, desmaio na cadeira..."/>
+
+                            <separator string="Observações da Anamnese"/>
+                            <field name="anam_observacoes"
+                                   placeholder="Qualquer informação adicional relevante..."/>
+
+                            <group>
+                                <field name="anamnese_preenchida"
+                                       widget="boolean_toggle"
+                                       string="✅ Anamnese revisada e confirmada com o paciente"/>
+                            </group>
+
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         TRIAGENS DO DIA — lista sem coluna "Concluída",
+         com Queixa Inicial e Responsável pela Triagem
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_triagem_list" model="ir.ui.view">
+        <field name="name">gz.clinica.triagem.list</field>
+        <field name="model">gz.clinica.triagem</field>
+        <field name="arch" type="xml">
+            <list string="Lista de Triagens" create="false"
+                  decoration-success="concluida"
+                  decoration-warning="not concluida">
+                <field name="paciente_id"/>
+                <field name="data_hora" string="Data/Hora"/>
+                <field name="duracao_min" string="Duração (min)"
+                       optional="show" sum="Total"/>
+                <field name="responsavel_id" string="Responsável pela Triagem"/>
+                <field name="pressao_sistolica" string="PA Sistólica"/>
+                <field name="pressao_diastolica" string="PA Diastólica"/>
+                <field name="temperatura" string="Temp. °C"/>
+                <field name="queixa_inicial" string="Queixa Inicial"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+                <field name="concluida" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         PACIENTES AGUARDANDO TRIAGEM
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_consulta_aguardando_triagem_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.aguardando.triagem.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Pacientes Aguardando" create="false"
+                  decoration-info="estado == 'aguardando_triagem'">
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="hora_checkin"/>
+                <field name="tipo_visita"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_chamar_para_triagem" type="object"
+                        string="Chamar para Triagem" class="btn-secondary"
+                        invisible="estado != 'sala_espera'"/>
+                <button name="action_iniciar_triagem_e_abrir" type="object"
+                        string="Iniciar Triagem" class="btn-primary"
+                        invisible="estado != 'aguardando_triagem'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_aguardando_triagem" model="ir.actions.act_window">
+        <field name="path">clinica-aguardando-triagem</field>
+        <field name="name">Pacientes Aguardando</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_aguardando_triagem_list"/>
+        <field name="domain">[('estado', 'in', ('sala_espera', 'aguardando_triagem', 'em_triagem'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente aguardando triagem no momento</p>
+            <p>O paciente aparece aqui quando a recepção faz o check-in. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <record id="action_triagem_dia" model="ir.actions.act_window">
+        <field name="path">clinica-triagem-dia</field>
+        <field name="name">Lista de Triagens</field>
+        <field name="res_model">gz.clinica.triagem</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_triagem_list"/>
+        <field name="domain">[
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhuma triagem registrada hoje</p>
+            <p>As triagens feitas hoje aparecem aqui. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

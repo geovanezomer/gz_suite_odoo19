@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_aso_list" model="ir.ui.view">
+        <field name="name">gz.rh.aso.list</field>
+        <field name="model">gz.rh.aso</field>
+        <field name="arch" type="xml">
+            <list string="ASOs"
+                  decoration-danger="situacao == 'vencido'"
+                  decoration-warning="situacao == 'atencao'"
+                  decoration-muted="resultado == 'inapto'">
+                <field name="data"/>
+                <field name="employee_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="tipo" widget="badge"
+                       decoration-info="tipo == 'admissional'"
+                       decoration-success="tipo == 'periodico'"
+                       decoration-warning="tipo == 'demissional'"/>
+                <field name="resultado" widget="badge"
+                       decoration-success="resultado == 'apto'"
+                       decoration-warning="resultado == 'apto_restricao'"
+                       decoration-danger="resultado == 'inapto'"/>
+                <field name="validade"/>
+                <field name="dias_para_vencer" optional="show"/>
+                <field name="situacao" widget="badge"
+                       decoration-success="situacao == 'vigente'"
+                       decoration-warning="situacao == 'atencao'"
+                       decoration-danger="situacao == 'vencido'"/>
+                <field name="medico" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_aso_form" model="ir.ui.view">
+        <field name="name">gz.rh.aso.form</field>
+        <field name="model">gz.rh.aso</field>
+        <field name="arch" type="xml">
+            <form string="ASO">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Exame">
+                            <field name="employee_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="tipo"/>
+                            <field name="data"/>
+                            <field name="validade"/>
+                            <field name="situacao" widget="badge"
+                                   decoration-success="situacao == 'vigente'"
+                                   decoration-warning="situacao == 'atencao'"
+                                   decoration-danger="situacao == 'vencido'"/>
+                        </group>
+                        <group string="Resultado">
+                            <field name="resultado" colspan="2"/>
+                            <field name="restricao"
+                                   invisible="resultado != 'apto_restricao'"
+                                   placeholder="Descreva a restrição"/>
+                            <field name="medico" placeholder="Dr. Fulano"/>
+                            <field name="crm" placeholder="CRM/SC 12345"/>
+                        </group>
+                    </group>
+                    <group string="Documento">
+                        <field name="anexo_ids" widget="many2many_binary"
+                               nolabel="1" colspan="2"/>
+                    </group>
+                    <group>
+                        <field name="observacao" nolabel="1" colspan="2"
+                               placeholder="Observações do exame"/>
+                    </group>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="situacao != 'vencido'">
+                        <b>ASO vencido.</b> Funcionário com exame vencido
+                        está em situação irregular perante a NR-7.
+                        Agende o periódico.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_aso_search" model="ir.ui.view">
+        <field name="name">gz.rh.aso.search</field>
+        <field name="model">gz.rh.aso</field>
+        <field name="arch" type="xml">
+            <search string="ASOs">
+                <field name="employee_id"/>
+                <separator/>
+                <filter name="f_vencido" string="Vencido"
+                        domain="[('situacao', '=', 'vencido')]"/>
+                <filter name="f_atencao" string="Vence em 30 dias"
+                        domain="[('situacao', '=', 'atencao')]"/>
+                <filter name="f_vigente" string="Vigente"
+                        domain="[('situacao', '=', 'vigente')]"/>
+                <separator/>
+                <filter name="g_funcionario" string="Funcionário"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="g_tipo" string="Tipo"
+                        context="{'group_by': 'tipo'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_aso" model="ir.actions.act_window">
+        <field name="path">rh-aso</field>
+        <field name="name">Exames Ocupacionais (ASO)</field>
+        <field name="res_model">gz.rh.aso</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gz_aso_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum ASO registrado.
+            </p>
+            <p>
+                Admissional, periódico, retorno, mudança de risco e
+                demissional. A NR-7 exige todos, e a validade é o
+                que define se o funcionário pode estar no posto.
+            </p>
+        </field>
+    </record>
+
+</odoo>

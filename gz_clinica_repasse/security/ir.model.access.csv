@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_repasse_regra_medico,gz.clinica.repasse.regra.medico,model_gz_clinica_repasse_regra,gz_clinica.group_medico,1,0,0,0
+access_gz_repasse_regra_dentista,gz.clinica.repasse.regra.dentista,model_gz_clinica_repasse_regra,gz_clinica.group_dentista,1,0,0,0
+access_gz_repasse_regra_gestor,gz.clinica.repasse.regra.gestor,model_gz_clinica_repasse_regra,gz_clinica.group_gestor,1,0,0,0
+access_gz_repasse_regra_config,gz.clinica.repasse.regra.config,model_gz_clinica_repasse_regra,gz_clinica.group_configuracao,1,1,1,1
+access_gz_repasse_linha_medico,gz.clinica.repasse.linha.medico,model_gz_clinica_repasse_linha,gz_clinica.group_medico,1,0,0,0
+access_gz_repasse_linha_dentista,gz.clinica.repasse.linha.dentista,model_gz_clinica_repasse_linha,gz_clinica.group_dentista,1,0,0,0
+access_gz_repasse_linha_gestor,gz.clinica.repasse.linha.gestor,model_gz_clinica_repasse_linha,gz_clinica.group_gestor,1,1,0,0
+access_gz_repasse_linha_config,gz.clinica.repasse.linha.config,model_gz_clinica_repasse_linha,gz_clinica.group_configuracao,1,0,0,0
+access_gz_repasse_copiar_config,gz.clinica.repasse.copiar.wizard.config,model_gz_clinica_repasse_copiar_wizard,gz_clinica.group_configuracao,1,1,1,1

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ Tipo de Documento ══ -->
+
+    <record id="view_gz_tipo_documento_list" model="ir.ui.view">
+        <field name="name">gz.tipo.documento.list</field>
+        <field name="model">gz.tipo.documento</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="codigo"/>
+                <field name="confidencial" widget="boolean_toggle"/>
+                <field name="obrigatorio" widget="boolean_toggle"/>
+                <field name="validade_dias" optional="show"/>
+                <field name="aplica_a_pessoa_fisica" optional="hide"/>
+                <field name="aplica_a_pessoa_juridica" optional="hide"/>
+                <field name="aplica_a_funcionario" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_tipo_documento_form" model="ir.ui.view">
+        <field name="name">gz.tipo.documento.form</field>
+        <field name="model">gz.tipo.documento</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Arquivado"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ex.: CPF, RG, Comprovante de residência..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="codigo" placeholder="CPF"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="confidencial"/>
+                            <field name="obrigatorio"/>
+                            <field name="validade_dias"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Aplica-se a contatos">
+                            <field name="aplica_a_pessoa_fisica"/>
+                            <field name="aplica_a_pessoa_juridica"/>
+                        </group>
+                        <group string="Aplica-se a funcionários">
+                            <field name="aplica_a_funcionario"/>
+                            <field name="aplica_a_clt"
+                                   invisible="not aplica_a_funcionario"/>
+                            <field name="aplica_a_pj"
+                                   invisible="not aplica_a_funcionario"/>
+                            <field name="exige_sexo_masculino"
+                                   invisible="not aplica_a_funcionario"/>
+                        </group>
+                    </group>
+                    <group string="Instruções">
+                        <field name="descricao" nolabel="1"
+                               placeholder="Ex.: Envie frente e verso do RG num único arquivo, legível." colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_tipo_documento" model="ir.actions.act_window">
+        <field name="path">cadastros-tipo-documento</field>
+        <field name="name">Tipos de Documento</field>
+        <field name="res_model">gz.tipo.documento</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Cadastre os tipos de documento que sua empresa aceita
+            </p>
+            <p>
+                Ex.: CPF, RG, Comprovante de Residência, Carteirinha do
+                Convênio, Termo de Consentimento, Laudo Médico.
+            </p>
+        </field>
+    </record>
+
+    <!-- ══ Base centralizada — todos os documentos ══ -->
+
+    <record id="view_ir_attachment_documento_list" model="ir.ui.view">
+        <field name="name">ir.attachment.documento.list</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="gz_status_validade == 'vencido'"
+                  decoration-warning="gz_status_validade == 'proximo_vencimento'"
+                  decoration-muted="gz_status_validade == 'sem_validade'">
+                <field name="create_date" widget="date" string="Enviado em"/>
+                <field name="res_name" string="Contato"/>
+                <field name="gz_tipo_documento_id"/>
+                <field name="name" string="Arquivo"/>
+                <field name="gz_data_emissao" optional="show"/>
+                <field name="gz_data_validade" optional="show"/>
+                <field name="gz_status_validade" widget="badge"
+                       decoration-danger="gz_status_validade == 'vencido'"
+                       decoration-warning="gz_status_validade == 'proximo_vencimento'"
+                       decoration-success="gz_status_validade == 'valido'"/>
+                <field name="gz_confidencial" widget="boolean_toggle"
+                       optional="hide" readonly="1"/>
+                <field name="create_uid" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ir_attachment_documento_kanban" model="ir.ui.view">
+        <field name="name">ir.attachment.documento.kanban</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="mimetype"/>
+                <field name="gz_tipo_documento_id"/>
+                <field name="gz_status_validade"/>
+                <field name="gz_data_validade"/>
+                <field name="res_name"/>
+                <field name="gz_confidencial"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_card_content">
+                            <div class="d-flex justify-content-between">
+                                <strong t-esc="record.gz_tipo_documento_id.value or record.name.value"/>
+                                <span t-if="record.gz_confidencial.raw_value"
+                                      class="badge text-bg-warning" title="Confidencial">
+                                    <i class="fa fa-lock"/>
+                                </span>
+                            </div>
+                            <div class="text-muted small mt-1" t-esc="record.res_name.value"/>
+                            <div class="mt-2">
+                                <span t-if="record.gz_status_validade.raw_value == 'vencido'"
+                                      class="badge text-bg-danger">Vencido</span>
+                                <span t-if="record.gz_status_validade.raw_value == 'proximo_vencimento'"
+                                      class="badge text-bg-warning">
+                                    Vence em <t t-esc="record.gz_data_validade.value"/>
+                                </span>
+                                <span t-if="record.gz_status_validade.raw_value == 'valido'"
+                                      class="badge text-bg-success">Válido</span>
+                            </div>
+                            <div class="text-muted small mt-1" t-esc="record.name.value"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_ir_attachment_documento_search" model="ir.ui.view">
+        <field name="name">ir.attachment.documento.search</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Arquivo"/>
+                <field name="gz_tipo_documento_id"/>
+                <filter string="Vencidos" name="filter_vencidos"
+                        domain="[('gz_status_validade', '=', 'vencido')]"/>
+                <filter string="Próximos do vencimento" name="filter_proximos"
+                        domain="[('gz_status_validade', '=', 'proximo_vencimento')]"/>
+                <filter string="Válidos" name="filter_validos"
+                        domain="[('gz_status_validade', '=', 'valido')]"/>
+                <separator/>
+                <filter string="Confidenciais" name="filter_confidencial"
+                        domain="[('gz_confidencial', '=', True)]"/>
+                <filter string="Enviados hoje" name="filter_hoje"
+                        domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group name="group_by">
+                    <filter name="group_tipo" string="Tipo"
+                            context="{'group_by': 'gz_tipo_documento_id'}"/>
+                    <filter name="group_status" string="Situação"
+                            context="{'group_by': 'gz_status_validade'}"/>
+                    <filter name="group_contato" string="Contato"
+                            context="{'group_by': 'res_id'}"/>
+                    <filter name="group_data" string="Data de envio"
+                            context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Uma action com views pré-configuradas em vez de reaproveitar
+         as views nativas de ir.attachment (que trazem sistema, mail,
+         etc.) — o usuário quer ver só documentos de contato. -->
+    <record id="action_gz_documentos_centralizados" model="ir.actions.act_window">
+        <field name="path">cadastros-documentos-centralizados</field>
+        <field name="name">Documentos</field>
+        <field name="res_model">ir.attachment</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('res_model', '=', 'res.partner')]</field>
+        <field name="context">{
+            'default_res_model': 'res.partner',
+            'search_default_group_tipo': 0,
+        }</field>
+        <field name="search_view_id" ref="view_ir_attachment_documento_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Base centralizada de documentos
+            </p>
+            <p>
+                Aqui você vê os documentos de todos os contatos: CPFs, RGs,
+                comprovantes de residência, laudos. Use os filtros para
+                encontrar o que está vencido ou próximo do vencimento.
+            </p>
+        </field>
+    </record>
+
+    <!-- Vincula as views customizadas à action (kanban primeiro) -->
+    <record id="action_gz_documentos_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_ir_attachment_documento_kanban"/>
+        <field name="act_window_id" ref="action_gz_documentos_centralizados"/>
+    </record>
+    <record id="action_gz_documentos_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_ir_attachment_documento_list"/>
+        <field name="act_window_id" ref="action_gz_documentos_centralizados"/>
+    </record>
+
+    <!-- ══ Menus ══ -->
+
+    <!-- Sem web_icon: static/description/icon.png não existe no módulo.
+         Um caminho quebrado gera aviso na carga e cai no ícone padrão de
+         qualquer forma. Quando houver arte, basta acrescentar o atributo. -->
+    <menuitem id="menu_gz_documentos_root"
+              name="Documentos"
+              sequence="80"/>
+
+    <menuitem id="menu_gz_documentos_lista"
+              name="Documentos"
+              parent="menu_gz_documentos_root"
+              action="action_gz_documentos_centralizados"
+              sequence="10"/>
+
+    <menuitem id="menu_gz_documentos_config"
+              name="Configuração"
+              parent="menu_gz_documentos_root"
+              sequence="90"/>
+
+    <menuitem id="menu_gz_tipo_documento"
+              name="Tipos de Documento"
+              parent="menu_gz_documentos_config"
+              action="action_gz_tipo_documento"
+              sequence="10"/>
+
+</odoo>

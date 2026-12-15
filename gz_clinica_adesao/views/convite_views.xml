@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ficha do associado: o convite pelo WhatsApp, num clique. -->
+    <record id="view_partner_form_convite_adesao" model="ir.ui.view">
+        <field name="name">res.partner.form.convite.adesao</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_gz_enviar_link_inclusao" type="object" class="oe_stat_button"
+                        icon="fa-whatsapp" invisible="not is_paciente or is_company"
+                        help="Manda ao titular, pelo WhatsApp, o link pessoal que abre direto no formulário dos dependentes.">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Enviar link</span>
+                        <span class="o_stat_text">de inclusão</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Público das campanhas: os titulares que podem usar o link. -->
+    <record id="view_res_partner_filter_titular_adesao" model="ir.ui.view">
+        <field name="name">res.partner.search.titular.adesao</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='type_person']" position="before">
+                <filter name="gz_titulares_autoatendimento" string="Titulares com autoatendimento"
+                        domain="[('convenio_ids.tipo_titularidade', '=', 'titular'), ('convenio_ids.ativo', '=', True), ('convenio_ids.convenio_id.gz_adesao_ativo', '=', True)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Whats MKT: as variáveis À VISTA, ao lado da mensagem. -->
+    <record id="view_wl_campaign_form_variaveis_adesao" model="ir.ui.view">
+        <field name="name">wl.campaign.form.variaveis.adesao</field>
+        <field name="model">wl.campaign</field>
+        <field name="inherit_id" ref="whatsapp_mkt.view_wl_campaign_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='body']" position="after">
+                <div class="alert alert-info mt-2 mb-0 small" role="note">
+                    <b>Variáveis trocadas por destinatário:</b>
+                    <code>{nome}</code> primeiro nome ·
+                    <code>{convenio}</code> ·
+                    <code>{cidade}</code> ·
+                    <code>{valor_dependente}</code> ·
+                    <code>{link_dependentes}</code> link pessoal que abre direto no formulário dos
+                    dependentes (vale só para aquele titular, uso único, com prazo).
+                    <br/>Público sugerido: em Contatos, filtro <i>Titulares com autoatendimento</i>.
+                    Pronto para usar: o modelo <i>Convite: incluir dependentes</i>.
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

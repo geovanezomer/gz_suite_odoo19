@@ -1,0 +1,96 @@
+/* Gestão de Contratos — telas_familia.css (obra 0811, visual novo). Dono: ver PLANO.md §5.2.
+   Só seletores com escopo da tela; não redefine componente da base (area.css). Sem cor hex fora dos tokens. */
+
+/* R-FAM: a ficha da família (O2), as janelas do gestor e do CPF e o cartão "Contratos desta família"
+   (também dentro da ficha de conferência, pelo slot_ficha_familia, embrulhado em .gz-tela-familia). */
+.gz-tela-familia .gz-familia-cartoes { align-items: start; }
+/* Ficha da família (dono, 11/11 18:39): contato logo abaixo do nome; DUAS colunas — família 3/4, contratos 1/4.
+   O cartão "Com o gestor" (C8), que ficava escondido aqui, saiu da ficha (obra 2811, F3.5): o protocolo continua
+   no "Registrado para o gestor" e no Odoo. */
+.gz-tela-familia > .gz-familia-cartoes { grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr); }
+.gz-tela-familia .gz-familia-contato {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 14px;
+    padding: 12px 16px; background: var(--cv-superficie); border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-m);
+    /* dentro do .gz-sobre (caixa alta, 12 px): o contato volta ao texto normal; só o rótulo fica em caixa alta */
+    text-transform: none; letter-spacing: normal; font-size: 14px; font-weight: 400;
+}
+.gz-tela-familia .gz-familia-contato-dados { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+.gz-tela-familia .gz-familia-contato-dados > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gz-tela-familia .gz-familia-contato-dados dt { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--cv-texto-2); }
+.gz-tela-familia .gz-familia-contato-dados dd { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--cv-tinta); overflow-wrap: anywhere; }
+.gz-tela-familia .gz-familia-contato .gz-familia-etiquetas { margin: 0; }
+.gz-tela-familia .gz-familia-contato .gz-btn-mini { margin-left: auto; }
+
+.gz-tela-familia .gz-familia-etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.gz-tela-familia .gz-familia-destaque { background: var(--cv-info-fundo); border-radius: var(--cv-raio-m); }
+/* As listas da família (pessoas, termos, gestor) NÃO usam a grade de colunas da .gz-lista (subgrid de
+   4 colunas, feita para as filas): cada linha é um bloco flexível — à esquerda o nome/termo e o detalhe,
+   EMPILHADOS, à direita (ou embaixo, no celular) o selo e as ações. Sem isso, a 390 px a grade espremia
+   as colunas e as palavras quebravam letra a letra (QA entrega 2, telas 31 e 80). */
+.gz-tela-familia .gz-lista { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.gz-tela-familia .gz-lista > .gz-linha {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px;
+}
+.gz-tela-familia .gz-lista > .gz-linha > .gz-pessoa {
+    flex: 1 1 240px; flex-direction: column; align-items: flex-start; gap: 4px;
+}
+.gz-tela-familia .gz-lista > .gz-linha > .gz-pessoa > * { max-width: 100%; }
+.gz-tela-familia .gz-lista :is(.gz-forte, .gz-meta, .gz-selo, .gz-btn-mini) { word-break: normal; overflow-wrap: normal; hyphens: manual; }
+.gz-tela-familia .gz-lista .gz-meta { overflow-wrap: break-word; }
+.gz-tela-familia .gz-lista .gz-selo { white-space: nowrap; }
+.gz-tela-familia .gz-familia-termo { align-items: flex-start; }
+.gz-tela-familia .gz-familia-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+.gz-tela-familia .gz-familia-acoes form { margin: 0; }
+.gz-tela-familia .gz-familia-acoes .gz-dica { margin: 0; max-width: 32ch; }
+.gz-tela-familia .gz-familia-protocolo { font-size: 1.5rem; margin: 8px 0; color: var(--cv-tinta); }
+.gz-tela-familia .gz-familia-contratos + .gz-link { display: inline-block; margin-top: 8px; }
+@media (max-width: 900px) {
+    .gz-tela-familia > .gz-familia-cartoes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .gz-tela-familia .gz-familia-contato .gz-btn-mini { margin-left: 0; }
+    /* cada linha vira um bloco empilhado: nome e situação em cima, Baixar/Enviar e o porquê embaixo */
+    .gz-tela-familia .gz-lista > .gz-linha { flex-direction: column; align-items: stretch; }
+    .gz-tela-familia .gz-lista > .gz-linha > .gz-pessoa { flex: 0 1 auto; }
+    .gz-tela-familia .gz-lista > .gz-linha > .gz-btn-mini { align-self: flex-start; }
+    .gz-tela-familia .gz-familia-acoes { justify-content: flex-start; }
+    .gz-tela-familia .gz-familia-acoes .gz-dica { max-width: none; }
+}
+
+/* Obra 2011, onda 4 (O4A): a PORTA ÚNICA — "O que a pessoa quer fazer?" (parecer 04 §3): cartões
+   grandes (alvo ≥ 44 px), uma coluna no celular, sem cor de recusa (vermelho só na recusa, UX-7). */
+.gz-tela-familia .gz-porta { display: flex; flex-direction: column; gap: 12px; }
+.gz-tela-familia .gz-porta .gz-cartao-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gz-tela-familia .gz-porta-cartoes {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px;
+    margin: 0; padding: 0; list-style: none;
+}
+.gz-tela-familia .gz-porta-cartoes > li { display: flex; min-width: 0; }
+.gz-tela-familia .gz-porta-form { display: flex; flex: 1 1 auto; min-width: 0; margin: 0; }
+.gz-tela-familia .gz-porta-cartao {
+    display: flex; flex: 1 1 auto; align-items: flex-start; gap: 12px; min-width: 0; min-height: var(--gz-alvo);
+    padding: 16px; background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda-forte);
+    border-radius: var(--cv-raio-xl); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+    transition: border-color var(--gz-transicao), transform var(--gz-transicao);
+}
+.gz-tela-familia .gz-porta-cartao:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: 3px; }
+@media (hover: hover) {
+    .gz-tela-familia .gz-porta-cartao:hover { border-color: var(--cv-acao); transform: translateY(-1px); color: var(--cv-tinta); }
+}
+.gz-tela-familia .gz-porta-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gz-tela-familia .gz-porta-tit { font-weight: 600; font-size: 15px; overflow-wrap: break-word; }
+.gz-tela-familia .gz-porta-frase { color: var(--cv-texto-2); font-size: 13px; line-height: 1.4; overflow-wrap: break-word; }
+.gz-tela-familia .gz-porta-gestor { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--cv-borda); }
+.gz-tela-familia .gz-porta-gestor h3 { margin: 8px 0 0; font-size: 14px; }
+.gz-tela-familia .gz-porta-cartoes-mini .gz-porta-cartao { padding: 12px; }
+.gz-tela-familia .gz-porta-acoes { justify-content: flex-start; }
+.gz-tela-familia .gz-porta-acoes form { margin: 0; }
+@media (max-width: 600px) {
+    .gz-tela-familia .gz-porta-cartoes { grid-template-columns: minmax(0, 1fr); }
+    .gz-tela-familia .gz-porta-acoes :is(.gz-btn-mini) { min-height: var(--gz-alvo); }
+}
+
+/* O4A: o "Editar contrato" recortado pela intenção — as partes "fora" ficam recolhidas (continuam
+   no formulário; o servidor lê tudo) até "Mostrar o resto do contrato". Sem JS: :has(). */
+.gz-tela-dependentes:not(:has(#gz-ver-tudo:checked)) [data-gz-recorte="fora"] { display: none; }
+.gz-tela-dependentes .gz-recorte-ver-tudo { align-self: flex-start; }

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Fila de Atendimento (Recepção) — visão em tempo real do fluxo
+         do dia inteiro, uma linha por paciente (não por etapa de
+         chamada), ordenada por horário agendado. Mostra em qual
+         etapa cada paciente está: aguardando triagem, em triagem,
+         aguardando médico, em atendimento, finalizado.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_consulta_fila_recepcao_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.fila.recepcao.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <!-- ORDEM por preferência legal — gestante, idoso, PCD.
+                 O alerta clínico NÃO reordena: a clínica não atende
+                 urgência, e subir na fila da consulta eletiva não é a
+                 resposta para quem tem PA 190/120.
+
+                 Mas o alerta é VISÍVEL: coluna própria e linha
+                 vermelha, para quem chama saber antes. Sinalizar é
+                 informar; reordenar seria assumir um papel que a
+                 clínica não tem. -->
+            <list string="Fila de Atendimento" create="false"
+                  default_order="is_preferencial desc, data_hora asc"
+                  decoration-danger="gz_espera_nivel == 'critico' or triagem_tem_alerta"
+                  decoration-warning="gz_espera_nivel == 'alerta'"
+                  decoration-success="estado == 'finalizada'"
+                  decoration-info="estado in ('em_triagem', 'em_atendimento')">
+                <field name="data_hora" string="Horário"/>
+                <field name="paciente_id"/>
+                <field name="gz_espera_min" string="Esperando (min)"/>
+                <field name="gz_espera_nivel" invisible="1"/>
+                <field name="triagem_tem_alerta" string="Alerta"
+                       widget="boolean_toggle" readonly="1"/>
+                <field name="is_preferencial" optional="show"
+                       widget="boolean_toggle" readonly="1"/>
+                <field name="profissional_id"/>
+                <field name="consultorio_id"/>
+                <field name="tipo_visita"/>
+                <field name="estado" widget="badge"/>
+                <!-- O último ponto em que o associado ainda está na
+                     clínica. Antes disto ele saía e a cobrança virava
+                     boleto ou esquecimento. -->
+                <field name="valor_total" string="A receber" optional="show"
+                       sum="Total"/>
+                <field name="gz_fatura_pendente" string="Falta faturar"
+                       widget="boolean_toggle" readonly="1" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fila_atendimento" model="ir.actions.act_window">
+        <field name="path">clinica-fila-atendimento</field>
+        <field name="name">Fila de Atendimento</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_consulta_fila_recepcao_list"/>
+        <field name="domain">[
+            ('estado', 'in', ('sala_espera', 'aguardando_triagem', 'em_triagem', 'aguardando_medico', 'em_atendimento', 'finalizada')),
+            ('data_hora', '>=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)).to_utc()),
+            ('data_hora', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)).to_utc()),
+        ]</field>
+        <!-- "Hoje" já é o domínio acima. O `search_default_hoje` que
+             havia aqui apontava para um filtro que não existe na busca
+             da consulta (integrador da onda 2): contexto vazio explícito,
+             para o upgrade limpar o valor antigo. -->
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum paciente no fluxo de atendimento hoje</p>
+            <p>Depois do check-in, o paciente aparece aqui até o fim do atendimento. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Fila "bruta" de chamadas (usada internamente pelo painel de
+         chamada) — uma linha por ETAPA (triagem/atendimento). Não
+         fica no menu principal, mas continua disponível pra debug
+         técnico via Configurações Técnicas, se precisar.
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_fila_list" model="ir.ui.view">
+        <field name="name">gz.clinica.fila.list</field>
+        <field name="model">gz.clinica.fila</field>
+        <field name="arch" type="xml">
+            <list string="Fila de Chamada (técnico)" create="false"
+                  decoration-success="estado == 'em_atendimento'"
+                  decoration-info="estado == 'chamado'">
+                <field name="etapa"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="consultorio_id"/>
+                <field name="hora_entrada_fila"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_chamar" type="object" string="Chamar"
+                        class="btn-primary" invisible="estado != 'aguardando'"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

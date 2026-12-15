@@ -1,0 +1,26 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_payment_asaas_charge_user,payment.asaas.charge user,model_payment_asaas_charge,base.group_user,1,0,0,0
+access_payment_asaas_charge_manager,payment.asaas.charge manager,model_payment_asaas_charge,account.group_account_manager,1,1,1,1
+access_payment_asaas_payment_link_user,payment.asaas.payment.link user,model_payment_asaas_payment_link,base.group_user,1,0,0,0
+access_payment_asaas_payment_link_manager,payment.asaas.payment.link manager,model_payment_asaas_payment_link,account.group_account_manager,1,1,1,1
+access_payment_asaas_charge_wizard,payment.asaas.charge.wizard,model_payment_asaas_charge_wizard,account.group_account_manager,1,1,1,1
+access_payment_asaas_refund_wizard,payment.asaas.refund.wizard,model_payment_asaas_refund_wizard,account.group_account_manager,1,1,1,1
+access_payment_asaas_subscription_user,payment.asaas.subscription user,model_payment_asaas_subscription,base.group_user,1,0,0,0
+access_payment_asaas_subscription_manager,payment.asaas.subscription manager,model_payment_asaas_subscription,account.group_account_manager,1,1,1,1
+access_payment_asaas_subscription_wizard,payment.asaas.subscription.wizard,model_payment_asaas_subscription_wizard,account.group_account_manager,1,1,1,1
+access_payment_asaas_invoice_user,payment.asaas.invoice user,model_payment_asaas_invoice,base.group_user,1,0,0,0
+access_payment_asaas_invoice_manager,payment.asaas.invoice manager,model_payment_asaas_invoice,account.group_account_manager,1,1,1,1
+access_payment_asaas_invoice_wizard,payment.asaas.invoice.wizard,model_payment_asaas_invoice_wizard,account.group_account_manager,1,1,1,1
+access_payment_asaas_subscription_card_wizard,payment.asaas.subscription.card.wizard,model_payment_asaas_subscription_card_wizard,account.group_account_manager,1,1,1,1
+access_payment_asaas_notification_user,payment.asaas.notification user,model_payment_asaas_notification,base.group_user,1,0,0,0
+access_payment_asaas_notification_manager,payment.asaas.notification manager,model_payment_asaas_notification,account.group_account_manager,1,1,1,1
+access_asaas_carteira_user,asaas.carteira user,model_asaas_carteira,account.group_account_invoice,1,1,1,0
+access_asaas_carteira_manager,asaas.carteira manager,model_asaas_carteira,account.group_account_manager,1,1,1,1
+access_asaas_split_user,asaas.split user,model_asaas_split,account.group_account_invoice,1,1,1,0
+access_asaas_split_manager,asaas.split manager,model_asaas_split,account.group_account_manager,1,1,1,1
+access_asaas_webhook_evento_user,asaas.webhook.evento user,model_asaas_webhook_evento,account.group_account_invoice,1,0,0,0
+access_asaas_webhook_evento_manager,asaas.webhook.evento manager,model_asaas_webhook_evento,account.group_account_manager,1,1,1,1
+access_asaas_cliente_conta_user,payment.asaas.cliente.conta.user,model_payment_asaas_cliente_conta,base.group_user,1,1,1,0
+access_asaas_cliente_conta_admin,payment.asaas.cliente.conta.admin,model_payment_asaas_cliente_conta,base.group_system,1,1,1,1
+access_asaas_faixa_taxa_user,payment.asaas.faixa.taxa.user,model_payment_asaas_faixa_taxa,base.group_user,1,0,0,0
+access_asaas_faixa_taxa_admin,payment.asaas.faixa.taxa.admin,model_payment_asaas_faixa_taxa,base.group_system,1,1,1,1

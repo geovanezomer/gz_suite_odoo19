@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_gz_adesao" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz_adesao</field>
+        <field name="model">res.config.settings</field>
+        <!-- 03/10/2026: em Definições → CONTRATOS, logo depois dos termos.
+             O código continua no autoatendimento (o módulo de contratos é
+             genérico e não pode depender da clínica); só a seção mudou de
+             página.
+             15/10/2026 (AD1M, decisão 8): três blocos — o que o associado vê nesta unidade, os
+             avisos para a equipe e o que vale para o site inteiro. Os três textos antigos
+             (convite e "parou no meio") saíram daqui: agora ficam em "Mensagens ao associado",
+             por momento. -->
+        <field name="inherit_id" ref="gz_contratos_clinica.res_config_settings_view_form_termos"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_clinica_termos']" position="after">
+                <block title="Autoatendimento do convênio — o que o associado vê nesta unidade"
+                       name="gz_clinica_autoatendimento">
+                    <div class="alert alert-info mb-0 w-100" role="status">
+                        As opções destes blocos valem para a unidade
+                        <strong><field name="company_id" readonly="1" nolabel="1" class="oe_inline"/></strong>,
+                        a ativa no seletor de empresas (canto superior direito). Para configurar outra
+                        unidade, troque a empresa ativa. O que tem o ícone de prédio vale só para ela; o
+                        bloco "site inteiro" vale para as cinco.
+                        <!-- B1 (0811r, UX-2): o avançado (textos, lembretes, e-mails, limites) só com o
+                             modo desenvolvedor; o campo continua valendo. -->
+                        <!-- Obra 2811 (F4.1/PRD-8): a recepção da unidade (já preenchida nas cinco) e o
+                             prazo para conferir (24 h nas cinco) também foram para o avançado. -->
+                        <span groups="!base.group_no_one">
+                            Recepção da unidade, prazo para conferir, textos, lembretes, e-mails e
+                            limites ficam no avançado:
+                            <a role="button" class="btn btn-link p-0 align-baseline"
+                               href="/odoo/contratos-config?debug=1">Mostrar o avançado</a>
+                        </span>
+                    </div>
+                    <setting string="Recepção desta unidade" groups="base.group_no_one" company_dependent="1"
+                             help="Vai no rodapé de toda mensagem do processo e nas telas do pedido. Nunca aparece o número de outra unidade.">
+                        <div class="row mt-1">
+                            <label class="col-5" for="gz_adesao_nome_unidade" string="Nome para o associado"/>
+                            <field name="gz_adesao_nome_unidade" class="col-7"
+                                   placeholder="Ex.: Convsul Morro da Fumaça"/>
+                            <label class="col-5" for="gz_adesao_whatsapp_recepcao" string="WhatsApp da recepção"/>
+                            <field name="gz_adesao_whatsapp_recepcao" class="col-7" placeholder="48 99999-0000"/>
+                            <label class="col-5" for="gz_adesao_recepcao_horario" string="Horário"/>
+                            <field name="gz_adesao_recepcao_horario" class="col-7"
+                                   placeholder="seg. a sex., 8h às 18h"/>
+                        </div>
+                        <div class="alert alert-warning mt-2 mb-0" role="alert" groups="base.group_no_one"
+                             invisible="not gz_adesao_recepcao_aviso">
+                            <field name="gz_adesao_recepcao_aviso" nolabel="1"/>
+                        </div>
+                        <div class="mt-2 small text-muted" groups="base.group_no_one">Rodapé das mensagens (não se edita):</div>
+                        <field name="gz_adesao_rodape_previa" nolabel="1" class="small" groups="base.group_no_one"/>
+                    </setting>
+                    <setting string="Mensagens ao associado"
+                             help="O texto do WhatsApp (e, nos momentos com tela, o título e o texto da tela) de cada momento do pedido, nesta unidade. Vazio vale o padrão; dá para desligar um momento.">
+                        <button name="action_gz_adesao_mensagens" type="object" class="btn-link"
+                                icon="oi-arrow-right" string="Mensagens ao associado"/>
+                    </setting>
+                    <!-- FM2 (2110a): o cartão da tela de entrada e a chave da selfie, por unidade. -->
+                    <setting string="Cartão de preço (tela de entrada)" groups="base.group_no_one" company_dependent="1"
+                             help="O texto do cartão da primeira tela do autoatendimento desta unidade. Variáveis: {valor_dependente} e {valor_titular} (os valores do convênio escolhido) e {plano} (o nome do plano vigente). Em branco: o texto padrão.">
+                        <field name="gz_adesao_cartao_preco" class="w-100"
+                               placeholder="{valor_dependente}/mês na conta de luz por dependente. Sem carência para consultas e exames. Inclua quantos dependentes quiser."/>
+                    </setting>
+                    <setting string="Pedir selfie" company_dependent="1"
+                             help="Ligado: o autoatendimento pede a selfie junto da conta de luz e do documento com foto, e a aprovação a exige. Desligado (padrão): só a conta de luz e o documento com foto; o pedido antigo que já tem a selfie continua mostrando.">
+                        <field name="gz_adesao_pedir_selfie"/>
+                    </setting>
+                    <setting string="WhatsApp da página de termos (contratos parados)" groups="base.group_no_one" company_dependent="1"
+                             help="O texto que já vem escrito quando a recepção toca em &quot;WhatsApp&quot; na aba &quot;Contratos parados&quot; da página dos termos desta unidade. Variáveis: {nome} (primeiro nome do titular) e {unidade} (o nome da unidade para o associado). Em branco: o texto padrão.">
+                        <field name="gz_adesao_whatsapp_parados_texto" class="w-100"
+                               placeholder="Olá {nome}, aqui é da {unidade}. Estou aqui para ajudar você a concluir o seu cadastro."/>
+                    </setting>
+                    <setting string="WhatsApp da página de termos (contratos assinados)" groups="base.group_no_one" company_dependent="1"
+                             help="O texto que já vem escrito quando a recepção toca em &quot;WhatsApp&quot; na aba &quot;Contratos assinados&quot; da página dos termos desta unidade. Variáveis: {nome} (primeiro nome do titular), {unidade} (o nome da unidade para o associado) e {termo} (o número do termo). Em branco: o texto padrão.">
+                        <field name="gz_adesao_whatsapp_assinados_texto" class="w-100"
+                               placeholder="Olá {nome}, aqui é da {unidade}. Recebemos o seu termo assinado ({termo}). Posso ajudar em algo?"/>
+                    </setting>
+                    <setting string="Horário das mensagens automáticas" groups="base.group_no_one" company_dependent="1"
+                             help="Lembretes ao associado e avisos à equipe pelo WhatsApp só saem neste horário, na hora local da unidade. À equipe, também só no expediente do calendário (com &quot;Contar só horário comercial&quot;): no sábado, fica para segunda. As respostas a um ato (pedido recebido, aprovado, recusado) saem na hora.">
+                        <div class="d-flex align-items-center gap-2">
+                            <span>Das</span>
+                            <field name="gz_adesao_janela_inicio" widget="float_time" class="oe_inline"
+                                   style="width: 5rem;"/>
+                            <span>às</span>
+                            <field name="gz_adesao_janela_fim" widget="float_time" class="oe_inline"
+                                   style="width: 5rem;"/>
+                        </div>
+                    </setting>
+                    <setting string="Lembretes ao associado" groups="base.group_no_one" company_dependent="1"
+                             help="Para assinar o termo e para mandar os documentos que faltam (cadastro novo). 0 horas desliga o lembrete.">
+                        <div class="row mt-1">
+                            <label class="col-8 small" for="gz_adesao_lembrete_assinatura_horas"/>
+                            <field name="gz_adesao_lembrete_assinatura_horas" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_lembretes_assinatura_max"/>
+                            <field name="gz_adesao_lembretes_assinatura_max" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_docs_lembrete_horas"/>
+                            <field name="gz_adesao_docs_lembrete_horas" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_docs_lembretes_max"/>
+                            <field name="gz_adesao_docs_lembretes_max" class="col-4"/>
+                        </div>
+                    </setting>
+                    <setting string="Link pessoal" groups="base.group_no_one" company_dependent="1"
+                             help="O link que abre direto no formulário dos dependentes (campanhas, botão na ficha, retomada). Vencido, a pessoa cai no fluxo normal.">
+                        <div class="d-flex align-items-center gap-2">
+                            <span>Vale por</span>
+                            <field name="gz_adesao_convite_dias" class="oe_inline" style="width: 4rem;"/>
+                            <span>dias</span>
+                        </div>
+                    </setting>
+                    <!-- FL1 (20/10/2026, pacote 2010c): a chave é do `gz_clinica` (dono da regra da
+                         filiação, `res.company.gz_filiacao_obrigatoria`); aqui ela aparece junto do
+                         autoatendimento, por unidade como as outras deste bloco. -->
+                    <setting string="Nome dos pais obrigatório" company_dependent="1"
+                             help="Ligado: o autoatendimento e o balcão só incluem dependente com o nome da mãe e o nome do pai. Desligado: os dois campos aparecem e podem ficar em branco.">
+                        <field name="gz_filiacao_obrigatoria"/>
+                    </setting>
+                </block>
+                <block title="Autoatendimento do convênio — avisos para a equipe"
+                       name="gz_clinica_autoatendimento_equipe">
+                    <setting string="Responsáveis" company_dependent="1"
+                             help="Recebem a atividade (o relógio do topo), a notificação e o WhatsApp de cada pedido a conferir, nesta unidade, e o aviso para ligar quando uma mensagem não chega. Em branco: o Administrador.">
+                        <field name="gz_adesao_responsavel_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </setting>
+                    <setting string="Avisar por e-mail" groups="base.group_no_one" company_dependent="1"
+                             help="A central dos e-mails do autoatendimento desta unidade. Cada momento tem a sua chave, o seu template (editável em Configurações → Técnico → Templates de e-mail) e, se quiser, destinatários próprios; sem eles, vale a lista padrão abaixo.">
+                        <div class="small text-muted mt-1">Lista padrão de destinatários:</div>
+                        <field name="gz_adesao_email_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                        <div class="mt-3">
+                            <field name="gz_adesao_m_enviada"/>
+                            <label for="gz_adesao_m_enviada" string="Pedido enviado para conferência"/>
+                            <div invisible="not gz_adesao_m_enviada" class="ms-4">
+                                <field name="gz_adesao_m_enviada_tpl" placeholder="Template padrão" options="{'no_create': True}"/>
+                                <field name="gz_adesao_m_enviada_ids" widget="many2many_tags" placeholder="Destinatários próprios (opcional)" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <field name="gz_adesao_m_assinado"/>
+                            <label for="gz_adesao_m_assinado" string="Termo assinado, com o PDF anexado"/>
+                            <div invisible="not gz_adesao_m_assinado" class="ms-4">
+                                <field name="gz_adesao_m_assinado_tpl" placeholder="Template padrão" options="{'no_create': True}"/>
+                                <field name="gz_adesao_m_assinado_ids" widget="many2many_tags" placeholder="Destinatários próprios (opcional)" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <field name="gz_adesao_m_atrasada"/>
+                            <label for="gz_adesao_m_atrasada" string="Conferência atrasada"/>
+                            <div invisible="not gz_adesao_m_atrasada" class="ms-4">
+                                <field name="gz_adesao_m_atrasada_tpl" placeholder="Template padrão" options="{'no_create': True}"/>
+                                <field name="gz_adesao_m_atrasada_ids" widget="many2many_tags" placeholder="Destinatários próprios (opcional)" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Prazo para conferir" groups="base.group_no_one" company_dependent="1"
+                             help="Passado o prazo, o sistema avisa de novo os responsáveis e manda e-mail.">
+                        <div class="d-flex align-items-center gap-2">
+                            <field name="gz_adesao_prazo_horas" class="oe_inline" style="width: 5rem;"/>
+                            <span>horas</span>
+                        </div>
+                        <div class="mt-1">
+                            <field name="gz_adesao_horario_comercial" class="oe_inline"/>
+                            <label for="gz_adesao_horario_comercial" string="Contar só horário comercial"/>
+                        </div>
+                    </setting>
+                    <!-- Onda c1 (FC3, 17/10/2026; M1): o pedido parado se encerra sozinho. -->
+                    <setting string="Termo sem assinatura" groups="base.group_no_one" company_dependent="1"
+                             help="Depois dos primeiros dias com o termo sem assinatura, a equipe é avisada para ligar para a família. Depois dos segundos, o pedido se encerra sozinho: o associado recebe &quot;o prazo terminou; refaça quando quiser&quot; e o CPF fica livre para um pedido novo. 0 desliga cada um.">
+                        <div class="d-flex align-items-center gap-2">
+                            <span>Avisar a equipe depois de</span>
+                            <field name="gz_adesao_parado_dias" class="oe_inline" style="width: 4rem;"/>
+                            <span>dias</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span>Encerrar sozinho depois de</span>
+                            <field name="gz_adesao_encerrar_dias" class="oe_inline" style="width: 4rem;"/>
+                            <span>dias</span>
+                        </div>
+                    </setting>
+                    <setting string="Resumo diário" groups="base.group_no_one" company_dependent="1"
+                             help="Todo dia útil, na hora local abaixo, os responsáveis recebem por e-mail e WhatsApp o que está para aprovar, atrasado, parado ou sem entrega. Lista vazia: nada é enviado.">
+                        <field name="gz_adesao_resumo_ativo"/>
+                        <div class="d-flex align-items-center gap-2 mt-1" invisible="not gz_adesao_resumo_ativo">
+                            <span>Às</span>
+                            <field name="gz_adesao_resumo_hora" widget="float_time" class="oe_inline"
+                                   style="width: 5rem;"/>
+                            <span class="small text-muted">— último enviado em</span>
+                            <field name="gz_adesao_resumo_em" class="oe_inline small"/>
+                        </div>
+                    </setting>
+                    <setting string="Vendedor dos leads" company_dependent="1"
+                             help="Vendedor dos leads do autoatendimento desta unidade, no CRM. Em branco: sem vendedor.">
+                        <field name="gz_adesao_crm_user_id" options="{'no_create': True}"/>
+                    </setting>
+                </block>
+                <block title="Autoatendimento do convênio — site inteiro"
+                       name="gz_clinica_autoatendimento_site" groups="base.group_no_one">
+                    <setting string="Prefiro fazer com ajuda" groups="base.group_no_one" company_dependent="1"
+                             help="O botão das telas do cadastro, antes de a pessoa escolher o convênio. Configurado numa unidade, vale para todas as que não tiverem um próprio (em branco em todas, usa o telefone da empresa). As mensagens do pedido usam o WhatsApp da recepção da unidade.">
+                        <field name="gz_adesao_whatsapp_suporte" placeholder="48 99999-0000"/>
+                    </setting>
+                    <setting string="Limites contra abuso" groups="base.group_no_one"
+                             help="Valem para as cinco unidades. Repetir o mesmo CPF não conta como CPF diferente; todos zeram com o tempo.">
+                        <div class="row mt-1">
+                            <label class="col-8 small" for="gz_adesao_limite_sessao_hora"/>
+                            <field name="gz_adesao_limite_sessao_hora" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_limite_cpf_hora"/>
+                            <field name="gz_adesao_limite_cpf_hora" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_limite_cpf_dia"/>
+                            <field name="gz_adesao_limite_cpf_dia" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_limite_ip_hora"/>
+                            <field name="gz_adesao_limite_ip_hora" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_limite_codigo_email_dia"/>
+                            <field name="gz_adesao_limite_codigo_email_dia" class="col-4"/>
+                            <label class="col-8 small" for="gz_adesao_limite_codigo_ip_hora"/>
+                            <field name="gz_adesao_limite_codigo_ip_hora" class="col-4"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- B1 (0811r, UX-4): as colunas deste módulo em "As cinco unidades lado a lado" (gz_clinica). -->
+    <record id="view_company_list_gz_adesao_unidades" model="ir.ui.view">
+        <field name="name">res.company.list.gz.adesao.unidades</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="gz_clinica.view_company_list_gz_clinica_unidades"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="gz_adesao_nome_unidade" string="Nome para o associado" readonly="1"/>
+                <field name="gz_adesao_whatsapp_recepcao" string="WhatsApp da recepção" readonly="1"/>
+                <field name="gz_adesao_recepcao_horario" string="Horário da recepção" readonly="1"/>
+                <field name="gz_adesao_responsavel_ids" string="Responsáveis" widget="many2many_tags"
+                       readonly="1"/>
+                <field name="gz_adesao_pedir_selfie" string="Pede selfie" readonly="1" optional="hide"/>
+                <field name="gz_adesao_crm_user_id" string="Vendedor dos leads" readonly="1"
+                       optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

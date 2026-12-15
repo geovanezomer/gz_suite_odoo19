@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         Esteira fiscal — a resposta para "o que está pendente, com erro
+         ou sem nota este mês?"
+
+         Antes desta view a pergunta se respondia abrindo fatura por
+         fatura, ou filtrando na mão a cada vez. É a mesma pergunta
+         todos os dias do fechamento — merece um lugar fixo.
+
+         Nenhum modelo novo: uma search view com filtros por estado
+         fiscal e uma action sobre account.move. O grosso do valor está
+         nos filtros com default certo (mês corrente + só faturas de
+         cliente lançadas).
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="view_account_move_esteira_fiscal_search" model="ir.ui.view">
+        <field name="name">account.move.esteira.fiscal.search</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Fatura"/>
+                <field name="partner_id"/>
+                <field name="l10n_br_fiscal_number" string="Nº da NFS-e"/>
+                <filter name="filter_sem_nota" string="Sem nota"
+                        domain="[('l10n_br_fiscal_state', '=', 'not_sent')]"/>
+                <filter name="filter_pendentes" string="Aguardando prefeitura"
+                        domain="[('l10n_br_fiscal_state', '=', 'pending')]"/>
+                <filter name="filter_erro" string="Com erro"
+                        domain="[('l10n_br_fiscal_state', '=', 'error')]"/>
+                <filter name="filter_autorizadas" string="Autorizadas"
+                        domain="[('l10n_br_fiscal_state', '=', 'authorized')]"/>
+                <filter name="filter_canceladas" string="Canceladas"
+                        domain="[('l10n_br_fiscal_state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="filter_mes" string="Este mês"
+                        date="invoice_date" default_period="month"/>
+                <group name="group_by">
+                    <filter name="group_estado" string="Status fiscal"
+                            context="{'group_by': 'l10n_br_fiscal_state'}"/>
+                    <filter name="group_mes" string="Mês da fatura"
+                            context="{'group_by': 'invoice_date:month'}"/>
+                    <filter name="group_cliente" string="Cliente"
+                            context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_account_move_esteira_fiscal_list" model="ir.ui.view">
+        <field name="name">account.move.esteira.fiscal.list</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="l10n_br_fiscal_state == 'error'"
+                  decoration-warning="l10n_br_fiscal_state == 'pending'"
+                  decoration-muted="l10n_br_fiscal_state == 'cancelled'"
+                  create="false">
+                <field name="invoice_date" string="Data"/>
+                <field name="name" string="Fatura"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="amount_total" sum="Total" widget="monetary"/>
+                <field name="l10n_br_fiscal_state" widget="badge"
+                       decoration-success="l10n_br_fiscal_state == 'authorized'"
+                       decoration-danger="l10n_br_fiscal_state == 'error'"
+                       decoration-warning="l10n_br_fiscal_state == 'pending'"/>
+                <field name="l10n_br_fiscal_number" string="Nº NFS-e"
+                       optional="show"/>
+                <field name="l10n_br_fiscal_sent_at" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_esteira_fiscal" model="ir.actions.act_window">
+        <field name="path">notas-esteira-fiscal</field>
+        <field name="name">Esteira Fiscal</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_account_move_esteira_fiscal_list"/>
+        <field name="search_view_id"
+               ref="view_account_move_esteira_fiscal_search"/>
+        <!-- Só faturas de cliente lançadas: rascunho não emite nota e
+             fornecedor não é nosso documento. O estado fiscal fica a
+             cargo dos filtros, todos visíveis de uma vez. -->
+        <field name="domain">[('move_type', '=', 'out_invoice'),
+                              ('state', '=', 'posted')]</field>
+        <field name="context">{'search_default_filter_mes': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma fatura lançada no período
+            </p>
+            <p>
+                Aqui você acompanha a emissão de NFS-e de todas as faturas:
+                o que ainda não tem nota, o que aguarda a prefeitura e o
+                que deu erro. Agrupe por status para ver o funil.
+            </p>
+        </field>
+    </record>
+
+    <!-- No menu de Contabilidade > Clientes, ao lado das faturas -->
+    <menuitem id="menu_esteira_fiscal"
+              name="Esteira Fiscal"
+              parent="account.menu_finance_receivables"
+              action="action_esteira_fiscal"
+              sequence="25"/>
+
+</odoo>

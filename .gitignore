@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.tar
+*.zip
+*.tar.gz
+.ua/

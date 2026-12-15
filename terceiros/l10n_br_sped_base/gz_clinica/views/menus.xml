@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         APP RAIZ
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_clinica_root"
+              name="Clínica"
+              sequence="10"
+              web_icon="gz_clinica,static/description/icon.png"/>
+
+    <!-- ════════════════════════════════════════════════════════════
+         RECEPÇÃO
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_recepcao"
+              name="Recepção"
+              parent="menu_clinica_root"
+              sequence="10"
+              groups="gz_clinica.group_recepcao,gz_clinica.group_gestor"/>
+
+    <menuitem id="menu_recepcao_fila"
+              name="Fila de Atendimento"
+              parent="menu_recepcao"
+              action="action_fila_atendimento"
+              sequence="10"/>
+
+    <menuitem id="menu_recepcao_checkin"
+              name="Check-in de Pacientes"
+              parent="menu_recepcao"
+              action="action_checkin_lista"
+              sequence="20"/>
+
+    <menuitem id="menu_recepcao_agendar"
+              name="Agendar Consulta"
+              parent="menu_recepcao"
+              action="action_agendar_consulta"
+              sequence="30"/>
+
+    <menuitem id="menu_recepcao_pacientes"
+              name="Cadastro de Pacientes"
+              parent="menu_recepcao"
+              action="action_paciente"
+              sequence="40"/>
+
+    <!-- ════════════════════════════════════════════════════════════
+         TRIAGEM
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_triagem"
+              name="Triagem"
+              parent="menu_clinica_root"
+              sequence="20"
+              groups="gz_clinica.group_recepcao,gz_clinica.group_gestor"/>
+
+    <menuitem id="menu_triagem_aguardando"
+              name="Pacientes Aguardando Triagem"
+              parent="menu_triagem"
+              action="action_aguardando_triagem"
+              sequence="10"/>
+
+    <menuitem id="menu_triagem_dia"
+              name="Triagens do Dia"
+              parent="menu_triagem"
+              action="action_triagem_dia"
+              sequence="20"/>
+
+    <!-- ════════════════════════════════════════════════════════════
+         CONSULTÓRIO (médicos)
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_consultorio_medico"
+              name="Consultório"
+              parent="menu_clinica_root"
+              sequence="30"
+              groups="gz_clinica.group_medico,gz_clinica.group_gestor"/>
+
+    <menuitem id="menu_consultorio_meus_atendimentos"
+              name="Meus Atendimentos Hoje"
+              parent="menu_consultorio_medico"
+              action="action_minhas_consultas_hoje"
+              sequence="10"/>
+
+    <menuitem id="menu_consultorio_consultas"
+              name="Consultas"
+              parent="menu_consultorio_medico"
+              action="action_consulta"
+              sequence="20"/>
+
+    <menuitem id="menu_consultorio_prescricoes"
+              name="Prescrições"
+              parent="menu_consultorio_medico"
+              action="action_prescricao"
+              sequence="30"/>
+
+    <menuitem id="menu_consultorio_exames"
+              name="Exames"
+              parent="menu_consultorio_medico"
+              action="action_exame"
+              sequence="40"/>
+
+    <menuitem id="menu_consultorio_chamar"
+              name="Chamar Próximo Paciente"
+              parent="menu_consultorio_medico"
+              action="action_chamar_proximo_wizard"
+              sequence="50"/>
+
+    <!-- ════════════════════════════════════════════════════════════
+         ODONTOLOGIA (dentistas)
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_odontologia"
+              name="Odontologia"
+              parent="menu_clinica_root"
+              sequence="40"
+              groups="gz_clinica.group_dentista,gz_clinica.group_gestor"/>
+
+    <menuitem id="menu_odontologia_meus_atendimentos"
+              name="Meus Atendimentos Hoje"
+              parent="menu_odontologia"
+              action="action_minhas_consultas_hoje"
+              sequence="10"/>
+
+    <menuitem id="menu_odontologia_consultas"
+              name="Consultas Odontológicas"
+              parent="menu_odontologia"
+              action="action_consulta"
+              sequence="20"/>
+
+    <menuitem id="menu_odontologia_procedimentos"
+              name="Procedimentos"
+              parent="menu_odontologia"
+              action="action_procedimento"
+              sequence="30"/>
+
+    <menuitem id="menu_odontologia_prescricoes"
+              name="Prescrições"
+              parent="menu_odontologia"
+              action="action_prescricao"
+              sequence="40"/>
+
+    <menuitem id="menu_odontologia_chamar"
+              name="Chamar Próximo Paciente"
+              parent="menu_odontologia"
+              action="action_chamar_proximo_wizard"
+              sequence="50"/>
+
+    <!-- ════════════════════════════════════════════════════════════
+         RELATÓRIOS
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_relatorios"
+              name="Relatórios"
+              parent="menu_clinica_root"
+              sequence="50"
+              groups="gz_clinica.group_gestor"/>
+
+    <menuitem id="menu_relatorios_frequencia"
+              name="Frequência de Profissionais"
+              parent="menu_relatorios"
+              action="action_frequencia"
+              sequence="10"/>
+
+    <menuitem id="menu_relatorios_consultas"
+              name="Todas as Consultas"
+              parent="menu_relatorios"
+              action="action_consulta"
+              sequence="20"/>
+
+    <!-- ════════════════════════════════════════════════════════════
+         CONFIGURAÇÕES
+         ════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_configuracoes"
+              name="Configurações"
+              parent="menu_clinica_root"
+              sequence="60"
+              groups="gz_clinica.group_gestor"/>
+
+    <menuitem id="menu_config_profissionais"
+              name="Profissionais"
+              parent="menu_configuracoes"
+              action="action_profissional"
+              sequence="10"/>
+
+    <menuitem id="menu_config_especialidades"
+              name="Especialidades"
+              parent="menu_configuracoes"
+              action="action_especialidade"
+              sequence="20"/>
+
+    <menuitem id="menu_config_tipos_consulta"
+              name="Tipos de Consulta"
+              parent="menu_configuracoes"
+              action="action_tipo_consulta"
+              sequence="30"/>
+
+    <menuitem id="menu_config_procedimentos"
+              name="Procedimentos"
+              parent="menu_configuracoes"
+              action="action_procedimento"
+              sequence="40"/>
+
+    <menuitem id="menu_config_convenios"
+              name="Convênios"
+              parent="menu_configuracoes"
+              action="action_convenio"
+              sequence="50"/>
+
+    <menuitem id="menu_config_consultorios"
+              name="Consultórios / Salas"
+              parent="menu_configuracoes"
+              action="action_consultorio"
+              sequence="60"/>
+
+    <menuitem id="menu_config_cid10"
+              name="CID-10"
+              parent="menu_configuracoes"
+              action="action_cid10"
+              sequence="70"/>
+
+</odoo>

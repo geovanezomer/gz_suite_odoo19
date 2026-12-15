@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Adiciona os campos de WhatsApp e ajusta a visibilidade do campo
+        event_url (URL do evento online) conforme a personalização
+        "Campo URL do evento sempre visível" (Configurações > Geral).
+
+        Comportamento nativo do Odoo: event_url fica invisible="address_id"
+        (some quando o evento tem endereço físico). Com a personalização
+        ativa (padrão), o campo passa a aparecer sempre; desativando-a, o
+        comportamento nativo original volta a valer exatamente como era.
+    -->
+    <record id="event_event_view_form_whatsapp_url" model="ir.ui.view">
+        <field name="name">event.event.form.whatsapp.url.gz</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" ref="event.view_event_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Campo técnico (oculto) que reflete a personalização ativa -->
+            <xpath expr="//field[@name='event_url']" position="before">
+                <field name="gz_show_event_url_field" invisible="1"/>
+            </xpath>
+
+            <!-- invisible="address_id" (nativo) vira
+                 invisible="address_id and not gz_show_event_url_field":
+                 se a personalização estiver desligada, gz_show_event_url_field
+                 é sempre False e a expressão volta a se comportar como o
+                 original do Odoo. -->
+            <xpath expr="//field[@name='event_url']" position="attributes">
+                <attribute name="invisible">address_id and not gz_show_event_url_field</attribute>
+            </xpath>
+
+            <!-- Adiciona o campo de WhatsApp e o toggle de redirecionamento após event_url -->
+            <xpath expr="//field[@name='event_url']" position="after">
+                <field
+                    name="whatsapp_group_url"
+                    widget="url"
+                    placeholder="https://chat.whatsapp.com/..."
+                    options="{'website_path': false}"
+                />
+                <field
+                    name="whatsapp_auto_redirect"
+                    widget="boolean_toggle"
+                />
+                <field
+                    name="gz_simplify_checkout"
+                    widget="boolean_toggle"
+                />
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

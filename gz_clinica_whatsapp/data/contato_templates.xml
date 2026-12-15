@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Os 9 modelos de mensagem dos contatos a fazer — tarefa R2 (Q3).
+
+     Um por motivo (xmlid `contato_template_<motivo>`), noupdate: a clínica
+     ajusta o texto e a atualização do módulo não desfaz.
+
+     LGPD: NENHUM cita procedimento, exame, tratamento, especialidade ou
+     diagnóstico — a mensagem pode ser lida por outra pessoa no celular do
+     paciente. Só {nome}: a única variável que vale tanto no envio de um
+     paciente quanto na campanha (`wl.campaign.recipient._wl_variaveis`).
+     Exceção: o "Confirmar consulta de amanhã" leva {link_agenda} (Google
+     + .ics, só horário, unidade e endereço — auditoria A-05) numa linha
+     própria; no lote essa linha sai do texto, porque a campanha não
+     conhece a consulta.
+     Os de relacionamento (em risco, inativo, aniversário) lembram como
+     sair da lista ("SAIR" é palavra de opt-out do Whats MKT). -->
+<odoo noupdate="1">
+    <record id="contato_template_confirmacao" model="wl.message.template">
+        <field name="name">Contatos a fazer — Confirmar consulta de amanhã</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Aqui é da clínica. Passando para confirmar a sua consulta de amanhã. Você confirma a presença? Se precisar remarcar, é só responder esta mensagem.
+{link_agenda}</field>
+        <field name="notes">Operacional: sai por clique, um paciente por vez.</field>
+    </record>
+
+    <record id="contato_template_desmarcou" model="wl.message.template">
+        <field name="name">Contatos a fazer — Avisou que não vem</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Recebemos o seu aviso de que não poderá vir à consulta. Quer que a gente procure um novo horário para você? É só responder esta mensagem.</field>
+        <field name="notes">Operacional: sai por clique, um paciente por vez.</field>
+    </record>
+
+    <record id="contato_template_retorno" model="wl.message.template">
+        <field name="name">Contatos a fazer — Retorno vencido</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Está na hora de agendar o seu retorno. Quer que a gente procure um horário para você? É só responder esta mensagem.</field>
+        <field name="notes">Operacional: sai por clique, um paciente por vez.</field>
+    </record>
+
+    <record id="contato_template_falta" model="wl.message.template">
+        <field name="name">Contatos a fazer — Faltou e não remarcou</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Sentimos a sua falta no último horário marcado. Quer que a gente procure uma nova data para você? É só responder esta mensagem.</field>
+        <field name="notes">Operacional: sai por clique, um paciente por vez.</field>
+    </record>
+
+    <record id="contato_template_orcamento" model="wl.message.template">
+        <field name="name">Contatos a fazer — Orçamento em aberto</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Ficou alguma dúvida sobre o que conversamos na sua última visita? Estamos à disposição para ajudar. É só responder esta mensagem.</field>
+        <field name="notes">Operacional. Texto neutro de propósito: não cita o que foi orçado.</field>
+    </record>
+
+    <record id="contato_template_tratamento" model="wl.message.template">
+        <field name="name">Contatos a fazer — Tratamento sem agendamento</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Podemos agendar a continuação do seu atendimento? É só responder esta mensagem que procuramos o melhor horário para você.</field>
+        <field name="notes">Operacional. Texto neutro de propósito: não cita o que falta fazer.</field>
+    </record>
+
+    <record id="contato_template_em_risco" model="wl.message.template">
+        <field name="name">Contatos a fazer — Paciente em risco</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Faz um tempo que não nos vemos. Que tal marcar uma consulta de rotina? É só responder esta mensagem. Se não quiser mais receber mensagens, responda SAIR.</field>
+        <field name="notes">Relacionamento: só para quem deu aceite expresso (opt-in).</field>
+    </record>
+
+    <record id="contato_template_inativo" model="wl.message.template">
+        <field name="name">Contatos a fazer — Paciente inativo</field>
+        <field name="category">Clínica</field>
+        <field name="body">Olá, {nome}! Sentimos a sua falta por aqui. Quando quiser voltar, é só responder esta mensagem que procuramos um horário para você. Se não quiser mais receber mensagens, responda SAIR.</field>
+        <field name="notes">Relacionamento: só para quem deu aceite expresso (opt-in).</field>
+    </record>
+
+    <record id="contato_template_aniversario" model="wl.message.template">
+        <field name="name">Contatos a fazer — Aniversariante da semana</field>
+        <field name="category">Clínica</field>
+        <field name="body">Feliz aniversário, {nome}! Toda a equipe da clínica deseja um novo ano cheio de saúde e alegria. Se não quiser mais receber mensagens, responda SAIR.</field>
+        <field name="notes">Relacionamento: só para quem deu aceite expresso (opt-in).</field>
+    </record>
+</odoo>

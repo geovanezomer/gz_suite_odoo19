@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form -->
+    <record id="view_wl_group_form" model="ir.ui.view">
+        <field name="name">wl.group.form</field>
+        <field name="model">wl.group</field>
+        <field name="arch" type="xml">
+            <form string="Grupo WhatsApp">
+                <header>
+                    <button name="action_open" type="object"
+                        string="🟢 Abrir grupo"
+                        class="btn-primary"
+                        invisible="state not in ('ready', 'closed')"/>
+                    <button name="action_close" type="object"
+                        string="🔒 Fechar grupo"
+                        invisible="state not in ('open', 'full')"/>
+                    <button name="action_open_discuss" type="object"
+                        string="💬 Abrir no Discuss"
+                        class="btn-secondary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-users" type="object"
+                            name="action_view_leads">
+                            <field name="member_count" widget="statinfo" string="Membros"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-percent" type="object"
+                            name="action_view_leads">
+                            <field name="occupancy_pct" widget="statinfo" string="Ocupação %"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ex: Grupo 1 — Aquecimento"/></h1>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </div>
+
+                    <group>
+                        <group string="WhatsApp">
+                            <field name="whatsapp_group_id"
+                                placeholder="120363xxxxxx@g.us"/>
+                            <field name="invite_link" widget="url"/>
+                            <field name="max_size"/>
+                            <field name="pool_id"/>
+                            <field name="live_member_count" readonly="1"/>
+                            <field name="live_count_synced_at" readonly="1"/>
+                        </group>
+                        <group string="Discuss">
+                            <field name="discuss_channel_id" readonly="1"/>
+                            <div class="mt8">
+                                <button name="action_refresh_invite_link" type="object"
+                                    string="🔗 Atualizar link de convite"
+                                    class="btn btn-sm btn-secondary"/>
+                                <button name="action_sync_members" type="object"
+                                    string="🔄 Sincronizar membros"
+                                    class="btn btn-sm btn-secondary ms-2"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Membros" name="members">
+                            <field name="lead_ids" nolabel="1">
+                                <list>
+                                    <field name="phone"/>
+                                    <field name="name"/>
+                                    <field name="state" widget="badge"
+                                        decoration-success="state == 'active'"
+                                        decoration-danger="state in ('exited','removed')"/>
+                                    <field name="joined_at" string="Entrou"/>
+                                    <field name="exited_at" string="Saiu" optional="show"/>
+                                    <field name="utm_source" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_wl_group_list" model="ir.ui.view">
+        <field name="name">wl.group.list</field>
+        <field name="model">wl.group</field>
+        <field name="arch" type="xml">
+            <list string="Grupos"
+                decoration-success="state == 'open'"
+                decoration-danger="state == 'full'"
+                decoration-muted="state == 'closed'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'open'"
+                    decoration-danger="state == 'full'"
+                    decoration-warning="state == 'ready'"/>
+                <field name="member_count" string="Membros"/>
+                <field name="max_size"     string="Limite"/>
+                <field name="occupancy_pct" string="Ocupação %"/>
+                <button name="action_open_discuss" type="object"
+                    string="💬 Discuss" title="Abrir no Discuss"/>
+                <button name="action_open" type="object" string="🟢 Abrir"
+                    invisible="state not in ('ready', 'closed')"/>
+                <button name="action_close" type="object" string="🔒 Fechar"
+                    invisible="state not in ('open', 'full')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search -->
+    <record id="view_wl_group_search" model="ir.ui.view">
+        <field name="name">wl.group.search</field>
+        <field name="model">wl.group</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="open"   string="Abertos" domain="[('state','=','open')]"/>
+                <filter name="full"   string="Cheios"  domain="[('state','=','full')]"/>
+                <filter name="closed" string="Fechados" domain="[('state','=','closed')]"/>
+                <separator/>
+                <filter name="by_state" string="🟢 por Status"
+                    context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_wl_group_list" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-group-list</field>
+        <field name="name">Grupos WhatsApp</field>
+        <field name="res_model">wl.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_wl_group_search"/>
+    </record>
+
+</odoo>

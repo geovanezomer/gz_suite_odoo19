@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_asaas_invoice_list" model="ir.ui.view">
+        <field name="name">payment.asaas.invoice.list</field>
+        <field name="model">payment.asaas.invoice</field>
+        <field name="arch" type="xml">
+            <list string="Notas Fiscais Asaas">
+                <field name="create_date"/>
+                <field name="asaas_id"/>
+                <field name="number"/>
+                <field name="partner_id"/>
+                <field name="value"/>
+                <field name="effective_date"/>
+                <field name="status" decoration-success="status == 'AUTHORIZED'"
+                       decoration-danger="status in ('ERROR','CANCELLATION_DENIED')"
+                       decoration-muted="status in ('CANCELED',)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payment_asaas_invoice_form" model="ir.ui.view">
+        <field name="name">payment.asaas.invoice.form</field>
+        <field name="model">payment.asaas.invoice</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_schedule" type="object" string="Agendar na Asaas"
+                            class="btn-primary" invisible="asaas_id"/>
+                    <button name="action_refresh" type="object" string="Atualizar"
+                            invisible="not asaas_id"/>
+                    <button name="action_issue_now" type="object" string="Emitir Agora"
+                            class="btn-secondary"
+                            invisible="not asaas_id or status not in ('SCHEDULED',)"/>
+                    <button name="action_cancel" type="object" string="Cancelar Nota"
+                            class="btn-warning"
+                            confirm="Confirma o cancelamento desta nota fiscal?"
+                            invisible="status in ('CANCELED','PROCESSING_CANCELLATION')"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="provider_id"/>
+                            <field name="asaas_id" readonly="1"/>
+                            <field name="number" readonly="1"/>
+                            <field name="validation_code" readonly="1"/>
+                            <field name="charge_id" readonly="asaas_id != False"/>
+                            <field name="subscription_id" readonly="asaas_id != False"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="value" readonly="asaas_id != False"/>
+                            <field name="deductions" readonly="asaas_id != False"/>
+                            <field name="effective_date" readonly="asaas_id != False"/>
+                            <field name="municipal_service_id" readonly="asaas_id != False"/>
+                            <field name="municipal_service_name" readonly="asaas_id != False"/>
+                            <field name="retain_iss" readonly="asaas_id != False"/>
+                            <field name="iss_percent" readonly="asaas_id != False"/>
+                            <field name="error_message" invisible="not error_message"/>
+                        </group>
+                    </group>
+                    <label for="service_description" string="Descrição do Serviço" class="fw-bold d-block mt-2"/>
+                    <field name="service_description" nolabel="1" readonly="asaas_id != False"/>
+                    <label for="observations" string="Observações" class="fw-bold d-block mt-2"/>
+                    <field name="observations" nolabel="1" readonly="asaas_id != False"/>
+                    <group string="Documentos" invisible="not pdf_url and not xml_url">
+                        <button name="action_open_pdf" type="object" string="Abrir PDF"
+                                invisible="not pdf_url"/>
+                        <field name="xml_url" widget="url" invisible="not xml_url"/>
+                    </group>
+                    <group string="Debug">
+                        <field name="raw_response" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_payment_asaas_invoice" model="ir.actions.act_window">
+        <field name="path">asaas-payment-asaas-invoice</field>
+        <field name="name">Notas Fiscais</field>
+        <field name="res_model">payment.asaas.invoice</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

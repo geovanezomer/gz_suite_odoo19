@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR11 (dono, 24/10/2026 13:31): a lista da aba Auditoria para imprimir — A4 em pé, cabeçalho da
+     empresa (a unidade) + convênio + período (pela data de envio), colunas Data de envio, Titular,
+     CPF (inteiro: documento interno), UC, Dependente(s) e Termo. Rodapé "Documento de uso interno da
+     Convsul." + quem gerou, quando e a página. Sem o `web.external_layout` (como o relatório). -->
+<odoo>
+    <record id="paperformat_auditoria_envios" model="report.paperformat">
+        <field name="name">Gestão de Contratos: auditoria (A4)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">32</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">26</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_auditoria_envios" model="ir.actions.report">
+        <field name="name">Auditoria: quem fez o quê na unidade</field>
+        <field name="model">res.company</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_portal_recepcao.auditoria_envios_pdf</field>
+        <field name="report_file">gz_portal_recepcao.auditoria_envios_pdf</field>
+        <field name="paperformat_id" ref="paperformat_auditoria_envios"/>
+        <field name="binding_model_id" eval="False"/>
+        <!-- Só pelo servidor (a rota da área, em sudo): ninguém imprime pelo menu do Odoo. -->
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <template id="auditoria_envios_pdf" name="Gestão de Contratos — auditoria (PDF)">
+        <t t-call="web.html_container">
+            <div class="header" style="font-family: Arial, sans-serif; color: #0B3D3F;">
+                <table style="width: 100%; border-bottom: 2px solid #1C7780;">
+                    <tr>
+                        <td style="width: 55%; vertical-align: top; padding-bottom: 6px;">
+                            <img src="/gz_portal_recepcao/static/src/img/coracao.png" style="height: 26px;" alt=""/>
+                            <img src="/gz_portal_recepcao/static/src/img/nome_convsul.png" style="height: 15px; margin-left: 4px;" alt="Convsul"/>
+                            <div style="font-weight: bold; font-size: 13px; margin-top: 4px;"><t t-out="cab['unidade']"/> — <t t-out="cab['razao']"/></div>
+                            <div style="font-size: 10px;"><t t-if="cab['cnpj']">CNPJ <t t-out="cab['cnpj']"/> · </t><t t-out="cab['endereco']"/></div>
+                        </td>
+                        <td style="width: 45%; vertical-align: top; text-align: right; padding-bottom: 6px;">
+                            <div style="font-weight: bold; font-size: 15px;">Auditoria: quem fez o quê</div>
+                            <div style="font-size: 11px;">Ação: <t t-out="cab['filtro']"/></div>
+                            <div style="font-size: 11px;">Período: <t t-out="cab['periodo']"/></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="article" style="font-family: Arial, sans-serif; color: #0B3D3F;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 10.5px;">
+                    <thead>
+                        <tr style="background: #E8F1F1;">
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Quando</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Ação</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Pedido</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Titular</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Por</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Detalhe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="linhas" t-as="a" style="page-break-inside: avoid;">
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; white-space: nowrap;" t-out="a['quando']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; font-weight: bold;" t-out="a['acao']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; white-space: nowrap;" t-out="a['pedido']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top;" t-out="a['titular']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top;" t-out="a['por']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; color: #4A6466;" t-out="a['detalhe']"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-if="not linhas" style="margin-top: 14px; font-size: 12px;">Nada registrado neste período.</p>
+                <p t-else="" style="margin-top: 10px; font-size: 10px;" t-out="cab['resumo']"/>
+            </div>
+            <div class="footer" style="font-family: Arial, sans-serif; font-size: 9px; color: #4A6466; border-top: 1px solid #B8CFD0; padding-top: 4px;">
+                <table style="width: 100%;">
+                    <tr>
+                        <td><b>Documento de uso interno da Convsul.</b></td>
+                        <td style="text-align: right;"><t t-out="rodape"/> · Página <span class="page"/> de <span class="topage"/></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

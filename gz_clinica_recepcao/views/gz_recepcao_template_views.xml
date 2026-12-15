@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── FORM ────────────────────────────────────────────────────── -->
+    <record id="view_gz_recepcao_template_form" model="ir.ui.view">
+        <field name="name">gz.recepcao.template.form</field>
+        <field name="model">gz.recepcao.template</field>
+        <field name="arch" type="xml">
+            <form string="Template de Recepção">
+                <sheet>
+                    <widget name="web_ribbon" title="Inativo"
+                            bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="categoria"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="cooldown_minutes"/>
+                        </group>
+                    </group>
+                    <group string="Corpo da Mensagem">
+                        <field name="body" nolabel="1"
+                               placeholder="Olá {primeiro_nome}! Confirmando sua consulta em {data} às {hora} com {profissional}. Até lá!" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── LIST ────────────────────────────────────────────────────── -->
+    <record id="view_gz_recepcao_template_list" model="ir.ui.view">
+        <field name="name">gz.recepcao.template.list</field>
+        <field name="model">gz.recepcao.template</field>
+        <field name="arch" type="xml">
+            <list string="Templates de Recepção">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="categoria"/>
+                <field name="cooldown_minutes"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── ACTION ─────────────────────────────────────────────────── -->
+    <record id="action_gz_recepcao_template" model="ir.actions.act_window">
+        <field name="path">recepcao-template</field>
+        <field name="name">Templates de Recepção (Extensão)</field>
+        <field name="res_model">gz.recepcao.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crie templates de WhatsApp para a recepção
+            </p>
+            <p>
+                Estes templates aparecem no painel lateral da extensão Chrome,
+                para envio manual pela recepcionista durante o atendimento.
+            </p>
+        </field>
+    </record>
+
+    <!-- ── MENU ───────────────────────────────────────────────────── -->
+    <!-- Em Configurações → Comunicação. Antes restrito ao Gestor dentro
+         de Configurações, que o gestor não vê: ficava invisível. -->
+    <menuitem id="menu_gz_recepcao_template"
+              name="Modelos da extensão"
+              parent="gz_clinica.menu_config_sec_comunicacao"
+              action="action_gz_recepcao_template"
+              sequence="30"/>
+
+</odoo>

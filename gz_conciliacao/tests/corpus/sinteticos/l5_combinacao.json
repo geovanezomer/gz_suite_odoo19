@@ -1,0 +1,1265 @@
+[
+ {
+  "id": "l5_1n_atalho_mais_antigos",
+  "descricao": "Recebimento de R$ 500 com CNPJ do cliente; títulos de R$ 300 (01/09), R$ 200 (05/09) e R$ 450: os 2 mais antigos fecham a soma (atalho 'ordem de vencimento') → casar 1:N azul.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_1n",
+   "tv1_camada_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 50000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5301,
+      5302
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5301,
+    "move_id": 53010,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 30000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05301",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5302,
+    "move_id": 53020,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 20000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05302",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5303,
+    "move_id": 53030,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 45000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05303",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_1n_combinacao_unica_sem_atalho",
+  "descricao": "R$ 350 contra títulos de R$ 400 (01/09), R$ 250 (03/09), R$ 100 (05/09): atalho falha; a única combinação é 250 + 100 → azul.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_1n"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 35000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5305,
+      5306
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5304,
+    "move_id": 53040,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 40000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05304",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5305,
+    "move_id": 53050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 25000,
+    "data": "2026-09-03",
+    "vencimento": "2026-09-03",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05305",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5306,
+    "move_id": 53060,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05306",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_1n_atalho_preferido",
+  "descricao": "R$ 350: 100 (01/09) + 250 (02/09) fecham pelo atalho e são preferidos, embora 150 + 200 também somem 350.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_1n"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 35000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5307,
+      5308
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5307,
+    "move_id": 53070,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05307",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5308,
+    "move_id": 53080,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 25000,
+    "data": "2026-09-02",
+    "vencimento": "2026-09-02",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05308",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5309,
+    "move_id": 53090,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 15000,
+    "data": "2026-09-03",
+    "vencimento": "2026-09-03",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05309",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5310,
+    "move_id": 53100,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 20000,
+    "data": "2026-09-04",
+    "vencimento": "2026-09-04",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05310",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_1n_duas_combinacoes_ambiguo",
+  "descricao": "R$ 350 sem atalho e com duas combinações (250+100 e 150+200) → Atenção com as 2 primeiras, sem pré-seleção.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_1n",
+   "ambiguo"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 35000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5311,
+    "move_id": 53110,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 25000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05311",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5312,
+    "move_id": 53120,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 30000,
+    "data": "2026-09-02",
+    "vencimento": "2026-09-02",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05312",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5313,
+    "move_id": 53130,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-03",
+    "vencimento": "2026-09-03",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05313",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5314,
+    "move_id": 53140,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 15000,
+    "data": "2026-09-04",
+    "vencimento": "2026-09-04",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05314",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5315,
+    "move_id": 53150,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 20000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05315",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_1n_tres_itens",
+  "descricao": "R$ 370 = 120 + 180 + 70 (os 3 mais antigos) → 1:N de 3 itens, azul.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_1n"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 37000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5316,
+      5317,
+      5318
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5316,
+    "move_id": 53160,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 12000,
+    "data": "2026-09-02",
+    "vencimento": "2026-09-02",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05316",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5317,
+    "move_id": 53170,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 18000,
+    "data": "2026-09-04",
+    "vencimento": "2026-09-04",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05317",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5318,
+    "move_id": 53180,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 7000,
+    "data": "2026-09-06",
+    "vencimento": "2026-09-06",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05318",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5319,
+    "move_id": 53190,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 50000,
+    "data": "2026-09-08",
+    "vencimento": "2026-09-08",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05319",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_orcamento_sem_solucao",
+  "descricao": "20 títulos do cliente (múltiplos de R$ 10) e linha de R$ 123,45: nenhuma combinação existe e o orçamento (50 avaliações) se esgota → L5 sem proposta (chip 'muitas combinações'). Na L6, 11 títulos do parceiro cabem no critério (|valor| ≤ |residual|·1,2) → laranja ambíguo, sem pré-seleção (V7-b). Gabarito corrigido pela T5: era 'nenhuma', contradizia a V7-b.",
+  "tags": [
+   "L5_combinacao",
+   "L6_diferenca",
+   "orcamento",
+   "ambiguo",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ],
+   "comb_orcamento": 50
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 12345,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5320,
+    "move_id": 53200,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 2000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05320",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5321,
+    "move_id": 53210,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 3000,
+    "data": "2026-09-02",
+    "vencimento": "2026-09-02",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05321",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5322,
+    "move_id": 53220,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 4000,
+    "data": "2026-09-03",
+    "vencimento": "2026-09-03",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05322",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5323,
+    "move_id": 53230,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 5000,
+    "data": "2026-09-04",
+    "vencimento": "2026-09-04",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05323",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5324,
+    "move_id": 53240,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 6000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05324",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5325,
+    "move_id": 53250,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 7000,
+    "data": "2026-09-06",
+    "vencimento": "2026-09-06",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05325",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5326,
+    "move_id": 53260,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 8000,
+    "data": "2026-09-07",
+    "vencimento": "2026-09-07",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05326",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5327,
+    "move_id": 53270,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 9000,
+    "data": "2026-09-08",
+    "vencimento": "2026-09-08",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05327",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5328,
+    "move_id": 53280,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 10000,
+    "data": "2026-09-09",
+    "vencimento": "2026-09-09",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05328",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5329,
+    "move_id": 53290,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 11000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05329",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5330,
+    "move_id": 53300,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 12000,
+    "data": "2026-09-11",
+    "vencimento": "2026-09-11",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05330",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5331,
+    "move_id": 53310,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 13000,
+    "data": "2026-09-12",
+    "vencimento": "2026-09-12",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05331",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5332,
+    "move_id": 53320,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 14000,
+    "data": "2026-09-13",
+    "vencimento": "2026-09-13",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05332",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5333,
+    "move_id": 53330,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 15000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05333",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5334,
+    "move_id": 53340,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 16000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05334",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5335,
+    "move_id": 53350,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 17000,
+    "data": "2026-09-16",
+    "vencimento": "2026-09-16",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05335",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5336,
+    "move_id": 53360,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 18000,
+    "data": "2026-09-17",
+    "vencimento": "2026-09-17",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05336",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5337,
+    "move_id": 53370,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 19000,
+    "data": "2026-09-18",
+    "vencimento": "2026-09-18",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05337",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5338,
+    "move_id": 53380,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 20000,
+    "data": "2026-09-19",
+    "vencimento": "2026-09-19",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05338",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5339,
+    "move_id": 53390,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 21000,
+    "data": "2026-09-20",
+    "vencimento": "2026-09-20",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05339",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_n1_duas_linhas_um_titulo",
+  "descricao": "Duas entradas do mesmo cliente (R$ 300 e R$ 200, mesmo diário) somam o único título de R$ 500 → N:1, cada linha casa o título com a outra como irmã; azul.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_n1"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-14",
+    "valor": 30000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   },
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 20000,
+    "texto": "TED RECEBIDA 20.394.857/0001-40 BETAMAQ"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5340
+     ],
+     "linhas_irmas": [
+      2
+     ]
+    }
+   },
+   "2": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5340
+     ],
+     "linhas_irmas": [
+      1
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5340,
+    "move_id": 53400,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 50000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05340",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_1n_parceiro_na_linha",
+  "descricao": "Parceiro vem do partner_id da linha (texto genérico) → 1:N pelo atalho (300 + 200), azul.",
+  "tags": [
+   "L5_combinacao",
+   "nunca_verde",
+   "eng_1n"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 50000,
+    "texto": "TED RECEBIDA",
+    "partner_id": 112
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5301,
+      5302
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5301,
+    "move_id": 53010,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 30000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05301",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5302,
+    "move_id": 53020,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 20000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05302",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5303,
+    "move_id": 53030,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 45000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05303",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ },
+ {
+  "id": "l5_sem_parceiro_nao_combina",
+  "descricao": "PIX genérico sem parceiro identificado: L5 exige parceiro → não combina; nenhum valor exato → nenhuma.",
+  "tags": [
+   "L5_combinacao",
+   "nada",
+   "eng_pix_generico"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 50000,
+    "texto": "PIX RECEBIDO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5301,
+    "move_id": 53010,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 30000,
+    "data": "2026-09-01",
+    "vencimento": "2026-09-01",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05301",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   },
+   {
+    "aml_id": 5302,
+    "move_id": 53020,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 20000,
+    "data": "2026-09-05",
+    "vencimento": "2026-09-05",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05302",
+    "ref": "",
+    "partner_id": 112,
+    "partner_nome": "BETAMAQ INDUSTRIA METALURGICA",
+    "partner_vat": "20394857000140"
+   }
+  ]
+ }
+]

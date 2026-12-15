@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_followup_line_form_gz" model="ir.ui.view">
+            <field name="name">followup.line.form.gz</field>
+            <field name="model">followup.line</field>
+            <field name="inherit_id" ref="base_accounting_kit.followup_line_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='print_letter']" position="after">
+                    <field name="gz_whatsapp_disponivel" invisible="1"/>
+                    <field name="gz_send_whatsapp"
+                           readonly="not gz_whatsapp_disponivel"/>
+                    <field name="gz_whatsapp_template"
+                           invisible="not gz_send_whatsapp"
+                           widget="text"
+                           placeholder="Olá {nome}, identificamos {qtd_faturas} título(s) em aberto somando {valor_total}, o mais antigo vencido há {dias_atraso} dias..."/>
+                </xpath>
+                <xpath expr="//group" position="after">
+                    <div class="text-muted"
+                         invisible="gz_whatsapp_disponivel">
+                        O envio por WhatsApp requer o módulo Whats MKT
+                        instalado. Sem ele, este nível envia apenas e-mail.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_followup_line_tree_gz" model="ir.ui.view">
+            <field name="name">followup.line.tree.gz</field>
+            <field name="model">followup.line</field>
+            <field name="inherit_id" ref="base_accounting_kit.followup_line_view_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='print_letter']" position="after">
+                    <field name="gz_send_whatsapp"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

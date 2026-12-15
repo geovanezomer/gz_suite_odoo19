@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_gz_clinica_adesao" model="ir.sequence">
+            <field name="name">Autoatendimento</field>
+            <field name="code">gz.clinica.adesao</field>
+            <field name="prefix">AUT/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+    <record id="atividade_conferir" model="mail.activity.type">
+        <field name="name">Conferir autoatendimento</field>
+        <field name="res_model">gz.clinica.adesao</field>
+        <field name="icon">fa-user-plus</field>
+        <!-- Resumo padrão: o tipo vale para o pré-cadastro e para a inclusão (INTA2, 16/10/2026);
+             as atividades criadas pelo código levam o resumo do caso ("Conferir pré-cadastro: …"). -->
+        <field name="summary">Conferir autoatendimento</field>
+    </record>
+    <!-- A fila das mensagens do autoatendimento (AD1M, 15/10/2026; decisao_admin §2.8). O xmlid
+         é o do antigo "enviar avisos aos responsáveis": os `_trigger()` de antes continuam
+         valendo. `_cron_envios` roda primeiro o `_cron_avisos` legado e depois a fila. -->
+    <record id="cron_gz_clinica_adesao_avisos" model="ir.cron">
+        <field name="name">Autoatendimento: enviar mensagens (fila)</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_envios()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <!-- Mensagens ao associado: um registro por unidade × momento, com o texto padrão (vazio).
+         Na instalação e em toda atualização; idempotente (decisão 8). -->
+    <function model="res.company" name="_gz_adesao_mensagens_semear"/>
+    <record id="cron_gz_clinica_adesao_prazo" model="ir.cron">
+        <field name="name">Autoatendimento: avisar conferências fora do prazo</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_prazo()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <record id="cron_gz_clinica_adesao_parados" model="ir.cron">
+        <field name="name">Autoatendimento: avisar termos sem assinatura há dias</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_parados()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+    <record id="cron_gz_clinica_adesao_recuperar" model="ir.cron">
+        <field name="name">Autoatendimento: lembrar quem parou no meio</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_recuperar()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+    </record>
+    <record id="cron_gz_clinica_adesao_convite_limpar" model="ir.cron">
+        <field name="name">Autoatendimento: limpar convites vencidos</field>
+        <field name="model_id" ref="model_gz_clinica_adesao_convite"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_limpar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <data noupdate="1">
+        <!-- Pronto para a campanha no Whats MKT (editável). -->
+        <record id="wl_template_convite_dependentes" model="wl.message.template">
+            <field name="name">Convite: incluir dependentes</field>
+            <field name="category">Autoatendimento</field>
+            <field name="body">Oi, {nome}! 👋
+
+Você sabia que pode incluir filhos, cônjuge e pais no seu convênio {convenio}? São só {valor_dependente} por mês cada, direto na conta de luz: sem boleto, sem cartão.
+
+Leva 2 minutos, pelo celular:
+{link_dependentes}</field>
+        </record>
+    </data>
+    <record id="cron_gz_clinica_adesao_expirar" model="ir.cron">
+        <field name="name">Autoatendimento: encerrar solicitações abandonadas</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expirar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

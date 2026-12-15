@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ═══════════════════════════════════════════════════════════
+             A exigência documental da admissão é DADO, não código.
+             Mudar o que se pede na contratação é editar estes registros
+             em Configuração > Tipos de Documento — sem deploy.
+
+             noupdate="1": ajustes que o RH fizer aqui sobrevivem ao
+             próximo upgrade do módulo.
+             ═══════════════════════════════════════════════════════════ -->
+
+        <record id="tipo_doc_rh_identificacao" model="gz.tipo.documento">
+            <field name="name">Cópia de documento de identificação (RG ou CNH)</field>
+            <field name="codigo">RH_IDENT</field>
+            <field name="sequence">10</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <field name="aplica_a_clt" eval="True"/>
+            <field name="aplica_a_pj" eval="True"/>
+            <field name="obrigatorio" eval="True"/>
+            <field name="descricao">Frente e verso, legível. RG ou CNH — não é preciso enviar os dois.</field>
+        </record>
+
+        <record id="tipo_doc_rh_comprovante_endereco" model="gz.tipo.documento">
+            <field name="name">Cópia de comprovante de endereço</field>
+            <field name="codigo">RH_ENDERECO</field>
+            <field name="sequence">20</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <field name="aplica_a_clt" eval="True"/>
+            <field name="aplica_a_pj" eval="True"/>
+            <field name="obrigatorio" eval="True"/>
+            <!-- 90 dias: conta de consumo antiga não comprova residência
+                 atual, e é isso que a validade automática vigia. -->
+            <field name="validade_dias">90</field>
+        </record>
+
+        <record id="tipo_doc_rh_exame_admissional" model="gz.tipo.documento">
+            <field name="name">Cópia de exame admissional (ASO)</field>
+            <field name="codigo">RH_ASO</field>
+            <field name="sequence">30</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <!-- Só CLT: exame ocupacional é obrigação do empregador na
+                 relação celetista. PJ não tem ASO. -->
+            <field name="aplica_a_clt" eval="True"/>
+            <field name="aplica_a_pj" eval="False"/>
+            <field name="obrigatorio" eval="True"/>
+            <field name="validade_dias">365</field>
+            <!-- Dado de saúde do trabalhador: LGPD art. 11. -->
+            <field name="confidencial" eval="True"/>
+        </record>
+
+        <record id="tipo_doc_rh_antecedentes" model="gz.tipo.documento">
+            <field name="name">Cópia de antecedentes criminais</field>
+            <field name="codigo">RH_ANTECEDENTES</field>
+            <field name="sequence">40</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <field name="aplica_a_clt" eval="True"/>
+            <field name="aplica_a_pj" eval="True"/>
+            <field name="obrigatorio" eval="True"/>
+            <field name="validade_dias">90</field>
+            <field name="confidencial" eval="True"/>
+        </record>
+
+        <record id="tipo_doc_rh_titulo_eleitor" model="gz.tipo.documento">
+            <field name="name">Cópia do título de eleitor</field>
+            <field name="codigo">RH_TITULO</field>
+            <field name="sequence">50</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <field name="aplica_a_clt" eval="True"/>
+            <field name="aplica_a_pj" eval="False"/>
+            <field name="obrigatorio" eval="True"/>
+        </record>
+
+        <record id="tipo_doc_rh_reservista" model="gz.tipo.documento">
+            <field name="name">Cópia do certificado de reservista</field>
+            <field name="codigo">RH_RESERVISTA</field>
+            <field name="sequence">60</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <field name="aplica_a_clt" eval="True"/>
+            <field name="aplica_a_pj" eval="False"/>
+            <field name="obrigatorio" eval="True"/>
+            <!-- Cobrado só quando o gênero está informado como masculino.
+                 Em branco não gera pendência: dado sensível ausente não
+                 pode virar cobrança. -->
+            <field name="exige_sexo_masculino" eval="True"/>
+        </record>
+
+        <record id="tipo_doc_rh_contrato_social" model="gz.tipo.documento">
+            <field name="name">Contrato social / Cartão CNPJ</field>
+            <field name="codigo">RH_CNPJ_PJ</field>
+            <field name="sequence">70</field>
+            <field name="aplica_a_funcionario" eval="True"/>
+            <field name="aplica_a_pessoa_fisica" eval="False"/>
+            <field name="aplica_a_pessoa_juridica" eval="False"/>
+            <field name="aplica_a_clt" eval="False"/>
+            <field name="aplica_a_pj" eval="True"/>
+            <field name="obrigatorio" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

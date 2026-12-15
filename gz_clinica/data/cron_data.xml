@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Rotina antiga de falta: SAI (upgrade clínico, 12/10/2026).
+
+         O cron diário `cron_marcar_faltas` (model.cron_marcar_faltas_automaticas,
+         24 h, todas as filiais — inclusive as que desligaram a falta
+         automática) era noupdate: tirar o registro deste arquivo não o
+         apaga no -u. A rotina que fica é `cron_gz_marcar_faltas`
+         (operacao_diaria_cron.xml), de hora em hora, por filial.
+
+         A migração post-45 apaga o registro nas bases que vêm da v83; o
+         <delete> abaixo cobre as que já estão na 84 (e é inerte numa
+         instalação nova). Por busca, não por id: id ausente gera aviso
+         com traceback a cada instalação. Primeiro o cron, depois a ação
+         de servidor dele (ondelete restrict). -->
+    <delete model="ir.cron"
+            search="[('code', 'like', 'cron_marcar_faltas_automaticas'), ('active', 'in', [True, False])]"/>
+    <delete model="ir.actions.server"
+            search="[('code', 'like', 'cron_marcar_faltas_automaticas'), ('usage', '=', 'ir_cron')]"/>
+
+    <data noupdate="1">
+
+    <!--
+        Expiração diária. Sem ela, um termo vencido continuaria
+        aparecendo como assinado e a consulta "há consentimento válido?"
+        responderia errado; e autorização vencida só seria descoberta no
+        retorno da remessa, semanas depois.
+    -->
+    <record id="cron_gz_consentimento_expirar" model="ir.cron">
+        <field name="name">Clínica: expirar consentimentos vencidos</field>
+        <field name="model_id" ref="model_gz_clinica_consentimento"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expirar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="cron_gz_autorizacao_expirar" model="ir.cron">
+        <field name="name">Clínica: expirar autorizações vencidas</field>
+        <field name="model_id" ref="model_gz_clinica_pre_autorizacao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expirar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+
+    <record id="cron_gz_espera_expirar" model="ir.cron">
+        <field name="name">Clínica: expirar lista de espera vencida</field>
+        <field name="model_id" ref="model_gz_clinica_lista_espera"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expirar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    </data>
+</odoo>

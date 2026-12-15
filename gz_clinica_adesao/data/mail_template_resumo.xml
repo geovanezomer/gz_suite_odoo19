@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Resumo diário aos responsáveis (AD2R, 15/10/2026; decisão 9). noupdate: depois de
+         instalado, é seu — uma atualização do módulo não sobrescreve o que você editar. O layout
+         (marca, fundo e rodapé) vem do campo "Layout": gz_base.layout_email_interno.
+         Variáveis: object (a unidade, res.company) e ctx.get('gz_resumo'), montado pela rotina:
+         {"unidade", "data", "link", "total", "secoes": [{"titulo", "ajuda", "cor", "total", "mais",
+         "itens": [{"pedido", "tipo", "titular", "convenio", "detalhe", "link"}]}]}.
+         Nunca CPF, telefone ou dado de saúde. -->
+    <data noupdate="1">
+        <record id="mail_template_resumo_diario" model="mail.template">
+            <field name="name">Autoatendimento: resumo diário aos responsáveis</field>
+            <field name="model_id" ref="base.model_res_company"/>
+            <field name="subject">Resumo do autoatendimento · {{ (ctx.get('gz_resumo') or {}).get('unidade') or object.name }} · {{ (ctx.get('gz_resumo') or {}).get('data') or '' }}</field>
+            <field name="email_layout_xmlid">gz_base.layout_email_interno</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <t t-set="resumo" t-value="ctx.get('gz_resumo') or {}"/>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Resumo do dia · <t t-out="resumo.get('data') or ''"/></p>
+    <p style="margin:0 0 20px 0;font-size:20px;line-height:27px;font-weight:700;color:#1d1d1f;">Autoatendimento da <t t-out="resumo.get('unidade') or object.name"/>: <t t-out="resumo.get('total') or 0"/> pedido(s) pedem atenção hoje.</p>
+    <t t-foreach="resumo.get('secoes') or []" t-as="secao">
+        <p t-attf-style="margin:24px 0 2px 0;font-size:15px;font-weight:700;color:{{ secao.get('cor') or '#1d1d1f' }};"><t t-out="secao.get('titulo')"/> (<t t-out="secao.get('total')"/>)</p>
+        <p style="margin:0 0 8px 0;font-size:12px;line-height:18px;color:#6e6e73;"><t t-out="secao.get('ajuda')"/></p>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:21px;color:#1d1d1f;">
+            <tr t-foreach="secao.get('itens') or []" t-as="item">
+                <td style="padding:4px 8px 4px 0;vertical-align:top;white-space:nowrap;"><a t-att-href="item.get('link')" style="color:#1f8a93;font-weight:600;text-decoration:none;"><t t-out="item.get('pedido')"/></a></td>
+                <td style="padding:4px 0;vertical-align:top;"><t t-out="item.get('tipo')"/> · <t t-out="item.get('titular')"/><t t-if="item.get('convenio')"> (<t t-out="item.get('convenio')"/>)</t><br/><span style="color:#6e6e73;font-size:13px;"><t t-out="item.get('detalhe')"/></span></td>
+            </tr>
+        </table>
+        <p t-if="secao.get('mais')" style="margin:4px 0 0 0;font-size:13px;color:#6e6e73;">e mais <t t-out="secao.get('mais')"/> — veja a lista no Odoo.</p>
+    </t>
+    <p style="margin:28px 0 0 0;"><a t-att-href="resumo.get('link')" style="background-color:#1f8a93;color:#ffffff;padding:11px 22px;border-radius:980px;text-decoration:none;font-weight:600;font-size:14px;">Abrir a lista no Odoo</a></p>
+    <p style="margin:22px 0 0 0;font-size:12px;line-height:18px;color:#a1a1a6;">Todo dia útil, na hora local da unidade; lista vazia, nada é enviado. Quem recebe e a hora: Definições → Contratos → Autoatendimento do convênio — avisos para a equipe → Responsáveis e Resumo diário.</p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

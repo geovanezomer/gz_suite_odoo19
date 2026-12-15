@@ -1,0 +1,3108 @@
+{
+ "casos": {
+  "d1_parcial_por_nome_nunca_verde": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5801
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d1_residual_parcial_exato_e_verde": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5802
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d2_banco_menor_que_titulo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5803
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d6_titulo_identico_em_outra_empresa_nao_cria_ambiguidade": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5806
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d6_titulo_outra_empresa_mesma_raiz": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d6_titulo_outra_empresa_raiz_diferente": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d9_transferencia_contra_item_de_transito": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [
+     5808
+    ],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "d9_transferencia_duas_pontas_pendentes": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": 10,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "d9_transferencia_grupo": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 4,
+    "contas": [
+     3305
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "ic_cnpj_exato_valor_em_outra_filial": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 1,
+    "contas": [
+     5302
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "ic_contraparte_fora_da_janela": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 2,
+    "contas": [
+     1303
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "ic_contraparte_valor_diferente": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 2,
+    "contas": [
+     1303
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "ic_duas_pontas": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 2,
+    "contas": [
+     1303
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "ic_entrada_na_mfu": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 1,
+    "contas": [
+     2302
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "ic_par_inativo": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "ic_raiz_com_valor_em_duas_filiais": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "ic_raiz_com_valor_em_uma_filial": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 3,
+    "contas": [
+     5304
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "ic_raiz_sem_valor_qual_filial": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "ic_sem_par_aguardando": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 2,
+    "contas": [
+     1303
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_adiada_futura_pula": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_adiada_hoje_processa": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5002
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_adiada_vencida_processa": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5001
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_conciliada_pula": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_fitid_duplicado_sem_candidato": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_moeda_estrangeira_bloqueia": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_periodo_bloqueado": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l0_possivel_duplicata_com_titulo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_aguardando_par_cnpj_proprio": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_contraparte_2_dias_limite": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": 11,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "l1_contraparte_3_dias_fora": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_contraparte_mesmo_diario": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_contraparte_mesmo_sinal": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_duas_contrapartes_ambiguo": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_duas_pontas_acima_teto": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": 11,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "l1_duas_pontas_mesma_empresa": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": 11,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "l1_entrada_contraparte_saida": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": 10,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "l1_item_aberto_transito": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [
+     6001
+    ],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_transito_dois_itens_ambiguo": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l1_transito_valor_diferente": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_cnpj_alfanumerico": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5106
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_dois_titulos_fornecedores_diferentes": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5111
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_mesmo_fornecedor_duas_notas_iguais": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_numero_move_no_texto": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     412
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_parceiro_linha_diverge_do_titulo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5110
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_parceiro_na_linha": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5109
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_pix_cnpj_saida": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5101
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_pix_cpf": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5105
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_raiz_igual_mesma_filial": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5117
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_ref_curta_nao_conta": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5107
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_ref_no_texto": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5107
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_sinal_incompativel": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_ted_cnpj_sem_mascara_entrada": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5103
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_vencimento_10_dias_limite": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5114
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_vencimento_11_dias": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5114
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l2_vencimento_futuro_distante": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5115
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_diario_nao_coberto": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_documento": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5202
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_filtro_parceiro": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5204
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_guarda_titulo_aberto": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_l2_tem_precedencia": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5118
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_mapeamento_parceiro_reexecuta_l2": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5105
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_not_contains": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5101
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_ordem_por_sequence": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5106
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_pronto_acima_teto": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5203
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_rateio": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5201,
+     5202
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_regex": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5203
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_regra_com_imposto_ignorada": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_sentido_errado": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_tarifa_destino_pronto": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5101
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_tarifa_destino_sugerir": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5101
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_trigger_auto_reconcile": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5101
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_valor_entre_dentro": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     4201
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l3_valor_entre_fora": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_mediana_dentro": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_mediana_exatamente_3x": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_mediana_n4_nao_se_aplica": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_nome_dois_titulos_iguais": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_nome_em_dois_parceiros": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5207
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_nome_tres_tokens_dois_presentes": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5205
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_nome_tres_tokens_um_presente": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_padrao_com_negativo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_padrao_n_pos_2": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_padrao_predominancia_menor": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_padrao_revogado": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_padrao_sem_nome_no_texto": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5203
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_pessoa_fisica_nome": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5105
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_pix_so_nome_com_padrao_valido": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l4_pix_so_nome_sem_padrao": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_1n_atalho_mais_antigos": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5301,
+     5302
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_1n_atalho_preferido": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5307,
+     5308
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_1n_combinacao_unica_sem_atalho": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5305,
+     5306
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_1n_duas_combinacoes_ambiguo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_1n_parceiro_na_linha": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5301,
+     5302
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_1n_tres_itens": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5316,
+     5317,
+     5318
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_n1_duas_linhas_um_titulo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5340
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": [
+     2
+    ]
+   },
+   "2": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5340
+    ],
+    "camada": "L5_combinacao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": [
+     1
+    ]
+   }
+  },
+  "l5_orcamento_sem_solucao": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 4,
+    "aml_ids": [],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l5_sem_parceiro_nao_combina": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_a_maior_material": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5405
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "adiantamento",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_acima_120_pct": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_arredondamento": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5407
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_desconto_material_vira_parcial": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5403
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_imaterial_sem_conta_configurada": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5406
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_juros_pagos": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5404
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_juros_recebidos": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5403
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_parceiro_por_nome": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5408
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_parcial_material": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5401
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l6_tarifa_013_a_maior": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5402
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_chave_documento": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L7_padrao",
+    "company_destino_id": null,
+    "contas": [
+     5202
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_guarda_titulo_aberto": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L7_padrao",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_n_pos_2": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 3,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_negativo_antigo": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L7_padrao",
+    "company_destino_id": null,
+    "contas": [
+     5201
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_negativo_exatos_60_dias": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 3,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_negativo_recente": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 3,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_padrao_muito_forte_continua_azul": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L7_padrao",
+    "company_destino_id": null,
+    "contas": [
+     5201
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_padrao_valido": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L7_padrao",
+    "company_destino_id": null,
+    "contas": [
+     5201
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_predominancia_075": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 3,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l7_revogado": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 3,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l8_deposito_entrada": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5605
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l8_dois_candidatos": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l8_pagamento_em_transito": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5606
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l8_pix_generico_sem_candidato": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l8_um_candidato": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5601
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "l8_valor_diferente": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_categorias_entrada": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_categorias_habituais": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 3,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_documento_faltando_por_cnpj": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_documento_faltando_por_parceiro": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_documento_sem_historico": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_rascunho_com_historico": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nada_rascunho_sem_historico": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_ambiguo_dois_titulos_iguais": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_diferenca_material": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5903
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_duplicata_suspeita": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_intercompany_sem_par": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 5,
+    "contas": [
+     1306
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_moeda_estrangeira": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_periodo_bloqueado": {
+   "1": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L0_prefiltro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_raiz_grupo_for_mfu_imb": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5905
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_raiz_igual_filial_diferente_padrao": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5904
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_so_valor_alto": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5910
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_titulo_parcial": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5909
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_valor_acima_3x_mediana": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "nv_vencimento_fora_janela": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5906
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_automatica_acima_teto": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5203
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_disjuntor_ligado": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     6103
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_exigir_parceiro_desligado": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     6103
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_intercompany_nunca_pronto": {
+   "1": {
+    "acao": "intercompany",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": 3,
+    "contas": [
+     1304
+    ],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "pol_regra_sem_parceiro_isenta": {
+   "1": {
+    "acao": "lancar",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L3_regra",
+    "company_destino_id": null,
+    "contas": [
+     5105
+    ],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_teto_exato": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     6101
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_teto_mais_um_centavo": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     6102
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_teto_personalizado": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5201
+    ],
+    "camada": "L4_parceiro",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "pol_transferencia_mesma_empresa_isenta": {
+   "1": {
+    "acao": "transferir",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "L1_transferencia",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": 11,
+    "linha_par_id": 2,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_empate_l2": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_empate_l8": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_forca_diferente_l2_l8": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5701
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_l2_vence_l4": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5701
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_ordem_invertida_deterministica": {
+   "7": {
+    "acao": "nenhuma",
+    "alternativas": 0,
+    "aml_ids": [],
+    "camada": "nada",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "sem",
+    "faixa": "nenhuma",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "9": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5701
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_parciais_que_cabem": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5702
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5702
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "reserva_perdedor_cai_para_outra_proposta": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5701
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   },
+   "2": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     5703
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7a_fora_da_tolerancia": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     7103
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7a_tolerancia_com_arredondamento": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     7101
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "baixar",
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7a_tolerancia_sem_conta_arredondamento": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     7102
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "adiantamento",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7b_l6_dois_candidatos": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7b_l6_um_so_cabe": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     7203
+    ],
+    "camada": "L6_diferenca",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": "parcial",
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7c_nome_move_prefixo_nao_conta": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7c_ref_fronteira_conta": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     7304
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "pronto",
+    "faixa": "verde",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7c_ref_substring_nao_conta": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 0,
+    "aml_ids": [
+     7301
+    ],
+    "camada": "L8_valor",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7d_nf_de_nenhum": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 2,
+    "aml_ids": [],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "atencao",
+    "faixa": "laranja",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7d_nf_desempata_com_cnpj": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [
+     7401
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  },
+  "v7d_nf_sem_cnpj_zeros": {
+   "1": {
+    "acao": "casar",
+    "alternativas": 1,
+    "aml_ids": [
+     7403
+    ],
+    "camada": "L2_documento",
+    "company_destino_id": null,
+    "contas": [],
+    "diferenca": null,
+    "exibicao": "confira",
+    "faixa": "azul",
+    "journal_destino_id": null,
+    "linha_par_id": null,
+    "linhas_irmas": []
+   }
+  }
+ },
+ "resumo": {
+  "casos": 169,
+  "conferem": 179,
+  "linhas": 179,
+  "por_camada": {
+   "L0_prefiltro": 9,
+   "L1_transferencia": 23,
+   "L2_documento": 37,
+   "L3_regra": 14,
+   "L4_parceiro": 16,
+   "L5_combinacao": 8,
+   "L6_diferenca": 20,
+   "L7_padrao": 5,
+   "L8_valor": 14,
+   "nada": 33
+  },
+  "por_exibicao": {
+   "atencao": 30,
+   "confira": 73,
+   "pronto": 44,
+   "sem": 32
+  },
+  "precisao_verde": 1.0,
+  "recall_verde": 1.0,
+  "verdes": 55,
+  "verdes_falsos": 0,
+  "versao_motor": "2.0.1"
+ },
+ "versao_motor": "2.0.1"
+}

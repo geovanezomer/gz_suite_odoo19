@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- ============================================================
+             Reaplica os nomes dos menus depois que este módulo instala.
+
+             O hook do gz_financeiro_br já roda, mas ele executa ANTES
+             deste módulo existir — e os dois menus daqui ficariam sem
+             tradução até a próxima atualização daquele. Chamar de novo
+             aqui fecha a lacuna; a função é idempotente.
+             ============================================================ -->
+        <function model="ir.ui.menu" name="gz_aplicar_nomes_br"/>
+
+    </data>
+</odoo>

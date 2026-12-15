@@ -1,0 +1,151 @@
+/* Painel de Chamada — GZ Clínica
+   Pensado pra rodar numa Smart TV/monitor da recepção, lido de longe. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: linear-gradient(160deg, #0b1f33 0%, #123049 55%, #0b1f33 100%);
+    color: #eef3f8;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.gz-painel {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 2.5vw 3vw;
+}
+
+.gz-painel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 1.2vw;
+    margin-bottom: 2vw;
+}
+
+.gz-painel-header h1 {
+    font-size: 2vw;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+.gz-painel-relogio {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.8vw;
+    font-weight: 500;
+    color: #7fd8c9;
+}
+
+.gz-chamado-atual {
+    background: linear-gradient(135deg, #14805e 0%, #0f9d6e 100%);
+    border-radius: 24px;
+    padding: 3vw 4vw;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(15, 157, 110, 0.35);
+    animation: gz-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gz-pulse {
+    0%, 100% { box-shadow: 0 20px 60px rgba(15, 157, 110, 0.35); }
+    50% { box-shadow: 0 20px 90px rgba(15, 157, 110, 0.55); }
+}
+
+.gz-chamado-label {
+    font-size: 1.3vw;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 0.8vw;
+}
+
+.gz-chamado-nome {
+    font-size: 5.5vw;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.05;
+    margin-bottom: 1vw;
+    letter-spacing: -0.02em;
+}
+
+.gz-chamado-detalhe {
+    font-size: 1.8vw;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.gz-separador {
+    margin: 0 0.8vw;
+    opacity: 0.6;
+}
+
+.gz-chamado-vazio {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 4vw;
+    text-align: center;
+    font-size: 2vw;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.gz-proximos {
+    margin-top: 2.5vw;
+    flex: 1;
+    overflow: hidden;
+}
+
+.gz-proximos-titulo {
+    font-size: 1.2vw;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 1vw;
+}
+
+.gz-proximos-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7vw;
+}
+
+.gz-proximo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 4px solid #7fd8c9;
+    border-radius: 8px;
+    padding: 1vw 1.5vw;
+}
+
+.gz-proximo-nome {
+    font-size: 1.6vw;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.gz-proximo-info {
+    font-size: 1.1vw;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.gz-proximos-vazio {
+    font-size: 1.3vw;
+    color: rgba(255, 255, 255, 0.35);
+    padding: 1vw 0;
+}

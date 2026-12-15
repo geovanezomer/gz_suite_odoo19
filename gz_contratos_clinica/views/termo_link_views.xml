@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Links dos termos assinados (AD1P, 15/10/2026; decisao_admin §2.8 e §2.10, "Tela do gestor").
+
+     Só o administrador (ACL e menu): quem tem o link vê os termos assinados das unidades dele, e
+     os PDFs têm dados pessoais da família inteira. O endereço aparece UMA vez, no assistente que
+     abre ao gerar (e nem lá fica gravado); na lista e no formulário só o final dele.
+
+     PAR2 (entrega 1710b): "Unidades" (várias) no lugar de "Unidade" — a secretária que cobre a
+     outra, ou o Comercial com todas. Incluir ou tirar unidade vale na hora, sem trocar o
+     endereço, e fica no histórico do link; só inclui quem tem a unidade marcada no seletor.
+
+     Onda c1 (17/10/2026): no registro, "Recusa dentro da sessão" separa a recusa de quem já
+     estava com a página aberta (não conta no bloqueio do IP) da recusa na entrada. -->
+<odoo>
+    <record id="gz_termo_link_view_list" model="ir.ui.view">
+        <field name="name">gz.termo.link.list</field>
+        <field name="model">gz.termo.link</field>
+        <field name="arch" type="xml">
+            <list string="Links dos termos assinados" decoration-muted="situacao in ('revogado', 'vencido')">
+                <field name="name" string="Para quem"/>
+                <field name="company_ids" string="Unidades" widget="many2many_tags"
+                       groups="base.group_multi_company"/>
+                <field name="token_dica" string="Final" optional="hide"/>
+                <field name="expira_em" string="Vale até"/>
+                <field name="ultimo_acesso_em" string="Último acesso"/>
+                <field name="downloads_count" string="Downloads"/>
+                <field name="situacao" widget="badge"
+                       decoration-success="situacao == 'ativo'"
+                       decoration-warning="situacao in ('vencido', 'sem_endereco')"
+                       decoration-danger="situacao == 'revogado'"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_termo_link_view_form" model="ir.ui.view">
+        <field name="name">gz.termo.link.form</field>
+        <field name="model">gz.termo.link</field>
+        <field name="arch" type="xml">
+            <form string="Link dos termos assinados">
+                <header>
+                    <button name="action_gerar" type="object" string="Gerar link"
+                            class="btn-primary" invisible="gerado_em"/>
+                    <button name="action_gerar" type="object" string="Gerar novo link"
+                            class="btn-secondary" invisible="not gerado_em"
+                            confirm="O link atual para de funcionar na hora. Confirma?"/>
+                    <button name="action_prorrogar" type="object" string="Prorrogar 90 dias"
+                            class="btn-secondary" invisible="not active or not gerado_em"/>
+                    <button name="action_revogar" type="object" string="Revogar"
+                            class="btn-secondary" invisible="not active"
+                            confirm="O link para de abrir na hora, inclusive para quem está com a página aberta. Para voltar, só com um endereço novo. Confirma?"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_acessos" type="object" class="oe_stat_button"
+                                icon="fa-eye">
+                            <field name="acessos_count" widget="statinfo" string="Acessos"/>
+                        </button>
+                        <button name="action_ver_downloads" type="object" class="oe_stat_button"
+                                icon="fa-download">
+                            <field name="downloads_count" widget="statinfo" string="Downloads"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Revogado" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <widget name="web_ribbon" title="Vencido" bg_color="text-bg-warning"
+                            invisible="situacao != 'vencido'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ex.: Ana — recepção Morro da Fumaça"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="expira_em"/>
+                            <field name="situacao"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="token_dica" invisible="not gerado_em"/>
+                            <field name="gerado_em"/>
+                            <field name="gerado_por" invisible="not gerado_em"/>
+                            <field name="ultimo_acesso_em"/>
+                            <field name="revogado_em" invisible="active"/>
+                            <field name="revogado_por" invisible="active"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert">
+                        Quem tem este link vê os termos assinados das unidades marcadas, e os PDFs
+                        têm dados pessoais (CPF, nascimento e UC da família). Envie só à pessoa
+                        certa, em conversa privada. Se vazar ou a pessoa sair, <b>Revogar</b>.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not gerado_em">
+                        Incluir ou tirar unidade vale na hora para quem já tem o link (inclusive
+                        com a página aberta) e <b>não troca o endereço</b>: uma secretária pode
+                        cobrir a outra só pelo tempo da falta. Cada mudança fica no histórico
+                        abaixo. Para incluir uma unidade, marque-a antes no seletor de empresas.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="gz_termo_link_view_search" model="ir.ui.view">
+        <field name="name">gz.termo.link.search</field>
+        <field name="model">gz.termo.link</field>
+        <field name="arch" type="xml">
+            <search string="Links dos termos assinados">
+                <field name="name"/>
+                <field name="company_ids"/>
+                <filter name="f_ativos" string="Ativos" domain="[('active', '=', True)]"/>
+                <filter name="f_revogados" string="Revogados" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="g_empresa" string="Unidade" context="{'group_by': 'company_ids'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="gz_termo_link_mostrar_view_form" model="ir.ui.view">
+        <field name="name">gz.termo.link.mostrar.form</field>
+        <field name="model">gz.termo.link.mostrar</field>
+        <field name="arch" type="xml">
+            <form string="Copie o link agora">
+                <div class="alert alert-warning" role="alert">
+                    Copie agora. Por segurança, este link <b>não aparece de novo</b>. Se perder,
+                    gere outro (o anterior para de funcionar).
+                </div>
+                <group>
+                    <field name="link_id" readonly="1"/>
+                    <field name="url" widget="CopyClipboardChar" readonly="1"/>
+                </group>
+                <p class="text-muted">
+                    Envie só para a pessoa do link, em conversa privada. Nunca em grupo nem em
+                    mensagem a associado.
+                </p>
+                <footer>
+                    <!-- Fecha SEM salvar: o endereço (com o token em claro) não é gravado. -->
+                    <button string="Copiei" special="cancel" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="gz_termo_link_log_view_list" model="ir.ui.view">
+        <field name="name">gz.termo.link.log.list</field>
+        <field name="model">gz.termo.link.log</field>
+        <field name="arch" type="xml">
+            <list string="Registro de acesso aos termos assinados" create="0" edit="0" delete="0">
+                <field name="create_date" string="Quando"/>
+                <field name="acao"/>
+                <field name="link_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="contrato_id"/>
+                <field name="referencia" optional="show"/>
+                <field name="ip"/>
+                <field name="na_sessao" optional="hide"/>
+                <field name="user_agent" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_termo_link_log_view_search" model="ir.ui.view">
+        <field name="name">gz.termo.link.log.search</field>
+        <field name="model">gz.termo.link.log</field>
+        <field name="arch" type="xml">
+            <search string="Registro de acesso">
+                <field name="link_id"/>
+                <field name="contrato_id"/>
+                <field name="referencia"/>
+                <field name="ip"/>
+                <filter name="f_baixou" string="Downloads" domain="[('acao', '=', 'baixou')]"/>
+                <filter name="f_recusas" string="Recusas e limite"
+                        domain="[('acao', 'in', ('negado', 'limite'))]"/>
+                <filter name="f_notas" string="Notas (abriu e anotou)"
+                        domain="[('acao', 'in', ('viu_notas', 'anotou'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_termo_link" model="ir.actions.act_window">
+        <field name="name">Links dos termos assinados</field>
+        <field name="res_model">gz.termo.link</field>
+        <field name="path">contratos-links-termos</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crie um link para cada secretária</p>
+            <p>
+                Cada link mostra os termos assinados (adesão, inclusão, exclusão e cancelamento)
+                das unidades escolhidas, sem login: uma secretária, a unidade dela; quem cobre
+                outra unidade, ou o Comercial, várias (a página ganha o seletor "Unidade"). Vale
+                90 dias, pode ser prorrogado ou revogado, e cada acesso e download fica registrado.
+            </p>
+            <p>
+                Link de várias unidades aparece aqui só com todas elas marcadas no seletor de
+                empresas.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_termo_link" name="Links dos termos assinados"
+              parent="gz_contratos.menu_gz_contratos_config" action="action_gz_termo_link"
+              sequence="40" groups="base.group_system"/>
+</odoo>

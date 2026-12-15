@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_prescricao_template_form" model="ir.ui.view">
+        <field name="name">gz.clinica.prescricao.template.form</field>
+        <field name="model">gz.clinica.prescricao.template</field>
+        <field name="arch" type="xml">
+            <form string="Modelo de Prescrição">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Ex: Hipertensão leve"/></h1>
+                        <div class="oe_read_only">
+                            <button name="action_gz_compartilhar" type="object"
+                                    string="Compartilhar com a clínica"
+                                    class="btn-link" icon="fa-users"
+                                    invisible="not profissional_id"
+                                    confirm="Outros profissionais poderão aplicar este modelo em pacientes deles. Confirma?"/>
+                            <button name="action_gz_tornar_pessoal" type="object"
+                                    string="Tornar pessoal" class="btn-link"
+                                    icon="fa-user"
+                                    invisible="profissional_id"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="profissional_id"/>
+                            <field name="gz_escopo" invisible="1"/>
+                            <field name="especialidade_id"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Descrição">
+                        <field name="descricao" nolabel="1"
+                               placeholder="Quando usar este modelo, populações-alvo, alertas..." colspan="2"/>
+                    </group>
+                    <group string="Medicamentos do Modelo">
+                        <field name="item_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="medicamento"/>
+                                <field name="dosagem"/>
+                                <field name="via_administracao"/>
+                                <field name="posologia"/>
+                                <field name="duracao_dias"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Observações Padrão">
+                        <field name="observacoes" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_prescricao_template_list" model="ir.ui.view">
+        <field name="name">gz.clinica.prescricao.template.list</field>
+        <field name="model">gz.clinica.prescricao.template</field>
+        <field name="arch" type="xml">
+            <!-- Modelo compartilhado destacado: é o que qualquer
+                 profissional pode aplicar, e por isso merece revisão
+                 antes de virar padrão da casa. -->
+            <list string="Modelos de Prescrição"
+                  decoration-info="not profissional_id">
+                <field name="name"/>
+                <field name="especialidade_id"/>
+                <field name="profissional_id"
+                       string="Dono"
+                       widget="many2one_avatar_employee"/>
+                <field name="gz_escopo" string="Escopo" widget="badge"
+                       decoration-info="gz_escopo == 'clinica'"
+                       decoration-muted="gz_escopo == 'pessoal'"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_prescricao_template_search" model="ir.ui.view">
+        <field name="name">gz.clinica.prescricao.template.search</field>
+        <field name="model">gz.clinica.prescricao.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="profissional_id"/>
+                <field name="especialidade_id"/>
+                <filter string="Meus modelos" name="filter_meus"
+                        domain="[('profissional_id.user_id', '=', uid)]"/>
+                <filter string="Compartilhados da clínica"
+                        name="filter_compartilhados"
+                        domain="[('profissional_id', '=', False)]"/>
+                <separator/>
+                <filter string="Arquivados" name="filter_inativos"
+                        domain="[('active', '=', False)]"/>
+                <!-- Sem expand: não é atributo válido de <group> no RNG de
+                     search do Odoo 19. O erro de validação diz
+                     "Element search has extra content: field", que
+                     aponta para outro elemento — custou duas
+                     tentativas até eu validar contra a gramática
+                     real em vez de deduzir da mensagem. -->
+                <group name="group_by">
+                    <filter string="Profissional" name="group_prof"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter string="Especialidade" name="group_esp"
+                            context="{'group_by': 'especialidade_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_prescricao_template" model="ir.actions.act_window">
+        <field name="path">clinica-prescricao-template</field>
+        <field name="name">Modelos de Prescrição</field>
+        <field name="res_model">gz.clinica.prescricao.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum modelo de prescrição</p>
+            <p>Crie modelos para as prescrições mais comuns: o profissional aplica com um clique.</p>
+        </field>
+    </record>
+
+</odoo>

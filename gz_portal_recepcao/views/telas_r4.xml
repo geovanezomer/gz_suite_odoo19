@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As telas do R4 da Gestão de Contratos: o pedido de desistência ou cancelamento (A3; F6: a área
+     NÃO cancela nada), a página por token substituída (transição) e o e-mail semanal ao gestor.
+     Cada valor vem pronto do servidor; tudo funciona sem JavaScript. -->
+<odoo>
+    <!-- ── Pedido de desistência ou cancelamento ──────────────────────── -->
+    <template id="cancelamento_form" name="Gestão de Contratos — pedido de cancelamento">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-cancelamento">
+                <a class="gz-voltar" href="/recepcao/contratos/alterar"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'voltar'"/></t>Alterar dependentes ou editar contrato</a>
+                <form class="gz-cartao gz-cartao-ato" method="post" action="/recepcao/contratos/cancelamento" data-gz-rascunho="1" t-att-data-gz-rascunho-novo="'1' if rascunho_novo else None">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <div>
+                        <p class="gz-sobre">Contratos</p>
+                        <h1 class="gz-h2">Registrar o pedido de cancelamento</h1>
+                    </div>
+                    <p class="gz-sub">Aqui você só <b>registra</b> quando o associado pediu: nada é cancelado. <t t-out="conclusao"/></p>
+                    <div t-if="erro" class="gz-erro" role="alert" t-out="erro"/>
+                    <div class="gz-grade">
+                        <div class="gz-largo"><label for="gz-k-cpf">CPF do titular</label><input id="gz-k-cpf" name="cpf" class="gz-campo" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" t-att-value="v.get('cpf')" required="required" autocomplete="off" spellcheck="false"/></div>
+                        <div><label for="gz-k-data">Quando ele pediu: dia</label><input id="gz-k-data" name="data" type="date" class="gz-campo" t-att-max="hoje" t-att-value="v.get('data')"/></div>
+                        <div><label for="gz-k-hora">Hora</label><input id="gz-k-hora" name="hora" type="time" class="gz-campo" t-att-value="v.get('hora')"/></div>
+                        <div><label for="gz-k-canal">Por onde pediu</label>
+                            <select id="gz-k-canal" name="canal" class="gz-campo" required="required">
+                                <option value="" t-att-selected="not v.get('canal') or None">Escolha…</option>
+                                <option t-foreach="canais" t-as="c" t-att-value="c[0]" t-att-selected="v.get('canal') == c[0] or None" t-out="c[1]"/>
+                            </select></div>
+                        <div><label for="gz-k-atendeu">Quem atendeu</label><input id="gz-k-atendeu" name="atendeu" class="gz-campo" maxlength="80" t-att-value="v.get('atendeu')" autocomplete="off"/></div>
+                    </div>
+                    <p class="gz-sub">Dia e hora em branco: agora. Pedido de mais de 7 dias atrás: registre com o gestor. <t t-call="gz_portal_recepcao.slot_gestor_link"><t t-set="motivo" t-value="'outro'"/></t></p>
+                    <div class="gz-dialogo-botoes">
+                        <button type="submit" name="etapa" value="revisar" class="gz-btn gz-ordem-2">Conferir antes de registrar</button>
+                        <a class="gz-btn gz-btn-contorno gz-ordem-1" href="/recepcao/contratos/alterar">Voltar</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="cancelamento_confirmar" name="Gestão de Contratos — confirmar o pedido de cancelamento">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-cancelamento">
+                <form class="gz-cartao gz-cartao-ato" method="post" action="/recepcao/contratos/cancelamento">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="ato" t-att-value="novo_ato()"/>
+                    <t t-foreach="('cpf', 'data', 'hora', 'canal', 'atendeu')" t-as="campo"><input type="hidden" t-att-name="campo" t-att-value="v.get(campo)"/></t>
+                    <div>
+                        <p class="gz-sobre">Pedido de cancelamento</p>
+                        <h1 class="gz-h2">Registrar o pedido de <t t-out="p['primeiro']"/>?</h1>
+                    </div>
+                    <dl class="gz-dados gz-revisao">
+                        <div class="gz-dados-largo"><dt>Titular</dt><dd><t t-out="p['primeiro']"/> · CPF <t t-out="p['cpf']"/></dd></div>
+                        <div><dt>Pediu em</dt><dd><t t-out="p['quando']"/> · <t t-out="p['canal_texto']"/></dd></div>
+                        <div><dt>Atendeu</dt><dd t-out="p['atendeu']"/></div>
+                    </dl>
+                    <p t-if="p['em_andamento']" class="gz-aviso gz-aviso-info">O pedido ainda está em andamento (não aprovado): é desistência. O gestor encerra o pedido, sem cobrança.</p>
+                    <p t-elif="p['dentro']" class="gz-aviso gz-aviso-ok"><span><b>Dentro dos 7 dias da assinatura</b> (até <t t-out="p['prazo_texto']"/>): é desistência, sem multa.</span></p>
+                    <p t-elif="p['prazo']" class="gz-aviso gz-aviso-alerta">Fora dos 7 dias da assinatura (terminaram em <t t-out="p['prazo_texto']"/>). O cancelamento é concluído na unidade, com o titular; a data deste pedido fica valendo.</p>
+                    <p t-else="" class="gz-aviso gz-aviso-alerta">Sem data de assinatura no sistema: o gestor confere o prazo.</p>
+                    <p t-if="p['sem_assinatura'] and p['prazo'] and not p['em_andamento']" class="gz-sub">Este contrato não tem assinatura digital no sistema: os 7 dias contam da adesão, e o gestor confere.</p>
+                    <p><b>Nada será cancelado agora.</b> <t t-out="conclusao"/></p>
+                    <div class="gz-dialogo-botoes">
+                        <button type="submit" name="etapa" value="registrar" class="gz-btn gz-ordem-3" data-gz-uma-vez="1">Registrar o pedido</button>
+                        <button type="submit" formaction="/recepcao/contratos/cancelamento/ligar" class="gz-btn gz-btn-laranja gz-ordem-2" data-gz-ligar-retencao="1" data-gz-uma-vez="1"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'telefone'"/></t>Registrar e ligar para o titular</button>
+                        <button type="submit" name="etapa" value="editar" class="gz-btn gz-btn-fant gz-ordem-1">Voltar e corrigir</button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="cancelamento_registrado" name="Gestão de Contratos — pedido de cancelamento registrado">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-cancelamento">
+                <section class="gz-cartao-centro">
+                    <span class="gz-selo gz-selo-ok"><span class="gz-ponto" aria-hidden="true"/>Registrado</span>
+                    <h1 class="gz-h2">Pedido registrado</h1>
+                    <p>Registramos o pedido de <t t-out="'desistência' if dentro else 'cancelamento'"/> em <b><t t-out="quando"/></b> (protocolo <b><t t-out="numero"/></b>).</p>
+                    <p><t t-out="conclusao"/></p>
+                    <div class="gz-previa"><div class="gz-mini">O que dizer</div><span>"Registrei o seu pedido hoje, <t t-out="quando"/>. A data do seu pedido fica valendo<t t-if="dentro">, e nada será cobrado</t>. Para concluir, é só vir à unidade com um documento com foto e assinar o termo."</span></div>
+                    <div class="gz-dialogo-botoes">
+                        <a class="gz-btn" href="/recepcao/contratos">Ir para o Meu dia</a>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- ── A página por token substituída (transição) ─────────────────── -->
+    <template id="termos_substituida" name="Termos assinados — substituída pela Gestão de Contratos">
+        <t t-call="gz_contratos_clinica.termos_layout">
+            <main class="gz-neutro">
+                <div class="gz-card">
+                    <h1>Esta página foi substituída pela Gestão de Contratos</h1>
+                    <p>A recepção desta unidade agora usa a Gestão de Contratos, com o seu usuário e senha. Este link não mostra mais nenhum contrato. Dúvidas: fale com o gestor da unidade.</p>
+                </div>
+            </main>
+        </t>
+    </template>
+
+    <!-- ── O e-mail semanal ao gestor (sem dado do associado) ─────────── -->
+    <template id="email_relatorio_semanal" name="Gestão de Contratos — relatório semanal ao gestor">
+        <div style="font-family: Arial, sans-serif; font-size: 14px; color: #1f2937; max-width: 640px;">
+            <p>Resumo da Gestão de Contratos de <b><t t-out="d['unidade']"/></b>, de <t t-out="d['de']"/> a <t t-out="d['ate']"/>.</p>
+            <table style="border-collapse: collapse; width: 100%;">
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Tempo médio de conferência</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['tempo_medio']"/></b> (<t t-out="d['aprovacoes_total']"/> aprovação(ões) pela área)</td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Correções e edições feitas pela recepção</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['correcoes_total']"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Preenchidos e aprovados pela mesma pessoa</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['mesma_pessoa_total']"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">"Não fui eu" (pedidos bloqueados)</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['nao_fui_eu_total']"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Pedidos de desistência e cancelamento registrados</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['cancelamentos_total']"/></b> (<t t-out="d['desistencias_total']"/> nos 7 dias)</td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Mensagens não entregues pendentes agora</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['nao_entregues']"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Exclusões e cancelamentos concluídos pela recepção</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d.get('saidas_total', 0)"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Lembretes de cooperativa em aberto</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['lembretes_cooperativa']"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Ligações registradas</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['ligacoes_total']"/></b></td></tr>
+                <tr><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;">Contratos com dependente a enviar à cooperativa</td><td style="padding: 4px 8px; border-bottom: 1px solid #e5e7eb;"><b><t t-out="d['coop_a_enviar']"/></b></td></tr>
+                <tr t-if="d.get('coop_segunda')"><td style="padding: 4px 8px;">Relatório à cooperativa (semana de <t t-out="d['coop_segunda_de']"/>)</td><td style="padding: 4px 8px;"><b><t t-out="d['coop_segunda']"/></b></td></tr>
+                <tr t-if="d.get('coop_semana')"><td style="padding: 4px 8px;">Relatórios à cooperativa marcados como enviados na semana</td><td style="padding: 4px 8px;"><b><t t-out="d['coop_semana']"/></b></td></tr>
+            </table>
+            <t t-if="d['ligacoes']">
+                <p><b>Ligações por resultado</b></p>
+                <ul><li t-foreach="d['ligacoes']" t-as="x"><t t-out="x['rotulo']"/>: <t t-out="x['n']"/></li></ul>
+            </t>
+            <t t-if="d['declinios']">
+                <p><b>Declinaram do contrato, por motivo</b></p>
+                <ul><li t-foreach="d['declinios']" t-as="x"><t t-out="x['rotulo']"/>: <t t-out="x['n']"/></li></ul>
+            </t>
+            <t t-if="d['correcoes']">
+                <p><b>Correções por recepcionista</b></p>
+                <ul><li t-foreach="d['correcoes']" t-as="c"><t t-out="c['nome']"/>: <t t-out="c['corrigiu']"/> correção(ões), <t t-out="c['editou']"/> edição(ões) de contrato</li></ul>
+            </t>
+            <t t-if="d['mesma_pessoa']">
+                <p><b>Preenchidos e aprovados pela mesma pessoa</b></p>
+                <ul><li t-foreach="d['mesma_pessoa']" t-as="x"><a t-att-href="x['url']" t-out="x['numero']"/><t t-if="x['extra']"> — <t t-out="x['extra']"/></t></li></ul>
+            </t>
+            <t t-if="d['nao_fui_eu']">
+                <p><b>"Não fui eu"</b></p>
+                <ul><li t-foreach="d['nao_fui_eu']" t-as="x"><a t-att-href="x['url']" t-out="x['numero']"/><t t-if="x['extra']"> — registrado por <t t-out="x['extra']"/></t></li></ul>
+            </t>
+            <!-- V4 (conselho V3, OPS-2): o gestor bate o olho no número de cada termo (o papel assinado abre no Odoo) -->
+            <t t-if="d.get('saidas')">
+                <p><b>Exclusões e cancelamentos concluídos pela recepção</b> (confira o papel assinado de cada termo)</p>
+                <ul><li t-foreach="d['saidas']" t-as="x"><a t-att-href="x['url']" t-out="x['numero']"/> — <t t-out="x['extra']"/></li></ul>
+            </t>
+            <t t-if="d['cancelamentos']">
+                <p><b>Pedidos de desistência e cancelamento</b> (o gestor conclui no Odoo)</p>
+                <ul><li t-foreach="d['cancelamentos']" t-as="x"><a t-att-href="x['url']" t-out="x['numero']"/><t t-if="x['extra']"> — <t t-out="x['extra']"/></t></li></ul>
+            </t>
+            <p>No Odoo: <a t-att-href="d['link_acessos']">registro de acessos da Gestão de Contratos</a> · <a t-att-href="d['link_cancelamentos']">pedidos de cancelamento</a>.</p>
+            <p style="color: #6b7280; font-size: 12px;">E-mail interno da Convsul. Sem dados dos associados: abra o pedido no Odoo para ver o restante.</p>
+        </div>
+    </template>
+</odoo>

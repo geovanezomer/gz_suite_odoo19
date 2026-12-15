@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_caixa_categoria_recepcao,gz.caixa.categoria.recepcao,model_gz_caixa_categoria,group_caixa_recepcao,1,0,0,0
+access_caixa_categoria_gestor,gz.caixa.categoria.gestor,model_gz_caixa_categoria,gz_clinica.group_gestor,1,1,1,0
+access_caixa_categoria_financeiro,gz.caixa.categoria.financeiro,model_gz_caixa_categoria,account.group_account_user,1,1,1,0
+access_caixa_dia_recepcao,gz.caixa.dia.recepcao,model_gz_caixa_dia,group_caixa_recepcao,1,0,0,0
+access_caixa_dia_financeiro,gz.caixa.dia.financeiro,model_gz_caixa_dia,account.group_account_user,1,1,0,0
+access_caixa_dia_gestor,gz.caixa.dia.gestor,model_gz_caixa_dia,gz_clinica.group_gestor,1,0,0,0
+access_caixa_movimento_recepcao,gz.caixa.movimento.recepcao,model_gz_caixa_movimento,group_caixa_recepcao,1,0,0,0
+access_caixa_movimento_financeiro,gz.caixa.movimento.financeiro,model_gz_caixa_movimento,account.group_account_user,1,1,0,0
+access_caixa_movimento_gestor,gz.caixa.movimento.gestor,model_gz_caixa_movimento,gz_clinica.group_gestor,1,0,0,0

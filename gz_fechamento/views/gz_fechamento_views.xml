@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_gz_fechamento_form" model="ir.ui.view">
+            <field name="name">gz.fechamento.mes.form</field>
+            <field name="model">gz.fechamento.mes</field>
+            <field name="arch" type="xml">
+                <form string="Fechamento do Mês">
+                    <header>
+                        <!-- ARQUIVO DO MÊS no header, ao lado das ações
+                             de conferir e fechar: montar o pacote é
+                             consequência do fechamento, não tarefa
+                             separada. O botão cria o registro se ainda
+                             não existir, para não pedir empresa e
+                             competência que esta tela já sabe. -->
+                        <button name="action_gz_arquivo_mensal"
+                                type="object"
+                                string="Arquivo do Mês"
+                                class="btn-secondary"/>
+                        <button name="action_conferir" type="object"
+                                string="Marcar como Conferido"
+                                class="btn-secondary"
+                                invisible="state != 'aberto'"/>
+                        <!-- FIN-4/FIN-9 (11/11/2026): fechar trava TODA a contabilidade
+                             da empresa até o fim do mês (trava global, reversível);
+                             reabrir destrava, do último mês fechado para trás. Os dois
+                             são do administrador da contabilidade (a regra também mora
+                             no modelo). -->
+                        <button name="action_fechar" type="object"
+                                string="Fechar Competência"
+                                class="btn-primary"
+                                invisible="state == 'fechado'"
+                                groups="account.group_account_manager"
+                                confirm="Fechar trava a contabilidade da empresa até o último dia deste mês: extrato, caixa, faturas e lançamentos diversos deixam de aceitar data nele. Reabrir desfaz. Confirma?"/>
+                        <button name="action_reabrir" type="object"
+                                string="Reabrir"
+                                invisible="state != 'fechado'"
+                                groups="account.group_account_manager"
+                                confirm="Reabrir destrava este mês (só o último mês fechado pode ser reaberto) e fica registrado no histórico com seu nome. Confirma?"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="aberto,conferido,fechado"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="display_name" readonly="1"/></h1>
+                        </div>
+                        <group>
+                            <group string="Competência">
+                                <field name="mes" readonly="state == 'fechado'"/>
+                                <field name="ano" readonly="state == 'fechado'"/>
+                                <field name="company_id"
+                                       groups="base.group_multi_company"
+                                       readonly="state == 'fechado'"/>
+                            </group>
+                            <group string="Registro">
+                                <field name="pendencias_bloqueantes"/>
+                                <field name="pendencias_totais"/>
+                                <field name="conferido_por" readonly="1"
+                                       invisible="not conferido_por"/>
+                                <field name="data_conferencia" readonly="1"
+                                       invisible="not data_conferencia"/>
+                                <field name="fechado_por" readonly="1"
+                                       invisible="not fechado_por"/>
+                                <field name="data_fechamento" readonly="1"
+                                       invisible="not data_fechamento"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Verificações" name="verificacoes">
+                                <field name="resumo_html" readonly="1"
+                                       nolabel="1"/>
+                                <div class="text-muted mt-3">
+                                    <p>
+                                        <b>Bloqueante</b> é a pendência cujo
+                                        dano não se desfaz: extrato aberto e
+                                        lançamento não postado produzem
+                                        demonstrativo errado sem que nada
+                                        acuse o problema.
+                                    </p>
+                                    <p>
+                                        As demais são para revisar. Marcar
+                                        tudo como bloqueante treinaria a
+                                        ignorar o bloqueio.
+                                    </p>
+                                </div>
+                            </page>
+                            <page string="Observações" name="observacao">
+                                <field name="observacao" nolabel="1"
+                                       placeholder="O que ficou pendente e por quê, decisões tomadas no fechamento..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_gz_fechamento_list" model="ir.ui.view">
+            <field name="name">gz.fechamento.mes.list</field>
+            <field name="model">gz.fechamento.mes</field>
+            <field name="arch" type="xml">
+                <list string="Fechamentos"
+                      decoration-success="state == 'fechado'"
+                      decoration-warning="pendencias_bloqueantes &gt; 0">
+                    <field name="competencia"/>
+                    <field name="ano" column_invisible="1"/>
+                    <field name="mes" column_invisible="1"/>
+                    <field name="pendencias_bloqueantes"/>
+                    <field name="pendencias_totais"/>
+                    <field name="fechado_por" optional="show"/>
+                    <field name="data_fechamento" optional="show"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state == 'fechado'"
+                           decoration-info="state == 'conferido'"/>
+                    <field name="company_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_gz_fechamento_atual" model="ir.actions.server">
+            <field name="name">Fechamento do Mês</field>
+            <field name="model_id" ref="model_gz_fechamento_mes"/>
+            <field name="state">code</field>
+            <field name="code">action = model.action_competencia_atual()</field>
+        </record>
+
+        <record id="action_gz_fechamento_todos" model="ir.actions.act_window">
+            <field name="path">fechamento-todos</field>
+            <field name="name">Fechamentos</field>
+            <field name="res_model">gz.fechamento.mes</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem id="menu_gz_fechamento_mes"
+                  name="Fechamento do Mês"
+                  parent="account.account_audit_menu"
+                  action="action_gz_fechamento_atual"
+                  sequence="5"/>
+
+        <menuitem id="menu_gz_fechamento_historico"
+                  name="Histórico de Fechamentos"
+                  parent="account.account_audit_menu"
+                  action="action_gz_fechamento_todos"
+                  sequence="6"/>
+
+    </data>
+</odoo>

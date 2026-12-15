@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estados, cancelamento e falta (botões e motivo) — tarefa T2 do upgrade
+     clínico (12/10/2026). Herança, e não edição de consulta_views.xml:
+     cada botão aparece só onde a máquina de estados aceita o clique
+     (consulta_estados.TRANSICOES), e a regra continua no modelo. -->
+<odoo>
+
+    <record id="view_consulta_form_estados" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.estados</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <!-- A14: o texto dizia "…apenas cancelada", mas finalizada é
+                 imutável — ensinava errado. -->
+            <xpath expr="//header/button[@name='action_finalizar_atendimento']" position="attributes">
+                <attribute name="confirm">Finalizar o atendimento?&#10;&#10;Depois de finalizado, o prontuário só muda por reabertura com motivo (CFM 1.821/2007).</attribute>
+            </xpath>
+            <!-- A9: aparecia em "aguardando médico" (a máquina recusa) e
+                 antes do horário (o paciente ainda pode chegar). -->
+            <xpath expr="//header/button[@name='action_marcar_falta']" position="attributes">
+                <attribute name="invisible">not gz_pode_marcar_falta</attribute>
+            </xpath>
+            <!-- A9: aparecia em "em atendimento", e o assistente gravava o
+                 estado direto. Visível só onde cancelar é possível. -->
+            <xpath expr="//header/button[@name='%(gz_clinica.action_cancelar_consulta_wizard)d']" position="attributes">
+                <attribute name="string">Cancelar</attribute>
+                <attribute name="invisible">estado not in ('agendada', 'sala_espera', 'aguardando_triagem', 'em_triagem', 'aguardando_medico')</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="gz_pode_marcar_falta" invisible="1"/>
+            </xpath>
+            <!-- O cancelamento à vista na própria consulta: motivo, quem,
+                 canal e antecedência (o que o relatório agrupa). -->
+            <xpath expr="//field[@name='hora_finalizacao']" position="after">
+                <field name="gz_cancelado_em" readonly="1"
+                       invisible="estado != 'cancelada' or not gz_cancelado_em"/>
+                <field name="gz_cancelamento_motivo" readonly="1"
+                       invisible="estado != 'cancelada' or not gz_cancelamento_motivo"/>
+                <field name="gz_cancelamento_quem" readonly="1"
+                       invisible="estado != 'cancelada' or not gz_cancelamento_quem"/>
+                <field name="gz_cancelamento_canal" readonly="1"
+                       invisible="estado != 'cancelada' or not gz_cancelamento_canal"/>
+                <field name="gz_cancelamento_obs" readonly="1"
+                       invisible="estado != 'cancelada' or not gz_cancelamento_obs"/>
+                <field name="gz_cancelamento_antecedencia_h" readonly="1"
+                       widget="float_time"
+                       invisible="estado != 'cancelada' or not gz_cancelado_em"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Triagem: "Cancelar Atendimento" aparecia até com o paciente no
+         consultório. Agora segue o mesmo mapa da consulta, e o clique
+         abre o assistente com motivo (triagem.action_cancelar_atendimento). -->
+    <record id="view_triagem_form_estados" model="ir.ui.view">
+        <field name="name">gz.clinica.triagem.form.estados</field>
+        <field name="model">gz.clinica.triagem</field>
+        <field name="inherit_id" ref="gz_clinica.view_triagem_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_cancelar_atendimento']" position="attributes">
+                <attribute name="invisible">consulta_estado not in ('agendada', 'sala_espera', 'aguardando_triagem', 'em_triagem', 'aguardando_medico')</attribute>
+                <attribute name="confirm">Cancelar a consulta deste paciente? Na próxima tela você escolhe o motivo; o cancelamento fica no histórico do paciente.</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

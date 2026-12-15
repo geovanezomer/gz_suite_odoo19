@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        ══════════════════════════════════════════════════════════════
+        CORREÇÃO: abas de extrato sem grupo no base_accounting_kit
+        ══════════════════════════════════════════════════════════════
+
+        SINTOMA (19/09): enfermeira com Perfil: Clínica não conseguia
+        cadastrar paciente. Erro de acesso em `account.move`,
+        listando os grupos financeiros.
+
+        CAUSA: o `base_accounting_kit` enxerta duas abas na
+        `base.view_partner_form` sem `groups=`:
+
+            <page name="customer_statement_page" string="Customer Statement">
+            <page name="supplier_statement"      string="Vendor Statement">
+
+        Os campos dessas abas são computes NÃO ARMAZENADOS que fazem
+        busca direta, sem sudo e sem guarda no campo:
+
+            def _compute_customer_report_ids(self):
+                inv_ids = self.env['account.move'].search([...])
+
+        Compute não armazenado roda quando o campo é LIDO — e o campo
+        é lido porque está na view. Então qualquer pessoa que abra um
+        parceiro dispara `check_access` em `account.move`.
+
+        O formulário de paciente do `gz_clinica` herda a mesma
+        `base.view_partner_form`. Daí o erro ao cadastrar paciente,
+        sem que ninguém tenha pedido fatura alguma.
+
+        ALCANCE: vale para QUALQUER parceiro — fornecedor, convênio,
+        funcionário. Só não aparecia antes porque todos os usuários
+        internos tinham grupo contábil.
+
+        POR QUE AQUI E NÃO NO MÓDULO DE TERCEIRO: alterar o
+        `base_accounting_kit` na pasta dele perde a correção no
+        próximo upgrade do autor. Herdar a view dele mantém a
+        correção do nosso lado.
+
+        POR QUE NÃO RESOLVER DANDO GRUPO À PESSOA: daria acesso a
+        lançamento contábil para quem cadastra paciente. O defeito
+        está na view, não no perfil.
+    -->
+
+    <record id="view_partner_form_extrato_com_grupo" model="ir.ui.view">
+        <field name="name">res.partner.form.extrato.com.grupo</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base_accounting_kit.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='customer_statement_page']"
+                   position="attributes">
+                <attribute name="groups">account.group_account_invoice,account.group_account_readonly</attribute>
+            </xpath>
+
+            <xpath expr="//page[@name='supplier_statement']"
+                   position="attributes">
+                <attribute name="groups">account.group_account_invoice,account.group_account_readonly</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

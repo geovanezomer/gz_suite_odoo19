@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MENUS DA CLÍNICA — por DEPARTAMENTO, na ordem da jornada do paciente
+     (26/09/2026): Recepção → Sala de espera → Triagem → Consultório.
+     Cada profissional vê o seu departamento.
+
+     REGRA DE VISIBILIDADE (fonte do Odoo 19, ir_ui_menu._visible_menu_ids):
+     um submenu só aparece se a pessoa também vê o PAI. Por isso o pai de
+     cada departamento lista TODOS os grupos que usam algum item dele, e os
+     itens só restringem quando são mais estreitos. Antes, a enfermagem não
+     via a triagem e o médico não via a fila — o verificador agora barra.
+
+     Tirado da rotina: Check-in (é o botão da consulta), Todas as Consultas
+     (é a lista da própria Agenda), Totem e TV (vão para Configurações →
+     Equipamentos: configura-se uma vez). -->
+<odoo>
+    <menuitem id="menu_clinica_root" name="Clínica" sequence="10"
+              web_icon="gz_clinica,static/description/icon.png"/>
+
+    <!-- ══ RECEPÇÃO ═══════════════════════════════════════════════════ -->
+    <menuitem id="menu_recepcao" name="Recepção" parent="menu_clinica_root" sequence="10"
+              groups="group_recepcao,group_gestor,base.group_system"/>
+    <menuitem id="menu_recepcao_agendar" name="Agenda" parent="menu_recepcao" sequence="10"
+              action="action_agendar_consulta"/>
+    <menuitem id="menu_recepcao_pacientes" name="Pacientes" parent="menu_recepcao" sequence="20"
+              action="action_paciente"/>
+    <menuitem id="menu_recepcao_lista_espera" name="Lista de espera" parent="menu_recepcao" sequence="30"
+              action="action_lista_espera"/>
+    <menuitem id="menu_recepcao_autorizacoes" name="Autorizações de convênio" parent="menu_recepcao" sequence="40"
+              action="action_pre_autorizacao"/>
+    <menuitem id="menu_recepcao_solicitacoes" name="Solicitações do portal" parent="menu_recepcao" sequence="50"
+              action="action_solicitacao"/>
+
+    <!-- ══ PENDÊNCIAS DO GESTOR (PRD-4, 11/11/2026) ════════════════════
+         O que a recepção registra e só o gestor decide (registros para o gestor, cancelamentos
+         pedidos). Os itens moram nos módulos que os têm (gz_clinica_adesao, gz_portal_recepcao);
+         sem item visível, o Odoo esconde o grupo. Os grupos são os dos itens (sem mudar
+         permissão). -->
+    <menuitem id="menu_pendencias_gestor" name="Pendências do gestor" parent="menu_clinica_root"
+              sequence="15" groups="group_gestor,base.group_system"/>
+
+    <!-- ══ SALA DE ESPERA — um item só: o próprio menu abre a fila ══════ -->
+    <menuitem id="menu_sala_espera" name="Sala de espera" parent="menu_clinica_root" sequence="20"
+              action="action_fila_atendimento"
+              groups="group_recepcao,group_enfermagem,group_medico,group_dentista,group_gestor,base.group_system"/>
+
+    <!-- ══ TRIAGEM ════════════════════════════════════════════════════ -->
+    <menuitem id="menu_triagem" name="Triagem" parent="menu_clinica_root" sequence="30"
+              groups="group_enfermagem,group_gestor,base.group_system"/>
+    <menuitem id="menu_triagem_aguardando" name="Aguardando triagem" parent="menu_triagem" sequence="10"
+              action="action_aguardando_triagem"/>
+    <menuitem id="menu_triagem_dia" name="Triagens realizadas" parent="menu_triagem" sequence="20"
+              action="action_triagem_dia"/>
+
+    <!-- ══ CONSULTÓRIO MÉDICO ═════════════════════════════════════════ -->
+    <menuitem id="menu_consultorio" name="Consultório médico" parent="menu_clinica_root" sequence="40"
+              groups="group_medico,group_gestor,base.group_system"/>
+    <menuitem id="menu_consultorio_meus_atendimentos" name="Meus atendimentos" parent="menu_consultorio" sequence="10"
+              action="action_meus_atendimentos_medico"/>
+    <menuitem id="menu_consultorio_lista_atendimentos" name="Todos os atendimentos" parent="menu_consultorio" sequence="20"
+              action="action_lista_atendimentos_medico"/>
+    <menuitem id="menu_consultorio_pacientes" name="Pacientes" parent="menu_consultorio" sequence="30"
+              action="action_paciente"/>
+    <menuitem id="menu_consultorio_documentos" name="Documentos" parent="menu_consultorio" sequence="40"/>
+    <menuitem id="menu_consultorio_prescricoes" name="Prescrições" parent="menu_consultorio_documentos" sequence="10"
+              action="action_prescricao_medico"/>
+    <menuitem id="menu_consultorio_exames" name="Pedidos de exame" parent="menu_consultorio_documentos" sequence="20"
+              action="action_exame_medico"/>
+    <menuitem id="menu_consultorio_atestados" name="Atestados" parent="menu_consultorio_documentos" sequence="30"
+              action="action_atestado_medico"/>
+    <menuitem id="menu_recepcao_consentimentos" name="Consentimentos clínicos" parent="menu_consultorio_documentos" sequence="40"
+              action="action_consentimento"/>
+    <menuitem id="menu_consultorio_catalogo_exames" name="Catálogo de exames" parent="menu_consultorio_documentos" sequence="50"
+              action="action_exame_catalogo"/>
+
+    <!-- ══ CONSULTÓRIO ODONTOLÓGICO ═══════════════════════════════════ -->
+    <menuitem id="menu_odontologia" name="Consultório odontológico" parent="menu_clinica_root" sequence="50"
+              groups="group_dentista,group_gestor,base.group_system"/>
+    <menuitem id="menu_odonto_meus_atendimentos" name="Meus atendimentos" parent="menu_odontologia" sequence="10"
+              action="action_meus_atendimentos_odonto"/>
+    <menuitem id="menu_odonto_lista_atendimentos" name="Todos os atendimentos" parent="menu_odontologia" sequence="20"
+              action="action_lista_atendimentos_odonto"/>
+    <menuitem id="menu_odonto_pacientes" name="Pacientes" parent="menu_odontologia" sequence="30"
+              action="action_paciente"/>
+    <menuitem id="menu_odonto_planos" name="Planos de tratamento" parent="menu_odontologia" sequence="40"
+              action="action_plano_tratamento"/>
+    <menuitem id="menu_odonto_odontogramas" name="Odontogramas" parent="menu_odontologia" sequence="50"
+              action="action_odontograma"/>
+    <menuitem id="menu_odonto_documentos" name="Documentos" parent="menu_odontologia" sequence="60"/>
+    <menuitem id="menu_odonto_prescricoes" name="Prescrições" parent="menu_odonto_documentos" sequence="10"
+              action="action_prescricao_odonto"/>
+    <menuitem id="menu_odonto_exames" name="Pedidos de exame" parent="menu_odonto_documentos" sequence="20"
+              action="action_exame_odonto"/>
+    <menuitem id="menu_odonto_atestados" name="Atestados" parent="menu_odonto_documentos" sequence="30"
+              action="action_atestado_odonto"/>
+    <menuitem id="menu_odonto_consentimentos" name="Consentimentos clínicos" parent="menu_odonto_documentos" sequence="40"
+              action="action_consentimento"/>
+    <menuitem id="menu_odonto_catalogo_exames" name="Catálogo de exames" parent="menu_odonto_documentos" sequence="50"
+              action="action_exame_catalogo"/>
+
+    <!-- ══ RELACIONAMENTO (indicações e pontos) ═══════════════════════ -->
+    <menuitem id="menu_referral" name="Relacionamento" parent="menu_clinica_root" sequence="60"
+              groups="group_recepcao,group_gestor,base.group_system"/>
+    <menuitem id="menu_referral_indicacoes" name="Indicações" parent="menu_referral" sequence="10"
+              action="action_indicacao"/>
+    <menuitem id="menu_referral_vouchers" name="Vouchers" parent="menu_referral" sequence="20"
+              action="action_resgate"/>
+    <menuitem id="menu_referral_extrato" name="Extrato de pontos" parent="menu_referral" sequence="30"
+              action="action_ponto_movimento" groups="group_gestor,base.group_system"/>
+
+    <!-- ══ RELATÓRIOS ═════════════════════════════════════════════════ -->
+    <!-- Em quatro seções (upgrade clínico, 12/10/2026). O contador entra
+         pela seção Financeiro (caixas das unidades); por isso o menu-pai
+         também leva `account.group_account_user`, e cada filho leva
+         `groups` explícito — sem ele, quem só é do financeiro veria as
+         outras seções. Os itens novos de cada seção ficam no arquivo de
+         tela da tarefa dona, registrado depois deste. -->
+    <menuitem id="menu_relatorios" name="Relatórios" parent="menu_clinica_root" sequence="70"
+              groups="group_gestor,base.group_system,account.group_account_user"/>
+    <menuitem id="menu_rel_sec_atendimento" name="Atendimento" parent="menu_relatorios" sequence="10"
+              groups="group_gestor,base.group_system"/>
+    <menuitem id="menu_rel_sec_convenio" name="Convênio" parent="menu_relatorios" sequence="20"
+              groups="group_gestor,base.group_system"/>
+    <menuitem id="menu_rel_sec_financeiro" name="Financeiro" parent="menu_relatorios" sequence="30"
+              groups="group_gestor,base.group_system,account.group_account_user"/>
+    <menuitem id="menu_rel_sec_qualidade" name="Qualidade" parent="menu_relatorios" sequence="40"
+              groups="group_gestor,base.group_system"/>
+
+    <menuitem id="menu_rel_atendimentos" name="Atendimentos" parent="menu_rel_sec_atendimento" sequence="10"
+              action="action_relatorio_atendimentos" groups="group_gestor,base.group_system"/>
+    <menuitem id="menu_rel_por_data" name="Consumo por convênio" parent="menu_rel_sec_convenio" sequence="10"
+              action="action_rel_por_data" groups="group_gestor,base.group_system"/>
+    <menuitem id="menu_convenio_remessa" name="Remessas de convênio" parent="menu_rel_sec_convenio" sequence="40"
+              action="action_convenio_remessa" groups="group_gestor,base.group_system"/>
+    <menuitem id="menu_remessa_divergencias" name="Divergências da remessa" parent="menu_rel_sec_convenio" sequence="50"
+              action="action_remessa_divergencias" groups="group_gestor,base.group_system"/>
+
+    <!-- ══ CONFIGURAÇÕES — em seções, na ordem de frequência de uso ═══ -->
+    <menuitem id="menu_configuracoes" name="Configurações" parent="menu_clinica_root" sequence="90"
+              groups="group_configuracao,base.group_system"/>
+    <menuitem id="menu_config_painel" name="Configurações gerais" parent="menu_configuracoes" sequence="1"
+              action="action_config_settings_clinica"/>
+
+    <menuitem id="menu_config_sec_agenda" name="Agenda e equipe" parent="menu_configuracoes" sequence="10"/>
+    <menuitem id="menu_config_profissionais" name="Profissionais de saúde" parent="menu_config_sec_agenda" sequence="10"
+              action="action_profissional"/>
+    <menuitem id="menu_config_especialidades" name="Especialidades" parent="menu_config_sec_agenda" sequence="30"
+              action="action_especialidade"/>
+    <menuitem id="menu_config_tipos" name="Tipos de consulta" parent="menu_config_sec_agenda" sequence="40"
+              action="action_tipo_consulta"/>
+    <menuitem id="menu_config_consultorios" name="Consultórios e salas" parent="menu_config_sec_agenda" sequence="50"
+              action="action_consultorio"/>
+    <menuitem id="menu_config_fechamento" name="Feriados e recessos" parent="menu_config_sec_agenda" sequence="60"
+              action="action_fechamento"/>
+
+    <menuitem id="menu_config_sec_convenios" name="Convênios" parent="menu_configuracoes" sequence="20"/>
+    <menuitem id="menu_config_convenios" name="Convênios" parent="menu_config_sec_convenios" sequence="10"
+              action="action_convenio"/>
+    <menuitem id="menu_config_uc" name="Unidades consumidoras" parent="menu_config_sec_convenios" sequence="20"
+              action="action_uc"/>
+    <menuitem id="menu_config_procedimentos" name="Procedimentos e preços" parent="menu_config_sec_convenios" sequence="30"
+              action="action_procedimento"/>
+    <!-- O2B (obra 2011, onda 2): as transferências que a recepção preparou, a conferir pelo gestor -->
+    <menuitem id="menu_config_transferencias" name="Transferências de titularidade"
+              parent="menu_config_sec_convenios" sequence="35" action="action_gz_transferencia"
+              groups="group_gestor,base.group_system"/>
+
+    <menuitem id="menu_config_sec_clinico" name="Clínico" parent="menu_configuracoes" sequence="30"/>
+    <menuitem id="menu_config_exames" name="Catálogo de exames" parent="menu_config_sec_clinico" sequence="10"
+              action="action_exame_catalogo"/>
+    <menuitem id="menu_config_exame_subcategorias" name="Subcategorias de exames" parent="menu_config_sec_clinico" sequence="15"
+              action="action_exame_subcategoria"/>
+    <menuitem id="menu_config_paineis" name="Painéis de exames" parent="menu_config_sec_clinico" sequence="20"
+              action="action_exame_painel"/>
+    <menuitem id="menu_config_painel_categorias" name="Categorias de painéis" parent="menu_config_sec_clinico" sequence="25"
+              action="action_exame_painel_categoria"/>
+    <menuitem id="menu_config_prescricao_templates" name="Modelos de prescrição" parent="menu_config_sec_clinico" sequence="30"
+              action="action_prescricao_template"/>
+    <menuitem id="menu_config_template_docs" name="Modelos de documento" parent="menu_config_sec_clinico" sequence="40"
+              action="action_report_templates"/>
+    <menuitem id="menu_config_cid10" name="CID-10" parent="menu_config_sec_clinico" sequence="50"
+              action="action_cid10"/>
+
+    <menuitem id="menu_config_sec_relacionamento" name="Relacionamento" parent="menu_configuracoes" sequence="40"/>
+    <menuitem id="menu_config_clube" name="Clube de descontos" parent="menu_config_sec_relacionamento" sequence="10"
+              action="action_parceiro_desconto"/>
+    <menuitem id="menu_config_sorteios" name="Sorteios" parent="menu_config_sec_relacionamento" sequence="20"
+              action="action_sorteio"/>
+    <menuitem id="menu_config_referral_evento" name="Pontos por evento" parent="menu_config_sec_relacionamento" sequence="30"
+              action="action_referral_evento"/>
+    <menuitem id="menu_config_recompensa" name="Recompensas" parent="menu_config_sec_relacionamento" sequence="40"
+              action="action_recompensa"/>
+
+    <!-- Comunicação: preenchida pelo gz_clinica_whatsapp e pelo
+         gz_clinica_recepcao. -->
+    <menuitem id="menu_config_sec_comunicacao" name="Comunicação" parent="menu_configuracoes" sequence="50"/>
+
+    <menuitem id="menu_config_sec_equipamentos" name="Equipamentos" parent="menu_configuracoes" sequence="60"/>
+    <menuitem id="menu_recepcao_autocheckin" name="Totem de check-in" parent="menu_config_sec_equipamentos" sequence="10"
+              action="action_autocheckin_url"/>
+    <menuitem id="menu_sala_espera_link" name="TV de chamadas" parent="menu_config_sec_equipamentos" sequence="20"
+              action="action_painel_chamada_url"/>
+
+    <!-- Financeiro (upgrade clínico, 12/10/2026): regras de repasse. -->
+    <menuitem id="menu_config_sec_financeiro" name="Financeiro" parent="menu_configuracoes" sequence="65"/>
+
+    <menuitem id="menu_config_sec_acessos" name="Acessos" parent="menu_configuracoes" sequence="70"/>
+    <menuitem id="menu_config_perfil_acesso" name="Perfis de acesso" parent="menu_config_sec_acessos" sequence="10"
+              action="action_perfil_acesso"/>
+</odoo>

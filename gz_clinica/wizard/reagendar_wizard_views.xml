@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Assistente "Escolher horário" (A5): remarcar e agendar retorno.
+         A recepcionista escolhe numa lista de vagas da grade única, na hora
+         local da filial; a data digitada sobrou só para o encaixe. -->
+    <record id="view_reagendar_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.reagendar.wizard.form</field>
+        <field name="model">gz.clinica.reagendar.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Escolher horário">
+                <field name="modo" invisible="1"/>
+                <field name="consulta_estado" invisible="1"/>
+                <field name="tem_vagas" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="modo != 'remarcar' or consulta_estado not in ('falta', 'cancelada')">
+                    Esta consulta continua no histórico como está (falta ou
+                    cancelada). Ao confirmar, nasce uma consulta
+                    <b>nova</b> no horário escolhido.
+                </div>
+                <group>
+                    <group>
+                        <field name="paciente_id" readonly="1"
+                               options="{'no_open': True}"/>
+                        <field name="atual_texto"
+                               invisible="modo != 'remarcar'"/>
+                        <field name="retorno_previsto"
+                               invisible="modo != 'retorno'"/>
+                        <field name="tipo_visita" readonly="1"
+                               invisible="modo != 'retorno'"/>
+                    </group>
+                    <group>
+                        <field name="profissional_id" required="1"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="tipo_consulta_id" required="1"
+                               options="{'no_create': True, 'no_open': True}"/>
+                        <field name="data_inicio" invisible="encaixe"/>
+                    </group>
+                </group>
+                <group invisible="modo != 'remarcar'">
+                    <field name="motivo_tipo" widget="radio"
+                           options="{'horizontal': True}"/>
+                </group>
+
+                <separator string="Escolha o horário" invisible="encaixe"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="tem_vagas or encaixe">
+                    <field name="sem_vaga_texto" readonly="1" nolabel="1"/>
+                    <div>
+                        Troque o profissional ou a data, ou marque
+                        <b>Encaixar fora da agenda</b> e informe o motivo.
+                    </div>
+                </div>
+                <field name="vaga_ids" nolabel="1"
+                       invisible="encaixe or not tem_vagas">
+                    <list editable="bottom" create="0" delete="0"
+                          decoration-success="escolhida">
+                        <field name="dia" column_invisible="1"/>
+                        <field name="inicio" column_invisible="1"/>
+                        <field name="fim" column_invisible="1"/>
+                        <field name="primeira_do_dia" column_invisible="1"/>
+                        <field name="dia_rotulo" readonly="1" force_save="1"
+                               decoration-bf="primeira_do_dia"
+                               decoration-muted="not primeira_do_dia"/>
+                        <field name="hora_local" readonly="1" force_save="1"/>
+                        <field name="consultorio_id" readonly="1"
+                               force_save="1" optional="show"
+                               options="{'no_open': True}"/>
+                        <field name="escolhida" widget="boolean_toggle"
+                               options="{'autosave': False}"/>
+                    </list>
+                </field>
+
+                <group>
+                    <field name="horario_escolhido"
+                           invisible="not horario_escolhido"
+                           class="fw-bold"/>
+                    <field name="encaixe"/>
+                    <field name="data_hora_nova" invisible="not encaixe"
+                           required="encaixe"
+                           placeholder="Clique e escolha a data e a hora"/>
+                    <field name="encaixe_motivo" invisible="not encaixe"
+                           required="encaixe"
+                           placeholder="Ex.: dor aguda; pedido do profissional"/>
+                    <field name="motivo" invisible="modo != 'remarcar'"
+                           colspan="2"
+                           placeholder="Opcional: o que aconteceu"/>
+                </group>
+                <footer>
+                    <button name="action_reagendar" type="object"
+                            string="Confirmar" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancelar" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_reagendar_wizard" model="ir.actions.act_window">
+        <field name="path">clinica-reagendar-wizard</field>
+        <field name="name">Remarcar consulta</field>
+        <field name="res_model">gz.clinica.reagendar.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

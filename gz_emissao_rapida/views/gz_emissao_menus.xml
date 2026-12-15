@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Os itens da emissão rápida vivem dentro de "Notas Fiscais",
+             não como aplicativo próprio.
+
+             Emitir, listar entradas e listar saídas são o mesmo assunto —
+             documentos fiscais. Um menu separado obrigaria a decidir, a
+             cada vez, em qual dos dois procurar.
+             ============================================================ -->
+        <menuitem id="menu_gz_emissao_registro"
+                  name="Emissões Rápidas"
+                  parent="gz_financeiro_br.menu_gz_notas_fiscais"
+                  action="action_gz_emissao_registro"
+                  sequence="5"/>
+
+        <menuitem id="menu_gz_emissao_link"
+                  name="Link de Acesso"
+                  parent="gz_financeiro_br.menu_gz_notas_fiscais"
+                  action="action_gz_emissao_link"
+                  sequence="8"/>
+
+    </data>
+</odoo>

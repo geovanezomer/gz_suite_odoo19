@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fiscal_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">l10n_br.fiscal.cancel.wizard.form</field>
+        <field name="model">l10n_br.fiscal.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Cancelar NFS-e">
+                <group>
+                    <field name="move_id"/>
+                    <field name="justificativa"
+                           placeholder="Informe o motivo do cancelamento (mínimo 15 caracteres)..." colspan="2"/>
+                    <field name="destino_fatura" widget="radio"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_cancel"
+                            type="object"
+                            string="Confirmar Cancelamento"
+                            class="btn-primary"/>
+                    <button string="Voltar" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

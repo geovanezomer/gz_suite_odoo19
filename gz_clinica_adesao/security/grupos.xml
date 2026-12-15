@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Decisão do dono D1 (15/10/2026): a secretária de cada unidade ganha um usuário mínimo,
+         que SÓ enxerga o autoatendimento da unidade dela e aprova lá. O privilégio faz o grupo
+         aparecer na tela do usuário (Serviços › Autoatendimento do convênio) sem modo
+         desenvolvedor. Ninguém implica este grupo — nem o administrador: o dono atribui na tela
+         (nunca pelo MCP). Carregado ANTES do ir.model.access.csv. -->
+    <record id="privilegio_autoatendimento" model="res.groups.privilege">
+        <field name="name">Autoatendimento do convênio</field>
+        <field name="description">Conferência dos pedidos do autoatendimento (cadastro novo e inclusão de dependentes) das unidades marcadas no usuário.</field>
+        <field name="category_id" ref="base.module_category_services"/>
+        <field name="placeholder">Não</field>
+    </record>
+
+    <record id="group_conferencia" model="res.groups">
+        <field name="name">Conferência da unidade</field>
+        <field name="privilege_id" ref="privilegio_autoatendimento"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Secretária da unidade: vê a fila do autoatendimento da unidade dela, abre o pedido (fotos, linhas, termo), aprova, pede documento, recusa ou encerra com motivo. Não vê agenda, prontuário, contatos, configurações, CRM nem assinaturas. Vale para as unidades marcadas em "Empresas permitidas" (uma, ou mais para cobrir as férias de outra): as regras por empresa do pedido, das linhas, das mensagens, dos envios, dos vínculos e dos contatos a restringem a elas. Responsável de uma unidade precisa ter a unidade nas Empresas permitidas.</field>
+    </record>
+</odoo>

@@ -1,0 +1,1298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Página dos termos assinados por token (AD1P, 15/10/2026; decisao_admin §2.7 e §2.10).
+
+     Layout PRÓPRIO, no molde de gz_emissao_rapida.layout_base: sem web.frontend_layout nem
+     website.layout (é neles que o gz_tracking injeta Pixel, GTM e Clarity — com o JS mandando
+     location.href e o Clarity gravando a tela). CSS e JS inline, nenhum recurso externo: nem
+     fonte, nem CDN, nem bundle do site. Renderizada no servidor (funciona sem JavaScript; o JS só
+     copia o hash e envia o período ao escolher).
+
+     A página nunca mostra CPF (nem mascarado), foto, contato, UC, IP, motivo ou trilha
+     (decisão 7). A busca por CPF completo funciona, mas o CPF não volta para a tela — nem no
+     campo de busca. O formulário é POST: o CPF não vai para o endereço, o histórico ou o log de
+     acesso do servidor. -->
+<odoo>
+    <template id="termos_layout" name="Termos assinados — layout">&lt;!DOCTYPE html&gt;
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex,nofollow"/>
+    <meta name="referrer" content="no-referrer"/>
+    <title>Termos assinados</title>
+    <style><![CDATA[
+*, *::before, *::after { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 15px; line-height: 1.45;
+    background: #f4f5f7; color: #1f2937;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: #1d4ed8; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.gz-so-leitor {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* FC6 (17/10/2026): página FLUIDA. Topo, filtros, abas, tabelas e rodapé no MESMO contêiner, que
+   usa a largura da tela até 1680 px, com margem lateral de 16 px (até 32 px nas telas largas). */
+:root { --gz-largura: 1680px; --gz-margem: clamp(16px, 2vw, 32px); }
+.gz-topo { background: #fff; border-bottom: 1px solid #e5e7eb; }
+.gz-topo-int, .gz-conteudo, .gz-rodape {
+    max-width: var(--gz-largura); margin: 0 auto;
+    padding-left: 16px; padding-right: 16px;
+    padding-left: var(--gz-margem); padding-right: var(--gz-margem);
+}
+.gz-topo-int {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    justify-content: space-between; padding-top: 14px; padding-bottom: 14px;
+}
+.gz-topo h1 { margin: 0; font-size: 20px; }
+.gz-sub { margin: 2px 0 0; color: #6b7280; font-size: 14px; }
+.gz-quem { text-align: right; }
+.gz-quem small { display: block; color: #6b7280; font-size: 12px; }
+.gz-conteudo { padding-top: 16px; padding-bottom: 8px; }
+.gz-card {
+    background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    padding: 16px 18px; margin-bottom: 16px;
+}
+.gz-rotulo, legend {
+    display: block; font-size: 12px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; color: #6b7280; margin: 0 0 6px; padding: 0;
+}
+.gz-busca { display: flex; gap: 8px; }
+.gz-busca input {
+    flex: 1; min-width: 0; font-size: 16px; padding: 10px 12px;
+    border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit;
+}
+.gz-busca input:focus, .gz-datas input:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.gz-botao {
+    display: inline-block; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff;
+    font: inherit; font-weight: 600; padding: 10px 16px; cursor: pointer; text-decoration: none;
+    white-space: nowrap;
+}
+.gz-botao:hover { background: #1e40af; }
+.gz-botao-sec { background: #e5e7eb; color: #1f2937; }
+.gz-botao-sec:hover { background: #d1d5db; }
+.gz-nota { margin: 8px 0 0; color: #4b5563; font-size: 13px; }
+.gz-periodos { border: 0; margin: 14px 0 0; padding: 0; }
+.gz-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gz-chip {
+    display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d1d5db;
+    border-radius: 999px; padding: 6px 12px; font-size: 14px; cursor: pointer; background: #fff;
+}
+.gz-chip input { margin: 0; accent-color: #1d4ed8; }
+.gz-chip-ativo { border-color: #1d4ed8; background: #eff6ff; color: #1e3a8a; font-weight: 600; }
+.gz-datas { display: inline-flex; flex-wrap: wrap; gap: 8px; margin-left: 4px; font-size: 14px; }
+.gz-datas input {
+    font: inherit; padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 8px;
+}
+.gz-resumo {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    margin-top: 14px; color: #4b5563; font-size: 14px;
+}
+.gz-vazio { margin: 6px 0; color: #4b5563; }
+/* FC6: busca e unidade lado a lado quando cabem (link de várias unidades). */
+.gz-filtros-linha { display: flex; flex-wrap: wrap; gap: 14px 16px; align-items: flex-start; }
+.gz-filtro-busca { flex: 1 1 520px; min-width: 0; }
+/* FC6: nada vaza do cartão. Texto (unidade, titular, dependentes) quebra linha; data, selo e botão
+   não quebram. Se ainda assim a tabela não couber (tablet), ela rola DENTRO do cartão — a página
+   nunca rola na horizontal. */
+.gz-rolagem { overflow-x: auto; position: relative; }   /* relative: o texto só para leitor de
+                                                            tela (absoluto) também fica dentro */
+.gz-tabela { width: 100%; border-collapse: collapse; }
+.gz-tabela th {
+    text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em;
+    color: #6b7280; padding: 8px 8px; border-bottom: 2px solid #e5e7eb; font-weight: 600;
+}
+.gz-tabela td { padding: 10px 8px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+.gz-tabela tbody tr:hover { background: #fafbfc; }
+.gz-data { white-space: nowrap; }
+.gz-selo {
+    display: inline-block; font-size: 12px; border-radius: 6px; padding: 1px 7px; margin-left: 4px;
+    background: #f3f4f6; color: #374151; font-weight: 600; white-space: nowrap;
+}
+.gz-selo-adesao { background: #ecfdf5; color: #065f46; }
+.gz-selo-inclusao { background: #eff6ff; color: #1e40af; }
+.gz-selo-exclusao { background: #fff7ed; color: #9a3412; }
+.gz-selo-cancelamento { background: #fef2f2; color: #991b1b; }
+.gz-pedido { font-size: 13px; color: #4b5563; margin-top: 2px; }
+.gz-situacao {
+    display: inline-block; font-size: 13px; border-radius: 999px; padding: 2px 10px;
+    white-space: nowrap;
+}
+.gz-situacao-conferencia { background: #fef3c7; color: #92400e; }
+.gz-situacao-aprovado { background: #dcfce7; color: #166534; }
+.gz-situacao-nao_aprovado { background: #fee2e2; color: #991b1b; }
+.gz-mini {
+    border: 0; background: none; color: #1d4ed8; font: inherit; font-size: 13px; padding: 2px 4px;
+    cursor: pointer; text-decoration: underline;
+}
+.gz-acao { text-align: right; white-space: nowrap; }
+.gz-paginas {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+    margin-top: 14px; color: #4b5563; font-size: 14px;
+}
+.gz-paginas form { margin: 0; }
+.gz-rodape {
+    padding-top: 4px; padding-bottom: 28px; color: #4b5563; font-size: 14px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+}
+.gz-rodape p { margin: 0; max-width: 760px; }
+.gz-abas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.gz-aba {
+    border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #1f2937;
+    font: inherit; font-weight: 600; padding: 9px 14px; cursor: pointer;
+}
+.gz-aba:hover { background: #f3f4f6; }
+.gz-aba-ativa { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+.gz-aba-ativa:hover { background: #1e40af; }
+.gz-contador {
+    display: inline-block; min-width: 22px; margin-left: 6px; padding: 0 7px; border-radius: 999px;
+    background: #fee2e2; color: #991b1b; font-size: 13px; text-align: center;
+}
+.gz-aba-ativa .gz-contador { background: #fff; color: #1e3a8a; }
+.gz-aviso { border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+.gz-aviso-ok { background: #dcfce7; color: #14532d; }
+.gz-aviso-erro { background: #fef3c7; color: #78350f; }
+.gz-situacao-preenchendo { background: #e0e7ff; color: #3730a3; }
+.gz-situacao-falta_assinar { background: #fef3c7; color: #92400e; }
+.gz-situacao-termo_recusado { background: #fee2e2; color: #991b1b; }
+.gz-situacao-termo_vencido { background: #ffedd5; color: #9a3412; }
+/* FC6: "Reenviar link" e "WhatsApp" numa coluna "Ações". Até 1199 px, um embaixo do outro, cada
+   motivo logo depois do seu botão; a partir de 1200 px, os dois botões lado a lado e os motivos
+   (e o selo de SAIR) embaixo da linha dos botões, sem alargar a coluna. */
+.gz-acao-parado { text-align: left; }
+.gz-acoes { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.gz-acoes form { margin: 0; }
+.gz-acoes .gz-selo-sair { margin: 0; white-space: normal; }
+.gz-acoes .gz-motivo { margin-top: -2px; }
+.gz-tabela .gz-botao { padding: 8px 12px; font-size: 14px; }
+@media (min-width: 1200px) {
+    .gz-acoes {
+        display: grid; grid-template-columns: max-content max-content; justify-content: start;
+        column-gap: 8px; row-gap: 4px;
+    }
+    .gz-acoes > .gz-motivo, .gz-acoes > .gz-selo-sair { grid-column: 1 / -1; order: 1; }
+    .gz-acoes > .gz-motivo { contain: inline-size; margin-top: 0; }
+    .gz-acoes > .gz-selo-sair { justify-self: start; white-space: nowrap; }
+}
+/* Tablet (641–1023 px): se a tabela rolar dentro do cartão, a coluna dos botões fica presa à
+   direita, sempre à vista. */
+@media (min-width: 641px) and (max-width: 1023px) {
+    .gz-tabela td.gz-acao, .gz-tabela th.gz-col-acoes {
+        position: sticky; right: 0; z-index: 1; background: #fff;
+        box-shadow: inset 1px 0 0 #e5e7eb;
+    }
+    .gz-tabela tbody tr:hover td.gz-acao { background: #fafbfc; }
+}
+.gz-botao[disabled], .gz-botao-off {
+    background: #e5e7eb; color: #6b7280; cursor: not-allowed;
+}
+.gz-botao-wa { background: #15803d; }
+.gz-botao-wa:hover { background: #166534; }
+.gz-motivo { display: block; max-width: 22em; margin-top: 4px; font-size: 12px; color: #6b7280;
+    white-space: normal; text-align: left; }
+.gz-selo-sair { background: #fef2f2; color: #991b1b; margin: 6px 0 0; }
+.gz-unidade-filtro { flex: 0 1 360px; min-width: 0; }
+.gz-unidade-filtro select {
+    font: inherit; font-size: 16px; padding: 8px 10px; width: 100%; min-width: 0;
+    border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #1f2937;
+}
+.gz-unidade-filtro select:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+/* A coluna "Unidade" tem largura própria (proporcional à tabela) e o nome longo quebra dentro
+   dela, sem empurrar as outras colunas. */
+td.gz-unidade { width: 15%; font-size: 14px; color: #374151; }
+/* FD1 (entrega 1710d): a aba dos parados como extensão do CRM. O selo da "Situação" é o estágio do
+   CRM, na cor do estágio (paleta 0–11 do Odoo): fundo claro e texto escuro do mesmo tom (contraste
+   AA, 4,8:1 ou mais) e o ponto na cor pura; 0 = neutro. O nome longo do estágio quebra dentro da
+   célula (um retângulo, não uma pílula). */
+.gz-estagio {
+    white-space: normal; border-radius: 8px; padding: 2px 9px 2px 8px; max-width: 100%;
+    background: #f2f2f2; color: #4b5563; font-weight: 600; line-height: 1.35;
+}
+.gz-ponto {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px;
+    vertical-align: 1px; background: #a2a2a2;
+}
+.gz-cor-1 { background: #fde2e2; color: #be2424; } .gz-cor-1 .gz-ponto { background: #ee2d2d; }
+.gz-cor-2 { background: #faeee3; color: #965a23; } .gz-cor-2 .gz-ponto { background: #dc8534; }
+.gz-cor-3 { background: #fcf5df; color: #826910; } .gz-cor-3 .gz-ponto { background: #e8bb1d; }
+.gz-cor-4 { background: #e7f0fa; color: #3f6b9f; } .gz-cor-4 .gz-ponto { background: #5794dd; }
+.gz-cor-5 { background: #f2e9ef; color: #89547b; } .gz-cor-5 .gz-ponto { background: #9f628f; }
+.gz-cor-6 { background: #faeee9; color: #915a43; } .gz-cor-6 .gz-ponto { background: #db8865; }
+.gz-cor-7 { background: #e4f3f2; color: #2c736e; } .gz-cor-7 .gz-ponto { background: #41a9a2; }
+.gz-cor-8 { background: #e2e6fb; color: #304be0; } .gz-cor-8 .gz-ponto { background: #304be0; }
+.gz-cor-9 { background: #fde2ef; color: #ba256c; } .gz-cor-9 .gz-ponto { background: #ee2f8a; }
+.gz-cor-10 { background: #e9f7eb; color: #3a7542; } .gz-cor-10 .gz-ponto { background: #61c36e; }
+.gz-cor-11 { background: #f1ebfc; color: #7457af; } .gz-cor-11 .gz-ponto { background: #9872e6; }
+.gz-detalhe { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: #991b1b; }
+.gz-dias { display: block; margin-top: 3px; font-size: 12px; color: #6b7280; }
+td.gz-col-situacao { min-width: 10.5em; }
+/* A faixa do gargalo: todos os estágios até a assinatura, na ordem do funil, com a contagem. Uma
+   linha só; o que não couber rola DENTRO do cartão (celular). */
+.gz-gargalo { margin: 0 0 14px; }
+.gz-gargalo-trilha {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); gap: 6px;
+    overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity;
+}
+.gz-etapa {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px;
+    border: 1px solid #e5e7eb; border-top: 4px solid #a2a2a2; border-radius: 8px; background: #fff;
+    color: #1f2937; font: inherit; padding: 6px 10px 8px; cursor: pointer; text-align: left;
+    scroll-snap-align: start;
+}
+.gz-etapa:hover { background: #f9fafb; }
+.gz-etapa:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.gz-etapa-n { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.gz-etapa-nome { font-size: 12.5px; line-height: 1.3; color: #4b5563; }
+.gz-etapa-ativa { border-color: #1d4ed8; background: #eff6ff; box-shadow: inset 0 0 0 1px #1d4ed8; }
+.gz-etapa-vazia { opacity: .55; }
+.gz-etapa-vazia .gz-etapa-n { color: #6b7280; }
+.gz-etapa.gz-cor-0 { border-top-color: #a2a2a2; } .gz-etapa.gz-cor-1 { border-top-color: #ee2d2d; }
+.gz-etapa.gz-cor-2 { border-top-color: #dc8534; } .gz-etapa.gz-cor-3 { border-top-color: #e8bb1d; }
+.gz-etapa.gz-cor-4 { border-top-color: #5794dd; } .gz-etapa.gz-cor-5 { border-top-color: #9f628f; }
+.gz-etapa.gz-cor-6 { border-top-color: #db8865; } .gz-etapa.gz-cor-7 { border-top-color: #41a9a2; }
+.gz-etapa.gz-cor-8 { border-top-color: #304be0; } .gz-etapa.gz-cor-9 { border-top-color: #ee2f8a; }
+.gz-etapa.gz-cor-10 { border-top-color: #61c36e; } .gz-etapa.gz-cor-11 { border-top-color: #9872e6; }
+.gz-etapa[class*="gz-cor-"] { background: #fff; color: #1f2937; }
+.gz-etapa[class*="gz-cor-"].gz-etapa-ativa { background: #eff6ff; }
+.gz-etapa-todos { border-top-color: #1f2937; }
+/* O ícone "Notas e histórico", ao lado do WhatsApp (alvo de 40×40 ou mais). */
+.gz-acoes-par { display: flex; gap: 6px; align-items: center; }
+.gz-notas {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 40px; min-height: 40px; padding: 0 9px; border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #fff; color: #1e3a8a; text-decoration: none; font-size: 14px; font-weight: 600;
+}
+.gz-notas:hover { background: #eff6ff; border-color: #93c5fd; }
+.gz-notas:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.gz-notas svg { flex: none; }
+.gz-notas-rotulo { display: none; }
+.gz-notas-n {
+    position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px;
+    border-radius: 999px; background: #1d4ed8; color: #fff; font-size: 11.5px; line-height: 19px;
+    text-align: center;
+}
+.gz-notas-n[data-n="0"] { display: none; }
+/* O painel lateral ("ficha do caso"): à direita, altura toda, sobre a lista escurecida; no celular,
+   tela cheia. A página atrás não rola enquanto ele está aberto. */
+html.gz-modal-aberto, html.gz-modal-aberto body { overflow: hidden; }
+.gz-painel[hidden] { display: none; }
+.gz-painel { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; }
+.gz-painel-fundo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(17, 24, 39, .45); }
+.gz-painel-caixa {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 480px; max-width: 100%;
+    background: #fff; box-shadow: -8px 0 24px rgba(0, 0, 0, .18); display: flex; flex-direction: column;
+}
+.gz-painel-caixa:focus { outline: none; }
+.gz-painel-barra {
+    display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 14px;
+    border-bottom: 1px solid #e5e7eb; background: #f9fafb;
+}
+.gz-painel-barra .gz-botao { padding: 8px 12px; font-size: 14px; }
+.gz-painel-posicao { font-size: 13px; color: #4b5563; padding: 0 4px; }
+.gz-painel-fechar {
+    margin-left: auto; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none;
+    color: #1f2937; font-size: 26px; line-height: 1; cursor: pointer;
+}
+.gz-painel-fechar:hover { background: #e5e7eb; }
+.gz-painel-corpo { flex: 1; overflow-y: auto; padding: 16px 18px 28px; overscroll-behavior: contain; }
+.gz-ficha h2 { margin: 0; font-size: 19px; line-height: 1.3; }
+.gz-ficha h2:focus { outline: none; }
+.gz-ficha-unidade { margin: 2px 0 8px; color: #4b5563; font-size: 14px; }
+.gz-ficha-estagio { margin: 0 0 12px; }
+.gz-ficha-contexto {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0 0 14px;
+    padding: 10px 12px; border-radius: 8px; background: #f9fafb; font-size: 14px;
+}
+.gz-ficha-contexto div { min-width: 0; }
+.gz-ficha-contexto .gz-largo { grid-column: 1 / -1; }
+.gz-ficha-contexto dt { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; }
+.gz-ficha-contexto dd { margin: 1px 0 0; overflow-wrap: anywhere; }
+.gz-ficha-acoes { margin: 0 0 16px; }
+.gz-ficha-bloco { margin: 0 0 18px; }
+.gz-ficha-bloco h3, .gz-rotulo-h3 {
+    display: block; margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .03em;
+    text-transform: uppercase; color: #374151;
+}
+.gz-texto { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; }
+.gz-nova-nota textarea {
+    display: block; width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 16px;
+    padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+}
+.gz-nova-nota textarea:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
+.gz-nota-rodape {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 6px 0 10px;
+    font-size: 12.5px; color: #6b7280;
+}
+.gz-contador-texto { font-variant-numeric: tabular-nums; }
+.gz-contador-texto.gz-excedeu { color: #991b1b; font-weight: 700; }
+.gz-historico { list-style: none; margin: 0; padding: 0; }
+.gz-h { padding: 10px 0 10px 12px; border-left: 3px solid #e5e7eb; margin: 0 0 4px; }
+.gz-h-anotacao { border-left-color: #1d4ed8; }
+.gz-h-estagio { border-left-color: #9872e6; }
+.gz-h-mensagem { border-left-color: #15803d; }
+.gz-h-aviso { border-left-color: #b45309; }
+.gz-h-registro { border-left-color: #64748b; }
+/* FD2 (D1-M2): o motivo digitado pelo titular ao recusar o termo, no cabeçalho do painel. */
+.gz-motivo-recusa {
+    margin: -4px 0 12px; padding: 8px 10px; border-radius: 8px; background: #fef2f2; color: #7f1d1d;
+    font-size: 14px; overflow-wrap: anywhere;
+}
+/* FD2 (D1-M1): o caso que andou com o painel aberto — o recado e a caixa, com folga entre eles. */
+.gz-ficha[data-gz-saiu] > .gz-nota { margin: 4px 0 16px; }
+/* FD2 (D1-M1): a falha ao salvar não troca o painel — o erro fica acima da caixa, o texto fica. */
+.gz-erro-envio {
+    margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: #fef3c7; color: #78350f;
+    font-size: 14px;
+}
+.gz-h-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: #4b5563; }
+.gz-h-tipo { font-weight: 700; color: #1f2937; }
+.gz-h-origem { border-radius: 4px; padding: 0 5px; background: #f3f4f6; font-size: 11.5px; }
+.gz-h-quem { font-size: 13px; color: #374151; margin: 2px 0 3px; }
+.gz-h .gz-texto { color: #1f2937; }
+.gz-ficha-voltar { display: inline-block; margin: 0 0 12px; }
+.gz-neutro { max-width: 520px; margin: 12vh auto 0; padding: 0 16px; text-align: center; }
+.gz-neutro h1 { font-size: 20px; margin: 0 0 8px; }
+.gz-neutro p { margin: 0; color: #4b5563; }
+@media (max-width: 640px) {
+    .gz-quem { text-align: left; }
+    .gz-busca { flex-direction: column; }
+    .gz-datas { margin-left: 0; }
+    .gz-tabela thead { display: none; }
+    .gz-tabela, .gz-tabela tbody, .gz-tabela tr, .gz-tabela td { display: block; width: 100%; }
+    .gz-tabela tr {
+        border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px;
+    }
+    .gz-tabela tbody tr:hover { background: none; }
+    .gz-tabela td { border: 0; padding: 3px 0; }
+    .gz-tabela td[data-rotulo]::before {
+        content: attr(data-rotulo); display: block; font-size: 11px; color: #6b7280;
+        text-transform: uppercase; letter-spacing: .03em;
+    }
+    .gz-tabela td.gz-sem-dependente { display: none; }
+    .gz-acao { text-align: left; padding-top: 8px; }
+    .gz-baixar { display: block; text-align: center; min-height: 48px; line-height: 28px; }
+    .gz-abas { flex-direction: column; }
+    .gz-aba { text-align: left; min-height: 48px; }
+    .gz-acoes { flex-direction: column; align-items: stretch; }
+    .gz-acoes .gz-botao { display: block; width: 100%; text-align: center; min-height: 48px;
+        line-height: 28px; }
+    .gz-motivo { max-width: none; }
+    .gz-filtro-busca, .gz-unidade-filtro { flex-basis: 100%; }
+    .gz-rolagem { overflow: visible; }
+    .gz-tabela td.gz-unidade { width: 100%; }
+    .gz-tabela .gz-botao { padding: 10px 16px; font-size: 15px; }
+    .gz-acoes .gz-selo-sair { align-self: flex-start; }
+    /* FD1: no cartão do celular, o ícone das notas vira "Notas (N)", ao lado do WhatsApp. */
+    .gz-acoes-par { align-items: stretch; }
+    .gz-acoes-par .gz-botao { flex: 1 1 auto; }
+    .gz-notas { min-height: 48px; padding: 0 14px; flex: none; }
+    .gz-notas-rotulo { display: inline; }
+    .gz-notas-n {
+        position: static; min-width: 0; height: auto; padding: 0; background: none; color: inherit;
+        font-size: inherit; line-height: inherit;
+    }
+    .gz-notas-n::before { content: "("; }
+    .gz-notas-n::after { content: ")"; }
+    .gz-notas-n[data-n="0"] { display: inline; }
+    td.gz-col-situacao { min-width: 0; }
+    .gz-gargalo-trilha { grid-auto-columns: 132px; }
+    .gz-painel-caixa { width: 100%; box-shadow: none; }
+    .gz-ficha-contexto { grid-template-columns: minmax(0, 1fr); }
+}
+    ]]></style>
+</head>
+<body>
+    <t t-out="0"/>
+</body>
+</html>
+    </template>
+
+    <template id="termos_indisponivel" name="Termos assinados — indisponível">
+        <t t-call="gz_contratos_clinica.termos_layout">
+            <main class="gz-neutro">
+                <div class="gz-card">
+                    <h1>Termos assinados</h1>
+                    <p t-out="motivo"/>
+                </div>
+            </main>
+        </t>
+    </template>
+
+    <!-- FD1 (entrega 1710d): a "Situação" de uma linha da aba dos parados — o estágio do CRM (na
+         cor do estágio), o detalhe que acrescenta ("Termo recusado"/"Termo vencido") e "há N dias
+         neste estágio". Sem estágio (gancho antigo), o selo de antes. -->
+    <template id="termos_parado_situacao" name="Termos assinados — situação do parado">
+        <t t-set="estagio_linha" t-value="parado.get('estagio')"/>
+        <t t-if="estagio_linha">
+            <span t-attf-class="gz-situacao gz-estagio gz-cor-#{estagio_linha.get('cor') or 0}"><span class="gz-ponto" aria-hidden="true"></span><t t-out="estagio_linha.get('nome') or ''"/></span>
+            <span t-if="estagio_linha.get('detalhe')" class="gz-detalhe" t-out="estagio_linha['detalhe']"/>
+            <span t-if="estagio_linha.get('dias')" class="gz-dias" t-out="estagio_linha['dias']"/>
+        </t>
+        <span t-else="" t-attf-class="gz-situacao gz-situacao-#{parado.get('situacao') or ''}" t-out="parado.get('situacao_rotulo') or ''"/>
+    </template>
+
+    <!-- As ações de uma linha da aba dos parados (a tabela e o painel das notas usam as mesmas): o
+         "Reenviar link" (só pedido), o WhatsApp e, na tabela, o ícone das notas ao lado dele. -->
+    <template id="termos_parado_acoes" name="Termos assinados — ações do parado">
+        <t t-set="motivo_reenviar" t-value="not parado.get('sem_reenvio') and not parado['reenviar']['pode'] and parado['reenviar']['motivo']"/>
+        <t t-set="motivo_whatsapp" t-value="not parado['whatsapp']['pode'] and parado['whatsapp']['motivo']"/>
+        <div class="gz-acoes">
+            <t t-if="not parado.get('sem_reenvio')">
+            <form t-if="parado['reenviar']['pode']" method="post" data-gz-reenviar="1"
+                  t-att-action="'/gz/termos/painel/reenviar/%s' % parado['id']">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="q" t-att-value="busca"/>
+                <input type="hidden" name="periodo" t-att-value="periodo"/>
+                <input type="hidden" name="de" t-att-value="de"/>
+                <input type="hidden" name="ate" t-att-value="ate"/>
+                <input type="hidden" name="p" t-att-value="pagina"/>
+                <input t-if="multi" type="hidden" name="unidade" t-att-value="unidade"/>
+                <input t-if="estagio" type="hidden" name="estagio_atual" t-att-value="estagio"/>
+                <button type="submit" class="gz-botao">Reenviar link</button>
+            </form>
+            <button t-else="" type="button" class="gz-botao" disabled="disabled"
+                    t-att-title="parado['reenviar']['motivo']">Reenviar link</button>
+            <span t-if="motivo_reenviar and motivo_reenviar != motivo_whatsapp"
+                  class="gz-motivo" t-out="motivo_reenviar"/>
+            </t>
+            <t t-call="gz_contratos_clinica.termos_acoes_contato">
+                <t t-set="whatsapp_url" t-value="('/gz/termos/painel/whatsapp/lead/%s' if parado.get('lead') else '/gz/termos/painel/whatsapp/%s') % parado['id']"/>
+            </t>
+        </div>
+    </template>
+
+    <!-- FG1 (entrega 1910b): o WhatsApp, o ícone das notas (só na tabela: `com_notas`), o motivo do
+         WhatsApp desabilitado e o selo de quem pediu para sair — o MESMO pedaço nas duas abas.
+         `parado`: {"whatsapp", "optout", "anotacoes", "ref", "primeiro_nome", "titular"};
+         `whatsapp_url`: a rota do botão (o número nunca vai no HTML). -->
+    <template id="termos_acoes_contato" name="Termos assinados — WhatsApp e notas da linha">
+        <t t-set="motivo_whatsapp" t-value="not parado['whatsapp']['pode'] and parado['whatsapp']['motivo']"/>
+        <t t-set="n_anotacoes" t-value="parado.get('anotacoes') or 0"/>
+        <div class="gz-acoes-par">
+            <a t-if="parado['whatsapp']['pode']" class="gz-botao gz-botao-wa"
+               t-att-href="whatsapp_url"
+               target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <button t-else="" type="button" class="gz-botao" disabled="disabled"
+                    t-att-title="parado['whatsapp']['motivo']">WhatsApp</button>
+            <a t-if="com_notas and parado.get('ref')" class="gz-notas"
+               t-att-href="'/gz/termos/painel/notas/%s' % parado['ref']"
+               t-att-data-gz-notas="parado['ref']"
+               t-att-aria-label="'Notas e histórico de %s (%s)' % (parado.get('primeiro_nome') or parado.get('titular') or '', '1 anotação' if n_anotacoes == 1 else '%s anotações' % n_anotacoes)"
+               title="Notas e histórico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9zM14 3v6h6M8 13h8M8 17h5"/></svg><span class="gz-notas-rotulo">Notas</span><span class="gz-notas-n" t-att-data-n="str(n_anotacoes)" t-out="n_anotacoes"/></a>
+        </div>
+        <span t-if="motivo_whatsapp" class="gz-motivo" t-out="motivo_whatsapp"/>
+        <span t-if="parado['optout']" class="gz-selo gz-selo-sair">Pediu para sair do WhatsApp</span>
+    </template>
+
+    <!-- FG1: as ações de um termo da aba dos assinados (a tabela e o painel das notas usam as
+         mesmas): o "Baixar PDF" de sempre e, ao lado, o WhatsApp e o ícone das notas, como nos
+         parados. `parado`: a linha do termo com os botões do gancho (`acoes`). -->
+    <template id="termos_assinado_acoes" name="Termos assinados — ações do termo">
+        <div class="gz-acoes">
+            <a class="gz-botao gz-baixar" t-att-href="parado['pdf']" rel="noreferrer">Baixar PDF</a>
+            <t t-call="gz_contratos_clinica.termos_acoes_contato">
+                <t t-set="whatsapp_url" t-value="'/gz/termos/painel/whatsapp/termo/%s' % parado['id']"/>
+            </t>
+        </div>
+    </template>
+
+    <!-- FD1: o conteúdo do painel "Notas e histórico" (a "ficha do caso"). É o fragmento que o JS
+         põe no painel lateral (`?fragmento=1`) e o miolo da página inteira (sem JS). Tudo o que vem
+         do chatter chega aqui já em texto puro e mascarado (links, CPF, telefone e e-mail), e sai
+         escapado (t-out). -->
+    <template id="termos_notas_conteudo" name="Termos assinados — notas e histórico (painel)">
+        <t t-set="ref" t-value="parado.get('ref') or ''"/>
+        <t t-set="n_anotacoes" t-value="parado.get('anotacoes') or 0"/>
+        <div class="gz-ficha" t-att-data-gz-linha="ref" t-att-data-gz-anotacoes="str(n_anotacoes)"
+             t-att-data-gz-rotulo="'Notas e histórico de %s (%s)' % (parado.get('primeiro_nome') or parado.get('titular') or '', '1 anotação' if n_anotacoes == 1 else '%s anotações' % n_anotacoes)">
+            <header class="gz-ficha-cabeca">
+                <h2 id="gz-painel-titulo" tabindex="-1" t-out="parado.get('titular') or ''"/>
+                <p class="gz-ficha-unidade" t-out="parado.get('unidade') or ''"/>
+                <div class="gz-ficha-estagio"><t t-call="gz_contratos_clinica.termos_parado_situacao"/></div>
+                <p t-if="notas.get('motivo_recusa')" class="gz-motivo-recusa"><strong>Motivo da recusa:</strong> <t t-out="notas['motivo_recusa']"/></p>
+            </header>
+            <div t-if="aviso" t-attf-class="gz-aviso gz-aviso-#{aviso['tipo']}" role="status" t-out="aviso['texto']"/>
+            <!-- FG1: o termo da aba dos assinados — nº e tipo, o pedido do autoatendimento (quando
+                 houver), dependentes e a data da assinatura; as ações são as da linha da lista. -->
+            <dl t-if="parado.get('termo')" class="gz-ficha-contexto">
+                <div class="gz-largo"><dt>Termo</dt><dd><t t-out="parado.get('tipo') or ''"/> <t t-out="parado.get('numero') or ''"/></dd></div>
+                <div t-if="parado.get('pedido')" class="gz-largo"><dt>Pedido</dt><dd t-out="parado['pedido']"/></div>
+                <div t-if="parado.get('dependentes')" class="gz-largo"><dt>Dependente(s)</dt><dd><t t-out="', '.join(parado['dependentes'])"/><t t-if="parado.get('mais')"> e mais <t t-out="parado['mais']"/></t></dd></div>
+                <div><dt>Assinado em</dt><dd t-out="parado.get('data') or ''"/></div>
+            </dl>
+            <dl t-else="" class="gz-ficha-contexto">
+                <div t-if="parado.get('lead')" class="gz-largo"><dt>Origem</dt><dd>Lead do CRM · <t t-out="parado.get('lead_nome') or ''"/></dd></div>
+                <div t-else="" class="gz-largo"><dt>Pedido</dt><dd><t t-out="parado.get('tipo') or ''"/> <t t-out="parado.get('pedido') or ''"/></dd></div>
+                <div t-if="parado.get('dependentes')" class="gz-largo"><dt>Dependente(s)</dt><dd><t t-out="', '.join(parado['dependentes'])"/><t t-if="parado.get('mais')"> e mais <t t-out="parado['mais']"/></t></dd></div>
+                <div><dt>Entrada</dt><dd t-out="parado.get('entrada') or ''"/></div>
+                <div><dt>Última movimentação</dt><dd t-out="parado.get('movimentacao') or ''"/></div>
+            </dl>
+            <div t-if="parado.get('termo')" class="gz-ficha-acoes"><t t-call="gz_contratos_clinica.termos_assinado_acoes"/></div>
+            <div t-else="" class="gz-ficha-acoes"><t t-call="gz_contratos_clinica.termos_parado_acoes"/></div>
+            <!-- FG1: o termo do balcão (sem pedido) não tem CRM: sem o bloco. -->
+            <section t-if="not notas.get('sem_crm')" class="gz-ficha-bloco" aria-labelledby="gz-notas-crm-titulo">
+                <h3 id="gz-notas-crm-titulo">Notas do CRM</h3>
+                <p t-if="notas.get('notas_crm')" class="gz-texto" t-out="notas['notas_crm']"/>
+                <p t-else="" class="gz-vazio">Sem notas no CRM.</p>
+            </section>
+            <form class="gz-ficha-bloco gz-nova-nota" method="post"
+                  t-att-action="'/gz/termos/painel/notas/%s' % ref">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <!-- FD2b: a assinatura da linha (HMAC do servidor, 24 h): gravar exige a desta linha. -->
+                <input type="hidden" name="assinatura" t-att-value="assinatura or ''"/>
+                <label for="gz-nota-texto" class="gz-rotulo-h3">Nova anotação</label>
+                <textarea id="gz-nota-texto" name="texto" rows="4" t-att-maxlength="nota_max"
+                          required="required" aria-describedby="gz-nota-ajuda gz-nota-contador"
+                          placeholder="Ex.: cliente vai enviar os documentos na segunda-feira"
+                          t-out="rascunho or ''"/>
+                <div class="gz-nota-rodape">
+                    <span id="gz-nota-ajuda">Fica no histórico do Odoo como anotação interna, em nome de <t t-out="link.name"/> (nada vai para o cliente).</span>
+                    <span id="gz-nota-contador" class="gz-contador-texto" t-att-data-max="nota_max"><t t-out="len(rascunho or '')"/> de <t t-out="nota_max"/></span>
+                </div>
+                <button type="submit" class="gz-botao">Salvar anotação</button>
+            </form>
+            <section class="gz-ficha-bloco" aria-labelledby="gz-historico-titulo">
+                <h3 id="gz-historico-titulo">Histórico</h3>
+                <ol t-if="notas.get('historico')" class="gz-historico">
+                    <li t-foreach="notas['historico']" t-as="item"
+                        t-attf-class="gz-h gz-h-#{item.get('classe') or 'sistema'}">
+                        <div class="gz-h-topo">
+                            <span class="gz-h-tipo" t-out="item.get('tipo') or ''"/>
+                            <span t-if="item.get('origem')" class="gz-h-origem" t-out="item['origem']"/>
+                            <span t-out="item.get('quando') or ''"/>
+                        </div>
+                        <div t-if="item.get('quem')" class="gz-h-quem" t-out="item['quem']"/>
+                        <p t-if="item.get('texto')" class="gz-texto" t-out="item['texto']"/>
+                    </li>
+                </ol>
+                <p t-else="" class="gz-vazio">Nada no histórico ainda.</p>
+                <p t-if="notas.get('mais')" class="gz-nota">e mais <t t-out="notas['mais']"/> no Odoo</p>
+            </section>
+        </div>
+    </template>
+
+    <!-- FD1: a página inteira das notas (sem JavaScript): o mesmo conteúdo, com "Voltar à lista". -->
+    <template id="termos_notas_pagina" name="Termos assinados — notas e histórico (página)">
+        <t t-call="gz_contratos_clinica.termos_layout">
+            <header class="gz-topo">
+                <div class="gz-topo-int">
+                    <div>
+                        <h1>Notas e histórico</h1>
+                        <p t-if="parado.get('termo')" class="gz-sub">Contratos assinados</p>
+                        <p t-else="" class="gz-sub">Contratos parados</p>
+                    </div>
+                    <div class="gz-quem">
+                        <small>Acesso de</small>
+                        <strong t-out="link.name"/>
+                    </div>
+                </div>
+            </header>
+            <main class="gz-conteudo">
+                <a t-if="parado.get('termo')" class="gz-ficha-voltar" href="/gz/termos/painel">‹ Voltar à lista</a>
+                <a t-else="" class="gz-ficha-voltar" href="/gz/termos/painel?aba=parados">‹ Voltar à lista</a>
+                <div class="gz-card"><t t-call="gz_contratos_clinica.termos_notas_conteudo"/></div>
+            </main>
+        </t>
+    </template>
+
+    <!-- FD2 (D1-M1): a anotação de um caso que andou e saiu da lista com o painel aberto. O aviso
+         ("Anotação salva. Este caso andou e saiu da lista." ou o que falta) e a caixa — sem o
+         histórico nem os dados do caso (ler continua só para os parados). -->
+    <template id="termos_notas_saiu_conteudo" name="Termos assinados — anotação de caso que saiu">
+        <div class="gz-ficha" t-att-data-gz-linha="ref" data-gz-saiu="1">
+            <header class="gz-ficha-cabeca">
+                <h2 id="gz-painel-titulo" tabindex="-1">Este caso saiu da lista</h2>
+            </header>
+            <div t-if="aviso" t-attf-class="gz-aviso gz-aviso-#{aviso['tipo']}" role="status" t-out="aviso['texto']"/>
+            <p class="gz-nota">Ele andou no funil (ou foi encerrado) depois que a lista foi aberta. A anotação ainda vai para o histórico do Odoo; o histórico dele não aparece mais aqui. Atualize a página para ver a lista de agora.</p>
+            <form class="gz-ficha-bloco gz-nova-nota" method="post"
+                  t-att-action="'/gz/termos/painel/notas/%s' % ref">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <!-- FD2b: a assinatura da linha (HMAC do servidor, 24 h): gravar exige a desta linha. -->
+                <input type="hidden" name="assinatura" t-att-value="assinatura or ''"/>
+                <label for="gz-nota-texto" class="gz-rotulo-h3">Nova anotação</label>
+                <textarea id="gz-nota-texto" name="texto" rows="4" t-att-maxlength="nota_max"
+                          required="required" aria-describedby="gz-nota-contador"
+                          placeholder="Ex.: cliente vai enviar os documentos na segunda-feira"
+                          t-out="rascunho or ''"/>
+                <div class="gz-nota-rodape">
+                    <span id="gz-nota-contador" class="gz-contador-texto" t-att-data-max="nota_max"><t t-out="len(rascunho or '')"/> de <t t-out="nota_max"/></span>
+                </div>
+                <button type="submit" class="gz-botao">Salvar anotação</button>
+            </form>
+        </div>
+    </template>
+
+    <template id="termos_notas_saiu" name="Termos assinados — anotação de caso que saiu (resposta)">
+        <t t-if="so_painel"><t t-call="gz_contratos_clinica.termos_notas_saiu_conteudo"/></t>
+        <t t-else="">
+            <t t-call="gz_contratos_clinica.termos_layout">
+                <header class="gz-topo">
+                    <div class="gz-topo-int">
+                        <div>
+                            <h1>Notas e histórico</h1>
+                            <p class="gz-sub">Contratos parados</p>
+                        </div>
+                        <div class="gz-quem">
+                            <small>Acesso de</small>
+                            <strong t-out="link.name"/>
+                        </div>
+                    </div>
+                </header>
+                <main class="gz-conteudo">
+                    <a class="gz-ficha-voltar" href="/gz/termos/painel?aba=parados">‹ Voltar à lista</a>
+                    <div class="gz-card"><t t-call="gz_contratos_clinica.termos_notas_saiu_conteudo"/></div>
+                </main>
+            </t>
+        </t>
+    </template>
+
+    <template id="termos_painel" name="Termos assinados — painel">
+        <t t-call="gz_contratos_clinica.termos_layout">
+            <header class="gz-topo">
+                <div class="gz-topo-int">
+                    <!-- PAR2: link de várias unidades — o título é a página, e a linha de baixo diz
+                         quantas; com uma, como sempre foi (o nome e a cidade da unidade). -->
+                    <div t-if="multi">
+                        <h1>Termos assinados</h1>
+                        <p class="gz-sub"><t t-out="len(unidades)"/> unidades</p>
+                    </div>
+                    <div t-else="">
+                        <h1 t-out="empresa.name"/>
+                        <p class="gz-sub">Termos assinados<t t-if="empresa.city"> · <t t-out="empresa.city"/><t t-if="empresa.state_id">/<t t-out="empresa.state_id.code"/></t></t></p>
+                    </div>
+                    <div class="gz-quem">
+                        <small>Acesso de</small>
+                        <strong t-out="link.name"/>
+                    </div>
+                </div>
+            </header>
+
+            <main class="gz-conteudo">
+                <form class="gz-card" method="post" action="/gz/termos/painel" id="gz-filtros"
+                      role="search">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input t-if="com_parados" type="hidden" name="aba_atual" t-att-value="aba"/>
+                    <!-- FD1: o estágio da faixa do gargalo que já vale (os botões da faixa mandam
+                         `estagio`; o da página, `estagio_atual`). -->
+                    <input t-if="aba == 'parados' and estagio" type="hidden" name="estagio_atual" t-att-value="estagio"/>
+                    <!-- FC6: busca e unidade na mesma linha quando cabem; no celular, uma embaixo
+                         da outra. -->
+                    <div class="gz-filtros-linha">
+                        <div class="gz-filtro-busca">
+                            <label for="gz-q" class="gz-rotulo">Buscar</label>
+                            <div class="gz-busca">
+                                <input id="gz-q" type="search" name="q" t-att-value="busca" maxlength="100"
+                                       autocomplete="off" spellcheck="false"
+                                       placeholder="Nome, CPF completo ou nº (ex.: TADES/2026/0023)"/>
+                                <button type="submit" name="buscar" value="1" class="gz-botao">Buscar</button>
+                            </div>
+                            <p t-if="busca_cpf" class="gz-nota">Resultado da busca pelo CPF informado. Por segurança, o CPF não aparece na tela.</p>
+                        </div>
+                        <!-- PAR2: só no link de várias unidades; só oferece as unidades DO LINK (o
+                             servidor ignora qualquer outro valor). Muda e envia, como o período. -->
+                        <div t-if="multi" class="gz-unidade-filtro">
+                            <label for="gz-unidade" class="gz-rotulo">Unidade</label>
+                            <select id="gz-unidade" name="unidade" data-gz-enviar="1">
+                                <option value="" t-att-selected="'selected' if not unidade else None">Todas as unidades</option>
+                                <t t-foreach="unidades" t-as="opcao">
+                                    <option t-att-value="opcao[0]"
+                                            t-att-selected="'selected' if opcao[0] == unidade else None"
+                                            t-out="opcao[1]"/>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <fieldset class="gz-periodos">
+                        <legend>Período</legend>
+                        <div class="gz-chips">
+                            <t t-foreach="periodos" t-as="opcao">
+                                <label t-attf-class="gz-chip #{'gz-chip-ativo' if opcao[0] == periodo else ''}">
+                                    <input type="radio" name="periodo" t-att-value="opcao[0]"
+                                           t-att-checked="'checked' if opcao[0] == periodo else None"
+                                           data-gz-enviar="1"/>
+                                    <t t-out="opcao[1]"/>
+                                </label>
+                            </t>
+                            <span class="gz-datas">
+                                <label>de <input type="date" name="de" t-att-value="de" data-gz-livre="1"/></label>
+                                <label>até <input type="date" name="ate" t-att-value="ate" data-gz-livre="1"/></label>
+                            </span>
+                        </div>
+                    </fieldset>
+                    <div class="gz-resumo">
+                        <!-- Onda c1 (M2): na aba dos parados o padrão é "Todos", do mais antigo
+                             para o mais novo; o período é filtro (pela data de entrada). -->
+                        <span t-if="aba == 'parados' and periodo == 'todos'">Todos os contratos parados (antes da assinatura), do mais antigo para o mais novo</span>
+                        <span t-elif="aba == 'parados'">Contratos parados com entrada <t t-out="rotulo_periodo"/> (antes da assinatura), do mais antigo para o mais novo</span>
+                        <span t-else="">Termos assinados <t t-out="rotulo_periodo"/> (<t t-out="tipos"/>)</span>
+                        <a t-if="aba == 'parados'" href="/gz/termos/painel?aba=parados">Limpar filtros</a>
+                        <a t-else="" href="/gz/termos/painel">Limpar filtros</a>
+                    </div>
+                </form>
+
+                <!-- Abas (PAR1): só com o autoatendimento instalado. Os botões enviam o MESMO
+                     formulário (POST, atributo form): a busca e o período passam de uma aba para
+                     a outra sem ir para o endereço. -->
+                <nav t-if="com_parados" class="gz-abas" aria-label="Abas">
+                    <button type="submit" form="gz-filtros" name="aba" value="assinados"
+                            t-attf-class="gz-aba #{'gz-aba-ativa' if aba == 'assinados' else ''}"
+                            t-att-aria-current="'page' if aba == 'assinados' else None">Contratos assinados</button>
+                    <button type="submit" form="gz-filtros" name="aba" value="parados"
+                            t-attf-class="gz-aba #{'gz-aba-ativa' if aba == 'parados' else ''}"
+                            t-att-aria-current="'page' if aba == 'parados' else None">Contratos parados <span class="gz-contador" t-out="parados_total"/></button>
+                </nav>
+                <div t-if="aviso" t-attf-class="gz-aviso gz-aviso-#{aviso['tipo']}" role="status"
+                     t-out="aviso['texto']"/>
+
+                <section t-if="aba == 'parados'" class="gz-card" aria-label="Contratos parados">
+                    <!-- FD1: a faixa do gargalo — todos os estágios do CRM até a assinatura, na
+                         ordem do funil, com a contagem (unidade, período e busca valem). Tocar
+                         filtra a lista (o mesmo formulário POST: a busca não vai para o endereço);
+                         "Todos" limpa; o estágio sem ninguém fica esmaecido. -->
+                    <nav t-if="estagios" class="gz-gargalo" aria-label="Estágios do CRM até a assinatura">
+                        <span class="gz-rotulo">Onde estão parados — estágios do CRM até a assinatura</span>
+                        <div class="gz-gargalo-trilha">
+                            <button type="submit" form="gz-filtros" name="estagio" value="todos"
+                                    t-attf-class="gz-etapa gz-etapa-todos #{'gz-etapa-ativa' if not estagio else ''}"
+                                    t-att-aria-pressed="'false' if estagio else 'true'">
+                                <span class="gz-etapa-n" t-out="parados_total"/>
+                                <span class="gz-etapa-nome">Todos</span>
+                            </button>
+                            <t t-foreach="estagios" t-as="etapa">
+                                <button type="submit" form="gz-filtros" name="estagio" t-att-value="etapa['id']"
+                                        t-attf-class="gz-etapa gz-cor-#{etapa.get('cor') or 0} #{'gz-etapa-ativa' if etapa['id'] == estagio else ''} #{'gz-etapa-vazia' if not etapa.get('total') else ''}"
+                                        t-att-aria-pressed="'true' if etapa['id'] == estagio else 'false'">
+                                    <span class="gz-etapa-n" t-out="etapa.get('total') or 0"/>
+                                    <span class="gz-etapa-nome" t-out="etapa['nome']"/>
+                                </button>
+                            </t>
+                        </div>
+                    </nav>
+                    <t t-if="not parados">
+                        <!-- FD2 (D1-B3): com um estágio da faixa valendo, a mensagem diz onde procurou. -->
+                        <t t-set="nome_estagio" t-value="([etapa['nome'] for etapa in estagios if etapa['id'] == estagio] or [''])[0]"/>
+                        <p t-if="(busca or busca_cpf) and nome_estagio" class="gz-vazio">Nada encontrado <t t-if="busca_cpf">para o CPF informado</t><t t-else="">para “<t t-out="busca"/>”</t> em “<t t-out="nome_estagio"/>”. Toque em “Todos” para procurar em todos os estágios.</p>
+                        <p t-elif="busca_cpf and periodo == 'todos'" class="gz-vazio">Nada encontrado para o CPF informado. Confira os 11 números.</p>
+                        <p t-elif="busca_cpf" class="gz-vazio">Nada encontrado para o CPF informado neste período. Confira os 11 números ou escolha outro período.</p>
+                        <p t-elif="busca" class="gz-vazio">Nada encontrado para “<t t-out="busca"/>”. Confira a grafia ou busque pelo CPF completo.</p>
+                        <p t-elif="estagio" class="gz-vazio">Ninguém parado neste estágio. Toque em “Todos” para ver a lista inteira.</p>
+                        <p t-elif="periodo == 'todos'" class="gz-vazio">Nenhum contrato parado.</p>
+                        <p t-else="" class="gz-vazio">Nenhum contrato parado com entrada neste período.</p>
+                    </t>
+                    <div t-else="" class="gz-rolagem">
+                    <table class="gz-tabela">
+                        <thead>
+                            <tr>
+                                <th scope="col">Data de entrada</th>
+                                <th t-if="multi" scope="col">Unidade</th>
+                                <th scope="col">Titular</th>
+                                <th scope="col">Dependente(s)</th>
+                                <th scope="col">Última movimentação</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col" class="gz-col-acoes">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="parados" t-as="parado">
+                                <td class="gz-data" data-rotulo="Data de entrada" t-out="parado['entrada']"/>
+                                <!-- FC6: com o nome curto (público) da unidade na coluna, o nome completo
+                                     vai no title. data-rotulo dinâmico DEPOIS do title: o rótulo fica
+                                     colado ao texto, como sempre foi. -->
+                                <td t-if="multi" class="gz-unidade"
+                                    t-att-title="nomes_unidades.get(parado.get('unidade'))"
+                                    t-att-data-rotulo="'Unidade'" t-out="parado.get('unidade') or ''"/>
+                                <td data-rotulo="Titular">
+                                    <strong t-out="parado['titular']"/>
+                                    <div t-if="parado.get('lead')" class="gz-pedido">Lead do CRM · <t t-out="parado.get('lead_nome') or ''"/></div>
+                                    <div t-else="" class="gz-pedido"><t t-out="parado['tipo']"/> <t t-out="parado['pedido']"/></div>
+                                </td>
+                                <td t-if="parado['dependentes']" data-rotulo="Dependente(s)">
+                                    <div t-foreach="parado['dependentes']" t-as="dependente" t-out="dependente"/>
+                                    <div t-if="parado['mais']">e mais <t t-out="parado['mais']"/></div>
+                                </td>
+                                <td t-else="" class="gz-sem-dependente"><span class="gz-so-leitor">Sem dependente</span></td>
+                                <td class="gz-data" data-rotulo="Última movimentação" t-out="parado['movimentacao']"/>
+                                <td class="gz-col-situacao" data-rotulo="Situação">
+                                    <t t-call="gz_contratos_clinica.termos_parado_situacao"/>
+                                </td>
+                                <!-- FC6: os botões na coluna "Ações", cada desabilitado com o seu motivo
+                                     logo depois (e no title). O mesmo motivo nos dois (sem número) sai
+                                     uma vez só, depois do WhatsApp. FD1: o lead do CRM não tem
+                                     "Reenviar link" (não há pedido nem link); o ícone das notas fica
+                                     ao lado do WhatsApp. -->
+                                <td class="gz-acao gz-acao-parado">
+                                    <t t-call="gz_contratos_clinica.termos_parado_acoes">
+                                        <t t-set="com_notas" t-value="True"/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                    <nav t-if="parados" class="gz-paginas" aria-label="Páginas">
+                        <form t-if="anterior" method="post" action="/gz/termos/painel">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="aba_atual" value="parados"/>
+                            <input type="hidden" name="q" t-att-value="busca"/>
+                            <input type="hidden" name="periodo" t-att-value="periodo"/>
+                            <input type="hidden" name="de" t-att-value="de"/>
+                            <input type="hidden" name="ate" t-att-value="ate"/>
+                            <input type="hidden" name="p" t-att-value="pagina - 1"/>
+                            <input t-if="multi" type="hidden" name="unidade" t-att-value="unidade"/>
+                            <input t-if="estagio" type="hidden" name="estagio_atual" t-att-value="estagio"/>
+                            <button type="submit" class="gz-botao gz-botao-sec">‹ Anterior</button>
+                        </form>
+                        <span>Mostrando <t t-out="inicio"/>–<t t-out="fim"/> de <t t-out="parados_filtrados if parados_filtrados is not None else parados_total"/></span>
+                        <form t-if="tem_mais" method="post" action="/gz/termos/painel">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="aba_atual" value="parados"/>
+                            <input type="hidden" name="q" t-att-value="busca"/>
+                            <input type="hidden" name="periodo" t-att-value="periodo"/>
+                            <input type="hidden" name="de" t-att-value="de"/>
+                            <input type="hidden" name="ate" t-att-value="ate"/>
+                            <input type="hidden" name="p" t-att-value="pagina + 1"/>
+                            <input t-if="multi" type="hidden" name="unidade" t-att-value="unidade"/>
+                            <input t-if="estagio" type="hidden" name="estagio_atual" t-att-value="estagio"/>
+                            <button type="submit" class="gz-botao gz-botao-sec">Próxima ›</button>
+                        </form>
+                    </nav>
+                    <p class="gz-nota">"Reenviar link" manda ao cliente, pelo WhatsApp do processo, o link da etapa em que ele parou (no máximo 1 vez a cada 12 horas por pedido). "WhatsApp" abre a conversa com o cliente, com a mensagem da unidade. O ícone das notas mostra as notas e o histórico do CRM e grava uma anotação nova no Odoo.</p>
+                </section>
+
+                <section t-else="" class="gz-card" aria-label="Termos assinados">
+                    <t t-if="not linhas">
+                        <p t-if="busca_cpf" class="gz-vazio">Nada encontrado para o CPF informado neste período. Confira os 11 números ou escolha outro período.</p>
+                        <p t-elif="busca" class="gz-vazio">Nada encontrado para “<t t-out="busca"/>”. Confira a grafia ou busque pelo CPF completo.</p>
+                        <p t-else="" class="gz-vazio">Nenhum termo assinado neste período.</p>
+                    </t>
+                    <div t-else="" class="gz-rolagem">
+                    <table class="gz-tabela">
+                        <thead>
+                            <tr>
+                                <th scope="col">Data</th>
+                                <th t-if="multi" scope="col">Unidade</th>
+                                <th scope="col">Referência</th>
+                                <th scope="col">Titular</th>
+                                <th scope="col">Dependente(s)</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Hash do PDF assinado</th>
+                                <th t-if="com_painel" scope="col" class="gz-col-acoes">Ações</th>
+                                <th t-else="" scope="col" class="gz-col-acoes"><span class="gz-so-leitor">Baixar</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="linhas" t-as="linha">
+                                <td class="gz-data" data-rotulo="Data" t-out="linha['data']"/>
+                                <td t-if="multi" class="gz-unidade"
+                                    t-att-title="nomes_unidades.get(linha['unidade'])"
+                                    t-att-data-rotulo="'Unidade'" t-out="linha['unidade']"/>
+                                <td data-rotulo="Referência">
+                                    <strong t-out="linha['numero']"/>
+                                    <span t-attf-class="gz-selo gz-selo-#{linha['tipo_chave']}" t-out="linha['tipo']"/>
+                                    <div t-if="linha['pedido']" class="gz-pedido">Pedido <t t-out="linha['pedido']"/></div>
+                                </td>
+                                <td data-rotulo="Titular" t-out="linha['titular']"/>
+                                <td t-if="linha['dependentes']" data-rotulo="Dependente(s)">
+                                    <div t-foreach="linha['dependentes']" t-as="dependente" t-out="dependente"/>
+                                    <div t-if="linha['mais']">e mais <t t-out="linha['mais']"/></div>
+                                </td>
+                                <td t-else="" class="gz-sem-dependente"><span class="gz-so-leitor">Sem dependente</span></td>
+                                <td data-rotulo="Situação">
+                                    <span t-attf-class="gz-situacao gz-situacao-#{linha['situacao']}" t-out="linha['situacao_rotulo']"/>
+                                </td>
+                                <td t-if="linha.get('papel')" data-rotulo="Assinatura">
+                                    <span class="gz-papel">Assinado em papel (anexo)</span>
+                                </td>
+                                <td t-else="" data-rotulo="Hash do PDF assinado">
+                                    <code t-att-title="linha['hash']" t-out="linha['hash_curto']"/>
+                                    <button type="button" class="gz-mini" t-att-data-gz-copiar="linha['hash']"
+                                            aria-label="Copiar o hash completo">Copiar</button>
+                                    <a t-if="linha['verificar']" class="gz-mini" t-att-href="linha['verificar']"
+                                       target="_blank" rel="noopener noreferrer">Verificar</a>
+                                </td>
+                                <!-- FG1: com o autoatendimento, o WhatsApp e o ícone das notas ao lado do
+                                     "Baixar PDF", como na aba dos parados; sem ele, só o "Baixar PDF". -->
+                                <td t-if="linha.get('acoes')" class="gz-acao gz-acao-parado">
+                                    <t t-call="gz_contratos_clinica.termos_assinado_acoes">
+                                        <t t-set="parado" t-value="linha['acoes']"/>
+                                        <t t-set="com_notas" t-value="True"/>
+                                    </t>
+                                </td>
+                                <td t-else="" class="gz-acao">
+                                    <a class="gz-botao gz-baixar" t-att-href="linha['pdf']" rel="noreferrer">Baixar PDF</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+
+                    <p t-if="cpf_com_mais" class="gz-nota">Há mais termos para este CPF: escolha um período menor.</p>
+                    <p t-if="com_painel" class="gz-nota">"WhatsApp" abre a conversa com o titular, com a mensagem da unidade. O ícone das notas mostra as notas e o histórico do termo (e do CRM, quando o termo veio pelo autoatendimento) e grava uma anotação nova no Odoo.</p>
+                    <nav t-if="linhas" class="gz-paginas" aria-label="Páginas">
+                        <form t-if="anterior" method="post" action="/gz/termos/painel">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="q" t-att-value="busca"/>
+                            <input type="hidden" name="periodo" t-att-value="periodo"/>
+                            <input type="hidden" name="de" t-att-value="de"/>
+                            <input type="hidden" name="ate" t-att-value="ate"/>
+                            <input type="hidden" name="p" t-att-value="pagina - 1"/>
+                            <input t-if="multi" type="hidden" name="unidade" t-att-value="unidade"/>
+                            <button type="submit" class="gz-botao gz-botao-sec">‹ Anterior</button>
+                        </form>
+                        <span>Mostrando <t t-out="inicio"/>–<t t-out="fim"/></span>
+                        <form t-if="tem_mais" method="post" action="/gz/termos/painel">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="q" t-att-value="busca"/>
+                            <input type="hidden" name="periodo" t-att-value="periodo"/>
+                            <input type="hidden" name="de" t-att-value="de"/>
+                            <input type="hidden" name="ate" t-att-value="ate"/>
+                            <input type="hidden" name="p" t-att-value="pagina + 1"/>
+                            <input t-if="multi" type="hidden" name="unidade" t-att-value="unidade"/>
+                            <button type="submit" class="gz-botao gz-botao-sec">Próxima ›</button>
+                        </form>
+                    </nav>
+                </section>
+            </main>
+
+            <footer class="gz-rodape">
+                <p>Este link é pessoal de <t t-out="link.name"/>. Vale até <t t-out="vale_ate"/>. Cada download fica registrado. Não encaminhe.</p>
+                <a href="/gz/termos/sair" class="gz-botao gz-botao-sec">Sair</a>
+            </footer>
+            <!-- FD1: o painel lateral "Notas e histórico" (a ficha do caso). Começa escondido; o
+                 JS abre ao tocar no ícone das notas de uma linha e põe nele o fragmento do servidor.
+                 Sem JS, o ícone é um link para a página inteira das notas. -->
+            <div t-if="(aba == 'parados' and parados) or (aba != 'parados' and com_painel)" id="gz-painel" class="gz-painel" hidden="hidden"
+                 t-att-data-gz-link="str(link.id)">
+                <div class="gz-painel-fundo" data-gz-fechar="1"></div>
+                <section class="gz-painel-caixa" role="dialog" aria-modal="true"
+                         aria-labelledby="gz-painel-titulo" tabindex="-1">
+                    <div class="gz-painel-barra">
+                        <button type="button" class="gz-botao gz-botao-sec" data-gz-anterior="1">‹ anterior</button>
+                        <span class="gz-painel-posicao"></span>
+                        <button type="button" class="gz-botao gz-botao-sec" data-gz-proximo="1">próximo ›</button>
+                        <button type="button" class="gz-painel-fechar" data-gz-fechar="1"
+                                aria-label="Fechar as notas" title="Fechar (Esc)">×</button>
+                    </div>
+                    <div class="gz-painel-corpo" id="gz-painel-corpo"></div>
+                </section>
+            </div>
+            <div id="gz-aviso" class="gz-so-leitor" aria-live="polite"></div>
+            <script><![CDATA[
+(function () {
+    "use strict";
+    var aviso = document.getElementById("gz-aviso");
+    function copiado(botao) {
+        botao.textContent = "Copiado";
+        if (aviso) { aviso.textContent = "Hash copiado"; }
+        window.setTimeout(function () { botao.textContent = "Copiar"; }, 2000);
+    }
+    function copiarAntigo(texto, botao) {
+        var campo = document.createElement("textarea");
+        campo.value = texto;
+        campo.setAttribute("readonly", "");
+        campo.style.position = "absolute";
+        campo.style.left = "-9999px";
+        document.body.appendChild(campo);
+        campo.select();
+        try { document.execCommand("copy"); copiado(botao); } finally { document.body.removeChild(campo); }
+    }
+    document.addEventListener("click", function (evento) {
+        var botao = evento.target.closest ? evento.target.closest("[data-gz-copiar]") : null;
+        if (!botao) { return; }
+        var texto = botao.getAttribute("data-gz-copiar") || "";
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(texto).then(function () { copiado(botao); },
+                function () { copiarAntigo(texto, botao); });
+        } else {
+            copiarAntigo(texto, botao);
+        }
+    });
+    document.addEventListener("change", function (evento) {
+        var alvo = evento.target;
+        if (alvo.hasAttribute("data-gz-livre")) {
+            var livre = document.querySelector("input[name='periodo'][value='livre']");
+            if (livre) { livre.checked = true; }
+            return;
+        }
+        if (alvo.hasAttribute("data-gz-enviar") && alvo.value !== "livre" && alvo.form) {
+            alvo.form.submit();
+        }
+    });
+
+    // ── FD1: o painel lateral "Notas e histórico" ────────────────────────
+    var painel = document.getElementById("gz-painel");
+    if (!painel || !window.fetch || !window.FormData) { return; }
+    var caixa = painel.querySelector(".gz-painel-caixa");
+    var corpo = document.getElementById("gz-painel-corpo");
+    var posicao = painel.querySelector(".gz-painel-posicao");
+    var botaoAnterior = painel.querySelector("[data-gz-anterior]");
+    var botaoProximo = painel.querySelector("[data-gz-proximo]");
+    var FILTROS = ["q", "periodo", "de", "ate", "p", "unidade", "estagio_atual"];
+    var origem = null;
+    var atual = null;
+    var pedido = 0;
+
+    function referencias() {
+        return Array.prototype.map.call(document.querySelectorAll(".gz-tabela [data-gz-notas]"),
+            function (a) { return a.getAttribute("data-gz-notas"); });
+    }
+    function iconeDa(ref) {
+        var lista = document.querySelectorAll(".gz-tabela [data-gz-notas]");
+        for (var i = 0; i < lista.length; i++) {
+            if (lista[i].getAttribute("data-gz-notas") === ref) { return lista[i]; }
+        }
+        return null;
+    }
+    function navegacao() {
+        var lista = referencias();
+        var i = lista.indexOf(atual);
+        posicao.textContent = i >= 0 ? (i + 1) + " de " + lista.length : "";
+        botaoAnterior.disabled = i <= 0;
+        botaoProximo.disabled = i < 0 || i >= lista.length - 1;
+    }
+    function recado(texto) {
+        corpo.innerHTML = "";
+        var titulo = document.createElement("h2");
+        titulo.id = "gz-painel-titulo";
+        titulo.tabIndex = -1;
+        titulo.className = "gz-ficha-recado";
+        titulo.textContent = texto;
+        var ficha = document.createElement("div");
+        ficha.className = "gz-ficha";
+        ficha.appendChild(titulo);
+        corpo.appendChild(ficha);
+        return titulo;
+    }
+    // FD2 (D1-M1): o 404 é o mesmo para "a sessão terminou" e "o caso saiu da lista" (a página neutra
+    // não diz qual, de propósito): o recado cobre os dois.
+    function motivoDaFalha(status) {
+        return status === 429 ? "Limite desta hora atingido. Tente de novo mais tarde."
+            : status === 0 ? "Sem conexão com a página. Confira a internet e tente de novo."
+            : "Não deu para abrir: este caso saiu da lista (andou no funil) ou a sessão terminou. Atualize a página.";
+    }
+    function falhou(status) {
+        var texto = motivoDaFalha(status);
+        recado(texto).focus();
+        if (aviso) { aviso.textContent = texto; }
+    }
+    // O rascunho da anotação fica no navegador até salvar: a falha não o perde. FD2c (D3-B1): em
+    // localStorage (vale noutra aba — a do link aberto de novo pelo WhatsApp), por (link, linha), por
+    // 24 h; apagado ao salvar. Sem armazenamento (navegador privado, bloqueado): segue sem rascunho.
+    var RASCUNHO_PREFIXO = "gz-nota-";
+    var RASCUNHO_VALIDADE = 24 * 3600 * 1000;
+    var linkDoPainel = painel ? (painel.getAttribute("data-gz-link") || "") : "";
+    function chaveRascunho(ref) { return RASCUNHO_PREFIXO + linkDoPainel + "-" + ref; }
+    function rascunhoValido(bruto) {
+        try {
+            var dado = JSON.parse(bruto);
+            return dado && typeof dado.v === "string" && Date.now() - dado.t < RASCUNHO_VALIDADE ? dado.v : "";
+        } catch (erro) { return ""; }
+    }
+    function lerRascunho(ref) {
+        try {
+            var chave = chaveRascunho(ref);
+            var texto = rascunhoValido(window.localStorage.getItem(chave));
+            if (!texto) { window.localStorage.removeItem(chave); }
+            return texto;
+        } catch (erro) { return ""; }
+    }
+    function guardarRascunho(ref, texto) {
+        try {
+            if (texto) {
+                window.localStorage.setItem(chaveRascunho(ref), JSON.stringify({t: Date.now(), v: texto}));
+            } else { window.localStorage.removeItem(chaveRascunho(ref)); }
+        } catch (erro) { /* navegador sem armazenamento: segue sem rascunho */ }
+    }
+    function limparRascunhosVencidos() {
+        try {
+            for (var i = window.localStorage.length - 1; i >= 0; i--) {
+                var chave = window.localStorage.key(i);
+                if (chave && chave.indexOf(RASCUNHO_PREFIXO) === 0 && !rascunhoValido(window.localStorage.getItem(chave))) {
+                    window.localStorage.removeItem(chave);
+                }
+            }
+        } catch (erro) { /* sem armazenamento */ }
+    }
+    limparRascunhosVencidos();
+    function erroNoEnvio(formulario, status) {
+        var caixa = formulario.querySelector(".gz-erro-envio");
+        if (!caixa) {
+            caixa = document.createElement("p");
+            caixa.className = "gz-erro-envio";
+            caixa.setAttribute("role", "alert");
+            formulario.insertBefore(caixa, formulario.firstChild);
+        }
+        caixa.textContent = status === 429
+            ? "A anotação não foi salva: limite desta hora atingido. Tente de novo mais tarde; o texto continua na caixa."
+            : status === 0
+            ? "A anotação não foi salva: sem conexão com a página. Confira a internet; o texto continua na caixa."
+            : "A anotação não foi salva: a sessão terminou ou este caso saiu do link. Abra o link de novo (pode ser noutra aba): o texto fica guardado neste navegador por 24 horas.";
+        if (aviso) { aviso.textContent = caixa.textContent; }
+    }
+    function contador(ficha) {
+        var campo = ficha.querySelector("textarea[name='texto']");
+        var saida = ficha.querySelector(".gz-contador-texto");
+        if (!campo || !saida) { return; }
+        var ref = ficha.getAttribute("data-gz-linha") || "";
+        if (!campo.value && ref) { campo.value = lerRascunho(ref); }
+        var maximo = parseInt(saida.getAttribute("data-max"), 10) || 1000;
+        var atualizar = function () {
+            saida.textContent = campo.value.length + " de " + maximo;
+            saida.classList.toggle("gz-excedeu", campo.value.length > maximo);
+        };
+        campo.addEventListener("input", function () {
+            atualizar();
+            if (ref) { guardarRascunho(ref, campo.value); }
+        });
+        atualizar();
+    }
+    function mostrar(html, focarCampo) {
+        corpo.innerHTML = html;
+        corpo.scrollTop = 0;
+        var ficha = corpo.querySelector(".gz-ficha");
+        if (!ficha) { falhou(404); return; }
+        contador(ficha);
+        // O "Reenviar link" do painel volta para a lista com os mesmos filtros da página.
+        var reenviar = ficha.querySelector("form[data-gz-reenviar]");
+        var daLinha = reenviar && document.querySelector(
+            ".gz-tabela form[action='" + reenviar.getAttribute("action") + "']");
+        if (daLinha) {
+            FILTROS.forEach(function (nome) {
+                var de = daLinha.querySelector("input[name='" + nome + "']");
+                var para = reenviar.querySelector("input[name='" + nome + "']");
+                if (de && !para) {
+                    para = document.createElement("input");
+                    para.type = "hidden";
+                    para.name = nome;
+                    reenviar.appendChild(para);
+                }
+                if (de && para) { para.value = de.value; }
+            });
+        }
+        // O contador do ícone da linha acompanha a anotação nova.
+        var icone = iconeDa(ficha.getAttribute("data-gz-linha"));
+        var n = ficha.getAttribute("data-gz-anotacoes");
+        if (icone && n !== null) {
+            var bolinha = icone.querySelector(".gz-notas-n");
+            if (bolinha) { bolinha.textContent = n; bolinha.setAttribute("data-n", n); }
+            icone.setAttribute("aria-label", ficha.getAttribute("data-gz-rotulo") || "");
+        }
+        var alvo = focarCampo ? ficha.querySelector("textarea[name='texto']") : null;
+        (alvo || ficha.querySelector("#gz-painel-titulo") || caixa).focus();
+    }
+    function responder(resposta) {
+        return resposta.text().then(function (html) { return {status: resposta.status, html: html}; });
+    }
+    function carregar(ref) {
+        atual = ref;
+        navegacao();
+        var este = ++pedido;
+        recado("Carregando…");
+        fetch("/gz/termos/painel/notas/" + encodeURIComponent(ref) + "?fragmento=1",
+              {credentials: "same-origin"}).then(responder).then(function (r) {
+            if (este !== pedido) { return; }
+            if (r.status === 200) { mostrar(r.html, false); } else { falhou(r.status); }
+        }, function () { if (este === pedido) { falhou(0); } });
+    }
+    function abrir(ref, botao) {
+        origem = botao;
+        painel.hidden = false;
+        document.documentElement.classList.add("gz-modal-aberto");
+        carregar(ref);
+    }
+    function fechar() {
+        if (painel.hidden) { return; }
+        painel.hidden = true;
+        pedido++;
+        document.documentElement.classList.remove("gz-modal-aberto");
+        corpo.innerHTML = "";
+        atual = null;
+        if (origem && document.body.contains(origem)) { origem.focus(); }
+    }
+    function andar(passo) {
+        var lista = referencias();
+        var i = lista.indexOf(atual) + passo;
+        if (i < 0 || i >= lista.length) { return; }
+        origem = iconeDa(lista[i]) || origem;
+        carregar(lista[i]);
+    }
+    document.addEventListener("click", function (evento) {
+        var alvo = evento.target.closest ? evento.target : null;
+        if (!alvo) { return; }
+        var icone = alvo.closest("[data-gz-notas]");
+        if (icone && !painel.contains(icone)) {
+            if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.button) { return; }
+            evento.preventDefault();
+            abrir(icone.getAttribute("data-gz-notas"), icone);
+            return;
+        }
+        if (alvo.closest("[data-gz-fechar]")) { fechar(); }
+    });
+    botaoAnterior.addEventListener("click", function () { andar(-1); });
+    botaoProximo.addEventListener("click", function () { andar(1); });
+    document.addEventListener("keydown", function (evento) {
+        if (painel.hidden) { return; }
+        if (evento.key === "Escape" || evento.key === "Esc") {
+            evento.preventDefault();
+            fechar();
+            return;
+        }
+        if (evento.key !== "Tab") { return; }
+        // O foco não sai do painel enquanto ele está aberto.
+        var focaveis = Array.prototype.filter.call(caixa.querySelectorAll(
+            "a[href], button:not([disabled]), textarea, input:not([type='hidden']), select, [tabindex='-1']"),
+            function (el) { return el.offsetParent !== null || el === document.activeElement; });
+        if (!focaveis.length) { return; }
+        var primeiro = focaveis[0];
+        var ultimo = focaveis[focaveis.length - 1];
+        if (evento.shiftKey && (document.activeElement === primeiro || !caixa.contains(document.activeElement))) {
+            evento.preventDefault();
+            ultimo.focus();
+        } else if (!evento.shiftKey && document.activeElement === ultimo) {
+            evento.preventDefault();
+            primeiro.focus();
+        }
+    });
+    painel.addEventListener("submit", function (evento) {
+        var formulario = evento.target;
+        if (!formulario.classList || !formulario.classList.contains("gz-nova-nota")) { return; }
+        evento.preventDefault();
+        var campo = formulario.querySelector("textarea[name='texto']");
+        if (campo && !campo.value.trim()) { campo.focus(); return; }
+        var dados = new FormData(formulario);
+        dados.append("fragmento", "1");
+        var ref = (formulario.closest(".gz-ficha") || formulario).getAttribute("data-gz-linha") || "";
+        if (campo && ref) { guardarRascunho(ref, campo.value); }
+        var botao = formulario.querySelector("button[type='submit']");
+        var rotulo = botao ? botao.textContent : "";
+        if (botao) { botao.disabled = true; botao.textContent = "Salvando…"; }
+        var este = ++pedido;
+        var devolver = function (status) {
+            // A falha NÃO troca o painel (FD2, D1-M1): o erro acima da caixa e o texto onde estava.
+            if (este !== pedido) { return; }
+            if (botao) { botao.disabled = false; botao.textContent = rotulo; }
+            erroNoEnvio(formulario, status);
+            if (campo) { campo.focus(); }
+        };
+        fetch(formulario.getAttribute("action"), {method: "POST", body: dados, credentials: "same-origin"})
+            .then(responder).then(function (r) {
+                if (este !== pedido) { return; }
+                if (r.status === 200) {
+                    var salvou = r.html.indexOf("gz-aviso-ok") !== -1;
+                    if (salvou && ref) { guardarRascunho(ref, ""); }
+                    mostrar(r.html, false);
+                    var ok = corpo.querySelector(".gz-aviso");
+                    if (aviso && ok) { aviso.textContent = ok.textContent; }
+                } else { devolver(r.status); }
+            }, function () { devolver(0); });
+    });
+})();
+            ]]></script>
+        </t>
+    </template>
+</odoo>

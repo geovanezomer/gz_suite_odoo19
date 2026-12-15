@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Extratos importados — os ARQUIVOS, não as linhas.
+
+    Um registro por arquivo, com o original dentro. Apagar o registro
+    apaga as linhas dele: é como se a importação não tivesse
+    acontecido. Mais prático que apagar linha a linha, e é o que
+    permite desfazer uma importação errada.
+
+    A tela de LINHAS é outra, chamada "Conciliar Extratos".
+-->
+<odoo>
+
+    <record id="view_gz_extrato_importado_list" model="ir.ui.view">
+        <field name="name">gz.extrato.importado.list</field>
+        <field name="model">gz.extrato.importado</field>
+        <field name="arch" type="xml">
+            <list string="Extratos importados"
+                  create="false"
+                  decoration-success="linhas_pendentes == 0"
+                  decoration-bf="linhas_pendentes &gt; 0">
+                <field name="data_importacao"/>
+                <field name="nome_arquivo"/>
+                <field name="journal_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="conta_arquivo" optional="hide"/>
+                <field name="data_inicio" string="De"/>
+                <field name="data_fim" string="Até"/>
+                <field name="linhas_total" string="Linhas" sum="Total"/>
+                <field name="linhas_conciliadas" string="Conciliadas"/>
+                <field name="linhas_pendentes" string="Pendentes"
+                       decoration-warning="linhas_pendentes &gt; 0"/>
+                <field name="duplicadas_puladas" string="Puladas"
+                       optional="hide"/>
+                <field name="saldo_final" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+                <button name="action_ver_linhas" type="object"
+                        string="Ver linhas" icon="fa-list"
+                        class="btn-link"/>
+                <button name="action_desfazer" type="object"
+                        string="Desfazer" icon="fa-undo"
+                        class="btn-link text-danger"
+                        invisible="linhas_conciliadas &gt; 0"
+                        confirm="Apagar todas as linhas desta importação? É como se o arquivo nunca tivesse sido importado."/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_extrato_importado_form" model="ir.ui.view">
+        <field name="name">gz.extrato.importado.form</field>
+        <field name="model">gz.extrato.importado</field>
+        <field name="arch" type="xml">
+            <form string="Extrato importado" create="false">
+                <header>
+                    <button name="action_ver_linhas" type="object"
+                            string="Ver linhas" class="btn-primary"/>
+                    <button name="action_desfazer" type="object"
+                            string="Desfazer importação"
+                            class="btn-secondary"
+                            invisible="linhas_conciliadas &gt; 0"
+                            confirm="Apagar todas as linhas desta importação?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="nome_arquivo" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Origem">
+                            <field name="journal_id"/>
+                            <field name="company_id"/>
+                            <field name="conta_arquivo"/>
+                            <field name="formato"/>
+                            <!-- O arquivo original: permite conferir de
+                                 onde veio um lançamento meses depois. -->
+                            <field name="arquivo"
+                                   filename="nome_arquivo"
+                                   string="Baixar original"/>
+                        </group>
+                        <group string="Período e saldo">
+                            <field name="data_inicio"/>
+                            <field name="data_fim"/>
+                            <field name="saldo_final"/>
+                            <field name="data_importacao"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <group string="Linhas">
+                        <field name="linhas_total"/>
+                        <field name="linhas_conciliadas"/>
+                        <field name="linhas_pendentes"/>
+                        <field name="duplicadas_puladas"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_extrato_importado_search" model="ir.ui.view">
+        <field name="name">gz.extrato.importado.search</field>
+        <field name="model">gz.extrato.importado</field>
+        <field name="arch" type="xml">
+            <search string="Extratos importados">
+                <field name="nome_arquivo"/>
+                <field name="journal_id"/>
+                <field name="company_id"/>
+                <separator/>
+                <filter name="f_pendentes" string="Com linhas pendentes"
+                        domain="[('linhas_pendentes', '&gt;', 0)]"/>
+                <filter name="f_fechados" string="Totalmente conciliados"
+                        domain="[('linhas_pendentes', '=', 0)]"/>
+                <separator/>
+                <filter name="g_diario" string="Diário"
+                        context="{'group_by': 'journal_id'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+                <filter name="g_mes" string="Mês da importação"
+                        context="{'group_by': 'data_importacao:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_extrato_importado" model="ir.actions.act_window">
+        <field name="path">financeiro-extrato-importado</field>
+        <field name="name">Extratos importados</field>
+        <field name="res_model">gz.extrato.importado</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id"
+               ref="view_gz_extrato_importado_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum arquivo de extrato importado ainda.
+            </p>
+            <p>
+                Cada arquivo importado vira um registro aqui, com o
+                original guardado. Apagar o registro apaga as linhas
+                dele — é como desfazer a importação.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_gz_extrato_importado"
+              name="Extratos importados"
+              parent="account.menu_finance_entries"
+              action="action_gz_extrato_importado"
+              sequence="20"/>
+
+</odoo>

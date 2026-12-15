@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Debranding: remover "Powered by Odoo" das superfícies que o
+         cliente e o paciente veem.
+
+         Todas respeitam o mesmo parâmetro `gz_addons.hide_powered_by`
+         da tela de configuração — desligado, o comportamento é o padrão
+         do Odoo. Os módulos da comunidade que estudamos removem
+         incondicionalmente, o que impede voltar atrás sem desinstalar.
+
+         Cada xpath foi conferido contra o template real da instalação,
+         não escrito de memória. Foi assim que descobrimos que o texto
+         "Powered by" é nó solto nos três casos: apagar só o <a> deixaria
+         a palavra órfã na tela.
+         ============================================================ -->
+
+    <!-- ── Rodapé do backend ──────────────────────────────────────
+         O <div class="o_brand_promotion"> contém tudo, então dá para
+         substituir o bloco inteiro e pôr o texto próprio no lugar. -->
+    <template id="brand_promotion_gz" inherit_id="web.brand_promotion"
+              name="GZ Debranding - Rodapé do Backend">
+        <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace">
+            <t t-set="gz_hide" t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.hide_powered_by')"/>
+            <t t-set="gz_texto" t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.footer_custom_text')"/>
+            <t t-set="gz_link" t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.footer_custom_link')"/>
+
+            <div class="o_brand_promotion" t-if="not gz_hide or gz_texto">
+                <t t-if="gz_texto">
+                    <a t-if="gz_link" t-att-href="gz_link"
+                       target="_blank" rel="noopener noreferrer"
+                       class="badge text-bg-light" t-esc="gz_texto"/>
+                    <span t-else="" t-esc="gz_texto"/>
+                </t>
+                <t t-else="">
+                    <t t-call="web.brand_promotion_message">
+                        <t t-set="_message"></t>
+                        <t t-set="_utm_medium" t-valuef="portal"/>
+                    </t>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- ── Portal do cliente ──────────────────────────────────────
+         O div tem classes de layout (mt-5, text-center) que precisam
+         sobreviver — por isso substituímos preservando a estrutura em
+         vez de apagar. -->
+    <template id="portal_sidebar_gz" inherit_id="portal.portal_record_sidebar"
+              name="GZ Debranding - Portal">
+        <!-- Esconde por CSS, nao substitui.
+
+             O portal.portal_record_sidebar e herdado por sale, purchase,
+             account e project, todos acrescentando conteudo nele.
+             Substituir o bloco apagaria a ancora desses xpath e a carga
+             falharia com elemento nao pode ser localizado.
+
+             Foi exatamente o que aconteceu no debranding de e-mail, e a
+             correcao aqui e preventiva. -->
+        <xpath expr="//div[hasclass('d-none', 'd-lg-block', 'mt-5', 'small', 'text-center', 'text-muted')]"
+               position="attributes">
+            <attribute name="t-att-style">'display:none;' if request.env['ir.config_parameter'].sudo().get_param('gz_addons.hide_powered_by') else ''</attribute>
+        </xpath>
+
+        <xpath expr="//div[hasclass('d-none', 'd-lg-block', 'mt-5', 'small', 'text-center', 'text-muted')]"
+               position="after">
+            <t t-set="gz_texto"
+               t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.footer_custom_text')"/>
+            <div t-if="gz_texto"
+                 class="d-none d-lg-block mt-2 small text-center text-muted">
+                <t t-set="gz_link"
+                   t-value="request.env['ir.config_parameter'].sudo().get_param('gz_addons.footer_custom_link')"/>
+                <a t-if="gz_link" t-att-href="gz_link" target="_blank"
+                   rel="noopener noreferrer" t-esc="gz_texto"/>
+                <span t-else="" t-esc="gz_texto"/>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.AbasFila">
+        <div class="o_gzc_abas px-3 pt-2 border-bottom" role="tablist" aria-label="Queue tabs">
+            <t t-foreach="abas" t-as="aba" t-key="aba.codigo">
+                <button type="button" role="tab" class="btn btn-link o_gzc_aba text-decoration-none"
+                        t-attf-class="o_gzc_aba_{{aba.codigo}}"
+                        t-att-class="{ 'active': aba.codigo === model.filtros.aba }"
+                        t-att-aria-selected="aba.codigo === model.filtros.aba ? 'true' : 'false'"
+                        t-on-click="() => model.trocarAba(aba.codigo)">
+                    <i t-if="aba.icone" t-attf-class="fa {{aba.icone}} me-1" aria-hidden="true"/>
+                    <t t-esc="aba.rotulo"/>
+                    <span t-if="model.contadores[aba.codigo] !== undefined" class="badge rounded-pill text-bg-light border ms-1" t-esc="model.contadores[aba.codigo]"/>
+                </button>
+            </t>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_ponto_config_form" model="ir.ui.view">
+        <field name="name">gz.rh.ponto.config.form</field>
+        <field name="model">gz.rh.ponto.config</field>
+        <field name="arch" type="xml">
+            <form string="Configurações de CLTs &amp; PJs">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Relógio de ponto</h1>
+                        <p class="text-muted">
+                            Ligação com a Secullum PontoWeb para importar
+                            as batidas. O banco é por empresa —
+                            <field name="company_id" readonly="1"
+                                   class="oe_inline"/>.
+                        </p>
+                    </div>
+                    <group>
+                        <field name="gz_pontoweb_ativo"/>
+                    </group>
+                    <group invisible="not gz_pontoweb_ativo">
+                        <field name="gz_pontoweb_usuario"/>
+                        <field name="gz_pontoweb_senha" password="True"/>
+                        <field name="gz_pontoweb_banco"/>
+                    </group>
+                    <group string="Hora extra">
+                        <field name="gz_exigir_aprovacao_extra"/>
+                        <field name="gz_limite_extra_dia"
+                               widget="float_time"/>
+                        <field name="gz_extra_acima_do_limite"
+                               invisible="gz_limite_extra_dia == 0"/>
+                        <field name="gz_limite_extra_mes"
+                               widget="float_time"/>
+                    </group>
+                    <div class="text-muted mb-2">
+                        <b>Aprovação:</b> desligada, todo saldo positivo
+                        do dia vira hora extra — inclusive de quem ficou
+                        além do horário por conta própria. Ligada, o
+                        gestor decide dia a dia. Numa equipe pequena e
+                        responsável, desligada costuma bastar.
+                        <br/>
+                        <b>Limite diário:</b> o padrão 2h é o do
+                        art. 59 caput da CLT. Se a sua operação
+                        ultrapassa por exceção, com acordo assinado e
+                        compensação em seguida, suba o número para o
+                        aviso não aparecer no caso já conhecido — ou
+                        zere para desligá-lo. Subir o limite silencia o
+                        aviso, não muda a lei.
+                        <br/>
+                        <b>Acima do limite:</b> "apenas avisar" nunca
+                        corta hora devida. "Não contar sem aprovação"
+                        deixa a hora excedente em espera até o gestor
+                        decidir — nada se perde, só não vai para a
+                        folha sozinho.
+                        <br/>
+                        <b>Teto mensal:</b> o limite diário não vê
+                        habitualidade. Quinze dias com 1h50 passam pelo
+                        teto de 2h todos os dias e somam 27h no mês —
+                        e é a soma que a fiscalização olha.
+                    </div>
+
+                    <group string="Ponto: apuração">
+                        <field name="gz_impares_para_atividade"/>
+                        <field name="gz_noturno_pareia_saida_apos"
+                               widget="float_time"/>
+                        <field name="gz_noturno_pareia_entrada_antes"
+                               widget="float_time"/>
+                    </group>
+                    <div class="text-muted mb-2">
+                        O par noturno resolve o turno que cruza a
+                        meia-noite: uma saída depois do primeiro
+                        horário, com entrada do dia seguinte antes do
+                        segundo, é lida como um turno só. Ajuste se a
+                        escala de plantão de vocês tiver outro perfil.
+                    </div>
+
+                    <group string="Saúde ocupacional e férias">
+                        <field name="gz_aso_validade_dias"/>
+                        <field name="gz_aso_alerta_dias"/>
+                        <field name="gz_ferias_alerta_dias"/>
+                    </group>
+                    <div class="text-muted mb-2">
+                        A validade do ASO vale para os NOVOS — os já
+                        emitidos mantêm a data gravada. O período
+                        aquisitivo e o concessivo das férias são de 12
+                        meses por lei (arts. 130 e 134) e não se
+                        configuram: o que se ajusta é a antecedência
+                        do aviso.
+                    </div>
+                    <group string="Exportação Domínio Sistemas">
+                        <field name="gz_dominio_empresa"/>
+                        <field name="gz_dominio_rubrica_he50"/>
+                        <field name="gz_dominio_rubrica_he100"/>
+                        <field name="gz_dominio_rubrica_noturno"/>
+                        <field name="gz_dominio_rubrica_faltas"/>
+                    </group>
+                    <div class="text-muted mb-2">
+                        Códigos do plano de rubricas da SUA contabilidade
+                        (4 dígitos). Peça a tabela ao escritório — sem a
+                        rubrica configurada, aquela verba fica fora do TXT.
+                    </div>
+                    <group string="Fechamento PJ">
+                        <field name="gz_pj_tolerancia"/>
+                        <field name="gz_pj_nota_janela_dias"/>
+                        <field name="gz_holerite_tolerancia"/>
+                        <field name="gz_pj_contrato_alerta_dias"/>
+                        <field name="gz_banco_alerta_meses"/>
+                    </group>
+                    <div class="text-muted mb-2">
+                        A COBRANÇA automática da nota se configura em
+                        Automações &gt; Réguas (evento "RH: repasse sem
+                        nota fiscal") — junto com todas as outras
+                        réguas do sistema.
+                    </div>
+                    <div invisible="not gz_pontoweb_ativo">
+                        <button name="action_gz_testar_pontoweb"
+                                type="object" string="Testar conexão"
+                                class="btn-secondary"/>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_salvar" type="object"
+                            string="Salvar" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_ponto_config" model="ir.actions.act_window">
+        <field name="path">rh-ponto-config</field>
+        <field name="name">Configurações de CLTs &amp; PJs</field>
+        <field name="res_model">gz.rh.ponto.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

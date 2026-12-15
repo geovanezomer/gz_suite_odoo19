@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Menu SEM parent no XML — o hook reparenta para dentro de
+    Funcionários em tempo de execução.
+
+    `parent="hr.menu_hr_root"` é provavelmente o XML ID certo, mas
+    âncora não confirmada ABORTA A INSTALAÇÃO INTEIRA. Já aconteceu
+    duas vezes nesta base, e o custo de descobrir é um deploy quebrado.
+-->
+<odoo>
+    <!-- `hr.menu_hr_root` existe — confirmado por grep no fonte do
+         módulo `hr`. A versão anterior evitava por cautela, mas o hook
+         de reparentamento falhava em upgrades e exigia 4 migrações
+         idênticas. -->
+    <menuitem id="menu_gz_fechamento_clt"
+              name="Fechamento CLTs &amp; PJs"
+              parent="hr.menu_hr_root"
+              sequence="28"/>
+
+    <!-- OS QUATRO DIVISORES, TODOS AQUI EM CIMA (09/09/2026).
+
+         Menu pai declarado DEPOIS do filho no mesmo arquivo
+         levanta ParseError e derruba o upgrade — foi o que
+         aconteceu no deploy de 07/09 com o
+         `menu_gz_conta_config`. Reunir os divisores no topo
+         torna a ordem impossível de quebrar por acidente:
+         seja qual for a ordem dos itens abaixo, o pai já
+         existe.
+
+         Painel      — o que precisa de atenção agora
+         Ocorrências — o que aconteceu no mês
+         Saúde       — ASO e vacina, que vencem sozinhos
+         Fechamentos — onde o mês vira dinheiro a pagar -->
+
+    <menuitem id="menu_gz_divisor_painel"
+              name="Painel"
+              parent="menu_gz_fechamento_clt"
+              sequence="5"/>
+
+    <menuitem id="menu_gz_divisor_ocorrencias"
+              name="Ocorrências"
+              parent="menu_gz_fechamento_clt"
+              sequence="20"/>
+
+    <menuitem id="menu_gz_divisor_saude"
+              name="Saúde Ocupacional"
+              parent="menu_gz_fechamento_clt"
+              sequence="30"/>
+
+    <menuitem id="menu_gz_divisor_fechamentos"
+              name="Fechamentos"
+              parent="menu_gz_fechamento_clt"
+              sequence="40"/>
+
+
+    <!-- ============================================================
+         DIVISOR: PAINEL
+         ============================================================ -->
+
+    <menuitem id="menu_gz_painel_rh"
+              name="O que falta no RH?"
+              parent="menu_gz_divisor_painel"
+              action="action_gz_rh_painel"
+              groups="hr.group_hr_user"
+              sequence="1"/>
+
+    <menuitem id="menu_gz_dash_aso"
+              name="ASOs pendentes"
+              parent="menu_gz_divisor_painel"
+              action="action_gz_dashboard_aso"
+              sequence="10"/>
+
+    <menuitem id="menu_gz_dash_ferias"
+              name="Férias pendentes"
+              parent="menu_gz_divisor_painel"
+              action="action_gz_dashboard_ferias"
+              sequence="20"/>
+
+    <menuitem id="menu_gz_dash_ponto"
+              name="Pontos abertos"
+              parent="menu_gz_divisor_painel"
+              action="action_gz_dashboard_ponto"
+              sequence="30"/>
+
+
+
+    <menuitem id="menu_gz_cargos_salarios"
+              name="Cargos e Salários"
+              parent="menu_gz_divisor_painel"
+              action="action_gz_cargos_salarios"
+              sequence="40"/>
+
+    <menuitem id="menu_gz_ponto"
+              name="Ponto Eletrônico"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_ponto_fechamento"
+              sequence="30"/>
+
+    <menuitem id="menu_gz_ponto_batidas"
+              name="Batidas"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_ponto_batida"
+              sequence="40"/>
+
+    <!-- Os holerites da contabilidade ficam em OCORRÊNCIAS, ao lado
+         de atestados e batidas: são o que CHEGA de fora e alimenta o
+         fechamento, não o fechamento em si. Quem confere abre esta
+         lista antes de fechar o mês. -->
+    <menuitem id="menu_gz_holerite"
+              name="Holerites da Contabilidade"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_holerite"
+              groups="hr.group_hr_user"
+              sequence="50"/>
+
+    <menuitem id="menu_gz_holerite_importar"
+              name="Importar Holerites"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_holerite_importar"
+              groups="hr.group_hr_user"
+              sequence="55"/>
+
+    <menuitem id="menu_gz_importar_ponto"
+              name="Importar PontoWeb"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_importar_ponto"
+              sequence="60"/>
+
+    <menuitem id="menu_gz_folha_checklist"
+              name="Fechamento mês CLTs"
+              parent="menu_gz_divisor_fechamentos"
+              action="action_gz_folha"
+              sequence="20"/>
+
+    <menuitem id="menu_gz_ocorrencias"
+              name="Atestados"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_ocorrencia"
+              sequence="10"/>
+
+    <!-- ============================================================
+         DIVISOR: SAÚDE OCUPACIONAL E FÉRIAS
+         ============================================================ -->
+
+    <!-- OCORRÊNCIAS — o que acontece no mês e alimenta o fechamento.
+         Declarado ANTES dos filhos: menu pai depois do filho no mesmo
+         arquivo levanta ParseError e derruba o upgrade. -->
+
+
+    <menuitem id="menu_gz_aso"
+              name="Exames (ASO)"
+              parent="menu_gz_divisor_saude"
+              action="action_gz_aso"
+              sequence="10"/>
+
+    <menuitem id="menu_gz_vacina"
+              name="Vacinas"
+              parent="menu_gz_divisor_saude"
+              action="action_gz_vacina"
+              sequence="20"/>
+
+    <menuitem id="menu_gz_ferias"
+              name="Férias"
+              parent="menu_gz_divisor_ocorrencias"
+              action="action_gz_ferias"
+              sequence="20"/>
+
+    <menuitem id="menu_gz_relatorio_folha"
+              name="Relatório da Folha"
+              parent="hr.hr_menu_hr_reports"
+              action="action_gz_rh_relatorio"
+              groups="hr.group_hr_user"
+              sequence="80"/>
+
+    <!-- Menu próprio para a configuração de CLTs & PJs.
+
+         Antes era um item solto chamado "Configuração do Ponto"
+         dentro da configuração nativa do RH, e o nome já não
+         descrevia o conteúdo: além do ponto, a tela guarda hora
+         extra, saúde ocupacional, férias, fechamento PJ e a
+         exportação para a contabilidade. Item cujo nome mente sobre
+         o que abre é item que ninguém encontra quando precisa.
+
+         DECLARADO ANTES DOS FILHOS (08/09/2026): o Odoo lê o XML de
+         cima para baixo, e `parent=` que aponta para menu ainda não
+         declarado no MESMO arquivo levanta ParseError e derruba o
+         upgrade. Custou um deploy no VPS. -->
+    <menuitem id="menu_gz_clts_pjs_config"
+              name="CLTs &amp; PJs"
+              parent="hr.menu_human_resources_configuration"
+              groups="hr.group_hr_manager"
+              sequence="95"/>
+
+    <menuitem id="menu_gz_conta_config"
+              name="Contas da Folha"
+              parent="menu_gz_clts_pjs_config"
+              action="action_gz_rh_conta_config"
+              groups="hr.group_hr_manager"
+              sequence="20"/>
+
+    <menuitem id="menu_gz_ponto_config"
+              name="Configurações"
+              parent="menu_gz_clts_pjs_config"
+              action="action_gz_ponto_config"
+              groups="base.group_system"
+              sequence="10"/>
+
+
+
+
+    <!-- ============================================================
+         DIVISOR: FUNCIONÁRIOS PJ
+         ============================================================
+         
+         Menu sem ação, só para separar visualmente. CLT e PJ fecham no
+         mesmo mês e por isso estão no mesmo menu, mas as rotinas são
+         diferentes: CLT tem ponto e folha, PJ tem apuração e nota.
+         
+         Sem o divisor, "Repasses a PJ" no meio de "Ponto Eletrônico" e
+         "Batidas" faz parecer que tem a ver com ponto. -->
+
+    <menuitem id="menu_gz_repasse"
+              name="Repasses a PJ (apuração)"
+              parent="menu_gz_divisor_fechamentos"
+              action="action_gz_repasse"
+              sequence="30"/>
+
+    <menuitem id="menu_gz_repasse_checklist"
+              name="Fechamento mês PJs"
+              parent="menu_gz_divisor_fechamentos"
+              action="action_gz_repasse"
+              sequence="10"/>
+
+</odoo>

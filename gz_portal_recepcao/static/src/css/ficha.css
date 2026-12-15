@@ -1,0 +1,508 @@
+/* Gestão de Contratos — ficha.css (obra 0811, lote L3): a ficha do pedido (conferência e andamento),
+   "Algo não confere…" (página e diálogo) e os atos da ficha (foto nova, não aprovar, não fui eu,
+   capturar). Dono: L3 (PLANO §5.2).
+
+   Regras: escopo da tela (.gz-tela-ficha …) e só tokens do area.css (nenhuma cor literal, peso 400–700,
+   hover só em @media (hover: hover)). Exceção de propósito: §9, as regras FUNCIONAIS com o seletor
+   exato (sem escopo) — o test_v_base as procura literalmente e o coordenador apaga a cópia transitória
+   do area.css (§7 de lá) na integração.
+
+   Medidas: celular = até 860 px (D-V3, barra inferior da casca); fotos fixas ao lado só a partir de
+   1024 px (UIX-07: cabe em 1366 × 768 com os uploads — a coluna rola por dentro). */
+
+/* ═══ 1. Grade da ficha ═══════════════════════════════════════════════════════════════════ */
+.gz-tela-ficha .gz-conf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gz-espaco); align-items: start; }
+.gz-tela-ficha .gz-dados-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+@media (min-width: 1024px) {
+    .gz-tela-ficha .gz-conf { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+    .gz-tela-ficha .gz-conf.gz-conf-sem-fotos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ═══ 2. Cabeçalho e avisos ═══════════════════════════════════════════════════════════════ */
+.gz-tela-ficha .gz-cab .gz-tit { overflow-wrap: anywhere; }
+/* V6-FICHA F3 (UIX-03, APL-3, UXA-12): o NOME não se espreme. O título pede 560 px (no mínimo 440);
+   quando as ações não cabem ao lado, descem para uma linha própria abaixo do subtítulo (o "?" no fim
+   dela). Título que cresce = ações à direita quando cabem e à esquerda quando descem. */
+.gz-tela-ficha .gz-cab-ficha { flex-wrap: wrap; justify-content: flex-start; row-gap: 8px; }
+.gz-tela-ficha .gz-cab-ficha > .gz-cab-titulo { flex: 1 1 560px; min-width: min(440px, 100%); }
+.gz-tela-ficha .gz-cab-ficha .gz-tit { text-wrap: balance; }
+.gz-tela-ficha .gz-cab-ficha > .gz-cab-acoes {
+    flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; align-self: flex-end; gap: 8px; margin-left: 0;
+}
+@media (min-width: 860.02px) {
+    .gz-tela-ficha .gz-cab-ficha .gz-tit { font-size: 26px; }
+}
+@media (max-width: 860px) {
+    .gz-tela-ficha .gz-cab-ficha > .gz-cab-titulo { min-width: 0; flex-basis: 100%; }
+    /* WhatsApp e Histórico na mesma linha (UXA-12) */
+    .gz-tela-ficha .gz-cab-ficha > .gz-cab-acoes .gz-btn { padding-inline: 12px; }
+}
+.gz-tela-ficha .gz-cab-ficha > .gz-ajuda { margin-left: 0; }
+/* na ficha o "?" é só o ícone (o nome "Como funciona" fica para o leitor de tela e no title) */
+.gz-tela-ficha .gz-cab-ficha > .gz-ajuda > summary { width: var(--gz-alvo); padding: 0; justify-content: center; }
+.gz-tela-ficha .gz-cab-ficha .gz-ajuda-rot {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.gz-tela-ficha .gz-voltar { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 2px; }
+.gz-tela-ficha .gz-cab-acoes .gz-form-linha { display: inline-flex; }
+.gz-tela-ficha .gz-espera-motivo { display: block; margin-top: 4px; font-weight: 400; }
+.gz-tela-ficha .gz-alerta > span, .gz-tela-ficha .gz-aviso > span { min-width: 0; }
+/* V6-FICHA F5 (APL-8, UXA-09): avisos seguidos com 8 px entre eles; o do assunto repetido é um bloco
+   com título e lista */
+.gz-tela-ficha .gz-alertas-ficha { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gz-tela-ficha .gz-alerta-grupo > div { min-width: 0; }
+.gz-tela-ficha .gz-alerta-grupo .gz-lista-simples { margin: 2px 0 0; padding-left: 18px; overflow-wrap: anywhere; }
+.gz-tela-ficha .gz-alerta-grupo .gz-lista-simples li + li { margin-top: 2px; }
+
+/* ═══ 3. Fotos (coluna fixa no computador) ════════════════════════════════════════════════ */
+.gz-tela-ficha .gz-fotos {
+    display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px;
+    background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda);
+    border-radius: var(--cv-raio-xl); box-shadow: var(--cv-sombra);
+}
+.gz-tela-ficha .gz-fotos-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.gz-tela-ficha .gz-fotos-barra .gz-ftabs { flex: 1 1 320px; min-width: 0; }
+/* a aba mede pelo texto e não parte palavra ("Document|o"): na coluna estreita, o zoom desce de linha */
+.gz-tela-ficha .gz-ftab { flex: 1 1 auto; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.gz-tela-ficha .gz-zoom { display: flex; gap: 6px; flex: none; }
+.gz-tela-ficha .gz-visor {
+    position: relative; height: 360px; overflow: hidden; border-radius: var(--cv-raio-l);
+    background: var(--cv-visor-fundo);
+}
+.gz-tela-ficha .gz-visor:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-tela-ficha .gz-visor-painel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.gz-tela-ficha .gz-visor-giro { display: flex; max-width: 100%; max-height: 100%; transform-origin: center; transition: transform .2s; }
+.gz-tela-ficha .gz-visor-img {
+    display: block; max-width: 100%; max-height: 360px; object-fit: contain; user-select: none; -webkit-user-drag: none;
+}
+.gz-tela-ficha .gz-visor-pdf { width: 100%; height: 100%; border: 0; background: var(--cv-superficie); }
+.gz-tela-ficha .gz-fotos-nota { margin: 0; }
+.gz-tela-ficha .gz-sem-foto {
+    display: flex; align-items: flex-start; gap: 12px; padding: 20px; border-radius: var(--cv-raio-l);
+    background: var(--cv-superficie-2); color: var(--cv-texto-2);
+}
+.gz-tela-ficha .gz-sem-foto p { margin: 0; }
+.gz-tela-ficha .gz-sem-foto .gz-forte { color: var(--cv-tinta); }
+.gz-tela-ficha .gz-falta { margin: 0; color: var(--cv-atencao); font-weight: 600; }
+@media (min-width: 1024px) {
+    .gz-tela-ficha .gz-fotos {
+        position: sticky; top: calc(var(--gz-topo-altura) + 16px);
+        max-height: calc(100vh - var(--gz-topo-altura) - 32px);
+        max-height: calc(100dvh - var(--gz-topo-altura) - 32px);
+        overflow-y: auto; overscroll-behavior: contain;
+    }
+    /* V3: o visor deixa lugar para as abas, a nota e os "Upload da …" na mesma tela (eles saíam
+       cortados no pé do cartão em 1280 × 800) */
+    .gz-tela-ficha .gz-visor { flex: none; height: clamp(220px, calc(100vh - 540px), 520px); height: clamp(220px, calc(100dvh - 540px), 520px); }
+    .gz-tela-ficha .gz-visor-img { max-height: clamp(220px, calc(100vh - 540px), 520px); max-height: clamp(220px, calc(100dvh - 540px), 520px); }
+    .gz-tela-ficha .gz-fotos:not(:has(.gz-substituir)) .gz-visor { height: clamp(240px, calc(100dvh - 340px), 520px); }
+    .gz-tela-ficha .gz-fotos:not(:has(.gz-substituir)) .gz-visor-img { max-height: clamp(240px, calc(100dvh - 340px), 520px); }
+    /* V6-FICHA F4 (UXA-03): "Trocar ou subir foto" fechado devolve a altura ao visor */
+    .gz-tela-ficha .gz-fotos:has(.gz-substituir-grupo:not([open])) .gz-visor { height: clamp(240px, calc(100dvh - 400px), 520px); }
+    .gz-tela-ficha .gz-fotos:has(.gz-substituir-grupo:not([open])) .gz-visor-img { max-height: clamp(240px, calc(100dvh - 400px), 520px); }
+}
+@media (max-width: 860px) {
+    .gz-tela-ficha .gz-visor { height: min(340px, 56vh); }
+    .gz-tela-ficha .gz-visor-img { max-height: min(340px, 56vh); }
+}
+
+/* "Upload da …" (FR12) e "Capturar no balcão": rótulo-botão; 2 por linha, 1 por linha no celular */
+.gz-tela-ficha .gz-substituir { padding-top: 12px; border-top: 1px solid var(--cv-borda); }
+.gz-tela-ficha .gz-substituir-botoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gz-tela-ficha .gz-substituir-form { display: flex; margin: 0; min-width: 0; }
+.gz-tela-ficha .gz-substituir-botao, .gz-tela-ficha .gz-substituir-camera {
+    flex: 1 1 auto; min-width: 0; min-height: var(--gz-alvo); padding: 8px 12px; gap: 8px;
+    font-size: 13px; line-height: 1.25; text-align: center;
+}
+.gz-tela-ficha .gz-substituir-camera {
+    display: flex; align-items: center; justify-content: center; border: 1px solid var(--cv-borda-forte);
+    border-radius: var(--cv-raio-m); background: var(--cv-superficie); color: var(--cv-tinta);
+    font-weight: 600; text-decoration: none;
+}
+.gz-tela-ficha .gz-substituir-form .gz-btn-mini { margin-left: 6px; }
+/* V6-FICHA F4 (UXA-03): o aviso é informação, não pede ação — texto neutro, sem a faixa laranja */
+.gz-tela-ficha .gz-alerta-balcao { padding: 0; background: transparent; color: var(--cv-texto-2); font-size: 13px; }
+/* F4: na conferência, os "Enviar …" num bloco que se abre ("Trocar ou subir foto"); o servidor já o
+   manda aberto quando falta foto. Sem JS (details nativo). */
+.gz-tela-ficha .gz-substituir-grupo > summary {
+    display: flex; align-items: center; gap: 8px; min-height: var(--gz-alvo); padding: 0 4px;
+    border-radius: var(--cv-raio-s); color: var(--cv-acao); font-size: 14px; font-weight: 600;
+    cursor: pointer; list-style: none;
+}
+.gz-tela-ficha .gz-substituir-grupo > summary::-webkit-details-marker { display: none; }
+.gz-tela-ficha .gz-substituir-grupo > summary::after {
+    content: ""; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform var(--gz-transicao);
+}
+.gz-tela-ficha .gz-substituir-grupo[open] > summary::after { transform: rotate(225deg); }
+.gz-tela-ficha .gz-substituir-grupo > summary:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-tela-ficha .gz-substituir-grupo > summary + * { margin-top: 8px; }
+.gz-tela-ficha .gz-substituir-grupo > .gz-alerta-balcao { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) {
+    .gz-tela-ficha .gz-substituir-grupo > summary::after { transition: none; }
+}
+@media (max-width: 640px) {
+    .gz-tela-ficha .gz-substituir-botoes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (hover: hover) {
+    .gz-tela-ficha .gz-substituir-botao:hover, .gz-tela-ficha .gz-substituir-camera:hover {
+        background: var(--cv-superficie-2); color: var(--cv-tinta);
+    }
+    .gz-tela-ficha .gz-substituir-grupo > summary:hover { background: var(--cv-superficie-2); }
+}
+
+/* ═══ 4. Dados e dependentes ══════════════════════════════════════════════════════════════ */
+.gz-tela-ficha .gz-ficha-dados { display: flex; flex-direction: column; gap: 18px; }
+.gz-tela-ficha .gz-ficha-deps { display: flex; flex-direction: column; gap: 8px; }
+.gz-tela-ficha .gz-ficha-deps > h3 { margin: 0; }
+.gz-tela-ficha .gz-deps-conferir {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 2px solid var(--cv-laranja);
+    border-radius: var(--cv-raio-l); background: var(--cv-atencao-fundo);
+}
+.gz-tela-ficha .gz-deps-conferir .gz-dep { background: var(--cv-superficie); }
+/* V6-FICHA F6 (APL-4): dentro do cartão, os dependentes são UM grupo com fios entre as linhas (lista
+   agrupada), não uma caixa com borda por pessoa */
+.gz-tela-ficha .gz-cartao .gz-deps:has(> .gz-dep) { gap: 0; border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l); }
+.gz-tela-ficha .gz-cartao .gz-deps > .gz-dep { padding: 12px 14px; border: 0; border-radius: 0; }
+.gz-tela-ficha .gz-cartao .gz-deps > .gz-dep + .gz-dep { border-top: 1px solid var(--cv-borda); }
+.gz-tela-ficha .gz-deps-conferir > .gz-dep { border-radius: 0; border-top-width: 0; }
+.gz-tela-ficha .gz-deps-conferir > .gz-dep:first-of-type { border-top-width: 1px; border-radius: var(--cv-raio-l) var(--cv-raio-l) 0 0; }
+.gz-tela-ficha .gz-deps-conferir > .gz-dep:last-of-type { border-bottom-left-radius: var(--cv-raio-l); border-bottom-right-radius: var(--cv-raio-l); }
+.gz-tela-ficha .gz-deps-conferir > .gz-dep + .gz-dep { margin-top: -8px; }
+/* F6: "Contratos desta família" (slot do R-FAM) — a lista não é outro cartão (borda, raio e sombra) dentro
+   do cartão: só o fio sob o título; e qualquer cartão aninhado na ficha perde a 2ª elevação */
+.gz-tela-ficha .gz-familia-contratos > .gz-lista { border: 0; border-top: 1px solid var(--cv-borda); border-radius: 0; box-shadow: none; background: transparent; }
+.gz-tela-ficha .gz-cartao .gz-cartao { box-shadow: none; border: 0; border-top: 1px solid var(--cv-borda); border-radius: 0; }
+.gz-tela-ficha .gz-deps-aviso { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--cv-atencao); font-weight: 600; font-size: 14px; }
+.gz-tela-ficha .gz-dep-quem { display: flex; flex-direction: column; min-width: 0; }
+.gz-tela-ficha .gz-dep-quem b { overflow-wrap: anywhere; }
+.gz-tela-ficha .gz-dados dd .gz-deps { margin-top: 6px; font-weight: 400; }
+/* o celular que abre o WhatsApp (sem texto pronto) */
+.gz-tela-ficha .gz-wa-form { display: inline; margin: 0; }
+.gz-tela-ficha .gz-wa-link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: var(--gz-alvo-mini); max-width: 100%;
+    padding: 2px 12px; border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-pilula);
+    background: var(--cv-ok-fundo); color: var(--cv-ok); font: inherit; font-weight: 600; cursor: pointer;
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.gz-tela-ficha .gz-selo-celular { margin: 4px 0 0; }
+@media (max-width: 860px), (pointer: coarse) {
+    .gz-tela-ficha .gz-wa-link { min-height: var(--gz-alvo); }
+}
+
+/* ═══ 5. Checklist (UIX-01: rádios do servidor com a cara dos botões Confere/Não) ═════════ */
+.gz-tela-ficha .gz-conferencia { display: flex; flex-direction: column; overflow: visible; container-type: inline-size; }
+.gz-tela-ficha .gz-conferencia > .gz-cartao-cab { padding: 16px 16px 8px; }
+.gz-tela-ficha .gz-conferencia > .gz-prog { width: auto; margin: 0 16px 10px; }
+.gz-tela-ficha .gz-conf-ajuda { margin: 0 16px 8px; }
+.gz-tela-ficha .gz-checklist { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.gz-tela-ficha .gz-chk {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 16px;
+    border-top: 1px solid var(--cv-borda);
+}
+.gz-tela-ficha .gz-chk:has(> .gz-item-on) { background: var(--cv-matiz); box-shadow: inset 3px 0 0 var(--cv-acao); }
+.gz-tela-ficha .gz-chk-n {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--cv-borda-forte); color: var(--cv-texto-2); font-size: 12px; font-weight: 700;
+}
+.gz-tela-ficha .gz-chk:has(.gz-chk-sim input:checked) .gz-chk-n, .gz-tela-ficha .gz-chk-ok .gz-chk-n {
+    background: var(--cv-verde-botao); border-color: var(--cv-verde-botao); color: var(--cv-sobre-fixo);
+}
+.gz-tela-ficha .gz-chk:has(.gz-chk-nao input:checked) .gz-chk-n, .gz-tela-ficha .gz-chk-mal .gz-chk-n {
+    background: var(--cv-perigo); border-color: var(--cv-perigo); color: var(--cv-superficie);
+}
+.gz-tela-ficha .gz-item {
+    flex: 1 1 160px; min-width: 0; min-height: var(--gz-alvo); padding: 6px 0; border: 0; background: transparent;
+    color: var(--cv-tinta); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+}
+.gz-tela-ficha .gz-item-on { background: transparent; box-shadow: none; font-weight: 600; }
+/* V6-FICHA F1 (UIX-01, APL-1): Confere/Não é um par segmentado (o mesmo trilho das abas das fotos,
+   .gz-ftabs): segmento sem borda própria; o marcado ganha a cor do estado (§9) e o ícone ✓/✕. O par
+   fica colado à pergunta: na mesma linha quando o cartão tem ≥ 440 px (@container abaixo); senão, logo
+   embaixo, alinhado ao texto (não na borda oposta). */
+.gz-tela-ficha .gz-chk-botoes {
+    display: flex; gap: 2px; flex: none; margin-left: 38px; padding: 3px;
+    border-radius: var(--cv-raio-m); background: var(--cv-superficie-2);
+}
+.gz-tela-ficha .gz-chk-sim, .gz-tela-ficha .gz-chk-nao {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 76px; min-height: var(--gz-alvo); padding: 4px 12px; border: 1px solid transparent;
+    border-radius: var(--cv-raio-s); background: transparent; color: var(--cv-texto-2);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.gz-tela-ficha .gz-chk-sim:has(input:checked)::before, .gz-tela-ficha .gz-chk-ok .gz-chk-sim::before {
+    content: ""; flex: none; width: 10px; height: 5px; margin-top: -3px; border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor; transform: rotate(-45deg);
+}
+.gz-tela-ficha .gz-chk-nao:has(input:checked)::before, .gz-tela-ficha .gz-chk-mal .gz-chk-nao::before {
+    content: ""; flex: none; width: 10px; height: 10px;
+    background: linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%),
+                linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%);
+}
+/* o rádio fica (envio sem JS, teclado, leitor de tela), escondido sob o rótulo */
+.gz-tela-ficha .gz-chk-botoes input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.gz-tela-ficha .gz-chk-sim:has(input:focus-visible), .gz-tela-ficha .gz-chk-nao:has(input:focus-visible) {
+    outline: 2px solid var(--cv-acao); outline-offset: 2px;
+}
+.gz-tela-ficha .gz-mesma-pessoa { margin: 8px 16px 0; }
+.gz-tela-ficha .gz-aviso-nao { margin: 10px 16px 0; }
+/* a barra do Aprovar: no pé do cartão; fixa no pé da tela enquanto o checklist rola (computador) */
+.gz-tela-ficha .gz-conf-botoes {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding: 14px 16px;
+    border-top: 1px solid var(--cv-borda); background: var(--cv-superficie-2);
+    border-radius: 0 0 var(--cv-raio-xl) var(--cv-raio-xl);
+}
+.gz-tela-ficha .gz-conf-botoes > [data-gz-aprovar] { flex: 1 1 220px; }
+.gz-tela-ficha .gz-conf-devolver { margin-left: auto; }
+/* V6-FICHA F2 (UIX-02, APL-2, UXA-04): o Aprovar desligado continua legível (sem a opacidade da base)
+   e diz por quê: "Aprovar · faltam N de T" (a mesma contagem do cabeçalho, que o JS atualiza); ligado,
+   "Aprovar e abrir o próximo". Sem JS o botão nunca desliga (o servidor confere no envio). */
+.gz-tela-ficha .gz-conf-botoes > [data-gz-aprovar]:disabled {
+    opacity: 1; background: var(--cv-superficie-2); border-color: var(--cv-borda-forte); color: var(--cv-texto-2);
+}
+.gz-tela-ficha .gz-conf-botoes > [data-gz-aprovar] .gz-aprovar-falta { display: none; }
+.gz-tela-ficha .gz-conf-botoes > [data-gz-aprovar]:disabled .gz-aprovar-falta { display: inline; }
+.gz-tela-ficha .gz-conf-botoes > [data-gz-aprovar]:disabled .gz-aprovar-rot { display: none; }
+.gz-tela-ficha .gz-aprovar-falta [data-gz-contagem] { text-transform: lowercase; font-variant-numeric: tabular-nums; }
+/* enviando (o botão de confirmar do diálogo desliga o formulário): sem a contagem */
+.gz-tela-ficha form[data-gz-enviando] .gz-conf-botoes > [data-gz-aprovar]:disabled .gz-aprovar-falta { display: none; }
+.gz-tela-ficha form[data-gz-enviando] .gz-conf-botoes > [data-gz-aprovar]:disabled .gz-aprovar-rot { display: inline; }
+/* F2 + achado do V5-TELA: a barra fixa no pé (sticky, bottom: 0) cobria o "Conferência · Faltam N" e o item 1
+   quando o cartão começava perto do pé da janela (página sem rolar): o sticky sobe até o topo do
+   formulário. Agora ela só gruda DEPOIS que o checklist entrou 200 px na janela (o item 1 e o cabeçalho já
+   acima dela): uma animação ligada à rolagem (view timeline do <ol>) mantém `bottom` tão negativo que
+   não gruda e troca para 0 de uma vez (step-end). Navegador sem view timeline: a barra fica no fluxo, no
+   pé do cartão (nada cobre nada). */
+@keyframes gz-barra-gruda { from { bottom: -200vh; } to { bottom: 0; } }
+@media (min-width: 860.02px) {
+    .gz-tela-ficha .gz-conf-botoes { position: relative; z-index: 1; }
+    @supports (animation-timeline: view()) {
+        .gz-tela-ficha .gz-conferencia { timeline-scope: --gz-checklist; }
+        .gz-tela-ficha .gz-checklist { view-timeline: --gz-checklist block; }
+        /* a barra flutua sobre o checklist que passa por baixo (material translúcido + sombra para cima) */
+        .gz-tela-ficha .gz-conf-botoes {
+            position: sticky; bottom: 0; box-shadow: var(--cv-sombra-barra);
+            background: color-mix(in srgb, var(--cv-superficie-2) 88%, transparent);
+            animation: gz-barra-gruda step-end both; animation-timeline: --gz-checklist;
+            animation-range: entry 0px entry 200px;
+        }
+    }
+    /* "menos movimento": o area.css desliga TODA animação (!important) — sem ela a barra grudaria desde o
+       início e voltaria a cobrir o item 1; fica no fluxo, no pé do cartão */
+    @media (prefers-reduced-motion: reduce) {
+        .gz-tela-ficha .gz-conf-botoes { position: relative; }
+    }
+    @supports (backdrop-filter: blur(1px)) {
+        .gz-tela-ficha .gz-conf-botoes { backdrop-filter: blur(14px) saturate(1.4); }
+    }
+    /* o item que recebe o foco (teclado) não fica escondido atrás da barra fixa */
+    .gz-tela-ficha .gz-chk, .gz-tela-ficha .gz-mesma-pessoa { scroll-margin-bottom: 96px; }
+}
+@media (max-width: 480px) {
+    .gz-tela-ficha .gz-chk-botoes { flex: 1 1 100%; margin-left: 38px; }
+    .gz-tela-ficha .gz-chk-sim, .gz-tela-ficha .gz-chk-nao { flex: 1 1 0; min-width: 0; }
+    .gz-tela-ficha .gz-conf-botoes > * { flex: 1 1 100%; }
+    .gz-tela-ficha .gz-conf-devolver { margin-left: 0; }
+}
+/* F1: cartão com ≥ 440 px — pergunta e resposta na mesma linha (o item da UC continua quebrando) */
+@container (min-width: 440px) {
+    .gz-tela-ficha .gz-chk:has(> .gz-chk-botoes) { flex-wrap: nowrap; }
+    .gz-tela-ficha .gz-chk > .gz-chk-botoes { flex: none; margin-left: 0; }
+    .gz-tela-ficha .gz-chk > .gz-chk-botoes > .gz-chk-sim, .gz-tela-ficha .gz-chk > .gz-chk-botoes > .gz-chk-nao { flex: none; min-width: 76px; }
+    /* o "Confere" com o ✓ não alarga o par ao marcar (os pares ficam alinhados de uma linha para a outra) */
+    .gz-tela-ficha .gz-chk > .gz-chk-botoes > .gz-chk-sim { min-width: 98px; }
+}
+@media (hover: hover) {
+    .gz-tela-ficha .gz-item:hover { color: var(--cv-acao); }
+    .gz-tela-ficha .gz-chk-sim:not(:has(input:checked)):hover,
+    .gz-tela-ficha .gz-chk-nao:not(:has(input:checked)):hover { background: var(--cv-superficie); color: var(--cv-tinta); }
+}
+
+/* "Resolver antes de aprovar" (2611a) */
+.gz-tela-ficha .gz-resolver { display: flex; flex-direction: column; gap: 12px; border-left: 4px solid var(--cv-atencao); }
+.gz-tela-ficha .gz-resolver-item + .gz-resolver-item { padding-top: 12px; border-top: 1px solid var(--cv-borda); }
+.gz-tela-ficha .gz-resolver-item p { margin: 0 0 8px; }
+.gz-tela-ficha .gz-resolver-botoes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.gz-tela-ficha .gz-resolver-form { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+
+/* ═══ 6. Andamento (Esperando) e "O que fazer" ════════════════════════════════════════════ */
+/* V3 (mockup "espera", .duas): à esquerda o Andamento (+ fotos a subir, termos, família); à direita
+   os dados e o "O que fazer" (V5) */
+.gz-tela-ficha .gz-espera-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gz-espaco); align-items: start; }
+@media (min-width: 1024px) {
+    .gz-tela-ficha .gz-espera-grade { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+/* V5 (dono, 10/11): à direita os DADOS do associado acima do "O que fazer"; a coluna fica fixa
+   (abaixo da barra de cima, que é sticky a partir de 600 px de altura) enquanto o Andamento rola, e
+   rola por dentro quando é mais alta que a janela. No celular (uma coluna), nada de sticky. */
+.gz-tela-ficha .gz-espera-lado {
+    display: flex; flex-direction: column; gap: var(--gz-espaco); min-width: 0; container-type: inline-size;
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+    .gz-tela-ficha .gz-espera-lado {
+        position: sticky; top: calc(var(--gz-topo-altura) + 16px);
+        max-height: calc(100vh - var(--gz-topo-altura) - 32px);
+        max-height: calc(100dvh - var(--gz-topo-altura) - 32px);
+        overflow-y: auto; overscroll-behavior: contain;
+        /* a sombra dos cartões não é cortada pela rolagem da coluna */
+        margin: -4px; padding: 4px;
+    }
+}
+/* os dados em duas colunas enquanto couber (a 1280 px a coluna tem ~350 px: o "O que fazer" sobe);
+   coluna muito estreita, um embaixo do outro */
+@media (min-width: 860.02px) {
+    .gz-tela-ficha .gz-espera-lado .gz-dados { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+    /* Celular (o botão do WhatsApp) e E-mail (o 1º e o 2º de `ficha_andamento_dados`) na linha inteira:
+       a 1280 px a meia coluna partia o número e o e-mail; CPF e UC ficam lado a lado */
+    .gz-tela-ficha .gz-espera-lado .gz-dados > div:nth-child(-n+2) { grid-column: 1 / -1; }
+}
+@container (max-width: 300px) {
+    .gz-tela-ficha .gz-espera-lado .gz-dados { grid-template-columns: minmax(0, 1fr); }
+}
+/* celular e tablet (uma coluna): Andamento, os dados, o "O que fazer" e depois fotos, termos e família
+   (sem isso os dados e as ações iam para o fim da página). A seção da esquerda "some" da caixa
+   (display: contents) só para a ordem; o DOM e o leitor de tela seguem a ordem do computador. */
+@media (max-width: 1023.98px) {
+    .gz-tela-ficha .gz-espera-grade > .gz-espera-col { display: contents; }
+    .gz-tela-ficha .gz-espera-grade > .gz-espera-col > * { order: 3; }
+    .gz-tela-ficha .gz-espera-grade > .gz-espera-col > .gz-ficha-tempo { order: 1; }
+    .gz-tela-ficha .gz-espera-grade > .gz-espera-lado { order: 2; }
+}
+.gz-tela-ficha .gz-ficha-tempo .gz-tempo-item { padding: 6px 0; }
+.gz-tela-ficha .gz-ficha-tempo .gz-tempo-tit { font-size: 14px; font-weight: 600; }
+.gz-tela-ficha .gz-envio-fotos { display: flex; flex-direction: column; gap: 12px; }
+.gz-tela-ficha .gz-envio-fotos > h2 { margin: 0; }
+.gz-tela-ficha .gz-envio-fotos .gz-substituir { padding-top: 0; border-top: 0; }
+.gz-tela-ficha .gz-ficha-tempo .gz-tempo { margin-top: 6px; }
+.gz-tela-ficha .gz-mk-falha {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--cv-perigo-fundo); color: var(--cv-perigo); border: 1.5px solid var(--cv-perigo);
+}
+.gz-tela-ficha .gz-mk-falha::after { content: ""; width: 10px; height: 2px; background: currentColor; }
+.gz-tela-ficha .gz-ficha-tempo .gz-mk-sis { margin: 9px 9px 0; }
+.gz-tela-ficha .gz-fazer { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-ficha .gz-fazer > h2 { margin: 0; }
+.gz-tela-ficha .gz-fazer > p { margin: 0; }
+.gz-tela-ficha .gz-fazer-acoes { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-ficha .gz-fazer-acoes > .gz-btn, .gz-tela-ficha .gz-fazer-acoes > .gz-form-linha,
+.gz-tela-ficha .gz-fazer-acoes > .gz-form-linha > .gz-btn { width: 100%; }
+.gz-tela-ficha .gz-cartao-atrasado { border-left: 6px solid var(--cv-laranja); }
+.gz-tela-ficha .gz-atrasado-frase { color: var(--cv-atencao); font-weight: 600; }
+.gz-tela-ficha .gz-codigo-bloqueado { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-ficha .gz-codigo-bloqueado p { margin: 0; }
+/* V6-FICHA C1 (UXA-01): no celular/tablet (uma coluna), a coluna da direita — dados do associado e
+   "O que fazer" (V5: .gz-espera-lado) — vem ANTES do Andamento: o "Reenviar" fica a 0–1 rolagem.
+   Só a ordem visual (o sticky do computador é do V5). `> .gz-fazer`: a grade de antes do V5, em que o
+   "O que fazer" era filho direto. */
+@media (max-width: 1023.98px) {
+    .gz-tela-ficha .gz-espera-grade > .gz-espera-lado,
+    .gz-tela-ficha .gz-espera-grade > .gz-fazer { order: -1; }
+}
+
+/* termos do pedido (UIX §5.4: no fim da coluna, até o item 15 entrar) */
+.gz-tela-ficha .gz-ficha-termos { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-ficha .gz-ficha-termos > h2 { margin: 0; }
+.gz-tela-ficha .gz-termos-lista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gz-tela-ficha .gz-termos-lista li { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.gz-tela-ficha .gz-termos-lista small { color: var(--cv-texto-2); }
+.gz-tela-ficha .gz-segunda-via { align-self: flex-start; }
+
+/* ═══ 7. "Algo não confere…" (página e diálogo) — CD-6, UI-17 ═══════════════════════════ */
+.gz-tela-ficha .gz-algo-saidas { display: flex; flex-direction: column; gap: 10px; }
+.gz-tela-ficha .gz-algo-saidas .gz-opt > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gz-tela-ficha .gz-algo-saidas .gz-opt > svg { margin-top: 2px; color: var(--cv-acao); }
+.gz-tela-ficha .gz-algo-graves .gz-opt > svg { color: var(--cv-perigo); }
+.gz-tela-ficha .gz-algo-outros { margin: 6px 0 0; }
+.gz-tela-ficha .gz-algo-gestor:empty { display: none; }
+.gz-tela-ficha .gz-dlg-algo { width: min(600px, calc(100% - 32px)); }
+.gz-tela-ficha .gz-dlg-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 860px), (pointer: coarse) {
+    .gz-tela-ficha .gz-opt { min-height: var(--gz-alvo); }
+}
+
+/* ═══ 8. Atos (foto nova, não aprovar, não fui eu, capturar) ══════════════════════════════ */
+.gz-tela-ato .gz-cartao-ato { margin-inline: auto; }
+.gz-tela-ato .gz-cartao-ato > p { margin: 0; }
+.gz-tela-ato .gz-ato-perigo { border-top: 4px solid var(--cv-perigo); }
+.gz-tela-ato fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.gz-tela-ato .gz-captura {
+    display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--cv-borda);
+    border-radius: var(--cv-raio-l);
+}
+.gz-tela-ato .gz-captura-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gz-tela-ato .gz-captura-form { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.gz-tela-ato .gz-arquivo { max-width: 100%; font-size: var(--gz-texto-campo); }
+.gz-tela-ato .gz-camera video { display: block; width: 100%; max-height: 360px; border-radius: var(--cv-raio-l); background: var(--cv-visor-fundo); }
+@media (max-width: 480px) {
+    .gz-tela-ato .gz-cartao-ato { padding: 18px 16px; }
+    .gz-tela-ato .gz-dialogo-botoes > * { flex: 1 1 100%; }
+}
+
+/* ═══ 9. Regras FUNCIONAIS (seletor exato; o comportamento sem JS e o que o JS liga) ═══════ */
+/* o visor: zoom/girar/arrastar só funcionam com o painel absoluto e o recorte; com zoom, a "mãozinha" */
+.gz-visor-zoom .gz-visor-painel { cursor: grab; touch-action: none; }
+.gz-visor-zoom.gz-visor-arrastando .gz-visor-painel { cursor: grabbing; }
+.gz-visor-arrastando .gz-visor-giro { transition: none; }
+.gz-marca-dagua {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px;
+    color: var(--cv-marca-dagua); font-size: 24px; font-weight: 700; text-align: center;
+    text-shadow: 0 0 2px var(--cv-marca-dagua-sombra); transform: rotate(-24deg); pointer-events: none;
+}
+/* o destaque do dado e do item */
+.gz-hl { border-radius: var(--cv-raio-xs); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.gz-hl-on { background: var(--cv-atencao-fundo); color: var(--cv-atencao); box-shadow: 0 0 0 2px var(--cv-laranja); }
+/* Confere / Não: o rádio marcado mostra o estado sem JS (UIX-01) */
+.gz-chk-ok .gz-chk-sim, .gz-chk-sim:has(input:checked) { background: var(--cv-ok-fundo); color: var(--cv-ok); border-color: var(--cv-ok); }
+.gz-chk-mal .gz-chk-nao, .gz-chk-nao:has(input:checked) { background: var(--cv-perigo-fundo); color: var(--cv-perigo); border-color: var(--cv-perigo); }
+/* "Não aprovar": o motivo escolhido abre a prévia sem JS (test_r2_tours) */
+.gz-motivo { display: flex; flex-direction: column; }
+.gz-motivo-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.gz-motivo-radio:checked + .gz-opt { border-color: var(--cv-acao); box-shadow: 0 0 0 2px var(--cv-acao); }
+.gz-motivo-radio:focus-visible + .gz-opt { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-motivo-detalhe { display: none; flex-direction: column; gap: 8px; padding: 8px 2px 4px; }
+.gz-motivo-radio:checked ~ .gz-motivo-detalhe { display: flex; }
+/* subir a foto: o rótulo é o botão, o arquivo fica escondido dentro dele */
+.gz-substituir { display: flex; flex-direction: column; gap: 12px; }
+.gz-substituir-botao {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-m); background: var(--cv-superficie);
+    color: var(--cv-tinta); font-weight: 600; cursor: pointer;
+}
+.gz-substituir-botao input[type="file"] {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0;
+}
+.gz-substituir-botao:focus-within { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+
+/* V4 (dono, 09/11 após 20:15; como antes do V3): o item da UC com os 4 números redigitados */
+.gz-tela-ficha .gz-chk-feito .gz-chk-n { background: var(--cv-acao); border-color: var(--cv-acao); color: var(--cv-sobre-acao); }
+.gz-tela-ficha .gz-uc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 100%; padding-left: 40px; font-size: 14px; }
+.gz-tela-ficha .gz-uc > label { flex: 1 1 220px; }
+.gz-tela-ficha .gz-uc-ok { flex: 1 1 100%; color: var(--cv-texto-2); font-size: 13px; }
+.gz-tela-ficha .gz-uc-ok:empty { display: none; }
+@media (max-width: 480px) {
+    .gz-tela-ficha .gz-uc { padding-left: 0; }
+}
+
+/* ── V8 (dono, 10/11 12:24) ─────────────────────────────────────────── */
+/* o celular da ficha: só verde com o ícone, sem a borda/fundo de botão */
+.gz-tela-ficha .gz-wa-link {
+    border: 0; background: transparent; box-shadow: none; padding-left: 0; padding-right: 0;
+    color: var(--cv-ok); font-weight: 700;
+}
+.gz-tela-ficha .gz-wa-link .gz-ic { color: var(--cv-ok); }
+@media (hover: hover) {
+    .gz-tela-ficha .gz-wa-link:hover { border: 0; background: transparent; box-shadow: none; text-decoration: underline; }
+}
+/* CPF e UC em destaque (o que a recepcionista compara com a foto) */
+.gz-tela-ficha .gz-dados .gz-dado-forte dd { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
+/* o "?" do que falta, dentro do cartão das fotos */
+.gz-tela-ficha .gz-sem-foto { position: relative; }
+.gz-tela-ficha .gz-sem-foto > .gz-ajuda-fotos { margin-left: auto; align-self: center; }
+.gz-tela-ficha .gz-falta-linha { display: flex; align-items: center; gap: 12px; }
+.gz-tela-ficha .gz-ajuda-fotos > .gz-dica { right: 0; left: auto; width: min(520px, 80vw); z-index: 5; }
+.gz-tela-ficha .gz-ajuda-fotos ol { margin: 6px 0 0; padding-left: 20px; }
+/* "Registrar para o gestor": escondido por enquanto (a função continua; dono, 10/11) */
+body.gz-rc a[href$="/gestor"],
+body.gz-rc a[href*="/gestor#"],
+body.gz-rc a.gz-gestor-link { display: none; }

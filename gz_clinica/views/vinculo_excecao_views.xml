@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Exceções (09/11/2026): desfazer a saída feita por engano (gestor ou administrador) e
+         reincluir sem a quarentena (só `base.group_system`) — o botão e o servidor (conselho V3,
+         OPS-3). -->
+    <record id="view_gz_vinculo_excecao_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.vinculo.excecao.wizard.form</field>
+        <field name="model">gz.clinica.vinculo.excecao.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exceções">
+                <field name="e_admin" invisible="1"/>
+                <field name="tem_quarentena" invisible="1"/>
+                <div class="alert alert-warning" role="alert">
+                    Exceção: fica no histórico do contrato, com o seu nome e o motivo.
+                </div>
+                <!-- Obra 2811 (F3.2, ENG-6/ENG-B3/PRD-B1): sem quarentena no plano, a única
+                     exceção é desfazer a saída — e a tela não fala em quarentena. -->
+                <div class="alert alert-info" role="status" invisible="tem_quarentena">
+                    Desfazer a saída (foi engano): a pessoa volta como se não tivesse saído, com a
+                    mesma data de adesão, sem taxa e sem contar troca.
+                </div>
+                <group>
+                    <field name="vinculo_id"/>
+                    <field name="paciente_id"/>
+                    <field name="titular_id"/>
+                    <field name="data_saida"/>
+                    <field name="motivo_saida"/>
+                    <field name="acao" widget="radio" readonly="not e_admin"
+                           invisible="not tem_quarentena"
+                           help="O gestor desfaz a saída feita por engano. Reincluir sem quarentena é só do administrador."/>
+                    <field name="motivo" placeholder="Ex.: desligado por engano na lista da família."/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object" string="Confirmar"
+                            class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_familia_list_excecoes" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.convenio.familia.list.excecoes</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="inherit_id" ref="gz_clinica.view_gz_familia_list"/>
+        <field name="arch" type="xml">
+            <field name="ativo" position="after">
+                <button name="action_gz_excecao_saida" type="object" string="Exceções"
+                        icon="fa-undo" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="ativo or aguardando_aprovacao or tipo_titularidade != 'dependente'"/>
+            </field>
+            <field name="paciente_id" position="before">
+                <field name="tipo_titularidade" column_invisible="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_partner_form_excecoes" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.excecoes.vinculo</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/field[@name='ativo']" position="after">
+                <field name="aguardando_aprovacao" column_invisible="1"/>
+                <button name="action_gz_excecao_saida" type="object" string="Exceções"
+                        icon="fa-undo" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="ativo or aguardando_aprovacao or tipo_titularidade != 'dependente'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- O2D (D5, dono 24/11 19:09): "Multa de contrato anterior" — o gestor registra quitada,
+         parcelada ou perdoada (com motivo); a readesão já concluiu. No contrato ENCERRADO. -->
+    <record id="view_gz_multa_aberta_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.multa.aberta.wizard.form</field>
+        <field name="model">gz.clinica.multa.aberta.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Multa de contrato anterior">
+                <div class="alert alert-info" role="alert">
+                    Fica no histórico do contrato encerrado, com o seu nome e o motivo. Não muda o
+                    contrato novo: a readesão já vale.
+                </div>
+                <group>
+                    <field name="paciente_id"/>
+                    <field name="convenio_id"/>
+                    <field name="em_aberto"/>
+                    <field name="resolucao" widget="radio"/>
+                    <field name="motivo" placeholder="Ex.: pagou no caixa em 20/11; acordo em 3 parcelas; decisão da direção."/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object" string="Registrar"
+                            class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_partner_form_multa_aberta" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.multa.aberta</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_excecoes"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/button[@name='action_gz_excecao_saida']" position="after">
+                <button name="action_gz_multa_em_aberto" type="object" string="Multa anterior"
+                        icon="fa-gavel" groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="ativo or aguardando_aprovacao or tipo_titularidade != 'titular'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

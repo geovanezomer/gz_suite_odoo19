@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<record id="view_exame_catalogo_list" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.catalogo.list</field>
+    <field name="model">gz.clinica.exame.catalogo</field>
+    <field name="arch" type="xml">
+        <!-- Editável na lista: são centenas de exames, e abrir
+             formulário para corrigir uma grafia seria trabalho
+             desnecessário. -->
+        <!-- Sem edição na linha (27/09/2026): o "Novo" abria uma linha em
+             branco, e o exame tem formulário completo (preparo, preços,
+             sinônimos, painéis). Novo e clique na linha abrem o formulário. -->
+        <list string="Catálogo de exames">
+            <field name="codigo"/>
+            <field name="name"/>
+            <field name="categoria"/>
+            <field name="subcategoria_id" options="{'no_create': True}"/>
+            <field name="sinonimos" optional="hide"/>
+            <!-- Preços de REFERÊNCIA, uso interno.
+                 `groups` já restringe no modelo; aqui ficam ocultos
+                 por padrão porque quem usa o catálogo no dia a dia
+                 está PEDINDO exame, não analisando mercado. -->
+            <field name="preco_particular" optional="hide"
+                   groups="gz_clinica.group_gestor,base.group_system"/>
+            <field name="preco_parceria_externa" optional="hide"
+                   groups="gz_clinica.group_gestor,base.group_system"/>
+            <field name="preco_parceria_interna" optional="hide"
+                   groups="gz_clinica.group_gestor,base.group_system"/>
+            <field name="currency_id" column_invisible="1"
+                   groups="gz_clinica.group_gestor,base.group_system"/>
+            <field name="jejum_horas" optional="hide"/>
+            <field name="coleta_manha" optional="hide"/>
+            <field name="observacao" optional="hide"/>
+            <field name="company_id" optional="hide"
+                   groups="base.group_multi_company"/>
+            <field name="active" string="Ativo" widget="boolean_toggle" optional="show"/>
+        </list>
+    </field>
+</record>
+
+<record id="view_exame_catalogo_search" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.catalogo.search</field>
+    <field name="model">gz.clinica.exame.catalogo</field>
+    <field name="arch" type="xml">
+        <search>
+            <!-- Busca por nome OU código: o médico lembra do nome, a
+                 recepção lê o código no pedido do laboratório. -->
+            <field name="name" string="Exame"
+                   filter_domain="['|', '|', ('name', 'ilike', self), ('codigo', 'ilike', self), ('sinonimos', 'ilike', self)]"/>
+            <field name="subcategoria_id"/>
+            <field name="painel_ids" string="Painel"/>
+            <filter name="f_sem_subcategoria" string="Sem subcategoria"
+                    domain="[('subcategoria_id', '=', False)]"/>
+            <filter name="f_jejum" string="Exige jejum"
+                    domain="[('jejum_horas', '>', 0)]"/>
+            <filter name="f_arquivados" string="Desativados"
+                    domain="[('active', '=', False)]"/>
+            <separator/>
+
+            <filter name="f_sem_preco" string="Sem preço de referência"
+                    domain="[('preco_particular', '=', 0)]"
+                    groups="gz_clinica.group_gestor,base.group_system"/>
+            <filter name="f_sem_codigo" string="Sem código"
+                    domain="[('codigo', 'in', (False, ''))]"/>
+            <group>
+                <filter name="g_categoria" string="Categoria"
+                        context="{'group_by': 'categoria'}"/>
+                <filter name="g_subcategoria" string="Subcategoria"
+                        context="{'group_by': 'subcategoria_id'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+<!-- Formulário do exame (26/09/2026): a lista continua editável para
+     correção rápida; o formulário abre pela seta de cada linha. -->
+<record id="view_exame_catalogo_form" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.catalogo.form</field>
+    <field name="model">gz.clinica.exame.catalogo</field>
+    <field name="arch" type="xml">
+        <form string="Exame">
+            <sheet>
+                <div class="oe_title">
+                    <h1><field name="name" placeholder="Nome do exame"/></h1>
+                </div>
+                <group>
+                    <group string="Identificação">
+                        <field name="codigo"/>
+                        <field name="categoria"/>
+                        <field name="subcategoria_id"
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <group string="Controle">
+                        <field name="active" string="Ativo" widget="boolean_toggle"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <group string="Busca">
+                    <field name="sinonimos"
+                           placeholder="Outros nomes, separados por vírgula (ex.: HbA1c, A1C)"/>
+                </group>
+                <!-- Preparo estruturado (26/09/2026): definido pela tabela do
+                     laboratório. Sai consolidado na solicitação impressa. -->
+                <group string="Preparo">
+                    <group>
+                        <field name="jejum_horas"/>
+                        <field name="coleta_manha" widget="boolean_toggle"/>
+                    </group>
+                    <field name="observacao" colspan="2"
+                           placeholder="Ex.: primeira urina da manhã; suspender atividade física na véspera"/>
+                </group>
+                <group string="Preços de referência"
+                       groups="gz_clinica.group_gestor,base.group_system">
+                    <field name="currency_id" invisible="1"/>
+                    <field name="preco_particular"/>
+                    <field name="preco_parceria_externa"/>
+                    <field name="preco_parceria_interna"/>
+                </group>
+                <group string="Painéis que usam este exame">
+                    <field name="painel_ids" nolabel="1" colspan="2"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"/>
+                </group>
+            </sheet>
+        </form>
+    </field>
+</record>
+
+<record id="action_exame_catalogo" model="ir.actions.act_window">
+    <field name="path">clinica-exame-catalogo</field>
+    <field name="name">Catálogo de exames</field>
+    <field name="res_model">gz.clinica.exame.catalogo</field>
+    <field name="view_mode">list,form</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Nenhum exame cadastrado</p>
+        <p>
+            O módulo já traz 142 exames laboratoriais na instalação. Se
+            a lista está vazia, atualize o módulo.
+        </p>
+        <p>
+            Para acrescentar em lote, use <b>Favoritos → Importar
+            registros</b> com o modelo em branco.
+        </p>
+    </field>
+</record>
+
+<!-- Botão de baixar modelo, na própria lista.
+
+     Método no MODELO e ação de servidor: `action_gz_baixar_modelo` é
+     `@api.model` e não precisa de registro selecionado. Botão de
+     cabeçalho em list view exige isso. -->
+<record id="action_baixar_modelo_exames" model="ir.actions.server">
+    <field name="name">Baixar modelo em branco</field>
+    <field name="model_id" ref="model_gz_clinica_exame_catalogo"/>
+    <field name="binding_model_id" ref="model_gz_clinica_exame_catalogo"/>
+    <field name="binding_view_types">list</field>
+    <field name="state">code</field>
+    <field name="code">action = model.action_gz_baixar_modelo()</field>
+</record>
+
+<!-- Subcategorias: vocabulário controlado, mantido pelo gestor. -->
+<record id="view_exame_subcategoria_list" model="ir.ui.view">
+    <field name="name">gz.clinica.exame.subcategoria.list</field>
+    <field name="model">gz.clinica.exame.subcategoria</field>
+    <field name="arch" type="xml">
+        <list string="Subcategorias de exames" editable="bottom">
+            <field name="sequence" widget="handle"/>
+            <field name="name"/>
+            <field name="categoria"/>
+            <field name="exame_count"/>
+            <field name="exame_ativos"/>
+            <field name="active" string="Ativo" widget="boolean_toggle" optional="hide"/>
+        </list>
+    </field>
+</record>
+
+<record id="action_exame_subcategoria" model="ir.actions.act_window">
+    <field name="path">clinica-exame-subcategorias</field>
+    <field name="name">Subcategorias de exames</field>
+    <field name="res_model">gz.clinica.exame.subcategoria</field>
+    <field name="view_mode">list</field>
+    <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">Nenhuma subcategoria de exame</p>
+        <p>Subcategorias organizam o catálogo de exames para o pedido ficar mais rápido.</p>
+    </field>
+</record>
+
+</odoo>

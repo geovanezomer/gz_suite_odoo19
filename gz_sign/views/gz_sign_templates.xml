@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             TELA DE ASSINATURA
+
+             Pensada para CELULAR: é onde a pessoa vai abrir o link do
+             WhatsApp. O canvas de desenho ocupa a largura toda, e o
+             botão de assinar fica ao alcance do polegar.
+
+             Sem `website.layout` completo: menu e rodapé do site
+             distrairiam de um ato que exige atenção. Só o essencial.
+             ============================================================ -->
+        <template id="portal_assinar" name="Assinatura de documento">
+            <t t-call="web.frontend_layout">
+                <t t-set="anexos" t-value="pedido.sudo().gz_anexos_do_signatario(signatario)"/>
+                <t t-set="exige_percorrer" t-value="pedido.sudo().gz_exige_percorrer() and not signatario.documento_percorrido"/>
+                <div class="container my-4" style="max-width: 760px;">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img t-att-src="'/logo.png?company=%s' % pedido.company_id.id"
+                             alt="" style="max-height: 40px; max-width: 140px;"/>
+                        <div>
+                            <h4 class="mb-0" t-esc="pedido.assunto or 'Documento para assinatura'"/>
+                            <small class="text-muted">
+                                <t t-esc="signatario.nome"/>
+                                <t t-if="signatario.funcao == 'aprovar'"> · para aprovar</t>
+                                <t t-if="signatario.funcao == 'testemunha'"> · como testemunha</t>
+                            </small>
+                        </div>
+                    </div>
+
+                    <ol class="d-flex flex-wrap gap-3 list-unstyled small text-muted mb-3">
+                        <li><span class="badge rounded-pill text-bg-dark">1</span> Ler</li>
+                        <li t-if="anexos"><span class="badge rounded-pill text-bg-dark">2</span> Enviar documentos</li>
+                        <li><span class="badge rounded-pill text-bg-dark"><t t-esc="3 if anexos else 2"/></span> Assinar</li>
+                        <li t-if="pedido.exigir_codigo"><span class="badge rounded-pill text-bg-dark"><t t-esc="4 if anexos else 3"/></span> Confirmar código</li>
+                    </ol>
+
+                    <div t-if="aviso" class="alert alert-info" role="alert">
+                        <t t-esc="aviso"/>
+                    </div>
+                    <div t-if="erro" class="alert alert-danger" role="alert">
+                        <t t-esc="erro"/>
+                    </div>
+
+                    <div t-if="pedido.mensagem" class="alert alert-info">
+                        <t t-raw="pedido.mensagem"/>
+                    </div>
+
+                    <div class="mb-3" t-if="not etapa_codigo">
+                        <!-- Leitor próprio (28/09/2026): o visualizador completo do
+                             PDF.js era de computador; no celular as miniaturas cobriam
+                             o texto e o zoom brigava com o do aparelho. Aqui, as
+                             páginas do PRÓPRIO PDF, uma embaixo da outra, na largura
+                             da tela; pinça nativa para ampliar. O que se lê é
+                             exatamente o que se assina. -->
+                        <div class="gz-leitor-topo d-flex justify-content-between align-items-center small">
+                            <span id="gz_leitor_pagina" class="text-muted">Carregando o documento…</span>
+                            <a t-attf-href="/gz/sign/#{token}/documento" target="_blank">Abrir o PDF</a>
+                        </div>
+                        <div id="gz_leitor" class="gz-leitor"
+                             t-att-data-documento="'/gz/sign/%s/documento' % token"></div>
+                        <style>
+                            .gz-leitor-topo { position: sticky; top: 0; z-index: 5; background: #fff;
+                                padding: .5rem .25rem; border-bottom: 1px solid #e3e6ea; }
+                            .gz-leitor { background: #e9ecef; border-radius: .5rem; padding: .5rem; }
+                            .gz-leitor .gz-pagina { background: #fff; margin: 0 auto .5rem; width: 100%;
+                                max-width: 820px; box-shadow: 0 1px 3px rgba(0,0,0,.15); position: relative; }
+                            .gz-leitor .gz-pagina:last-child { margin-bottom: 0; }
+                            .gz-leitor canvas { display: block; width: 100%; height: auto; }
+                            @media (max-width: 576px) { .gz-leitor { padding: .25rem; border-radius: 0;
+                                margin-left: -.75rem; margin-right: -.75rem; } }
+                        </style>
+                        <div id="gz_leitor_alternativa" class="form-check mt-2 d-none">
+                            <input class="form-check-input" type="checkbox" id="gz_li_ate_o_fim"/>
+                            <label class="form-check-label small" for="gz_li_ate_o_fim">
+                                Não consegui ver o documento aqui; abri em tela cheia e li até o fim.
+                            </label>
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data"
+                          t-attf-action="/gz/sign/#{token}/assinar">
+                        <input type="hidden" name="percorrido" id="gz_percorrido"
+                               t-att-value="'1' if not exige_percorrer else ''"/>
+
+                        <t t-if="not etapa_codigo">
+                        <div t-if="anexos" class="mb-3 p-3 border rounded">
+                            <label class="form-label fw-bold">Documentos solicitados</label>
+                            <div t-foreach="anexos" t-as="a" class="mb-2">
+                                <label class="form-label small mb-1"
+                                       t-att-for="'gz_sign_anexo_%s' % a_index">
+                                    <t t-esc="a['item']"/>
+                                    <span t-if="a['recebido']" class="text-success"> — recebido ✓</span>
+                                </label>
+                                <input t-if="not a['recebido']" type="file" class="form-control"
+                                       t-att-name="'anexo_%s' % a_index"
+                                       t-att-id="'gz_sign_anexo_%s' % a_index"
+                                       accept="application/pdf,image/jpeg,image/png"/>
+                            </div>
+                            <small class="text-muted">PDF, JPG ou PNG, até 10 MB cada.</small>
+                        </div>
+                        <div t-if="signatario.documento" class="mb-3">
+                            <label class="form-label" for="gz_sign_documento">
+                                Confirme seu CPF ou CNPJ
+                            </label>
+                            <input type="text" name="documento" id="gz_sign_documento"
+                                   class="form-control"
+                                   inputmode="numeric"
+                                   placeholder="Somente números"/>
+                            <small class="text-muted">
+                                Conferimos para garantir que é você quem
+                                está assinando.
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" id="gz_sign_rotulo_assinatura">Sua assinatura</label>
+                            <canvas id="gz_sign_canvas" role="img"
+                                    aria-labelledby="gz_sign_rotulo_assinatura"
+                                    class="border rounded w-100"
+                                    style="height: 180px; touch-action: none;
+                                           background: #fff;"/>
+                            <input type="hidden" name="assinatura"
+                                   id="gz_sign_data"/>
+                            <!-- UIX-05 (11/11/2026): alvo de 44 px (era btn-sm, ~31 px, colado ao quadro) -->
+                            <button type="button" class="btn btn-outline-secondary mt-2"
+                                    style="min-height: 44px;"
+                                    id="gz_sign_limpar">Limpar</button>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="gz_sign_aceite">
+                                Ou digite seu nome completo
+                            </label>
+                            <input type="text" name="aceite" id="gz_sign_aceite"
+                                   class="form-control"
+                                   t-attf-placeholder="#{signatario.nome}"/>
+                            <small class="text-muted">
+                                Desenhar ou digitar têm o mesmo valor —
+                                o que sustenta a assinatura é o registro
+                                de data, endereço de rede e a
+                                verificação do documento.
+                            </small>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox"
+                                   name="conferido" id="gz_conferido"
+                                   value="1"/>
+                            <label class="form-check-label"
+                                   for="gz_conferido">
+                                Li o documento e concordo com o conteúdo.
+                            </label>
+                        </div>
+
+                        <button type="submit" id="gz_botao_assinar"
+                                class="btn btn-primary w-100 mb-2"
+                                t-att-disabled="'disabled' if exige_percorrer else None">
+                            <t t-if="signatario.funcao == 'aprovar'">Aprovar</t>
+                            <t t-elif="signatario.funcao == 'testemunha'">Assinar como testemunha</t>
+                            <t t-else="">Assinar</t>
+                        </button>
+                        <small t-if="exige_percorrer" id="gz_aviso_percorrer"
+                               class="text-muted d-block text-center mb-2">
+                            O botão libera quando você chegar à última página do documento.
+                        </small>
+                        <small t-if="pedido.exigir_codigo" class="text-muted d-block text-center mb-2">
+                            Ao clicar em Assinar, enviaremos um código de
+                            confirmação por <t t-esc="signatario.gz_canais_codigo_texto()"/>.
+                        </small>
+                        </t>
+                        <t t-if="etapa_codigo">
+                            <!-- A assinatura já feita segue junto: a pessoa
+                                 não desenha de novo. -->
+                            <input type="hidden" name="assinatura" t-att-value="valores.get('assinatura')"/>
+                            <input type="hidden" name="aceite" t-att-value="valores.get('aceite')"/>
+                            <input type="hidden" name="documento" t-att-value="valores.get('documento')"/>
+                            <input type="hidden" name="conferido" t-att-value="valores.get('conferido')"/>
+                            <div class="mb-3">
+                                <label class="form-label" for="gz_sign_codigo">Código de confirmação</label>
+                                <input type="text" name="codigo" id="gz_sign_codigo"
+                                       class="form-control form-control-lg text-center"
+                                       inputmode="numeric" autocomplete="one-time-code"
+                                       maxlength="6" placeholder="000000" autofocus="autofocus"/>
+                                <small class="text-muted">
+                                    Informe os 6 dígitos que enviamos. Isso confirma
+                                    que é você quem está assinando.
+                                </small>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-2">
+                                Confirmar e assinar
+                            </button>
+                            <button type="submit" name="reenviar" value="1"
+                                    class="btn btn-link w-100 mb-2">
+                                Reenviar código
+                            </button>
+                        </t>
+                    </form>
+
+                    <details class="mt-3">
+                        <summary class="text-muted small">
+                            Não concordo com este documento
+                        </summary>
+                        <form method="post" class="mt-2"
+                              t-attf-action="/gz/sign/#{token}/recusar">
+                            <label class="form-label small" for="gz_sign_motivo">
+                                O que precisa ser corrigido?
+                            </label>
+                            <textarea name="motivo" id="gz_sign_motivo" class="form-control mb-2"
+                                      rows="3"
+                                      placeholder="Diga o que precisa ser corrigido..."/>
+                            <button type="submit"
+                                    class="btn btn-outline-danger btn-sm">
+                                Recusar
+                            </button>
+                        </form>
+                    </details>
+
+                </div>
+
+                <script type="text/javascript">
+// Canvas de assinatura, sem biblioteca externa.
+//
+// `touch-action: none` no CSS é o que impede a página de rolar
+// enquanto a pessoa desenha no celular — sem isso, o traço vira
+// scroll e é impossível assinar.
+(function () {
+    var canvas = document.getElementById("gz_sign_canvas");
+    if (!canvas) { return; }
+    var ctx = canvas.getContext("2d");
+    var desenhando = false;
+    var houveTraco = false;
+
+    function ajustar() {
+        // O canvas precisa da resolução REAL do dispositivo, senão o
+        // traço sai serrilhado em tela de alta densidade.
+        var escala = window.devicePixelRatio || 1;
+        var caixa = canvas.getBoundingClientRect();
+        canvas.width = caixa.width * escala;
+        canvas.height = caixa.height * escala;
+        ctx.scale(escala, escala);
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "#1f2933";
+    }
+    ajustar();
+    window.addEventListener("resize", ajustar);
+
+    function ponto(ev) {
+        var caixa = canvas.getBoundingClientRect();
+        var origem = ev.touches ? ev.touches[0] : ev;
+        return {
+            x: origem.clientX - caixa.left,
+            y: origem.clientY - caixa.top
+        };
+    }
+    function inicio(ev) {
+        ev.preventDefault();
+        desenhando = true;
+        houveTraco = true;
+        var p = ponto(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    }
+    function mover(ev) {
+        if (!desenhando) { return; }
+        ev.preventDefault();
+        var p = ponto(ev);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+    }
+    function fim() {
+        desenhando = false;
+        if (houveTraco) {
+            document.getElementById("gz_sign_data").value =
+                canvas.toDataURL("image/png");
+        }
+    }
+
+    canvas.addEventListener("mousedown", inicio);
+    canvas.addEventListener("mousemove", mover);
+    canvas.addEventListener("mouseup", fim);
+    canvas.addEventListener("mouseleave", fim);
+    canvas.addEventListener("touchstart", inicio, {passive: false});
+    canvas.addEventListener("touchmove", mover, {passive: false});
+    canvas.addEventListener("touchend", fim);
+
+    document.getElementById("gz_sign_limpar").addEventListener(
+        "click", function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById("gz_sign_data").value = "";
+            houveTraco = false;
+        });
+})();
+                </script>
+                <script type="text/javascript"><![CDATA[
+(function () {
+    // Parte CLÁSSICA: a liberação do botão e a alternativa. Fica fora do
+    // módulo para funcionar mesmo se o leitor não carregar.
+    var leitor = document.getElementById("gz_leitor");
+    if (!leitor) { return; }
+    var botao = document.getElementById("gz_botao_assinar");
+    var campo = document.getElementById("gz_percorrido");
+    var rotulo = document.getElementById("gz_leitor_pagina");
+    var alternativa = document.getElementById("gz_leitor_alternativa");
+    window.gzLeitorLiberar = function () {
+        if (campo) { campo.value = "1"; }
+        if (botao) { botao.disabled = false; }
+        var aviso = document.getElementById("gz_aviso_percorrer");
+        if (aviso) { aviso.classList.add("d-none"); }
+    };
+    window.gzLeitorFalhou = function () {
+        rotulo.textContent = "Não foi possível exibir o documento aqui.";
+        if (alternativa) { alternativa.classList.remove("d-none"); }
+    };
+    setTimeout(function () {
+        if (!leitor.dataset.ok) { window.gzLeitorFalhou(); }
+    }, 10000);
+    var marcar = document.getElementById("gz_li_ate_o_fim");
+    if (marcar) {
+        marcar.addEventListener("change", function () {
+            if (marcar.checked) { window.gzLeitorLiberar(); }
+        });
+    }
+})();
+                ]]></script>
+                <script type="module"><![CDATA[
+// Leitor próprio: as páginas do PDF desenhadas pela pdfjs do Odoo.
+import * as pdfjsLib from "/web/static/lib/pdfjs/build/pdf.js";
+
+const leitor = document.getElementById("gz_leitor");
+const rotulo = document.getElementById("gz_leitor_pagina");
+if (leitor) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "/web/static/lib/pdfjs/build/pdf.worker.js";
+    // Resolução ALTA: a pinça do celular amplia a imagem; desenhada a 1x,
+    // o texto borraria no zoom. Teto de pixels para não estourar memória.
+    const densidade = Math.min((window.devicePixelRatio || 1) * 2, 4);
+    const TETO_PIXELS = 12e6;
+    let total = 0;
+    let chegouAoFim = false;
+
+    const desenhar = async (pdf, numero, caixa) => {
+        const pagina = await pdf.getPage(numero);
+        const base = pagina.getViewport({ scale: 1 });
+        const largura = caixa.clientWidth || leitor.clientWidth || 360;
+        let escala = (largura / base.width) * densidade;
+        const area = base.width * base.height * escala * escala;
+        if (area > TETO_PIXELS) { escala *= Math.sqrt(TETO_PIXELS / area); }
+        const vista = pagina.getViewport({ scale: escala });
+        const tela = document.createElement("canvas");
+        tela.width = Math.floor(vista.width);
+        tela.height = Math.floor(vista.height);
+        tela.setAttribute("aria-label", "Página " + numero + " de " + total);
+        await pagina.render({ canvasContext: tela.getContext("2d"), viewport: vista }).promise;
+        caixa.textContent = "";
+        caixa.appendChild(tela);
+        // A altura reservada só sai DEPOIS do desenho: sem isso, por um
+        // instante as páginas ficavam sem altura, o marcador de fim subia
+        // para a tela e o botão Assinar era liberado sem leitura.
+        caixa.style.aspectRatio = "";
+    };
+
+    try {
+        const pdf = await pdfjsLib.getDocument({ url: leitor.dataset.documento }).promise;
+        total = pdf.numPages;
+        leitor.dataset.ok = "1";
+        leitor.textContent = "";
+        const primeira = (await pdf.getPage(1)).getViewport({ scale: 1 });
+        const caixas = [];
+        for (let n = 1; n <= total; n++) {
+            const caixa = document.createElement("div");
+            caixa.className = "gz-pagina";
+            caixa.dataset.numero = n;
+            // Reserva a altura (proporção A4 da 1ª página) antes de desenhar:
+            // a rolagem não "pula" quando as páginas chegam.
+            caixa.style.aspectRatio = primeira.width + " / " + primeira.height;
+            leitor.appendChild(caixa);
+            caixas.push(caixa);
+        }
+        // Fim do documento: um marcador depois da última página.
+        const fim = document.createElement("div");
+        fim.style.height = "1px";
+        leitor.appendChild(fim);
+
+        // Desenha conforme as páginas se aproximam da tela.
+        const pendentes = new Set();
+        const desenho = new IntersectionObserver((entradas) => {
+            for (const e of entradas) {
+                if (!e.isIntersecting) { continue; }
+                const caixa = e.target;
+                desenho.unobserve(caixa);
+                const numero = +caixa.dataset.numero;
+                if (pendentes.has(numero)) { continue; }
+                pendentes.add(numero);
+                desenhar(pdf, numero, caixa).catch(() => { caixa.textContent = "Página " + numero; });
+            }
+        }, { rootMargin: "800px 0px" });
+        caixas.forEach((c) => desenho.observe(c));
+
+        // "Página X de N" acompanha a leitura.
+        const visiveis = new Map();
+        const posicao = new IntersectionObserver((entradas) => {
+            for (const e of entradas) { visiveis.set(+e.target.dataset.numero, e.intersectionRatio); }
+            let atual = 1, melhor = -1;
+            visiveis.forEach((r, n) => { if (r > melhor) { melhor = r; atual = n; } });
+            rotulo.textContent = "Página " + atual + " de " + total +
+                (chegouAoFim ? "" : " · leia até o fim para assinar");
+        }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+        caixas.forEach((c) => posicao.observe(c));
+
+        // Chegou ao fim: libera o botão Assinar. Armado só depois que a 1ª
+        // página está na tela — antes disso, nada foi lido.
+        await new Promise((ok) => {
+            const espera = setInterval(() => {
+                if (caixas[0].querySelector("canvas")) { clearInterval(espera); ok(); }
+            }, 100);
+            setTimeout(() => { clearInterval(espera); ok(); }, 8000);
+        });
+        new IntersectionObserver((entradas) => {
+            if (entradas.some((e) => e.isIntersecting) && !chegouAoFim) {
+                chegouAoFim = true;
+                rotulo.textContent = "Página " + total + " de " + total + " · documento lido";
+                if (window.gzLeitorLiberar) { window.gzLeitorLiberar(); }
+            }
+        }).observe(fim);
+        rotulo.textContent = "Página 1 de " + total + " · leia até o fim para assinar";
+    } catch (erro) {
+        console.error("gz_sign: leitor", erro);
+        if (window.gzLeitorFalhou) { window.gzLeitorFalhou(); }
+    }
+}
+                ]]></script>
+            </t>
+        </template>
+
+        <template id="portal_concluido" name="Assinatura de documento">
+            <t t-call="web.frontend_layout">
+                <div class="container my-5 text-center"
+                     style="max-width: 560px;">
+                    <t t-if="recusado">
+                        <h4>Recusa registrada</h4>
+                        <p class="text-muted">
+                            Avisamos quem enviou o documento. Se houver
+                            correção, você receberá um novo link.
+                        </p>
+                    </t>
+                    <t t-else="">
+                        <h4>Assinatura registrada</h4>
+                        <p class="text-muted">
+                            Obrigado, <t t-esc="signatario.nome"/>.
+                            Guardamos a data, o horário e o endereço de
+                            rede como comprovação.
+                        </p>
+                        <t t-if="pedido.state == 'assinado' and pedido.documento_assinado and token">
+                            <p class="text-muted small">Todos assinaram. Guarde a sua cópia:</p>
+                            <a t-attf-href="/gz/sign/#{token}/documento" class="btn btn-primary">
+                                Baixar o documento assinado
+                            </a>
+                        </t>
+                        <p t-elif="pedido.state != 'assinado'" class="text-muted small">
+                            O documento aguarda a assinatura dos demais.
+                            Quando todos concluírem, você recebe a cópia
+                            final, e este mesmo link passa a baixá-la.
+                        </p>
+                    </t>
+                </div>
+            </t>
+        </template>
+
+        <template id="verificar_documento" name="Verificação de documento">
+            <t t-call="web.frontend_layout">
+                <div class="container my-5" style="max-width: 720px;">
+                    <h3>Verificar documento assinado</h3>
+                    <form method="get" action="/gz/verificar" class="d-flex gap-2 my-3" t-if="not pedido">
+                        <input type="text" name="codigo" class="form-control" t-att-value="codigo"
+                               placeholder="Código de verificação impresso no documento"/>
+                        <button type="submit" class="btn btn-primary">Verificar</button>
+                    </form>
+                    <div t-if="codigo and not pedido" class="alert alert-danger">
+                        Nenhum documento encontrado com este código.
+                    </div>
+                    <t t-if="pedido">
+                        <div t-attf-class="alert #{'alert-success' if pedido.state == 'assinado' else 'alert-warning'}">
+                            <strong t-if="pedido.state == 'assinado'">Documento autêntico, assinado por todos.</strong>
+                            <strong t-else="">Documento registrado, com assinatura em andamento ou encerrada sem conclusão.</strong>
+                        </div>
+                        <table class="table table-sm">
+                            <tr><th>Referência</th><td t-esc="pedido.name"/></tr>
+                            <tr><th>Emitido por</th><td t-esc="pedido.company_id.name"/></tr>
+                            <tr><th>Situação</th><td t-esc="dict(pedido._fields['state'].selection).get(pedido.state)"/></tr>
+                            <tr t-if="pedido.selado"><th>Selo digital</th><td>Selado com o certificado da empresa</td></tr>
+                            <!-- 20/11/2026: a data do selo atestada por terceiro (carimbo do tempo). -->
+                            <tr t-if="pedido.carimbo_tempo_em"><th>Carimbo do tempo</th><td><t t-esc="pedido.gz_hora_local(pedido.carimbo_tempo_em)"/>, atestado por <t t-esc="pedido.carimbo_tempo_servidor"/></td></tr>
+                            <tr><th>Impressão digital do original</th><td><code t-esc="pedido.documento_hash"/></td></tr>
+                            <tr t-if="pedido.documento_assinado_hash"><th>Impressão digital do PDF final</th><td><code t-esc="pedido.documento_assinado_hash"/></td></tr>
+                        </table>
+                        <h5>Signatários</h5>
+                        <table class="table table-sm">
+                            <tr t-foreach="pedido.signatario_ids.filtered(lambda x: x.funcao != 'copia')" t-as="s">
+                                <td><t t-esc="s.nome"/> <small class="text-muted" t-esc="mascarar(s.documento)"/></td>
+                                <td t-if="s.state == 'assinado'">
+                                    Assinou em <t t-esc="pedido.gz_hora_local(s.data_assinatura)"/>
+                                    <!-- Obra 0811 (Q12): a frase do código vem do signatário (a assinatura nova com o código pelos dois canais diz "enviado … e digitado", não "identidade confirmada"). -->
+                                    <t t-if="s.codigo_confirmado"><br/><small class="text-muted" t-esc="s.gz_texto_verificacao()"/></t>
+                                </td>
+                                <td t-else="" t-esc="dict(s._fields['state'].selection).get(s.state)"/>
+                            </tr>
+                        </table>
+                        <h5 class="mt-4">Conferir o arquivo que você tem</h5>
+                        <form method="post" enctype="multipart/form-data" t-attf-action="/gz/verificar/#{codigo}/arquivo">
+                            <input type="file" name="arquivo" accept="application/pdf" class="form-control mb-2"/>
+                            <button type="submit" class="btn btn-outline-primary">Conferir arquivo</button>
+                        </form>
+                        <div t-if="resultado == 'final'" class="alert alert-success mt-3">O arquivo é <strong>idêntico</strong> ao documento final assinado.</div>
+                        <div t-if="resultado == 'original'" class="alert alert-info mt-3">O arquivo é idêntico ao documento <strong>original</strong> enviado para assinatura (antes das assinaturas).</div>
+                        <div t-if="resultado == 'diferente'" class="alert alert-danger mt-3">O arquivo <strong>não confere</strong>: ele é diferente do documento emitido.</div>
+                        <div t-if="resultado == 'vazio'" class="alert alert-warning mt-3">Selecione um arquivo PDF para conferir.</div>
+                    </t>
+                </div>
+            </t>
+        </template>
+
+        <!-- ============================================================
+             PRÉVIAS DE LINK (robô do WhatsApp, Telegram, Slack, antivírus)
+
+             Página neutra: o controller nem consulta o token. Título e
+             metas pelo mecanismo do site (FN2, 21/10/2026):
+             `additional_title` → `<title>` "<título> | <site>"
+             (`website.layout`); com o website, `main_object` é a própria
+             view (`website/models/ir_ui_view.py`, `_render_template`), e o
+             `og:title` sai do `name` da template — por isso o `name` é o
+             mesmo título; `website_meta_description` → `<meta
+             name="description">`; o `og:description` vai pelo `head` do
+             `web.layout` (o site só o põe quando a view tem a descrição
+             gravada no banco).
+             ============================================================ -->
+        <template id="portal_previa" name="Documento para assinatura">
+            <t t-call="web.frontend_layout">
+                <t t-set="additional_title">Documento para assinatura</t>
+                <t t-set="website_meta_description">Abra o link no navegador para ler e assinar.</t>
+                <t t-set="head">
+                    <meta property="og:description" t-att-content="website_meta_description"/>
+                </t>
+                <div class="container my-5 text-center" style="max-width: 560px;">
+                    <h4>Documento para assinatura</h4>
+                    <p class="text-muted">Abra este link no navegador do seu celular ou computador para ler e assinar.</p>
+                </div>
+            </t>
+        </template>
+
+        <template id="portal_previa_documento" name="Documento assinado — cópia em PDF">
+            <t t-call="web.frontend_layout">
+                <t t-set="additional_title">Documento assinado — cópia em PDF</t>
+                <t t-set="website_meta_description">Abra o link no navegador para baixar a sua cópia.</t>
+                <t t-set="head">
+                    <meta property="og:description" t-att-content="website_meta_description"/>
+                </t>
+                <div class="container my-5 text-center" style="max-width: 560px;">
+                    <h4>Documento assinado — cópia em PDF</h4>
+                    <p class="text-muted">Abra este link no navegador do seu celular ou computador para baixar a sua cópia.</p>
+                </div>
+            </t>
+        </template>
+
+        <!-- `titulo`/`cabecalho` opcionais (FN2): o link do PDF diz "Cópia do
+             documento"; sem eles, o de sempre ("Assinatura de documento", o
+             `name` desta template, e "Não é possível assinar"). -->
+        <template id="portal_indisponivel" name="Assinatura de documento">
+            <t t-call="web.frontend_layout">
+                <t t-if="titulo" t-set="additional_title" t-value="titulo"/>
+                <div class="container my-5 text-center"
+                     style="max-width: 560px;">
+                    <h4 t-out="cabecalho or 'Não é possível assinar'"/>
+                    <p class="text-muted"><t t-esc="motivo"/></p>
+                </div>
+            </t>
+        </template>
+
+    </data>
+</odoo>

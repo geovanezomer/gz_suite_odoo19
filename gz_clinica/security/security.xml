@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         GRUPOS
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <!--
+        PAPÉIS SÃO PARALELOS, NÃO HIERÁRQUICOS.
+
+        A versão anterior fazia o Gestor implicar recepção, médico e
+        dentista. Consequência: o gestor ERA médico e ERA dentista, e
+        toda regra que dissesse "médico faz X" passava a valer para
+        ele. A única saída seria criar exceções — que é onde modelo de
+        permissão vira labirinto.
+
+        Um dentista não é "um médico com permissões diferentes". São
+        ofícios distintos, e há quem seja os dois (buco-maxilo). Cinco
+        caixas independentes, marcáveis em qualquer combinação.
+
+        O que continua hierárquico é o ESCOPO (clínica → rede), porque
+        aquilo é genuinamente cumulativo.
+    -->
+
+    <!-- Cadastrar paciente é criar CONTATO. Antes a recepção dependia de
+         ganhar "Criação de contatos" por fora (modelo padrão de usuário):
+         aplicado o perfil a quem não tinha, ela não cadastrava paciente
+         (26/09/2026, test_recepcao_cadastra_paciente). -->
+    <record id="group_recepcao" model="res.groups">
+        <field name="name">Recepção (Clínica)</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_partner_manager'))]"/>
+    </record>
+
+    <!--
+        Enfermagem faz triagem: afere sinais vitais, registra alergias e
+        queixa. Não prescreve e não conclui atendimento.
+    -->
+    <record id="group_enfermagem" model="res.groups">
+        <field name="name">Enfermagem / Triagem (Clínica)</field>
+    </record>
+
+    <record id="group_medico" model="res.groups">
+        <field name="name">Médico (Clínica)</field>
+    </record>
+
+    <record id="group_dentista" model="res.groups">
+        <field name="name">Dentista (Clínica)</field>
+    </record>
+
+    <!--
+        Administrador vê tudo e configura tudo — mas NÃO herda os papéis
+        clínicos, de propósito.
+
+        Ele não finaliza atendimento nem edita prontuário. Se precisar
+        atender, marca-se também como médico, e isso fica registrado no
+        cadastro em vez de acontecer por herança silenciosa.
+    -->
+    <record id="group_gestor" model="res.groups">
+        <field name="name">Administrador da Clínica</field>
+    </record>
+
+    <!-- Gestor da Rede — vê e opera todas as filiais simultaneamente.
+         Diferente do Gestor Clínico que enxerga sua filial. -->
+    <!--
+        GRUPO TÉCNICO: programa de indicação ligado.
+
+        `menuitem` não aceita condição dinâmica — `groups=` confere
+        grupo, e grupo é estático. O padrão do Odoo para "menu que só
+        aparece quando a funcionalidade está ligada" é um grupo técnico,
+        marcado e desmarcado pela configuração.
+
+        Ninguém atribui este grupo à mão: quem o liga é o campo
+        `gz_referral_ativo` da empresa, pelo `write` de `res.company`.
+
+        `implied_ids` vazio e sem `users`: ele não dá permissão a nada.
+        Serve só para o menu ter o que consultar.
+    -->
+    <record id="group_referral_ativo" model="res.groups">
+        <field name="name">Programa de Indicação ativo (técnico)</field>
+        <field name="comment">Marcado automaticamente quando o programa
+            de indicação é ativado na empresa. Não atribua à mão — use
+            Configurações → Empresa.</field>
+    </record>
+
+    <!--
+        ESCOPO — aqui a herança faz sentido: quem vê a rede vê a
+        clínica. É cumulativo de verdade, ao contrário dos papéis.
+    -->
+    <record id="group_gestor_rede" model="res.groups">
+        <field name="name">Gestor da Rede (Multi-Filial)</field>
+        <field name="implied_ids" eval="[(6, 0, [ref('group_gestor')])]"/>
+    </record>
+
+    <!-- Administradores Odoo herdam Gestor da Rede -->
+    <!-- CONFIGURAÇÃO DA CLÍNICA (decisão de 23/09/2026).
+         Preços de convênio, procedimentos, tipos de consulta, plano
+         comercial... são do ADMINISTRADOR ou de quem ele autorizar À MÃO.
+         Nenhum perfil deve implicar este grupo: o admin marca no cadastro
+         do usuário. `test_padroes` confere que só o group_system o implica. -->
+    <record id="group_configuracao" model="res.groups">
+        <field name="name">Configuração da Clínica</field>
+        <field name="comment">Concedido manualmente pelo administrador. Permite alterar preços de convênio, procedimentos, tipos de consulta, consultórios, feriados, recompensas e o plano comercial.</field>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_gestor_rede')), (4, ref('group_configuracao'))]"/>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         RECORD RULES — Multi-empresa
+         Todos os modelos operacionais filtram por company_id.
+         Cada usuário só vê registros das companies em company_ids.
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- ── CONSULTA ── -->
+    <record id="rule_consulta_multi_company" model="ir.rule">
+        <field name="name">Consulta: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_consulta"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Médico/dentista comum vê suas próprias consultas (dentro da company) -->
+    <record id="rule_consulta_profissional" model="ir.rule">
+        <field name="name">Consulta: profissional vê apenas as próprias</field>
+        <field name="model_id" ref="model_gz_clinica_consulta"/>
+        <field name="domain_force">[('profissional_id.user_id', '=', user.id), ('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_medico')), (4, ref('group_dentista'))]"/>
+    </record>
+
+    <!-- Gestor vê tudo da sua company -->
+    <record id="rule_consulta_gestor_ve_tudo" model="ir.rule">
+        <field name="name">Consulta: gestor vê todas da filial</field>
+        <field name="model_id" ref="model_gz_clinica_consulta"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_gestor'))]"/>
+    </record>
+
+    <!-- Recepção e enfermagem veem a agenda da equipe (Q5, upgrade
+         clínico T11, 12/10/2026).
+
+         Regras de GRUPO se somam em OU (ir_rule.py, `_compute_domain`),
+         e grupo SEM regra não entra no OU. A recepção e a enfermagem não
+         tinham regra: quem era médico E recepção ficava só com a regra do
+         médico e via apenas as próprias consultas — sem coordenar a
+         agenda nem registrar a ausência do colega com a lista de quem
+         avisar. Com esta regra, o OU volta a refletir os papéis
+         paralelos.
+
+         `[(1, '=', 1)]` sem `company_id`: o corte por filial é da regra
+         GLOBAL `rule_consulta_multi_company`, que entra em E e continua
+         valendo. Quem é SÓ médico ou SÓ dentista não tem estes grupos e
+         continua vendo só as próprias. -->
+    <record id="rule_consulta_equipe" model="ir.rule">
+        <field name="name">Consulta: recepção e enfermagem veem a equipe</field>
+        <field name="model_id" ref="model_gz_clinica_consulta"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_recepcao')), (4, ref('group_enfermagem'))]"/>
+    </record>
+
+    <!-- ── TRIAGEM ── -->
+    <record id="rule_triagem_multi_company" model="ir.rule">
+        <field name="name">Triagem: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_triagem"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── PRESCRIÇÃO ── -->
+    <record id="rule_prescricao_multi_company" model="ir.rule">
+        <field name="name">Prescrição: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_prescricao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── EXAME ── -->
+    <record id="rule_exame_multi_company" model="ir.rule">
+        <field name="name">Exame: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_exame"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── ATESTADO ── -->
+    <record id="rule_atestado_multi_company" model="ir.rule">
+        <field name="name">Atestado: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_atestado"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── FILA DE ATENDIMENTO ── -->
+    <record id="rule_fila_multi_company" model="ir.rule">
+        <field name="name">Fila: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_fila"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── CONSULTÓRIO/SALA ── -->
+    <record id="rule_consultorio_multi_company" model="ir.rule">
+        <field name="name">Consultório: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_consultorio"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── ODONTOGRAMA ── -->
+    <record id="rule_odontograma_multi_company" model="ir.rule">
+        <field name="name">Odontograma: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_odontograma"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ── PLANO DE TRATAMENTO ── -->
+    <record id="rule_plano_tratamento_multi_company" model="ir.rule">
+        <field name="name">Plano de Tratamento: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_plano_tratamento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PACIENTE — compartilhado entre companies.
+         Não colocamos rule aqui porque res.partner sem company_id
+         é naturalmente visível a todos (comportamento nativo Odoo).
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <!-- Ausências: multi-empresa -->
+    <record id="rule_ausencia_multi_company" model="ir.rule">
+        <field name="name">Ausência do profissional: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_profissional_ausencia"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- Disponibilidade: multi-empresa (upgrade clínico T1a). A faixa
+         ganhou company_id (a do profissional); sem a regra, quem tinha
+         acesso a duas filiais via as grades das duas misturadas. -->
+    <record id="rule_disponibilidade_multi_company" model="ir.rule">
+        <field name="name">Disponibilidade do profissional: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_profissional_disponibilidade"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         MULTIEMPRESA — modelos que estavam DESCOBERTOS
+
+         Achado da auditoria de 30/08/2026: o comentário acima diz
+         "todos os modelos operacionais filtram por company_id", e
+         dezessete não filtravam. Dez deles guardam DADO PESSOAL.
+
+         Sem `ir.rule`, o `company_id` existe no registro e não filtra
+         nada: um usuário com acesso a duas empresas via os pacientes,
+         os pontos e os exames de ambas. Com cinco empresas no grupo,
+         isso é vazamento entre unidades.
+
+         O campo existia desde sempre — faltava a regra que o usa.
+         ═══════════════════════════════════════════════════════════════ -->
+
+    <record id="rule_consulta_procedimento_multi_company" model="ir.rule">
+        <field name="name">Procedimento do atendimento: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_consulta_procedimento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_exame_item_multi_company" model="ir.rule">
+        <field name="name">Exame solicitado: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_exame_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_acesso_log_multi_company" model="ir.rule">
+        <field name="name">Log de acesso: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_acesso_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_consentimento_multi_company" model="ir.rule">
+        <field name="name">Termo de consentimento: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_consentimento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_indicacao_multi_company" model="ir.rule">
+        <field name="name">Indicação: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_indicacao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_lista_espera_multi_company" model="ir.rule">
+        <field name="name">Lista de espera: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_lista_espera"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_ponto_movimento_multi_company" model="ir.rule">
+        <field name="name">Movimento de pontos: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_ponto_movimento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_pre_autorizacao_multi_company" model="ir.rule">
+        <field name="name">Pré-autorização: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_pre_autorizacao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_resgate_multi_company" model="ir.rule">
+        <field name="name">Resgate de recompensa: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_resgate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_solicitacao_cadastro_multi_company" model="ir.rule">
+        <field name="name">Solicitação do portal: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_solicitacao_cadastro"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- CATÁLOGOS: `company_id` vazio vale para TODAS as empresas.
+
+         Diferente dos operacionais: um exame ou uma recompensa
+         cadastrada sem empresa é do grupo inteiro, e filtrar só por
+         `in company_ids` a esconderia de todos.
+
+         `'=', False` no domínio é o que permite o catálogo
+         compartilhado — sem isso, cada unidade precisaria recadastrar
+         os 142 exames. -->
+
+    <record id="rule_exame_catalogo_multi_company" model="ir.rule">
+        <field name="name">Catálogo de exames: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_exame_catalogo"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_exame_painel_multi_company" model="ir.rule">
+        <field name="name">Painel de exames: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_exame_painel"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- `company_id` é obrigatório neste modelo: o domínio com
+         `= False` seria inócuo, e deixá-lo sugeriria que há registro
+         compartilhado quando não há. -->
+    <record id="rule_recompensa_multi_company" model="ir.rule">
+        <field name="name">Recompensa: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_recompensa"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_parceiro_desconto_multi_company" model="ir.rule">
+        <field name="name">Parceiro do clube: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_parceiro_desconto"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_referral_evento_multi_company" model="ir.rule">
+        <field name="name">Regra de pontos: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_referral_evento"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- `company_id` é obrigatório neste modelo: o domínio com
+         `= False` seria inócuo, e deixá-lo sugeriria que há registro
+         compartilhado quando não há. -->
+    <record id="rule_sorteio_multi_company" model="ir.rule">
+        <field name="name">Sorteio: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_sorteio"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- `company_id` é obrigatório neste modelo: o domínio com
+         `= False` seria inócuo, e deixá-lo sugeriria que há registro
+         compartilhado quando não há. -->
+    <record id="rule_fechamento_multi_company" model="ir.rule">
+        <field name="name">Fechamento: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_fechamento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         PORTAL — só o próprio paciente e a família de que ele é titular
+         (upgrade clínico, integrador da onda 1; LGPD).
+
+         O portal tem ACL de LEITURA destes modelos e, até aqui, só a
+         regra de empresa: um usuário do portal lia por RPC
+         (`/web/dataset/call_kw`) as linhas, os exames, os números da
+         sorte e as UCs de TODOS os pacientes da filial. As telas do
+         portal e do app leem com `sudo()` depois de montar o domínio
+         do paciente — estas regras fecham o acesso direto.
+
+         Critério = o do portal (`_gz_dominio_consultas`, controllers/
+         portal_paciente.py: o parceiro + `gz_dependente_ids`), escrito
+         como domínio para o SQL: `gz_dependente_ids` é calculado pela
+         primitiva `_gz_vinculos_familia` (vínculo ATIVO com
+         `titular_id` = o titular), e a regra é guardada em cache por
+         usuário (`ir.rule._compute_domain`) — avaliar o campo calculado
+         aqui congelaria a família até a próxima limpeza do cache.
+         A regra de grupo do portal soma (E) com a global de empresa.
+         ═══════════════════════════════════════════════════════════════ -->
+    <record id="rule_consulta_procedimento_portal" model="ir.rule">
+        <field name="name">Procedimento do atendimento: portal vê só o próprio e a família</field>
+        <field name="model_id" ref="model_gz_clinica_consulta_procedimento"/>
+        <field name="domain_force">['|', ('paciente_id', '=', user.partner_id.id), ('paciente_id.convenio_ids', 'any', [('titular_id', '=', user.partner_id.id), ('ativo', '=', True)])]</field>
+        <field name="groups" eval="[Command.set([ref('base.group_portal')])]"/>
+    </record>
+
+    <record id="rule_exame_item_portal" model="ir.rule">
+        <field name="name">Exame solicitado: portal vê só o próprio e a família</field>
+        <field name="model_id" ref="model_gz_clinica_exame_item"/>
+        <field name="domain_force">['|', ('paciente_id', '=', user.partner_id.id), ('paciente_id.convenio_ids', 'any', [('titular_id', '=', user.partner_id.id), ('ativo', '=', True)])]</field>
+        <field name="groups" eval="[Command.set([ref('base.group_portal')])]"/>
+    </record>
+
+    <record id="rule_sorteio_numero_portal" model="ir.rule">
+        <field name="name">Número da sorte: portal vê só o próprio e a família</field>
+        <field name="model_id" ref="model_gz_clinica_sorteio_numero"/>
+        <field name="domain_force">['|', ('paciente_id', '=', user.partner_id.id), ('paciente_id.convenio_ids', 'any', [('titular_id', '=', user.partner_id.id), ('ativo', '=', True)])]</field>
+        <field name="groups" eval="[Command.set([ref('base.group_portal')])]"/>
+    </record>
+
+    <!-- A UC (conta de energia) traz nome do consumidor, CPF, bairro e
+         valor; o portal vê só a UC em que ele mesmo tem vínculo (titular
+         ou dependente: os dois vínculos apontam a mesma UC). -->
+    <record id="rule_uc_portal" model="ir.rule">
+        <field name="name">UC: portal vê só a própria</field>
+        <field name="model_id" ref="model_gz_clinica_uc"/>
+        <field name="domain_force">[('vinculo_ids', 'any', [('paciente_id', '=', user.partner_id.id)])]</field>
+        <field name="groups" eval="[Command.set([ref('base.group_portal')])]"/>
+    </record>
+
+</odoo>

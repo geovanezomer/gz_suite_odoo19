@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_tracking_crm_regra_vendas,gz.tracking.crm.regra.vendas,model_gz_tracking_crm_regra,sales_team.group_sale_salesman,1,0,0,0
+access_gz_tracking_crm_regra_gerente,gz.tracking.crm.regra.gerente,model_gz_tracking_crm_regra,sales_team.group_sale_manager,1,1,1,1
+access_gz_tracking_crm_regra_admin,gz.tracking.crm.regra.admin,model_gz_tracking_crm_regra,base.group_system,1,1,1,1

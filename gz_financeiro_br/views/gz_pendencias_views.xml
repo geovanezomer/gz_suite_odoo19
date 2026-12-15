@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Primeiro item de "Revisar", e e de proposito.
+
+             Revisar e onde vive o que precisa de conferencia — trilha de
+             auditoria, marcacao analitica. Pendencias e da mesma
+             natureza: o que alguem precisa olhar antes que vire
+             problema.
+
+             Financeiro e operacao: conciliar, transferir, lancar. Sao
+             menus com propositos diferentes, e a tela pertence ao
+             segundo.
+             ============================================================ -->
+        <record id="action_gz_pendencias" model="ir.actions.client">
+            <field name="name">Pendências</field>
+            <field name="tag">gz_financeiro_br.pendencias</field>
+        </record>
+
+        <menuitem id="menu_gz_pendencias"
+                  name="Pendências"
+                  parent="account.account_audit_menu"
+                  action="action_gz_pendencias"
+                  sequence="0"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="gz_clinica_caixa.CaixaRecepcao">
+        <div class="o_gz_caixa">
+            <div t-if="state.carregando and !state.dados" class="gz-cx-centro text-muted">Carregando…</div>
+            <t t-if="state.dados">
+                <t t-set="d" t-value="state.dados"/>
+                <div class="gz-cx-topo">
+                    <div>
+                        <div class="gz-cx-titulo">Caixa da Recepção</div>
+                        <div class="text-muted"><t t-esc="d.unidade"/> · <t t-esc="d.data or d.hoje"/></div>
+                    </div>
+                    <span t-if="d.estado === 'aberto'" class="badge text-bg-success fs-6">● Dia aberto</span>
+                    <span t-elif="d.estado === 'fechado_hoje'" class="badge text-bg-secondary fs-6">Dia fechado</span>
+                </div>
+
+                <div t-if="!d.config.configurado" class="alert alert-warning">
+                    O diário do dinheiro desta unidade ainda não foi configurado (Configurações → Clínica →
+                    Caixa da recepção). Você pode usar o caixa, mas as coparticipações não entram sozinhas.
+                </div>
+
+                <!-- 1) Ainda não abriu hoje -->
+                <t t-if="d.estado === 'sem_dia'">
+                    <div class="gz-cx-instrucao">
+                        <div class="gz-cx-instrucao-titulo"><i class="fa fa-list-ol me-2" aria-hidden="true"/>Abrindo o caixa</div>
+                        <ol>
+                            <li>Conte todo o dinheiro da gaveta: notas e moedas.</li>
+                            <li>Clique em <b>Abrir o dia</b> e digite o total.</li>
+                            <li t-if="d.implantacao">Primeiro dia do caixa desta unidade: o que você contar é o
+                                saldo de partida.</li>
+                            <li t-else="">No último fechamento ficaram <b t-esc="moeda(d.saldo_anterior)"/>. Se o valor
+                                for diferente, explique o motivo.</li>
+                        </ol>
+                    </div>
+                    <div class="gz-cx-centro">
+                        <button class="btn btn-primary btn-lg gz-cx-botao" t-on-click="() => this.abrir('abrir')">
+                            Abrir o dia
+                        </button>
+                    </div>
+                </t>
+
+                <!-- 4) Já fechou hoje -->
+                <t t-elif="d.estado === 'fechado_hoje'">
+                    <div class="gz-cx-centro">
+                        <div class="gz-cx-saldo-rotulo">Dinheiro deixado na gaveta</div>
+                        <div class="gz-cx-saldo" t-esc="moeda(d.saldo_anterior)"/>
+                        <p class="text-muted">O caixa de hoje já foi fechado. Ele reabre amanhã.</p>
+                        <button class="btn btn-outline-primary" t-on-click="() => this.imprimir()">
+                            <i class="fa fa-print me-2" aria-hidden="true"/>Imprimir a prestação de contas
+                        </button>
+                    </div>
+                </t>
+
+                <!-- 2 e 3) Aberto -->
+                <t t-else="">
+                    <div t-if="d.atrasado" class="alert alert-danger">
+                        <b>O caixa de <t t-esc="d.data"/> ficou aberto.</b> Feche-o agora, contando a gaveta;
+                        depois abra o de hoje.
+                    </div>
+                    <div class="gz-cx-centro">
+                        <div class="gz-cx-saldo-rotulo">Dinheiro na gaveta</div>
+                        <div class="gz-cx-saldo" t-esc="moeda(d.saldo)"/>
+                        <div class="gz-cx-botoes">
+                            <button class="btn btn-success btn-lg gz-cx-botao" t-att-disabled="d.atrasado"
+                                    t-on-click="() => this.abrir('entrada')">+ Entrada</button>
+                            <button class="btn btn-danger btn-lg gz-cx-botao" t-att-disabled="d.atrasado"
+                                    t-on-click="() => this.abrir('saida')">− Saída</button>
+                            <button class="btn btn-secondary btn-lg gz-cx-botao"
+                                    t-on-click="() => this.abrir('fechar')">Fechar o dia</button>
+                        </div>
+                    </div>
+                    <div class="gz-cx-livro">
+                        <div t-if="!d.movimentos.length" class="text-muted text-center p-4">
+                            Nenhum lançamento hoje. Use <b>+ Entrada</b> ou <b>− Saída</b>.
+                        </div>
+                        <div t-foreach="d.movimentos" t-as="m" t-key="m.id"
+                             t-att-class="'gz-cx-linha' + (m.estornado ? ' gz-cx-estornado' : '')">
+                            <span class="gz-cx-hora" t-esc="m.hora"/>
+                            <span class="gz-cx-icone"><i t-attf-class="fa {{ m.icone }}" aria-hidden="true"/></span>
+                            <span class="gz-cx-desc">
+                                <b t-esc="m.categoria"/> · <t t-esc="m.descricao"/>
+                                <small class="text-muted"> · <t t-esc="m.usuario"/></small>
+                                <span t-if="m.automatico" class="badge text-bg-light">automático</span>
+                            </span>
+                            <span t-att-class="'gz-cx-valor ' + (m.tipo === 'entrada' ? 'text-success' : 'text-danger')">
+                                <t t-esc="(m.tipo === 'entrada' ? '+ ' : '− ') + moeda(m.valor)"/>
+                            </span>
+                            <button t-if="!m.automatico and !m.estornado and !m.estorno"
+                                    class="btn btn-link text-muted gz-cx-desfazer" title="Estornar (lançou errado)"
+                                    t-on-click="() => this.abrir('estornar', {movimento: m.id, rotulo: m.descricao})">
+                                desfazer
+                            </button>
+                        </div>
+                        <div class="gz-cx-resumo">
+                            Início do dia <b t-esc="moeda(d.abertura)"/> · Entradas <b t-esc="moeda(d.entradas)"/> ·
+                            Saídas <b t-esc="moeda(d.saidas)"/> · <b>Saldo <t t-esc="moeda(d.saldo)"/></b>
+                            <div t-if="d.pix_banco" class="text-muted small mt-1">
+                                PIX recebido hoje: <t t-esc="moeda(d.pix_banco)"/> (cai no banco, não na gaveta).
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Janelas. UIX-01: abaixo do valor, o eco ("Vai lançar R$ 1.500,00") ou o aviso de
+                     valor que não ficou claro — antes de gravar. UIX-06: diálogo, foco no valor,
+                     Esc fecha, Enter confirma. -->
+                <div t-if="state.modal" class="gz-cx-fundo" t-on-click.self="fecharJanela">
+                    <div class="gz-cx-janela" role="dialog" aria-modal="true" aria-labelledby="gz-cx-titulo-janela"
+                         t-on-keydown="teclaNaJanela">
+                        <t t-if="state.modal === 'abrir'">
+                            <h4 id="gz-cx-titulo-janela">Abrir o dia</h4>
+                            <p class="text-muted">Conte todo o dinheiro da gaveta e digite o total.</p>
+                            <label class="form-label" for="gz-cx-valor">Dinheiro na gaveta agora</label>
+                            <input id="gz-cx-valor" class="form-control form-control-lg" inputmode="decimal" placeholder="0,00"
+                                   t-ref="autofocus" aria-describedby="gz-cx-eco" t-model="state.form.valor"/>
+                            <div t-if="ecoValor" id="gz-cx-eco" role="status"
+                                 t-att-class="'gz-cx-eco ' + (ecoValor.erro ? 'gz-cx-eco-erro' : '')" t-esc="ecoValor.texto"/>
+                            <t t-if="state.form.valor and diferencaAbertura !== 0">
+                                <div class="alert alert-warning mt-3 mb-2">
+                                    No último fechamento ficaram <b t-esc="moeda(d.saldo_anterior)"/>.
+                                    Diferença de <b t-esc="moeda(diferencaAbertura)"/>: explique o motivo.
+                                </div>
+                                <label class="form-label" for="gz-cx-motivo">O que aconteceu?</label>
+                                <textarea id="gz-cx-motivo" class="form-control" rows="2" placeholder="Ex.: troco que faltou ontem"
+                                          t-model="state.form.motivo"/>
+                            </t>
+                        </t>
+
+                        <t t-if="state.modal === 'entrada' or state.modal === 'saida'">
+                            <h4 id="gz-cx-titulo-janela" t-esc="state.modal === 'entrada' ? 'Entrada de dinheiro' : 'Saída de dinheiro'"/>
+                            <div class="gz-cx-cartoes">
+                                <button t-foreach="categorias" t-as="c" t-key="c.id"
+                                        t-att-class="'gz-cx-cartao' + (state.form.categoria === c.id ? ' gz-cx-cartao-ativo' : '')"
+                                        t-on-click="() => { state.form.categoria = c.id; }">
+                                    <span class="gz-cx-cartao-icone"><i t-attf-class="fa {{ c.icone }}" aria-hidden="true"/></span>
+                                    <span t-esc="c.nome"/>
+                                </button>
+                            </div>
+                            <label class="form-label mt-3" for="gz-cx-valor">Valor</label>
+                            <input id="gz-cx-valor" class="form-control form-control-lg" inputmode="decimal" placeholder="0,00"
+                                   t-ref="autofocus" aria-describedby="gz-cx-eco" t-model="state.form.valor"/>
+                            <div t-if="ecoValor" id="gz-cx-eco" role="status"
+                                 t-att-class="'gz-cx-eco ' + (ecoValor.erro ? 'gz-cx-eco-erro' : '')" t-esc="ecoValor.texto"/>
+                            <label class="form-label mt-2" for="gz-cx-descricao">Descrição</label>
+                            <input id="gz-cx-descricao" class="form-control" placeholder="Ex.: 2 galões de água, marca X"
+                                   t-model="state.form.descricao"/>
+
+                        </t>
+
+                        <t t-if="state.modal === 'fechar'">
+                            <h4 id="gz-cx-titulo-janela">Fechar o dia</h4>
+                            <div class="gz-cx-instrucao">
+                                <div class="gz-cx-instrucao-titulo"><i class="fa fa-list-ol me-2" aria-hidden="true"/>Fechando o caixa</div>
+                                <ol>
+                                    <li>Confira se todas as saídas de hoje foram lançadas (repasses, água, café...).</li>
+                                    <li>Conte todo o dinheiro da gaveta: notas e moedas.</li>
+                                    <li>Digite o total. O livro diz <b t-esc="moeda(d.saldo)"/>.</li>
+                                    <li>O que sobrar fica na gaveta e vira o saldo de abertura de amanhã.</li>
+                                </ol>
+                            </div>
+                            <label class="form-label" for="gz-cx-valor">Dinheiro na gaveta agora</label>
+                            <input id="gz-cx-valor" class="form-control form-control-lg" inputmode="decimal" placeholder="0,00"
+                                   t-ref="autofocus" aria-describedby="gz-cx-eco" t-model="state.form.valor"/>
+                            <div t-if="ecoValor" id="gz-cx-eco" role="status"
+                                 t-att-class="'gz-cx-eco ' + (ecoValor.erro ? 'gz-cx-eco-erro' : '')" t-esc="ecoValor.texto"/>
+                            <t t-if="state.form.valor and diferencaFechamento !== 0">
+                                <div class="alert alert-warning mt-3 mb-2">
+                                    O livro diz <b t-esc="moeda(d.saldo)"/>. Diferença de
+                                    <b t-esc="moeda(diferencaFechamento)"/>: explique o motivo.
+                                </div>
+                                <label class="form-label" for="gz-cx-motivo">O que aconteceu?</label>
+                                <textarea id="gz-cx-motivo" class="form-control" rows="2" placeholder="Ex.: troco a mais para um paciente"
+                                          t-model="state.form.motivo"/>
+                            </t>
+                            <div t-if="sugestaoRecolher > 0" class="alert alert-info mt-3 mb-0">
+                                <i class="fa fa-lightbulb-o me-1" aria-hidden="true"/> Fundo de troco: <t t-esc="moeda(d.config.fundo_troco)"/>. Pode ir ao banco:
+                                <b t-esc="moeda(sugestaoRecolher)"/>.
+                            </div>
+                        </t>
+
+                        <t t-if="state.modal === 'estornar'">
+                            <h4 id="gz-cx-titulo-janela">Desfazer lançamento</h4>
+                            <p>“<t t-esc="state.form.rotulo"/>” será estornado: fica no livro, compensado por
+                                um lançamento contrário.</p>
+                            <label class="form-label" for="gz-cx-motivo">Por que está desfazendo?</label>
+                            <input id="gz-cx-motivo" class="form-control" placeholder="Ex.: lancei o valor errado"
+                                   t-ref="autofocus" t-model="state.form.motivo"/>
+                        </t>
+
+                        <div t-if="state.erro" class="alert alert-danger mt-3 mb-0" t-esc="state.erro"/>
+                        <div class="gz-cx-acoes">
+                            <button class="btn btn-light" t-att-disabled="state.ocupado" t-on-click="fecharJanela">Cancelar</button>
+                            <button class="btn btn-primary" t-att-disabled="state.ocupado" t-on-click="confirmar">
+                                <t t-esc="state.ocupado ? 'Salvando…' : rotuloConfirmar"/>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

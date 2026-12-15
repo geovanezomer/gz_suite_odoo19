@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Alíquotas de IBS e CBS por vigência.
+
+        Estes são valores PADRÃO, não verdades imutáveis. A reforma
+        brasileira muda a cada rodada de regulamentação, e alterar
+        alíquota não pode exigir deploy: quem sabe o número é o
+        contador, não o programador.
+
+        `noupdate="1"`: atualizar o módulo NÃO sobrescreve o que foi
+        ajustado à mão. Reverter uma alíquota corrigida num upgrade
+        seria mudar imposto sem avisar ninguém.
+    -->
+    <data noupdate="1">
+
+        <record id="aliquota_ibscbs_2026" model="gz.aliquota.ibscbs">
+            <field name="nome">2026 — fase de teste</field>
+            <field name="data_inicio">2026-01-01</field>
+            <field name="data_fim">2026-12-31</field>
+            <field name="ibs_uf">0.1</field>
+            <field name="ibs_mun">0.0</field>
+            <field name="cbs">0.9</field>
+            <field name="observacao">Alíquotas reduzidas de teste, sem recolhimento efetivo. O IBS de 0,1% é integralmente estadual nesta fase. Fonte: guia da Reforma Tributária da Focus NFe e Ato Conjunto RFB/CGIBS nº 1/2025.</field>
+        </record>
+
+        <record id="aliquota_ibscbs_2027" model="gz.aliquota.ibscbs">
+            <field name="nome">2027-2028 — CBS a definir</field>
+            <field name="data_inicio">2027-01-01</field>
+            <field name="data_fim">2028-12-31</field>
+            <field name="ibs_uf">0.05</field>
+            <field name="ibs_mun">0.05</field>
+            <field name="cbs">0.0</field>
+            <field name="active" eval="False"/>
+            <field name="observacao">DESATIVADA de propósito. O IBS já está fixado em 0,05% estadual + 0,05% municipal, mas a alíquota da CBS ainda não foi definida em lei. Emitir com CBS zero informaria imposto que não corresponde à realidade — melhor não enviar o bloco que enviar número inventado. Quando o valor sair: preencha a CBS e marque como ativa.</field>
+        </record>
+
+    </data>
+</odoo>

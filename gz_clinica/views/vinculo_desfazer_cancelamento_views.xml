@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- O5A (onda 5 do ciclo do contrato, D6/C15): "Desfazer cancelamento" — só o administrador
+         do sistema (o botão E a conferência no servidor). O texto "o que vai acontecer" vem do
+         servidor; "Não" = special="cancel" (fecha sem gravar). -->
+    <record id="view_gz_vinculo_desfazer_cancelamento_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.vinculo.desfazer.cancelamento.wizard.form</field>
+        <field name="model">gz.clinica.vinculo.desfazer.cancelamento.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Desfazer cancelamento">
+                <div class="alert alert-warning" role="alert" invisible="erro">
+                    Só para cancelamento feito por ENGANO: o contrato volta como se não tivesse
+                    sido cancelado. Fica no histórico, com o seu nome e o motivo.
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not erro">
+                    <field name="erro" nolabel="1" readonly="1"/>
+                </div>
+                <group invisible="erro">
+                    <field name="vinculo_id"/>
+                    <field name="paciente_id"/>
+                    <field name="texto" nolabel="1" colspan="2" readonly="1"/>
+                    <field name="motivo" required="not erro"
+                           placeholder="Ex.: cancelado no titular errado (homônimo)."/>
+                </group>
+                <footer>
+                    <button name="action_sim" type="object" string="Sim, prosseguir"
+                            class="btn-primary" invisible="erro"/>
+                    <button string="Não" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- S3 + D6: na linha do titular encerrado, ao lado de "Como voltar" ("Contrato novo"), o
+         administrador vê "Desfazer cancelamento". -->
+    <record id="view_partner_form_desfazer_cancelamento" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.desfazer.cancelamento</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/field[@name='gz_acao_dica']"
+                   position="after">
+                <button name="action_gz_desfazer_cancelamento" type="object"
+                        string="Desfazer cancelamento" icon="fa-undo"
+                        groups="base.group_system"
+                        title="Só para cancelamento feito por engano: abre a janela com o que vai acontecer"
+                        invisible="not id or ativo or aguardando_aprovacao or tipo_titularidade != 'titular' or not gz_acao_dica"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

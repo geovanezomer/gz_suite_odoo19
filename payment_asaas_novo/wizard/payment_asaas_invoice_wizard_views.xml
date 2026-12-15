@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_payment_asaas_invoice_wizard_form" model="ir.ui.view">
+        <field name="name">payment.asaas.invoice.wizard.form</field>
+        <field name="model">payment.asaas.invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Emitir Nota Fiscal">
+                <field name="charge_id" invisible="1"/>
+                <field name="provider_id" invisible="1"/>
+                <group>
+                    <field name="value"/>
+                    <field name="deductions"/>
+                    <field name="effective_date"/>
+                    <field name="retain_iss"/>
+                    <field name="iss_percent"/>
+                </group>
+                <label for="description" string="Descrição do Serviço" class="fw-bold d-block mt-2"/>
+                <field name="description" nolabel="1"/>
+                <label for="observations" string="Observações" class="fw-bold d-block mt-2"/>
+                <field name="observations" nolabel="1"/>
+
+                <group string="Código do Serviço Municipal" class="mt-3">
+                    <field name="municipal_service_search"/>
+                    <button name="action_search_municipal_services" type="object"
+                            string="Buscar Serviços" class="btn-secondary"/>
+                    <field name="municipal_service_options" readonly="1"
+                           invisible="not municipal_service_options"/>
+                    <field name="municipal_service_id"/>
+                    <field name="municipal_service_name"/>
+                </group>
+                <footer>
+                    <button name="action_schedule_invoice" type="object"
+                            string="Agendar Nota Fiscal" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

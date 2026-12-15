@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="tool_fornecedor_confianca" model="ai.tool">
+            <field name="name">fornecedor_confianca</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Consulta ou ajusta a confiança de um fornecedor para auto-postagem de fatura provisória. Fornecedor que teve N faturas confirmadas sem edição passa a postar sozinho. Ações: consultar (padrão), zerar (volta à conferência), bloquear (nunca posta sozinho), desbloquear.</field>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "partner_id": {"type": "integer", "description": "Id do fornecedor"},
+                    "acao": {"type": "string", "enum": ["consultar", "zerar", "bloquear", "desbloquear"], "description": "Padrão: consultar"}
+                },
+                "required": ["partner_id"]
+            }</field>
+        </record>
+
+        <record id="tool_fornecedores_confianca_listar" model="ai.tool">
+            <field name="name">fornecedores_confianca_listar</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Lista fornecedores por confiança: quantas faturas cada um teve confirmadas sem edição e se já posta automaticamente. Responde "quais fornecedores estão em piloto automático?" e "quem está perto de entrar?".</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "somente_auto": {"type": "boolean", "description": "Só os que já postam sozinhos"}
+                }
+            }</field>
+        </record>
+
+        <record id="tool_faturas_nota_cancelada" model="ai.tool">
+            <field name="name">faturas_nota_cancelada</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Faturas cuja nota fiscal de origem foi CANCELADA pelo emitente e que ainda não foram pagas. Pagar documento cancelado é prejuízo sem recurso — estorne antes. Consulte antes de qualquer lote de pagamento.</field>
+            <field name="input_schema">{"type": "object", "properties": {}}</field>
+        </record>
+
+        <record id="tool_faturas_editadas_apos_nota" model="ai.tool">
+            <field name="name">faturas_editadas_apos_nota</field>
+            <field name="implementation">builtin</field>
+            <field name="description">Faturas provisórias cujo total foi alterado depois de nascerem da nota fiscal. Mostra total original, atual e diferença. É a lista para conferir se a edição foi legítima (frete, ajuste) ou erro.</field>
+            <field name="input_schema">{"type": "object", "properties": {}}</field>
+        </record>
+
+    </data>
+</odoo>

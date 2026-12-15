@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Fatura: mostrar quando foi paga em bloco com outras.
+
+             Sem isto, o operador abre a fatura do posto, vê "Pago", e não
+             tem como saber que ela foi quitada junto com outras onze —
+             que é justamente a informação que ele precisa ao conferir o
+             acerto do mês.
+             ============================================================ -->
+        <record id="view_move_form_gz_bloco" model="ir.ui.view">
+            <field name="name">account.move.form.gz.bloco</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button class="oe_stat_button" type="object"
+                            name="action_gz_ver_faturas_do_pagamento"
+                            icon="fa-object-group"
+                            invisible="not gz_pagamento_agrupado_id">
+                        <field name="gz_pagamento_agrupado_count"
+                               widget="statinfo"
+                               string="Pago em bloco"/>
+                    </button>
+                    <field name="gz_pagamento_agrupado_id" invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             Pagamento: quantas faturas ele quitou.
+             ============================================================ -->
+        <record id="view_payment_form_gz_bloco" model="ir.ui.view">
+            <field name="name">account.payment.form.gz.bloco</field>
+            <field name="model">account.payment</field>
+            <field name="inherit_id" ref="account.view_account_payment_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button class="oe_stat_button" type="object"
+                            name="action_gz_ver_faturas" icon="fa-file-text-o"
+                            invisible="gz_faturas_count &lt; 2">
+                        <field name="gz_faturas_count" widget="statinfo"
+                               string="Faturas quitadas"/>
+                    </button>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_payment_list_gz_bloco" model="ir.ui.view">
+            <field name="name">account.payment.list.gz.bloco</field>
+            <field name="model">account.payment</field>
+            <field name="inherit_id" ref="account.view_account_payment_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="gz_faturas_count" optional="show"
+                           string="Faturas"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_ferias_list" model="ir.ui.view">
+        <field name="name">gz.rh.ferias.list</field>
+        <field name="model">gz.rh.ferias</field>
+        <field name="arch" type="xml">
+            <list string="Férias"
+                  decoration-danger="state == 'vencida'"
+                  decoration-warning="state == 'programada'"
+                  decoration-success="state == 'em_gozo'"
+                  decoration-muted="state == 'concluida'">
+                <field name="employee_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="periodo_inicio"/>
+                <field name="periodo_fim"/>
+                <field name="vencimento"/>
+                <field name="data_inicio"/>
+                <field name="data_fim"/>
+                <field name="dias" sum="Total dias"/>
+                <field name="abono_pecuniario" widget="boolean_toggle"
+                       optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'vencida'"
+                       decoration-warning="state == 'programada'"
+                       decoration-success="state in ('em_gozo', 'concluida')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gz_ferias_form" model="ir.ui.view">
+        <field name="name">gz.rh.ferias.form</field>
+        <field name="model">gz.rh.ferias</field>
+        <field name="arch" type="xml">
+            <form string="Férias">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Funcionário e período">
+                            <field name="employee_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="periodo_inicio"/>
+                            <field name="periodo_fim" readonly="1"/>
+                            <field name="vencimento" readonly="1"/>
+                            <field name="state" widget="badge"
+                                   decoration-danger="state == 'vencida'"
+                                   decoration-success="state in ('em_gozo', 'concluida')"/>
+                        </group>
+                        <group string="Gozo">
+                            <field name="data_inicio"/>
+                            <field name="data_fim"/>
+                            <field name="dias" readonly="1"/>
+                            <field name="abono_pecuniario"/>
+                            <field name="dias_abono"
+                                   invisible="not abono_pecuniario"/>
+                            <field name="adiantamento_13"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="valor_ferias"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="observacao" nolabel="1" colspan="2"
+                               placeholder="Observações"/>
+                    </group>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="state != 'vencida'">
+                        <b>Férias vencidas.</b> O período concessivo
+                        acabou — o valor dobra (CLT art. 137). Marque
+                        a data de gozo o quanto antes.
+                    </div>
+                    <div class="alert alert-info" role="status"
+                         invisible="state != 'programada'">
+                        O funcionário tem direito a <b>30 dias</b> de
+                        férias, fracionáveis em até 3 períodos (nenhum
+                        menor que 5 dias). Pode vender até 10 dias
+                        (abono pecuniário, art. 143).
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gz_ferias_search" model="ir.ui.view">
+        <field name="name">gz.rh.ferias.search</field>
+        <field name="model">gz.rh.ferias</field>
+        <field name="arch" type="xml">
+            <search string="Férias">
+                <field name="employee_id"/>
+                <separator/>
+                <filter name="f_vencida" string="Vencidas"
+                        domain="[('state', '=', 'vencida')]"/>
+                <filter name="f_programada" string="Programadas"
+                        domain="[('state', '=', 'programada')]"/>
+                <separator/>
+                <filter name="g_funcionario" string="Funcionário"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gz_ferias" model="ir.actions.act_window">
+        <field name="path">rh-ferias</field>
+        <field name="name">Férias</field>
+        <field name="res_model">gz.rh.ferias</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gz_ferias_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum período de férias registrado.
+            </p>
+            <p>
+                Um registro por período aquisitivo (12 meses de
+                trabalho). O vencimento é o prazo para conceder —
+                depois disso, o valor dobra (art. 137).
+            </p>
+        </field>
+    </record>
+
+</odoo>

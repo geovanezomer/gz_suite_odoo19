@@ -1,0 +1,1373 @@
+[
+ {
+  "id": "l3_tarifa_destino_pronto",
+  "descricao": "Regra 'TARIFA PACOTE' (saída) com destino pronto → lançar na conta de tarifas, verde; regra sem parceiro dispensa exigir_parceiro → Pronto.",
+  "tags": [
+   "L3_regra",
+   "tv1_camada_pos",
+   "pol_exigir_parceiro_isento"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -4590,
+    "texto": "TARIFA PACOTE SERVICOS SET/26"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5101
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "nome": "Tarifa pacote",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA PACOTE",
+    "sentido": "saida",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_tarifa_destino_sugerir",
+  "descricao": "Mesma regra com destino 'sugerir' → azul Confira.",
+  "tags": [
+   "L3_regra",
+   "nunca_verde",
+   "tv1_camada_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -4590,
+    "texto": "TARIFA PACOTE SERVICOS SET/26"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5101
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "nome": "Tarifa pacote",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA PACOTE",
+    "sentido": "saida",
+    "destino": "sugerir"
+   }
+  ]
+ },
+ {
+  "id": "l3_trigger_auto_reconcile",
+  "descricao": "Regra com trigger auto_reconcile (destino sugerir) → verde (§3.3 L3) e Pronto.",
+  "tags": [
+   "L3_regra",
+   "tv1_camada_pos"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -4590,
+    "texto": "TARIFA PACOTE SERVICOS SET/26"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5101
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "nome": "Tarifa pacote",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA PACOTE",
+    "sentido": "saida",
+    "destino": "sugerir",
+    "trigger": "auto_reconcile"
+   }
+  ]
+ },
+ {
+  "id": "l3_regra_com_imposto_ignorada",
+  "descricao": "Regra marcada usa_imposto (Fase 2) é ignorada pelo motor → nada casa → nenhuma.",
+  "tags": [
+   "L3_regra",
+   "nada",
+   "imposto"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -4590,
+    "texto": "TARIFA PACOTE SERVICOS SET/26"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "regras": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "nome": "Tarifa pacote",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA PACOTE",
+    "sentido": "saida",
+    "destino": "pronto",
+    "usa_imposto": true
+   }
+  ]
+ },
+ {
+  "id": "l3_diario_nao_coberto",
+  "descricao": "Regra restrita ao diário 11; a linha é do diário 10 → não casa → nenhuma.",
+  "tags": [
+   "L3_regra",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -4590,
+    "texto": "TARIFA PACOTE SERVICOS SET/26"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "regras": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "nome": "Tarifa pacote",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA PACOTE",
+    "sentido": "saida",
+    "destino": "pronto",
+    "journal_ids": [
+     11
+    ]
+   }
+  ]
+ },
+ {
+  "id": "l3_sentido_errado",
+  "descricao": "Regra só para entradas; a linha é saída → não casa → nenhuma.",
+  "tags": [
+   "L3_regra",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -4590,
+    "texto": "TARIFA PACOTE SERVICOS SET/26"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "regras": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "nome": "Regra 1",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA PACOTE",
+    "sentido": "entrada",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_valor_entre_dentro",
+  "descricao": "Regra 'RENDIMENTO' entre R$ 0,01 e R$ 50,00; linha de R$ 12,34 → casa → lançar verde Pronto.",
+  "tags": [
+   "L3_regra",
+   "match_amount"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 1234,
+    "texto": "RENDIMENTO APLIC AUTOMATICA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 4201
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "nome": "Rendimento",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 4201
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "RENDIMENTO",
+    "sentido": "entrada",
+    "match_amount": "between",
+    "match_amount_min": 1,
+    "match_amount_max": 5000,
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_valor_entre_fora",
+  "descricao": "Mesma regra; linha de R$ 123,45 (> R$ 50,00) → não casa → nenhuma.",
+  "tags": [
+   "L3_regra",
+   "nada",
+   "match_amount"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 12345,
+    "texto": "RENDIMENTO APLIC AUTOMATICA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "regras": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "nome": "Rendimento",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 4201
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "RENDIMENTO",
+    "sentido": "entrada",
+    "match_amount": "between",
+    "match_amount_min": 1,
+    "match_amount_max": 5000,
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_not_contains",
+  "descricao": "Regra 'não contém ESTORNO' + valor < R$ 10,00, destino sugerir: 'TARIFA PIX' casa (azul); 'TARIFA ESTORNO AJUSTE' não casa (nenhuma).",
+  "tags": [
+   "L3_regra",
+   "nada",
+   "match_label_not_contains"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -890,
+    "texto": "TARIFA PIX"
+   },
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-16",
+    "valor": -500,
+    "texto": "TARIFA ESTORNO AJUSTE"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5101
+    }
+   },
+   "2": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "regras": [
+   {
+    "id": 3,
+    "company_id": 1,
+    "nome": "Regra 3",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "not_contains",
+    "match_label_param": "ESTORNO",
+    "match_amount": "lower",
+    "match_amount_max": 1000,
+    "sentido": "saida",
+    "destino": "sugerir"
+   }
+  ]
+ },
+ {
+  "id": "l3_regex",
+  "descricao": "Regra regex 'aluguel sala \\d+' (case-insensitive) com destino pronto → lançar aluguel, verde Pronto (R$ 3.200 ≤ teto; nenhum título aberto do locador).",
+  "tags": [
+   "L3_regra",
+   "match_label_regex"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -320000,
+    "texto": "PIX ENVIADO ALUGUEL SALA 204"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5203
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 4,
+    "company_id": 1,
+    "nome": "Regra 4",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5203
+     }
+    ],
+    "match_label": "match_regex",
+    "match_label_param": "aluguel sala \\d+",
+    "sentido": "saida",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_ordem_por_sequence",
+  "descricao": "Duas regras casam 'TARIFA'; vale a primeira por (sequence, id): a de sequence 5 (conta 5106), não a de 20.",
+  "tags": [
+   "L3_regra",
+   "sequence"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -1250,
+    "texto": "TARIFA COBRANCA REGISTRO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5106
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 5,
+    "company_id": 1,
+    "nome": "Regra 5",
+    "sequence": 20,
+    "linhas": [
+     {
+      "account_id": 5101
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA",
+    "destino": "pronto"
+   },
+   {
+    "id": 6,
+    "company_id": 1,
+    "nome": "Regra 6",
+    "sequence": 5,
+    "linhas": [
+     {
+      "account_id": 5106
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "TARIFA COBRANCA",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_filtro_parceiro",
+  "descricao": "Regra com match_partner_ids=[113] (honorários contábeis): a linha com partner 113 casa (verde Pronto); a de partner 112 não casa (nenhuma). Nenhum título aberto.",
+  "tags": [
+   "L3_regra",
+   "nada",
+   "match_partner"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -95000,
+    "texto": "PIX ENVIADO HONORARIOS",
+    "partner_id": 113
+   },
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-16",
+    "valor": -95000,
+    "texto": "PIX ENVIADO HONORARIOS",
+    "partner_id": 112
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5204
+    }
+   },
+   "2": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "regras": [
+   {
+    "id": 7,
+    "company_id": 1,
+    "nome": "Regra 7",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5204
+     }
+    ],
+    "partner_ids": [
+     113
+    ],
+    "match_label": "contains",
+    "match_label_param": "HONORARIOS",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_documento",
+  "descricao": "Regra por documento (gzc_documento = CNPJ da AGUAVIVA) para débito automático de água, destino pronto, sem título aberto → lançar verde Pronto.",
+  "tags": [
+   "L3_regra",
+   "regra_documento"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -18744,
+    "texto": "DEB AUTOMATICO 68.135.792/0001-45"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5202
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 8,
+    "company_id": 1,
+    "nome": "Regra 8",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5202,
+      "partner_id": 106
+     }
+    ],
+    "documento": "68135792000145",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_mapeamento_parceiro_reexecuta_l2",
+  "descricao": "Regra só de mapeamento (mapped_partner_id=120) não decide: preenche o parceiro em memória e reexecuta L2; o único recebível do parceiro tem valor exato → L2 verde Pronto.",
+  "tags": [
+   "L3_regra",
+   "L2_documento",
+   "mapped_partner"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": 35000,
+    "texto": "PIX RECEBIDO J P MARQUES"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5105
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5105,
+    "move_id": 51050,
+    "company_id": 1,
+    "account_id": 1101,
+    "tipo": "titulo",
+    "residual": 35000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "asset_receivable",
+    "nome_move": "INV/2026/05105",
+    "ref": "",
+    "partner_id": 120,
+    "partner_nome": "JOAO PEREIRA MARQUES",
+    "partner_vat": "12345678909"
+   }
+  ],
+  "regras": [
+   {
+    "id": 9,
+    "company_id": 1,
+    "nome": "Regra 9",
+    "sequence": 10,
+    "linhas": [],
+    "match_label": "contains",
+    "match_label_param": "J P MARQUES",
+    "mapped_partner_id": 120
+   }
+  ]
+ },
+ {
+  "id": "l3_pronto_acima_teto",
+  "descricao": "Regra pronta de aluguel, R$ 6.500 > teto: verde, exibição Confira ('acima de R$ 5.000,00').",
+  "tags": [
+   "L3_regra",
+   "pol_teto_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -650000,
+    "texto": "PIX ENVIADO ALUGUEL SALA 204"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5203
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 4,
+    "company_id": 1,
+    "nome": "Regra 4",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5203
+     }
+    ],
+    "match_label": "match_regex",
+    "match_label_param": "aluguel sala \\d+",
+    "sentido": "saida",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_l2_tem_precedencia",
+  "descricao": "Há regra pronta de aluguel, mas o texto traz o CNPJ do locador e existe o título dele de valor exato: L2 vem antes de L3 → casar com o título (verde Pronto), não lançar.",
+  "tags": [
+   "L2_documento",
+   "L3_regra",
+   "ordem_camadas"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -320000,
+    "texto": "PIX ENVIADO 10.293.847/0001-65 ALUGUEL SALA 204"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      5118
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5118,
+    "move_id": 51180,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -320000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05118",
+    "ref": "",
+    "partner_id": 111,
+    "partner_nome": "IMOBILIARIA SOLARIS",
+    "partner_vat": "10293847000165"
+   }
+  ],
+  "regras": [
+   {
+    "id": 4,
+    "company_id": 1,
+    "nome": "Regra 4",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5203,
+      "partner_id": 111
+     }
+    ],
+    "match_label": "match_regex",
+    "match_label_param": "aluguel sala \\d+",
+    "sentido": "saida",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_guarda_titulo_aberto",
+  "descricao": "Regra pronta de aluguel com parceiro resultante 111, e há título aberto do 111 com o mesmo valor: guarda anti-duplicidade → Atenção 'há uma conta em aberto' com as duas alternativas, sem pré-seleção. Ação = a da camada (lançar) — ver DECISÃO A VALIDAR.",
+  "tags": [
+   "L3_regra",
+   "nunca_verde",
+   "guarda",
+   "decisao_a_validar"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -320000,
+    "texto": "PIX ENVIADO ALUGUEL SALA 204"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5118,
+    "move_id": 51180,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -320000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05118",
+    "ref": "",
+    "partner_id": 111,
+    "partner_nome": "IMOBILIARIA SOLARIS",
+    "partner_vat": "10293847000165"
+   }
+  ],
+  "regras": [
+   {
+    "id": 4,
+    "company_id": 1,
+    "nome": "Regra 4",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5203,
+      "partner_id": 111
+     }
+    ],
+    "match_label": "match_regex",
+    "match_label_param": "aluguel sala \\d+",
+    "sentido": "saida",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "l3_rateio",
+  "descricao": "Regra pronta com rateio (70% energia, resto água) → lançar verde Pronto; o gabarito confere a conta principal.",
+  "tags": [
+   "L3_regra",
+   "rateio"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -40000,
+    "texto": "DEB AUTOMATICO CONDOMINIO EDIFICIO PRIMAVERA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5201
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 10,
+    "company_id": 1,
+    "nome": "Regra 10",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5201,
+      "amount_type": "percentage",
+      "amount_string": "70"
+     },
+     {
+      "account_id": 5202,
+      "amount_type": "percentage",
+      "amount_string": "100"
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "CONDOMINIO EDIFICIO PRIMAVERA",
+    "destino": "pronto"
+   }
+  ]
+ }
+]

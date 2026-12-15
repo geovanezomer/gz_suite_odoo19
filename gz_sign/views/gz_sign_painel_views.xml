@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gz_sign_request_kanban" model="ir.ui.view">
+        <field name="name">gz.sign.request.kanban</field>
+        <field name="model">gz.sign.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false"
+                    group_create="false" group_delete="false" group_edit="false">
+                <field name="state"/>
+                <field name="faltam_resumo"/>
+                <field name="dias_aguardando"/>
+                <field name="visto_sem_assinar"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="responsavel_id" widget="many2one_avatar_user"/>
+                        </div>
+                        <field name="assunto" class="text-truncate"/>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <field name="progresso" widget="progressbar"/>
+                            <span class="small text-nowrap">
+                                <field name="total_assinados"/> de <field name="total_signatarios"/>
+                            </span>
+                        </div>
+                        <div t-if="record.faltam_resumo.raw_value" class="small text-muted mt-1 text-truncate">
+                            Aguardando: <field name="faltam_resumo"/>
+                        </div>
+                        <footer class="mt-1">
+                            <span t-if="record.dias_aguardando.raw_value &gt; 0" class="badge text-bg-light">
+                                há <field name="dias_aguardando"/> dia(s)
+                            </span>
+                            <span t-if="record.visto_sem_assinar.raw_value" class="badge text-bg-warning">
+                                viu e não assinou
+                            </span>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_gz_sign_cancelar_form" model="ir.ui.view">
+        <field name="name">gz.sign.cancelar.form</field>
+        <field name="model">gz.sign.cancelar</field>
+        <field name="arch" type="xml">
+            <form string="Cancelar pedido">
+                <group>
+                    <field name="request_id"/>
+                    <field name="motivo" colspan="2" placeholder="Ex.: documento com dado errado; será enviado outro."/>
+                    <field name="avisar"/>
+                </group>
+                <footer>
+                    <button name="action_confirmar" type="object" string="Cancelar pedido" class="btn-danger"/>
+                    <button string="Voltar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

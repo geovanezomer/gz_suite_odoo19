@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         LISTA — visão de conferência, o que o RH abre todo mês
+         ============================================================ -->
+    <record id="view_gz_folha_list" model="ir.ui.view">
+        <field name="name">gz.rh.folha.list</field>
+        <field name="model">gz.rh.folha</field>
+        <field name="arch" type="xml">
+            <list string="Fechamento da Folha"
+                  decoration-danger="situacao == 'diverge'"
+                  decoration-muted="situacao == 'ok'"
+                  decoration-info="situacao == 'ferias'">
+                <header>
+                    <!-- `display="always"`: botão de cabeçalho só
+                         aparece com linhas selecionadas por padrão, e
+                         este precisa funcionar com a lista VAZIA, que
+                         é o estado em que a competência começa. Mesmo
+                         tratamento do botão equivalente do PJ. -->
+                    <button name="action_gz_adicionar_clts_ativos"
+                            type="object" display="always"
+                            string="Adicionar Folhas CLTs Ativos"
+                            class="btn-primary"/>
+                    <button name="action_gz_conferir" type="object"
+                            string="Marcar como conferido"
+                            class="btn-secondary"/>
+                    <button name="action_gz_conferir_iguais" type="object"
+                            string="Conferir iguais ao mês anterior"
+                            class="btn-secondary"/>
+                    <button name="action_gz_ajustar_pelo_holerite"
+                            type="object"
+                            string="Ajustar pelo holerite"
+                            class="btn-secondary"/>
+                    <button name="action_gz_gerar_titulo" type="object"
+                            string="Gerar títulos a pagar"
+                            class="btn-primary"/>
+                </header>
+                <field name="numero" optional="show"/>
+                <field name="employee_id" string="Profissional"/>
+                <field name="company_id" string="Empresa" optional="show"/>
+                <field name="cargo"/>
+                <field name="salario_bruto" sum="Total bruto"/>
+                <field name="total_acrescimos" string="Acréscimos"
+                       sum="Total acréscimos" optional="show"/>
+                <field name="total_descontos" string="Descontos"
+                       sum="Total descontos" optional="show"/>
+                <field name="total_beneficios" string="Benefícios"
+                       sum="Total benefícios" optional="hide"/>
+                <field name="salario_liquido" string="Líquido"
+                       sum="Total líquido"
+                       decoration-bf="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="observacao" optional="show"/>
+                <field name="gz_igual_anterior" string="= mês ant."
+                       optional="show"/>
+                <!-- O holerite VISTO DAQUI (09/09/2026): o operador
+                     fecha o mês nesta tela, e antes precisava abrir
+                     outra para saber se a contabilidade confirmou o
+                     valor. A diferença vem junto — badge que só diz
+                     "divergente" manda caçar. -->
+                <field name="gz_holerite_diferenca"
+                       string="Dif. holerite"
+                       optional="show"/>
+                <!-- A coluna do holerite fica OCULTA por padrão
+                     (09/09/2026): a "Situação" ao lado agora é
+                     conduzida por ela, e duas colunas dizendo a mesma
+                     coisa foi o que causou a confusão em produção —
+                     uma mudava e a outra não. Quem quiser ver o
+                     estado bruto do holerite liga no seletor. -->
+                <field name="gz_holerite_situacao" string="Holerite"
+                       widget="badge"
+                       decoration-success="gz_holerite_situacao == 'convergente'"
+                       decoration-danger="gz_holerite_situacao == 'divergente'"
+                       decoration-warning="gz_holerite_situacao == 'nao_interpretado'"
+                       optional="hide"/>
+                <field name="situacao" widget="badge"
+                       decoration-success="situacao == 'ok'"
+                       decoration-danger="situacao == 'diverge'"
+                       decoration-warning="situacao == 'pendente'"
+                       decoration-info="situacao == 'ferias'"/>
+                <field name="move_id" string="Título" optional="show"/>
+                <field name="payment_state" widget="badge" optional="show"
+                       decoration-success="payment_state == 'paid'"
+                       decoration-warning="payment_state in ('not_paid','partial')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         FORMULÁRIO — espelho de holerite
+         ============================================================ -->
+    <record id="view_gz_folha_form" model="ir.ui.view">
+        <field name="name">gz.rh.folha.form</field>
+        <field name="model">gz.rh.folha</field>
+        <field name="arch" type="xml">
+            <form string="Fechamento da Folha">
+                <header>
+                    <!-- O botão onde o operador ESTÁ (09/09/2026).
+                         Antes só existia na tela de holerites, e botão
+                         que vive na outra tela é botão que ninguém
+                         usa. Só aparece quando há divergência — no
+                         verde não há o que ajustar. -->
+                    <button name="action_gz_ajustar_pelo_holerite"
+                            type="object"
+                            string="Ajustar pelo holerite"
+                            class="btn-primary"
+                            invisible="gz_holerite_situacao != 'divergente'"/>
+                    <button name="action_gz_importar_holerite"
+                            type="object"
+                            string="Importar holerite"
+                            class="btn-secondary"
+                            invisible="not gz_holerite_id"/>
+                    <button name="action_gz_ver_holerite" type="object"
+                            string="Ver holerite"
+                            class="btn-secondary"
+                            invisible="not gz_holerite_id"/>
+                    <button name="action_gz_gerar_mes" type="object"
+                            string="Gerar mês para todos os CLTs"
+                            class="btn-primary"
+                            invisible="employee_id"/>
+                    <button name="action_gz_conferir" type="object"
+                            string="Marcar como conferido"
+                            class="btn-secondary"
+                            invisible="situacao == 'ok'"/>
+                    <button name="action_gz_compensar_falta_banco"
+                            type="object"
+                            string="Compensar falta com banco"
+                            class="btn-secondary"
+                            invisible="situacao != 'pendente'"/>
+                    <button name="action_gz_gerar_titulo" type="object"
+                            string="Gerar título a pagar"
+                            class="btn-primary"
+                            invisible="situacao != 'ok' or move_id"/>
+                </header>
+                <sheet>
+                    <!-- O ALERTA DA DIVERGÊNCIA (09/09/2026).
+
+                         Antes, a folha divergente era indistinguível
+                         de uma correta até alguém clicar em "Gerar
+                         títulos" e receber uma lista de nomes. O
+                         alerta diz o QUANTO, ONDE e O QUE FAZER — as
+                         três coisas que faltavam. -->
+                    <div class="alert alert-danger" role="alert"
+                         invisible="gz_holerite_situacao != 'divergente'">
+                        <b>O valor diverge do holerite da contabilidade
+                        em <field name="gz_holerite_diferenca"
+                                  class="oe_inline" readonly="1"/>.</b>
+                        <field name="gz_holerite_explicacao"
+                               class="oe_inline" readonly="1"/>
+                        <br/>
+                        Use <b>Ajustar pelo holerite</b> para trazer o
+                        valor que a contabilidade calculou, ou corrija
+                        os acréscimos e descontos à mão até o badge
+                        ficar verde. Enquanto divergir, a fatura não é
+                        gerada.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="gz_holerite_situacao != 'nao_interpretado'">
+                        <b>O holerite desta pessoa não foi
+                        interpretado.</b> A soma das rubricas não bate
+                        com o total impresso no PDF — o problema é a
+                        LEITURA do arquivo, não a folha. Confira o
+                        holerite antes de fechar.
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="gz_holerite_id or situacao == 'pendente'">
+                        Sem holerite importado para esta competência.
+                        Importe o PDF em <b>Ocorrências → Importar
+                        Holerites</b>.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="situacao == 'ok' or move_id">
+                        Título a pagar só sai de folha <b>Conferida</b>.
+                        Confira os valores com a folha da contabilidade
+                        e mude a Situação — Divergente, Férias e
+                        Afastado não geram título mensal.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="display_name" readonly="1"/></h1>
+                        <field name="numero" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Funcionário">
+                            <field name="employee_id"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" string="Empresa" readonly="1"/>
+                            <field name="competencia"/>
+                            <field name="cargo" readonly="1"/>
+                        </group>
+                        <group string="Resumo">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="salario_bruto"/>
+                            <field name="total_acrescimos" readonly="1"/>
+                            <field name="total_descontos" readonly="1"/>
+                            <field name="total_beneficios" readonly="1"/>
+                            <field name="salario_liquido" readonly="1"
+                                   class="text-primary fw-bold"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Acréscimos -->
+                        <page string="Acréscimos" name="acrescimos">
+                            <field name="acrescimo_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="tipo"/>
+                                    <field name="descricao"
+                                           placeholder="Detalhe (opcional)"/>
+                                    <field name="valor" sum="Total"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Descontos -->
+                        <page string="Descontos" name="descontos">
+                            <field name="desconto_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="tipo"/>
+                                    <field name="descricao"
+                                           placeholder="Detalhe (opcional)"/>
+                                    <field name="valor" sum="Total"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Benefícios -->
+                        <page string="Benefícios" name="beneficios">
+                            <group>
+                                <group>
+                                    <field name="beneficio_vt"/>
+                                    <field name="beneficio_vr"/>
+                                    <field name="beneficio_extra"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                VT e VR são pré-preenchidos do cadastro
+                                ao gerar o mês. Valor extra soma ao
+                                líquido sem desconto.
+                            </div>
+                        </page>
+                    </notebook>
+
+                    <group>
+                        <field name="observacao" nolabel="1" colspan="2"
+                               placeholder="Admissão, rescisão, férias parcial..."/>
+                    </group>
+                    <group>
+                        <group string="Conferência">
+                            <field name="situacao"/>
+                            <!-- SEM o checkbox "Conferido"
+                                 (09/09/2026): ele é CONSEQUÊNCIA da
+                                 Situação — o `write` o liga quando a
+                                 folha vira Conferida e desliga quando
+                                 sai. Dois controles para um estado
+                                 fazem o operador perguntar qual vale,
+                                 e a resposta é sempre "o outro".
+
+                                 O autor e a data ficam: são o rastro
+                                 de QUEM conferiu, que a Situação
+                                 sozinha não guarda. -->
+                            <field name="gz_conferido_por" readonly="1"
+                                   invisible="situacao != 'ok'"/>
+                            <field name="gz_conferido_em" readonly="1"
+                                   invisible="situacao != 'ok'"/>
+                        </group>
+                        <group string="Título a pagar"
+                               invisible="not move_id">
+                            <field name="move_id" readonly="1"/>
+                            <field name="move_state"/>
+                            <field name="payment_state"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         BUSCA
+         ============================================================ -->
+    <record id="view_gz_folha_search" model="ir.ui.view">
+        <field name="name">gz.rh.folha.search</field>
+        <field name="model">gz.rh.folha</field>
+        <field name="arch" type="xml">
+            <search string="Fechamento da Folha">
+                <field name="employee_id"/>
+                <separator/>
+                <filter name="f_pendente" string="Pendentes"
+                        domain="[('situacao', '=', 'pendente')]"/>
+                <filter name="f_diverge" string="Diverge"
+                        domain="[('situacao', '=', 'diverge')]"/>
+                <filter name="f_nao_conferido" string="Não conferido"
+                        domain="[('situacao', '!=', 'ok')]"/>
+                <filter name="f_sem_titulo" string="Conferido sem título"
+                        domain="[('situacao', '=', 'ok'), ('move_id', '=', False)]"/>
+                <separator/>
+                <filter name="g_competencia" string="Competência"
+                        context="{'group_by': 'competencia:month'}"/>
+                <filter name="g_empresa" string="Empresa"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         ACTIONS
+         ============================================================ -->
+    <record id="action_gz_folha" model="ir.actions.act_window">
+        <field name="path">rh-folha</field>
+        <field name="name">Fechamento Folha CLTs</field>
+        <field name="res_model">gz.rh.folha</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_gz_folha_search"/>
+        <field name="context">{'search_default_f_nao_conferido': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum fechamento de folha.
+            </p>
+            <p>
+                Use <b>Gerar mês</b> para criar um registro por CLT
+                ativo. Depois preencha acréscimos e descontos conforme
+                o holerite da contabilidade.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_gz_dashboard_folha" model="ir.actions.act_window">
+        <field name="path">rh-dashboard-folha</field>
+        <field name="name">Fechamento Folha CLTs</field>
+        <field name="res_model">gz.rh.folha</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_gz_folha_list"/>
+        <field name="search_view_id" ref="view_gz_folha_search"/>
+        <field name="domain">[('situacao', '!=', 'ok')]</field>
+        <field name="context">{'search_default_g_competencia': 1}</field>
+    </record>
+
+</odoo>

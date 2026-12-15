@@ -1,0 +1,140 @@
+// ---------------------------------------------------------------
+// Incorporado de `baha_form_ux` 19.0.1.0.0 (Bahrom Najmiddinov,
+// LGPL-3) em 07/09/2026, com uma mudança de fundo: o original é
+// tudo-ou-nada na INSTALAÇÃO — instalou, o sistema inteiro muda de
+// cara. Aqui as regras ficam sob `body.gz_form_ux`, uma classe que o
+// cliente web adiciona ou remove conforme a configuração.
+//
+// Por que isso importa: mudar a aparência de todos os formulários é
+// decisão que se toma testando, e testar exige poder desligar sem
+// desinstalar módulo e reiniciar o servidor. Com o envelope, ligar e
+// desligar é um clique e vale na hora.
+//
+// O custo é o CSS ser sempre carregado, mesmo desligado. É pequeno
+// (alguns KB comprimidos) e paga o benefício de a decisão ser
+// reversível.
+//
+// Os mixins ficam FORA do envelope: mixin não gera CSS, e aninhá-lo
+// só aumentaria a especificidade de quem o usa.
+// ---------------------------------------------------------------
+
+
+
+body.gz_form_ux {
+    // Form UX - the rhythm around the boxes.
+    //
+    // Deliberately small. Boxed controls are taller than bare text, so the two
+    // things that actually break are the row gap (boxes touching) and the label
+    // baseline (labels sitting against the top edge of the box next to them).
+    // Everything else is left to core.
+
+    .o_form_view:not(.o_form_flat) {
+
+        // `.o_inner_group` is a CSS grid; its default row-gap was tuned for text,
+        // not for 32px controls.
+        .o_inner_group {
+            row-gap: $o-baha-fx-row-gap;
+        }
+
+        // Labels align to the middle of the control they name rather than to its
+        // top border, and get a little room off the box so the two columns read
+        // as separate.
+        .o_inner_group .o_cell.o_wrap_label {
+            align-self: center;
+            padding-top: 0;
+            padding-right: $o-baha-fx-padding-x;
+        }
+
+        // A boolean is a 17px control on a 32px row; centring it stops the
+        // checkbox from floating above its own label.
+        .o_inner_group .o_cell.o_wrap_input {
+            align-self: center;
+        }
+
+        // `:not(.o_field_invalid)` matters. Core turns an invalid field's label
+        // red with `.o_field_invalid:not(:focus-within).o_form_label`, which is
+        // also 3 tokens - a tie this file would win on load order, silently
+        // killing the red label on every field type. For a radio or a checkbox
+        // the label is the *only* invalid marker, because neither renders an
+        // `.o_input` to tint.
+        .o_form_label:not(.o_field_invalid) {
+            color: $o-main-text-color;
+            font-weight: 500;
+        }
+
+        .o_form_label.o_field_invalid {
+            color: $o-baha-fx-invalid;
+            font-weight: 600;
+        }
+
+        // Odoo marks a required label with a `*`-less bold; make the requirement
+        // visible next to the tinted control.
+        // `currentColor` so the marker follows its label: muted next to a normal
+        // label, red next to an invalid one. A fixed `$o-action` here would also
+        // spend the focus colour on something that is not focus.
+        .o_form_label.o_required_modifier::after {
+            content: " *";
+            color: currentColor;
+            opacity: .55;
+            font-weight: 600;
+        }
+
+        // A settings row holding a switch needs a wider left pane.
+        //
+        // Core fixes `.o_setting_left_pane` at 24px and starts
+        // `.o_setting_right_pane` (which draws the separator) at the same 24px.
+        // That fits the plain checkbox core puts there, but a Bootstrap switch is
+        // `2em` = 28px, so any `widget="boolean_toggle"` inside a `<setting>`
+        // overhangs the separator by 4px. Widen both together, and only for rows
+        // that actually contain a switch, so every other settings row keeps
+        // core's spacing exactly.
+        .o_setting_box:has(.o_setting_left_pane .form-switch) {
+            > .o_setting_left_pane {
+                width: 2rem;
+            }
+
+            > .o_setting_right_pane {
+                margin-left: 2rem;
+            }
+        }
+
+        // A field that failed validation should be obvious without hovering.
+        .o_field_widget.o_field_invalid .o_input {
+            border-color: $o-baha-fx-invalid;
+            background-color: $o-input-invalid-bg;
+        }
+
+        // Radio and boolean render no `.o_input`, so the rule above cannot reach
+        // them - "Missing required fields" would point at a field showing nothing
+        // wrong. Mark the native control instead.
+        .o_field_widget.o_field_invalid {
+            .o_radio_input,
+            .form-check-input {
+                border-color: $o-baha-fx-invalid;
+                box-shadow: $o-baha-fx-invalid-ring;
+            }
+
+            // The HTML editor draws its own frame rather than an `.o_input`.
+            .odoo-editor-editable,
+            .note-editable {
+                border-color: $o-baha-fx-invalid;
+            }
+        }
+
+        // Notebook pages inherit the same rhythm.
+        .o_notebook .tab-pane .o_inner_group {
+            row-gap: $o-baha-fx-row-gap;
+        }
+
+        // Native controls (date pickers, spinners, select arrows on mobile) paint
+        // from `color-scheme`. Core sets the invalid value `bright` on
+        // `.o_web_client`, which browsers drop - so an OS-dark browser renders a
+        // dark native picker inside a light form. Say it properly here.
+        @if $o-webclient-color-scheme == dark {
+            color-scheme: dark;
+        } @else {
+            color-scheme: light;
+        }
+    }
+
+}

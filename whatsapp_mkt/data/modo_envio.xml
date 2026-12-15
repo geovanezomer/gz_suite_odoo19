@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FW1 (22/10/2026): o modo de envio do WhatsApp nasce RESTRITO (decisão do dono). Só grava
+         se a chave não existe: a escolha de quem já passou para "Normal" fica. -->
+    <function model="wl.modo.envio" name="_wl_garantir_padrao"/>
+</odoo>

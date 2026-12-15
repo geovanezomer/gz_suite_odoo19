@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             Botão "Visualizar" ao lado de Imprimir.
+
+             O rodapé é herdado, então basta inserir o botão antes do de
+             impressão em cada view. A view base cobre razão, balancete,
+             razão por parceiro, auditoria de diários e impostos; as
+             demais têm form próprio.
+             ============================================================ -->
+
+        <!-- Base compartilhada: razão, balancete, parceiro, diários, impostos -->
+        <record id="view_gz_account_report_visualizar" model="ir.ui.view">
+            <field name="name">account.report.form.gz.visualizar</field>
+            <field name="model">account.common.report</field>
+            <field name="inherit_id" ref="base_accounting_kit.account_report_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer/button[@name='check_report']" position="before">
+                    <button name="gz_action_visualizar" string="Visualizar"
+                            type="object" class="btn-primary"
+                            help="Abre o relatório na tela, sem gerar PDF"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Antiguidade de Saldos -->
+        <record id="view_gz_aged_trial_visualizar" model="ir.ui.view">
+            <field name="name">account.aged.trial.balance.gz.visualizar</field>
+            <field name="model">account.aged.trial.balance</field>
+            <field name="inherit_id" ref="base_accounting_kit.account_aged_trial_balance_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer/button[@name='check_report']" position="before">
+                    <button name="gz_action_visualizar" string="Visualizar"
+                            type="object" class="btn-primary"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Livro Banco -->
+        <record id="view_gz_bank_book_visualizar" model="ir.ui.view">
+            <field name="name">account.bank.book.report.gz.visualizar</field>
+            <field name="model">account.bank.book.report</field>
+            <field name="inherit_id" ref="base_accounting_kit.account_bank_book_report_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer/button[@name='check_report']" position="before">
+                    <button name="gz_action_visualizar" string="Visualizar"
+                            type="object" class="btn-primary"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Livro Caixa -->
+        <record id="view_gz_cash_book_visualizar" model="ir.ui.view">
+            <field name="name">account.cash.book.report.gz.visualizar</field>
+            <field name="model">account.cash.book.report</field>
+            <field name="inherit_id" ref="base_accounting_kit.account_cash_book_report_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer/button[@name='check_report']" position="before">
+                    <button name="gz_action_visualizar" string="Visualizar"
+                            type="object" class="btn-primary"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Livro Diário -->
+        <record id="view_gz_day_book_visualizar" model="ir.ui.view">
+            <field name="name">account.day.book.report.gz.visualizar</field>
+            <field name="model">account.day.book.report</field>
+            <field name="inherit_id" ref="base_accounting_kit.account_day_book_report_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer/button[@name='check_report']" position="before">
+                    <button name="gz_action_visualizar" string="Visualizar"
+                            type="object" class="btn-primary"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Balanço, DRE e Fluxo de Caixa: o botão de impressão aqui se
+             chama view_report_pdf, não check_report. -->
+        <record id="view_gz_financial_report_visualizar" model="ir.ui.view">
+            <field name="name">financial.report.gz.visualizar</field>
+            <field name="model">financial.report</field>
+            <field name="inherit_id" ref="base_accounting_kit.financial_report_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//footer/button[@name='view_report_pdf']" position="before">
+                    <button name="gz_action_visualizar" string="Visualizar"
+                            type="object" class="btn-primary"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

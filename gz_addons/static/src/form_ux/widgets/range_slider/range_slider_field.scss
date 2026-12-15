@@ -1,0 +1,56 @@
+// `widget="range"` - slider plus the numeric box it drives.
+
+.o_baha_range {
+    // The number box is fixed-width so a column of sliders lines up; the
+    // slider takes whatever is left.
+    .o_baha_range_value {
+        width: 5.5rem;
+    }
+
+    .o_baha_range_number {
+        width: 100%;
+        text-align: right;
+    }
+
+    .o_baha_range_unit {
+        margin-left: .25rem;
+        color: $o-gray-600;
+        font-size: .875em;
+        white-space: nowrap;
+    }
+
+    // `accent-color` paints the filled part of the track and the thumb in one
+    // property, and it follows the dark bundle because the value is a Sass
+    // variable, not a hard-coded hex.
+    .o_baha_range_slider {
+        accent-color: $o-action;
+        height: 1.25rem;
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid rgba($o-action, .4);
+            outline-offset: 2px;
+        }
+    }
+
+    // Readonly: no control, just the position on the scale.
+    .o_baha_range_track {
+        height: 4px;
+        border-radius: 2px;
+        background-color: rgba($o-gray-500, .3);
+        overflow: hidden;
+    }
+
+    .o_baha_range_track_fill {
+        height: 100%;
+        background-color: $o-action;
+    }
+}
+
+// The generic box in form_ux_controls.scss frames every `.o_input`; the slider
+// is not an input in that sense, so only the number box keeps the frame.
+.o_form_view:not(.o_form_flat) .o_field_widget .o_baha_range_slider {
+    border: 0;
+    background-color: transparent;
+    padding: 0;
+}

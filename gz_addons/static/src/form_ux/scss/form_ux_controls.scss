@@ -1,0 +1,615 @@
+// ---------------------------------------------------------------
+// Incorporado de `baha_form_ux` 19.0.1.0.0 (Bahrom Najmiddinov,
+// LGPL-3) em 07/09/2026, com uma mudança de fundo: o original é
+// tudo-ou-nada na INSTALAÇÃO — instalou, o sistema inteiro muda de
+// cara. Aqui as regras ficam sob `body.gz_form_ux`, uma classe que o
+// cliente web adiciona ou remove conforme a configuração.
+//
+// Por que isso importa: mudar a aparência de todos os formulários é
+// decisão que se toma testando, e testar exige poder desligar sem
+// desinstalar módulo e reiniciar o servidor. Com o envelope, ligar e
+// desligar é um clique e vale na hora.
+//
+// O custo é o CSS ser sempre carregado, mesmo desligado. É pequeno
+// (alguns KB comprimidos) e paga o benefício de a decisão ser
+// reversível.
+//
+// Os mixins ficam FORA do envelope: mixin não gera CSS, e aninhá-lo
+// só aumentaria a especificidade de quem o usa.
+// ---------------------------------------------------------------
+
+@mixin o-baha-fx-unboxed {
+    border-width: 0;
+    border-radius: 0;
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+    min-height: 0;
+}
+@mixin o-baha-fx-core-control {
+    border-width: 0 0 $input-border-width 0;
+    border-radius: 0;
+    padding: $o-input-padding-y $o-input-padding-x;
+    background-color: var(--o-input-background-color, #{$input-bg});
+    box-shadow: none;
+}
+@mixin o-baha-fx-frame {
+    border: $o-baha-fx-border-width solid var(--o-input-border-color, #{$o-baha-fx-border-color});
+    border-radius: $o-baha-fx-radius;
+    // Reads the background variable for the same reason it reads the border
+    // one: core tints an invalid field via `--o-input-background-color`, and a
+    // hardcoded colour here would leave framed widgets (many2one, monetary,
+    // tags) the only ones without the pink fill that plain inputs get.
+    background-color: var(--o-input-background-color, #{$o-baha-fx-bg});
+    min-height: $o-baha-fx-control-height;
+    transition: $o-baha-fx-transition;
+}
+@mixin o-baha-fx-unframed {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+    min-height: 0;
+}
+
+body.gz_form_ux {
+    // Form UX - editable controls get a visible, type-matched box.
+    //
+    // SPECIFICITY NOTE (read before editing this file)
+    // ------------------------------------------------
+    // Core's `form_controller.scss` ends with an 8-token selector:
+    //
+    //   .o_form_view:not(.o_field_highlight)
+    //     .o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+    //     .o_input:not(:hover):not(:focus) { --o-input-border-color: transparent; }
+    //
+    // Bundle order between two addons is not something to rely on, so the rule
+    // that undoes it below mirrors core selector-for-selector and adds one more
+    // `:not()`, which wins on specificity alone (9 vs 8). Every other rule here
+    // only has to beat core's plain `.o_input` (1 token), which is easy - but
+    // core also has `.o_input .o_input { border: 0 }` (2 tokens), so the "unbox
+    // the inner control" rules are written with 4 tokens to stay above it.
+    //
+    // Section 4 hands embedded (one2many/many2many) list cells back to core. It
+    // mirrors each rule from sections 2-3 with `.o_list_renderer` spliced in, so
+    // every reset is exactly one token stronger than the rule it undoes. Keep
+    // that pairing when adding anything.
+
+    // A control that must look untouched: embedded list cells, readonly fields,
+    // and the inner half of a composite widget whose wrapper carries the box.
+
+    // Core's own control geometry, restored where the box is not wanted.
+
+    // The frame a composite widget's wrapper carries on behalf of the inputs
+    // nested inside it (many2one, monetary, tags).
+    //
+    // `min-height` rather than `height`: a tag field with three rows of tags has
+    // to be allowed to grow. The floor is what keeps an empty one the same height
+    // as the char field above it.
+
+
+    //------------------------------------------------------------------------------
+    // 1. One border colour per field, published on the field root
+    //
+    // Core publishes `--o-input-border-color` in four places at 0-2 tokens of
+    // specificity (`:root`, `.o_required_modifier`, `:focus-within`,
+    // `.o_field_invalid`). Re-publishing the same ladder one level higher - on the
+    // field root rather than on the input - means the input AND the wrapper that
+    // frames it (many2one, monetary, tags) read the same colour, so a required or
+    // focused composite widget does not end up with a differently coloured frame
+    // from its neighbours. Order matters within each specificity tier: invalid
+    // must land after focus, as it does in core.
+    //------------------------------------------------------------------------------
+
+    .o_form_view:not(.o_form_flat) {
+        // Note there is deliberately no `.o_required_modifier` rule here, and that
+        // this one out-specifies core's (3 tokens against 1), so required fields
+        // fall back to the neutral border.
+        //
+        // Core paints a required field's border in `$o-action` - the same colour
+        // as a focused field. On a form with eight mandatory fields that reads as
+        // "eight fields are active", and the one field you are actually typing in
+        // stops standing out. `$o-action` is reserved for focus; requiredness is
+        // carried by the `*` on the label (form_ux_layout.scss).
+        .o_field_widget {
+            --o-input-border-color: #{$o-baha-fx-border-color};
+        }
+
+        .o_field_widget:focus-within {
+            --o-input-border-color: #{$o-action};
+        }
+
+        .o_field_widget.o_field_invalid {
+            --o-input-border-color: #{map-get($theme-colors, 'danger')};
+        }
+    }
+
+    // Core forces the variable to `transparent` on the input itself, which would
+    // otherwise beat everything above. Hand it back to the root rather than
+    // naming a colour here, so the ladder stays in one place.
+    .o_form_view:not(.o_form_flat):not(.o_field_highlight)
+        .o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+        .o_input:not(:hover):not(:focus) {
+        --o-input-border-color: inherit;
+    }
+
+    // ...except inside an embedded (one2many/many2many) list. Boxing every cell of
+    // an order-lines table turns the form into a spreadsheet; rows keep Odoo's
+    // reveal-on-hover behaviour. 10 tokens, so it beats the rule above.
+    .o_form_view:not(.o_form_flat):not(.o_field_highlight) .o_list_renderer
+        .o_field_widget:not(.o_field_invalid):not(.o_field_highlight)
+        .o_input:not(:hover):not(:focus) {
+        --o-input-border-color: transparent;
+    }
+
+    //------------------------------------------------------------------------------
+    // 2. The box
+    //------------------------------------------------------------------------------
+
+    .o_form_view:not(.o_form_flat) {
+
+        .o_field_widget .o_input {
+            border-style: solid;
+            border-width: $o-baha-fx-border-width;
+            border-radius: $o-baha-fx-radius;
+            padding: $o-baha-fx-padding-y $o-baha-fx-padding-x;
+            background-color: var(--o-input-background-color, #{$o-baha-fx-bg});
+            min-height: $o-baha-fx-control-height;
+            transition: $o-baha-fx-transition;
+        }
+
+        // A `<textarea>` sizes itself by rows and must not inherit the one-line
+        // floor as a hard shape.
+        .o_field_widget textarea.o_input {
+            min-height: $o-baha-fx-control-height * 1.5;
+        }
+
+        // Composite widgets nest an `.o_input` inside another one (monetary paints
+        // a ghost span over its input to place the currency symbol). Only the
+        // outer one keeps the box.
+        .o_field_widget .o_input .o_input {
+            @include o-baha-fx-unboxed;
+        }
+
+        // Hover / focus states. Core already flips `--o-input-border-color` to
+        // `$o-action` on `:focus-within`; the ring is what makes it read as
+        // "this is where I am typing".
+        // `:not(.o_field_invalid)` for the same reason as the label rule: this
+        // sets `border-color` directly at 5 tokens, which would beat the 4-token
+        // invalid rule and turn a failed field grey the moment you hover it -
+        // exactly when you are reaching for it to fix it.
+        .o_field_widget:not(.o_field_invalid) .o_input:hover:not(:focus) {
+            border-color: $o-baha-fx-border-color-hover;
+        }
+
+        .o_field_widget:focus-within .o_input:focus {
+            box-shadow: $o-baha-fx-focus-ring;
+        }
+
+        // Readonly values stay flat: a box on something you cannot edit is a lie.
+        .o_field_widget.o_readonly_modifier .o_input,
+        .o_field_widget[disabled] .o_input,
+        .o_field_widget .o_input:disabled {
+            @include o-baha-fx-unboxed;
+        }
+
+        // The record title (`<h1>` in `.oe_title`) is too large to box without the
+        // form looking like a wizard. A permanent underline is enough to say
+        // "editable".
+        .oe_title .o_field_widget .o_input,
+        h1 .o_field_widget .o_input,
+        h2 .o_field_widget .o_input {
+            @include o-baha-fx-unboxed;
+            border-bottom: $input-border-width solid $o-baha-fx-border-color;
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+
+    //------------------------------------------------------------------------------
+    // 3. Per-type affordances
+    //------------------------------------------------------------------------------
+
+    .o_form_view:not(.o_form_flat) {
+
+        //-- One ring per field ---------------------------------------------------
+        // Every widget below hands its frame to a wrapper and strips the input
+        // inside it, via `o-baha-fx-unboxed` - which does set `box-shadow: none`.
+        // But those unbox rules are 4-5 tokens and the generic focus rule
+        // (`.o_field_widget:focus-within .o_input:focus`) is 6, so on focus the
+        // inner input wins and paints a second ring just inside the frame's own.
+        // That is the double border: one outline from the frame, one from the
+        // input filling it edge to edge. Most visible on tags, where the input
+        // spans the whole frame; a many2one only shows it faintly because its
+        // input is inset.
+        //
+        // 7 tokens, so the frame is the only thing that ever draws a ring.
+        .o_field_widget:focus-within .o_field_many2one_selection .o_input:focus,
+        .o_field_monetary:not(.o_readonly_modifier):focus-within .o_input:focus,
+        .o_field_float_percentage:not(.o_readonly_modifier):focus-within .o_input:focus,
+        .o_field_many2many_tags:not(.o_readonly_modifier):focus-within .o_input:focus {
+            border-width: 0;
+            box-shadow: none;
+        }
+
+        //-- Relational: many2one -------------------------------------------------
+        // The frame goes around `.o_field_many2one_selection`, not the input, so
+        // the internal-link arrow sits inside it. Otherwise a many2one box is
+        // visibly narrower than the selection box on the row above it.
+        .o_field_widget .o_field_many2one_selection {
+            @include o-baha-fx-frame;
+            align-items: center;
+
+            .o_input {
+                @include o-baha-fx-unboxed;
+                padding: $o-baha-fx-padding-y $o-baha-fx-padding-x;
+            }
+
+            // The internal-link button now sits inside the frame, so its own
+            // height must not set the frame's.
+            .o_external_button {
+                flex: 0 0 auto;
+                line-height: 1;
+            }
+        }
+
+        .o_field_widget:focus-within .o_field_many2one_selection {
+            box-shadow: $o-baha-fx-focus-ring;
+        }
+
+        // Both carets are absolutely positioned by core at `top: 2px; bottom: 1px`
+        // with the triangle drawn on an inline `::after` - so the triangle lands on
+        // the first line box, near the top of the control rather than in the middle
+        // of it. Stretching the box over the full height and centring the triangle
+        // inside it is what puts the caret where the eye expects it.
+        .o_field_widget .o_input_dropdown > .o_dropdown_button,
+        .o_field_widget .o_select_menu .o_select_menu_caret {
+            top: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            opacity: .55;
+        }
+
+        .o_field_widget .o_input_dropdown {
+            // Inside the many2one frame, so measured from the frame's inner edge.
+            > .o_dropdown_button {
+                right: $o-baha-fx-padding-x;
+            }
+
+            > .o_input {
+                padding-right: $o-baha-fx-padding-x * 2.5;
+            }
+        }
+
+        // Extra address lines under a many2one are read-only text: keep them out
+        // of the frame and quiet.
+        .o_field_many2one_extra {
+            padding-left: $o-baha-fx-padding-x;
+            opacity: .75;
+        }
+
+        //-- Selection ------------------------------------------------------------
+        // Core hides the caret until hover - the single biggest reason a selection
+        // field is indistinguishable from plain text.
+        .o_field_widget .o_select_menu {
+            .o_select_menu_caret {
+                visibility: visible;
+                // Measured from outside the input's border here, unlike the
+                // many2one caret, so add the border back to land on the same
+                // optical inset.
+                right: calc(#{$o-baha-fx-padding-x} + #{$o-baha-fx-border-width});
+            }
+
+            .o_select_menu_toggler {
+                padding-right: $o-baha-fx-padding-x * 2.5;
+            }
+        }
+
+        //-- Translatable fields --------------------------------------------------
+        // The "EN" button is pinned to `right: 0` of the *field*, which used to be
+        // the input's right edge and is now the box's border - so it lands on the
+        // outline and reads as a break in it. Worse, `btn-link` paints it in
+        // `$o-action`, the focus colour, right next to a focused border in the
+        // same colour.
+        //
+        // It becomes a quiet chip, inset to the same optical gutter as the carets
+        // and the calendar glyph. The chip's own 4px of padding is subtracted from
+        // the container's offset so the *text* lines up with them, not the chip
+        // edge.
+        .o_field_widget .o_field_input_buttons {
+            right: calc(#{$o-baha-fx-padding-x} + #{$o-baha-fx-border-width} - 4px);
+        }
+
+        // A textarea's buttons are top-aligned, so the inset has to come from the
+        // top rather than from centring.
+        .o_field_text .o_field_input_buttons {
+            padding-top: calc(#{$o-baha-fx-padding-y} + #{$o-baha-fx-border-width});
+        }
+
+        .o_field_widget .btn.o_field_translate {
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: .75rem;
+            font-weight: 600;
+            line-height: 1;
+            color: $o-gray-600;
+            background-color: transparent;
+
+            &:hover, &:focus {
+                color: $o-action;
+                background-color: rgba($o-gray-500, .18);
+            }
+        }
+
+        //-- Date / datetime ------------------------------------------------------
+        // 19.0 renders no calendar glyph at all until the picker opens. Add a
+        // static one; `pointer-events: none` keeps the click on the input.
+        .o_field_date, .o_field_datetime, .o_field_daterange {
+            position: relative;
+
+            // The glyph is anchored to the field root, and the input stretches to
+            // the root's full width - so the room for it has to come from the
+            // input's own padding. Padding the wrapper instead shortens the input
+            // and drops the glyph *outside* the box it belongs to.
+            .o_input {
+                padding-right: calc(#{$o-baha-fx-padding-x} + 1.1rem);
+            }
+
+            &:not(.o_readonly_modifier)::after {
+                content: "\f073"; // fa-calendar
+                font: normal normal normal 13px/1 FontAwesome;
+                position: absolute;
+                right: calc(#{$o-baha-fx-padding-x} + .1rem);
+                top: 50%;
+                transform: translateY(-50%);
+                pointer-events: none;
+                opacity: .5;
+            }
+        }
+
+        //-- Monetary -------------------------------------------------------------
+        // A monetary field is two overlapping `.o_input` siblings: a ghost span
+        // absolutely positioned over the real input, which is how the currency
+        // symbol gets placed. Boxing either one paints an opaque background over
+        // the other and the amount disappears - so the frame goes on the field
+        // root and everything inside it is stripped.
+        //
+        // The root rather than its `> div` child: that child is `w-100`, so a
+        // frame there is 100% of the root *plus* the padding, and the extra
+        // overflows onto whatever follows (the "per Unit" text on a product form).
+        .o_field_monetary:not(.o_readonly_modifier),
+        .o_field_float_percentage:not(.o_readonly_modifier) {
+            @include o-baha-fx-frame;
+            padding: $o-baha-fx-padding-y $o-baha-fx-padding-x;
+
+            .o_input {
+                @include o-baha-fx-unboxed;
+            }
+        }
+
+        .o_field_monetary:not(.o_readonly_modifier):focus-within,
+        .o_field_float_percentage:not(.o_readonly_modifier):focus-within {
+            box-shadow: $o-baha-fx-focus-ring;
+        }
+
+        //-- Text / html ----------------------------------------------------------
+        // Height floor comes from section 2; this only makes it draggable.
+        .o_field_text textarea.o_input {
+            resize: vertical;
+        }
+
+        // Reads the state variable rather than naming a colour, so focus and
+        // invalid reach the editor frame like they reach every other control.
+        .o_field_html .odoo-editor-editable,
+        .o_field_html .note-editable {
+            border: $o-baha-fx-border-width solid var(--o-input-border-color, #{$o-baha-fx-border-color});
+            border-radius: $o-baha-fx-radius;
+            padding: $o-baha-fx-padding-y $o-baha-fx-padding-x;
+            min-height: 4rem;
+        }
+
+        //-- Tags (many2many_tags) ------------------------------------------------
+        // The tags and the search input are siblings; the frame goes around both.
+        .o_field_many2many_tags:not(.o_readonly_modifier) {
+            @include o-baha-fx-frame;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px;
+            // A tag measures 21px against the 32px control height, so this and
+            // the 1px border leave 7px of slack - the row never drives the box
+            // taller than its neighbours. Measured, not derived: `.o_tag` resolves
+            // to an 11.9px font on a 13.09px line, not the 13px/1.5 the Sass
+            // variables suggest.
+            padding: 2px $o-baha-fx-padding-x;
+
+            // `.o_field_tags` is `d-inline-flex`, i.e. shrink-to-content. Odoo
+            // widens it back with `.o_inner_group .o_field_tags { width: 100% }`,
+            // but framing the field root turned it into a flex container, and a
+            // flex item with `flex-grow: 0` ignores `width: 100%` and stays at its
+            // content size. The autocomplete - and so the caret anchored inside it
+            // - then stops short of the frame's right edge, by 46px on an
+            // `oe_inline` field like Sales Taxes.
+            //
+            // `min-width: 0` so a long tag truncates instead of pushing the
+            // caret back out through the border.
+            > .o_field_tags {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .o_input {
+                @include o-baha-fx-unboxed;
+            }
+        }
+
+        .o_field_many2many_tags:not(.o_readonly_modifier):focus-within {
+            box-shadow: $o-baha-fx-focus-ring;
+        }
+
+        //-- Character-width inputs ----------------------------------------------
+        // Core sizes several inputs by character count, and those widths are
+        // border-box and were measured against core's own chrome. Ours is
+        // `$o-baha-fx-chrome-delta` wider, which comes straight out of the visible
+        // characters - "100" clipping to "10(" in the sale order's prepayment
+        // percent. Grow each width by exactly that delta so the intended number
+        // of characters still fits.
+
+        // `width: 1ch * N !important` on `.o_input_{N}ch`; `!important` to match.
+        @for $i from 2 through 13 {
+            .o_field_widget.o_input_#{$i}ch input {
+                width: calc(#{1ch * $i} + #{$o-baha-fx-chrome-delta}) !important;
+            }
+        }
+
+        // `max-width: 7ch` on inline percentage / float_time.
+        .o_field_percentage.oe_inline,
+        .o_field_percentage.oe_inline input,
+        .o_field_float_time.oe_inline,
+        .o_field_float_time.oe_inline input {
+            max-width: calc(7ch + #{$o-baha-fx-chrome-delta});
+        }
+
+        // A field the arch sized itself (`<field ... style="width: 3rem"/>`, as
+        // the sale order does for the prepayment percent) was measured against
+        // core's chrome by whoever wrote the view, and we cannot widen it without
+        // overriding their intent. Narrow the padding instead - enough that the
+        // value clears the border, little enough that it stops clipping.
+        .o_field_widget[style*="width"] .o_input,
+        .o_field_widget[style*="width"] input.o_input {
+            padding-left: $o-baha-fx-padding-x-tight;
+            padding-right: $o-baha-fx-padding-x-tight;
+        }
+
+        //-- Booleans -------------------------------------------------------------
+        // A 13px checkbox with a hairline border is close to invisible on a white
+        // sheet; give it size and a real edge.
+        //
+        // `:not(.form-switch) >` matters: `boolean_toggle` renders a Bootstrap
+        // switch, whose pill shape comes from being ~2em wide. Forcing it square
+        // turns every settings toggle into a ring.
+        .o_field_widget :not(.form-switch) > .form-check-input,
+        .o_field_widget > .form-check-input {
+            width: 1.05rem;
+            height: 1.05rem;
+            margin-top: .1rem;
+            border-color: $o-baha-fx-border-color-hover;
+            cursor: pointer;
+
+            &:checked {
+                border-color: $o-action;
+            }
+
+            &:focus {
+                box-shadow: $o-baha-fx-focus-ring;
+            }
+        }
+
+        //-- Radio ----------------------------------------------------------------
+        .o_field_radio .o_radio_input {
+            width: 1rem;
+            height: 1rem;
+            border-color: $o-baha-fx-border-color-hover;
+        }
+
+        //-- Image / binary -------------------------------------------------------
+        .o_field_image:not(.o_readonly_modifier) img,
+        .o_field_image_url:not(.o_readonly_modifier) img {
+            border: $o-baha-fx-border-width dashed $o-baha-fx-border-color;
+            border-radius: $o-baha-fx-radius;
+            background-color: $o-baha-fx-area-bg;
+        }
+
+        .o_field_binary:not(.o_readonly_modifier) .o_select_file_button {
+            border-radius: $o-baha-fx-radius;
+        }
+    }
+
+    //------------------------------------------------------------------------------
+    // 4. Embedded lists keep Odoo's own look
+    //
+    // Each rule mirrors its counterpart above with `.o_list_renderer` spliced in,
+    // which makes it exactly one token stronger. A dozen boxed cells per row would
+    // read as a spreadsheet, and the o2m rows are already delimited by the table.
+    //------------------------------------------------------------------------------
+
+    .o_form_view:not(.o_form_flat) .o_list_renderer {
+
+        .o_field_widget .o_input {
+            @include o-baha-fx-core-control;
+        }
+
+        .o_field_widget .o_field_many2one_selection,
+        .o_field_monetary:not(.o_readonly_modifier),
+        .o_field_float_percentage:not(.o_readonly_modifier),
+        .o_field_many2many_tags:not(.o_readonly_modifier) {
+            @include o-baha-fx-unframed;
+        }
+
+        .o_field_monetary:not(.o_readonly_modifier) .o_input,
+        .o_field_float_percentage:not(.o_readonly_modifier) .o_input {
+            @include o-baha-fx-core-control;
+        }
+
+        .o_field_widget .o_field_many2one_selection .o_input {
+            @include o-baha-fx-core-control;
+        }
+
+        .o_field_date, .o_field_datetime, .o_field_daterange {
+            .o_input {
+                padding-right: $o-input-padding-x;
+            }
+
+            &:not(.o_readonly_modifier)::after {
+                content: none;
+            }
+        }
+
+        .o_field_widget .o_input_dropdown > .o_input,
+        .o_field_widget .o_select_menu .o_select_menu_toggler {
+            padding-right: ($caret-width * 2.5) + $o-input-padding-x;
+        }
+
+        .o_field_widget .o_input_dropdown > .o_dropdown_button,
+        .o_field_widget .o_select_menu .o_select_menu_caret {
+            right: $o-input-padding-x;
+        }
+
+        .o_field_widget .o_select_menu .o_select_menu_caret {
+            visibility: hidden;
+        }
+
+        .o_field_widget .o_select_menu:hover .o_select_menu_caret,
+        .o_field_widget .o_select_menu:focus-within .o_select_menu_caret {
+            visibility: visible;
+        }
+
+        .o_field_image:not(.o_readonly_modifier) img,
+        .o_field_image_url:not(.o_readonly_modifier) img {
+            border: 0;
+            background-color: transparent;
+        }
+
+        // Translate button: core's geometry verbatim, including the `:only-child`
+        // padding it relies on.
+        .o_field_widget .o_field_input_buttons {
+            right: 0;
+        }
+
+        .o_field_widget .btn.o_field_translate {
+            padding: 0;
+            border-radius: 0;
+            font-size: inherit;
+            font-weight: inherit;
+            color: inherit;
+            background-color: transparent;
+        }
+
+        .o_field_widget .btn.o_field_translate:only-child {
+            padding-right: 10px;
+        }
+    }
+
+}

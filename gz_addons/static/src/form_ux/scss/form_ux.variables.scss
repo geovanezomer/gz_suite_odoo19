@@ -1,0 +1,62 @@
+// Form UX - tokens
+//
+// Every name is prefixed `$o-baha-fx-` on purpose. Odoo compiles the whole
+// backend bundle as one unit, so a bare `$border`, `$radius` or `$primary`
+// declared here would silently win over Bootstrap's `!default` and repaint
+// unrelated UI.
+//
+// Colours are read from Odoo's own variables rather than hard-coded: the dark
+// bundle redefines `$o-gray-*` and `$o-view-background-color` before this file
+// compiles, so dark mode needs no separate rule.
+
+$o-baha-fx-border-width: 1px !default;
+$o-baha-fx-radius: 6px !default;
+
+// Slightly roomier than core's 2px/4px - a box needs breathing room to read as
+// a control rather than as a rectangle drawn around text.
+$o-baha-fx-padding-y: 4px !default;
+$o-baha-fx-padding-x: 8px !default;
+
+// One height for every control on the sheet. Without it each widget ends up
+// as tall as its own contents - a many2one carries an internal-link button, a
+// tag field carries tags, a plain char carries a line of text - and a column
+// of fields comes out visibly ragged.
+$o-baha-fx-control-height: 2rem !default;
+
+// Vertical rhythm between rows of an inner group. Core's gap was tuned for
+// bare text; boxes need more air than text does.
+$o-baha-fx-row-gap: .625rem !default;
+
+$o-baha-fx-border-color: $o-gray-300 !default;
+$o-baha-fx-border-color-hover: $o-gray-500 !default;
+$o-baha-fx-border-color-focus: $o-action !default;
+
+// The surface an editable control paints. `$o-view-background-color` is white
+// in the light bundle and near-black in the dark one.
+$o-baha-fx-bg: $o-view-background-color !default;
+
+// The focus ring. `$o-action` is reserved for the focused control and nothing
+// else - see the note on required fields in form_ux_controls.scss.
+$o-baha-fx-focus-ring: 0 0 0 3px rgba($o-action, .12) !default;
+
+// Horizontal padding for a control the arch sized itself, where our normal
+// 8px would clip the value. Deliberately its own number rather than core's
+// `$o-input-padding-x`: enterprise overrides that variable's `!default` to 0
+// in this build, so borrowing it puts the value flush against our border.
+$o-baha-fx-padding-x-tight: 4px !default;
+
+// How much wider our box is than core's, horizontally: the extra padding on
+// each side, plus left/right borders core does not draw (it has a bottom
+// border only). Core sizes several inputs in `ch` against its own chrome, so
+// any such width has to be grown by this or it eats the characters.
+$o-baha-fx-chrome-delta: 2 * ($o-baha-fx-padding-x - $o-input-padding-x)
+                        + 2 * $o-baha-fx-border-width !default;
+
+$o-baha-fx-invalid: map-get($theme-colors, 'danger') !default;
+$o-baha-fx-invalid-ring: 0 0 0 3px rgba($o-baha-fx-invalid, .15) !default;
+
+// Frames for the "area" widgets (html, image, binary, tags).
+$o-baha-fx-area-bg: rgba($o-gray-500, .05) !default;
+
+$o-baha-fx-transition: border-color .12s ease, box-shadow .12s ease,
+                      background-color .12s ease !default;

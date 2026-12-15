@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Na INSTALAÇÃO: uma regra sugerida por estágio (a de venda ligada,
+         as outras desligadas, prontas para ligar). -->
+    <data noupdate="1">
+        <function model="gz.tracking.crm.regra" name="_gz_sugerir"/>
+    </data>
+</odoo>

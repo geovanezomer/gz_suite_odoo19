@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Subcategorias do catálogo, por SETOR do laboratório (26/09/2026).
+         noupdate: a clínica renomeia, reordena ou desativa sem a
+         atualização desfazer. -->
+    <data noupdate="1">
+        <record id="exame_subcategoria_hematologia" model="gz.clinica.exame.subcategoria">
+            <field name="name">Hematologia</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="exame_subcategoria_coagulacao" model="gz.clinica.exame.subcategoria">
+            <field name="name">Coagulação</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="exame_subcategoria_bioquimica" model="gz.clinica.exame.subcategoria">
+            <field name="name">Bioquímica</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="exame_subcategoria_hormonios" model="gz.clinica.exame.subcategoria">
+            <field name="name">Hormônios</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="exame_subcategoria_vitaminas" model="gz.clinica.exame.subcategoria">
+            <field name="name">Vitaminas e minerais</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="exame_subcategoria_imunologia" model="gz.clinica.exame.subcategoria">
+            <field name="name">Imunologia e sorologia</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="exame_subcategoria_urinalise" model="gz.clinica.exame.subcategoria">
+            <field name="name">Urinálise</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="exame_subcategoria_fezes" model="gz.clinica.exame.subcategoria">
+            <field name="name">Fezes e parasitologia</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="exame_subcategoria_microbiologia" model="gz.clinica.exame.subcategoria">
+            <field name="name">Microbiologia</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="exame_subcategoria_marcadores" model="gz.clinica.exame.subcategoria">
+            <field name="name">Marcadores tumorais</field>
+            <field name="categoria">laboratorial</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="exame_subcategoria_imagem" model="gz.clinica.exame.subcategoria">
+            <field name="name">Imagem</field>
+            <field name="categoria">imagem</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="exame_subcategoria_outros" model="gz.clinica.exame.subcategoria">
+            <field name="name">Outros</field>
+            <field name="categoria">outro</field>
+            <field name="sequence">120</field>
+        </record>
+
+        <!-- 27/09/2026: três subcategorias tiradas de "Outros". -->
+        <record id="exame_subcategoria_cardiologicos" model="gz.clinica.exame.subcategoria">
+            <field name="name">Exames cardiológicos</field>
+            <field name="categoria">outro</field>
+            <field name="sequence">112</field>
+        </record>
+        <record id="exame_subcategoria_endoscopia" model="gz.clinica.exame.subcategoria">
+            <field name="name">Endoscopia</field>
+            <field name="categoria">outro</field>
+            <field name="sequence">114</field>
+        </record>
+        <record id="exame_subcategoria_neurofisiologia" model="gz.clinica.exame.subcategoria">
+            <field name="name">Neurofisiologia</field>
+            <field name="categoria">outro</field>
+            <field name="sequence">116</field>
+        </record>
+
+        <!-- Classifica os exames de fábrica e grava os sinônimos, só onde
+             vazio. Em bloco noupdate: roda na INSTALAÇÃO; na atualização
+             de uma base existente, quem roda é a migração. -->
+        <function model="gz.clinica.exame.catalogo" name="_gz_classificar_catalogo"/>
+    </data>
+</odoo>

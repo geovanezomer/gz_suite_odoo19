@@ -1,0 +1,928 @@
+[
+ {
+  "id": "ic_duas_pontas",
+  "descricao": "FOR envia TED com o CNPJ exato da MFU (par ativo) e a entrada oposta está pendente no banco da MFU no mesmo dia → intercompany verde; envolve outra empresa → nunca Pronto (Confira).",
+  "tags": [
+   "L1_transferencia",
+   "eng_intercompany",
+   "tv1_camada_pos",
+   "pol_intercompany_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -300000,
+    "texto": "TED ENVIADA 40.512.877/0002-67 CONVSUL MFU"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 2,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 1,
+    "company_par_id": 2,
+    "account_id": 1303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 3,
+    "account_id": 1304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 4,
+    "account_id": 1305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 5,
+    "account_id": 1306,
+    "partner_id": 905,
+    "documento": "62734099000102",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-15",
+    "valor": 300000,
+    "texto": "TED RECEBIDA 40.512.877/0001-86 CONVSUL FOR"
+   }
+  ]
+ },
+ {
+  "id": "ic_entrada_na_mfu",
+  "descricao": "Lado da MFU: entrada com CNPJ da FOR e saída oposta pendente na FOR (1 dia antes) → intercompany verde Confira.",
+  "tags": [
+   "L1_transferencia",
+   "eng_intercompany",
+   "pol_intercompany_neg"
+  ],
+  "config": {
+   "company_id": 2,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000267"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-15",
+    "valor": 300000,
+    "texto": "TED RECEBIDA 40.512.877/0001-86 CONVSUL FOR"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 1,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 2,
+    "company_par_id": 1,
+    "account_id": 2302,
+    "partner_id": 901,
+    "documento": "40512877000186",
+    "ativo": true
+   },
+   {
+    "company_id": 2,
+    "company_par_id": 3,
+    "account_id": 2304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-14",
+    "valor": -300000,
+    "texto": "TED ENVIADA"
+   }
+  ]
+ },
+ {
+  "id": "ic_sem_par_aguardando",
+  "descricao": "CNPJ exato da MFU no texto, mas a outra ponta não está importada → azul 'aguardando par'.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "eng_intercompany",
+   "aguardando_par",
+   "tv1_camada_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -300000,
+    "texto": "TED ENVIADA 40.512.877/0002-67 CONVSUL MFU"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 1,
+    "company_par_id": 2,
+    "account_id": 1303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 3,
+    "account_id": 1304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 4,
+    "account_id": 1305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 5,
+    "account_id": 1306,
+    "partner_id": 905,
+    "documento": "62734099000102",
+    "ativo": true
+   }
+  ]
+ },
+ {
+  "id": "ic_contraparte_fora_da_janela",
+  "descricao": "Outra ponta 4 dias depois (> ±2) → não pareia → azul 'aguardando par'.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "aguardando_par",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -300000,
+    "texto": "TED ENVIADA 40.512.877/0002-67 CONVSUL MFU"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 1,
+    "company_par_id": 2,
+    "account_id": 1303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 3,
+    "account_id": 1304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 4,
+    "account_id": 1305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 5,
+    "account_id": 1306,
+    "partner_id": 905,
+    "documento": "62734099000102",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-19",
+    "valor": 300000,
+    "texto": "TED RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "ic_contraparte_valor_diferente",
+  "descricao": "Outra ponta com valor diferente (R$ 2.900 × R$ 3.000) → azul 'aguardando par'.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "aguardando_par"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -300000,
+    "texto": "TED ENVIADA 40.512.877/0002-67 CONVSUL MFU"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 1,
+    "company_par_id": 2,
+    "account_id": 1303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 3,
+    "account_id": 1304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 4,
+    "account_id": 1305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 5,
+    "account_id": 1306,
+    "partner_id": 905,
+    "documento": "62734099000102",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-15",
+    "valor": 290000,
+    "texto": "TED RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "ic_par_inativo",
+  "descricao": "O par FOR→MFU está inativo: L1(b) não se aplica; sem título nem regra → nenhuma.",
+  "tags": [
+   "L1_transferencia",
+   "nada"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -300000,
+    "texto": "TED ENVIADA 40.512.877/0002-67 CONVSUL MFU"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "nenhuma",
+    "faixa_maxima": "nenhuma",
+    "exibicao_maxima": "sem"
+   }
+  },
+  "pares": [
+   {
+    "company_id": 1,
+    "company_par_id": 2,
+    "account_id": 1303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": false
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-15",
+    "valor": 300000,
+    "texto": "TED RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "ic_raiz_sem_valor_qual_filial",
+  "descricao": "GPR recebe PIX com CNPJ da raiz FOR/MFU/IMB numa filial sem par (0009): só raiz + PIX, sem valor oposto em nenhuma das três → Atenção 'qual filial?'.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "eng_raiz_filial",
+   "raiz_grupo"
+  ],
+  "config": {
+   "company_id": 5,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "62734099000102"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 5,
+    "journal_id": 50,
+    "data": "2026-09-15",
+    "valor": 150000,
+    "texto": "PIX RECEBIDO 40.512.877/0009-33 CONVSUL"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "pares": [
+   {
+    "company_id": 5,
+    "company_par_id": 1,
+    "account_id": 5302,
+    "partner_id": 901,
+    "documento": "40512877000186",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 2,
+    "account_id": 5303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 3,
+    "account_id": 5304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 4,
+    "account_id": 5305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   }
+  ]
+ },
+ {
+  "id": "ic_raiz_com_valor_em_uma_filial",
+  "descricao": "Mesmo PIX por raiz, mas a saída oposta exata está pendente só na IMB → o valor desambigua → intercompany com a IMB, verde pela §3.3 L1 (Confira, por envolver outra empresa). Ver DECISÃO A VALIDAR (raiz × 'nunca verde').",
+  "tags": [
+   "L1_transferencia",
+   "raiz_grupo",
+   "pol_intercompany_neg",
+   "decisao_a_validar"
+  ],
+  "config": {
+   "company_id": 5,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "62734099000102"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 5,
+    "journal_id": 50,
+    "data": "2026-09-15",
+    "valor": 150000,
+    "texto": "PIX RECEBIDO 40.512.877/0009-33 CONVSUL"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 3,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 5,
+    "company_par_id": 1,
+    "account_id": 5302,
+    "partner_id": 901,
+    "documento": "40512877000186",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 2,
+    "account_id": 5303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 3,
+    "account_id": 5304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 4,
+    "account_id": 5305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 3,
+    "journal_id": 30,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO"
+   }
+  ]
+ },
+ {
+  "id": "ic_raiz_com_valor_em_duas_filiais",
+  "descricao": "PIX por raiz e saídas opostas exatas pendentes na MFU e na IMB → ambíguo, Atenção 'qual filial?'.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "raiz_grupo",
+   "ambiguo"
+  ],
+  "config": {
+   "company_id": 5,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "62734099000102"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 5,
+    "journal_id": 50,
+    "data": "2026-09-15",
+    "valor": 150000,
+    "texto": "PIX RECEBIDO 40.512.877/0009-33 CONVSUL"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "pares": [
+   {
+    "company_id": 5,
+    "company_par_id": 1,
+    "account_id": 5302,
+    "partner_id": 901,
+    "documento": "40512877000186",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 2,
+    "account_id": 5303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 3,
+    "account_id": 5304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 4,
+    "account_id": 5305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO"
+   },
+   {
+    "id": 3,
+    "company_id": 3,
+    "journal_id": 30,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO"
+   }
+  ]
+ },
+ {
+  "id": "ic_cnpj_exato_valor_em_outra_filial",
+  "descricao": "Texto traz o CNPJ exato da FOR, mas a saída oposta só existe na MFU (mesma raiz). Pela letra da §3.3 é 'aguardando par' com a FOR (azul); a alternativa é Atenção. Teto azul, ação intercompany, alvo não conferido.",
+  "tags": [
+   "L1_transferencia",
+   "nunca_verde",
+   "raiz_grupo",
+   "decisao_a_validar"
+  ],
+  "config": {
+   "company_id": 5,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "62734099000102"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 5,
+    "journal_id": 50,
+    "data": "2026-09-15",
+    "valor": 150000,
+    "texto": "PIX RECEBIDO 40.512.877/0001-86 CONVSUL FOR"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira"
+   }
+  },
+  "pares": [
+   {
+    "company_id": 5,
+    "company_par_id": 1,
+    "account_id": 5302,
+    "partner_id": 901,
+    "documento": "40512877000186",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 2,
+    "account_id": 5303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 3,
+    "account_id": 5304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 5,
+    "company_par_id": 4,
+    "account_id": 5305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 2,
+    "journal_id": 20,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO"
+   }
+  ]
+ }
+]

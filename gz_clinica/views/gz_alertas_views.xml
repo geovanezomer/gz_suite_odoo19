@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ALERTAS POR NÍVEL (22/09/2026) — convenção de toda a clínica:
+     azul (alert-info) = explicativo · amarelo (alert-warning) = atenção
+     · vermelho (alert-danger) = bloqueio, a ação será recusada
+     · LARANJA = alergia (23/09/2026): cor própria para não se confundir
+       com os avisos do dia a dia; alerta, não bloqueia.
+     Concentrados aqui, por herança, para não alterar a estrutura de cada
+     tela e para o conjunto poder ser revisado de uma vez. -->
+<odoo>
+    <data>
+        <!-- Paciente: o que o profissional e a recepção precisam ver primeiro -->
+        <record id="view_partner_form_paciente_alertas" model="ir.ui.view">
+            <field name="name">res.partner.form.gz.alertas</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="after">
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not is_paciente or not falecido">
+                        <b>Paciente falecido.</b> Confira antes de agendar ou
+                        enviar qualquer comunicação à família.
+                    </div>
+                    <div class="alert" role="alert"
+                         style="background-color:#ffe0c2;border:2px solid #e8590c;color:#7a2e00;"
+                         invisible="not is_paciente or not alergias">
+                        <b>⚠️ ALERGIAS:</b>
+                        <field name="alergias" readonly="1" nolabel="1"
+                               class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not is_paciente or not informacoes_criticas">
+                        <b>Informações críticas:</b>
+                        <field name="informacoes_criticas" readonly="1"
+                               nolabel="1" class="oe_inline"/>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Consulta finalizada: o prontuário não se altera (CFM 1.821) -->
+        <record id="view_consulta_form_alertas" model="ir.ui.view">
+            <field name="name">gz.clinica.consulta.form.gz.alertas</field>
+            <field name="model">gz.clinica.consulta</field>
+            <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet/*[1]" position="before">
+                    <div class="alert alert-danger" role="alert"
+                         invisible="estado != 'finalizada'">
+                        <b>Atendimento finalizado — o prontuário não se
+                        altera.</b> Para corrigir, o Administrador da Clínica usa
+                        o botão "Reabrir com justificativa" (pede o motivo): a
+                        versão original fica guardada.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Prescrição: o conflito com a alergia era calculado e não
+             aparecia em tela nenhuma. Amarelo porque avisa sem bloquear. -->
+        <record id="view_prescricao_form_alertas" model="ir.ui.view">
+            <field name="name">gz.clinica.prescricao.form.gz.alertas</field>
+            <field name="model">gz.clinica.prescricao</field>
+            <field name="inherit_id" ref="gz_clinica.view_prescricao_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet/*[1]" position="before">
+                    <field name="gz_tem_alerta_alergia" invisible="1"/>
+                    <div class="alert" role="alert"
+                         style="background-color:#ffe0c2;border:2px solid #e8590c;color:#7a2e00;"
+                         invisible="not gz_tem_alerta_alergia">
+                        <b>⚠️ ALERGIA — possível conflito com o que está sendo prescrito</b><br/>
+                        <field name="gz_alerta_alergia" readonly="1" nolabel="1"/>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Remessa da cooperativa -->
+        <record id="view_convenio_remessa_form_alertas" model="ir.ui.view">
+            <field name="name">gz.clinica.convenio.remessa.form.gz.alertas</field>
+            <field name="model">gz.clinica.convenio.remessa</field>
+            <field name="inherit_id" ref="gz_clinica.view_convenio_remessa_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet/*[1]" position="before">
+                    <div class="alert alert-info" role="alert"
+                         invisible="estado != 'rascunho'">
+                        Importe a planilha do mês da cooperativa. Cada linha é
+                        comparada com o cadastro pelo CPF e pela UC; o que não
+                        bater aparece como divergência para conferir.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not total_divergencias">
+                        <b>Há divergências entre a cooperativa e o cadastro.</b>
+                        Confira cada uma: quem a cooperativa cancelou e segue
+                        ativo aqui continua sendo atendido como associado.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Plano de tratamento -->
+        <record id="view_plano_tratamento_form_alertas" model="ir.ui.view">
+            <field name="name">gz.clinica.plano.tratamento.form.gz.alertas</field>
+            <field name="model">gz.clinica.plano.tratamento</field>
+            <field name="inherit_id" ref="gz_clinica.view_plano_tratamento_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet/*[1]" position="before">
+                    <div class="alert alert-info" role="alert"
+                         invisible="estado != 'rascunho'">
+                        Os preços vêm do convênio do paciente na data do plano.
+                        Apresente ao paciente e registre a decisão dele.
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="estado != 'apresentado'">
+                        <b>Aguardando a decisão do paciente.</b> Registre a
+                        aprovação ou a recusa para o plano seguir.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Reagendamento -->
+        <record id="view_reagendar_wizard_form_alertas" model="ir.ui.view">
+            <field name="name">gz.clinica.reagendar.wizard.form.gz.alertas</field>
+            <field name="model">gz.clinica.reagendar.wizard</field>
+            <field name="inherit_id" ref="gz_clinica.view_reagendar_wizard_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form/*[1]" position="before">
+                    <div class="alert alert-info" role="alert">
+                        O novo horário passa pelas mesmas checagens de uma
+                        marcação nova: agenda e ausências do profissional e
+                        conflito de sala.
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

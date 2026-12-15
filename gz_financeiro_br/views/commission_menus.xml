@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        ═══════════════════════════════════════════════════════════════
+        MENUS DE COMISSÃO — TUDO DENTRO DO FATURAMENTO
+
+        O `commission_oca` cria um menu RAIZ ("Comissões"), no mesmo
+        nível de Vendas e Faturamento. E o `account_commission_oca`
+        cria um SEGUNDO ponto de entrada, dentro do Faturamento — com
+        só dois itens.
+
+        Resultado: dois caminhos para a mesma coisa, e o de dentro do
+        Faturamento incompleto.
+
+        Aqui o raiz é desativado e todos os itens passam a viver sob
+        `menu_invoicing_commission`, que é o do Faturamento.
+
+        POR QUE AQUI E NÃO NO MÓDULO DA OCA
+
+        Editar o `commission_oca` faria o portfólio divergir do
+        upstream — e na próxima versão da OCA alguém teria que refazer
+        a edição à mão, ou perderia a mudança sem perceber.
+
+        Reposicionar de fora é a forma que o Odoo oferece: um
+        `<menuitem>` com o mesmo `id` e `parent` diferente herda o
+        registro e muda só o pai.
+
+        E `active=False` no raiz é reversível: desinstalar este módulo
+        devolve o menu original.
+        ═══════════════════════════════════════════════════════════════
+    -->
+
+    <!-- O raiz sai da barra de aplicativos. -->
+    <record id="commission_oca.menu_commission" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!--
+        Os itens do `commission_oca` mudam de pai.
+
+        `menu_invoicing_commission` é criado pelo
+        `account_commission_oca` como `ir.ui.menu` (não `menuitem`),
+        e por isso é referenciado pelo id completo.
+    -->
+    <menuitem id="commission_oca.menu_settlement_parent"
+              parent="account_commission_oca.menu_invoicing_commission"
+              sequence="10"/>
+
+    <menuitem id="commission_oca.menu_commission_management"
+              name="Configuração"
+              parent="account_commission_oca.menu_invoicing_commission"
+              sequence="90"/>
+
+    <!--
+        REPRESENTANTES estava só sob o raiz — que acabou de sumir. Sem
+        isto, a tela de agentes ficaria inalcançável pelo menu.
+
+        É o item mais usado do módulo: é onde se marca o médico como
+        agente e se escolhe o tipo de comissão dele.
+    -->
+    <menuitem id="menu_commission_agents"
+              name="Representantes"
+              parent="account_commission_oca.menu_invoicing_commission"
+              action="commission_oca.action_agent_form"
+              sequence="5"
+              groups="commission_oca.group_commission_user"/>
+
+    <!--
+        A LISTA DE REPRESENTANTES MOSTRAVA TODOS OS CONTATOS.
+
+        A ação do `commission_oca` traz apenas:
+
+            context: {"search_default_agent": 1, 'default_agent': 1}
+
+        `search_default_*` é filtro SUGERIDO, não restrição. Ele
+        aparece como chip removível na barra de busca, e some assim que
+        o usuário limpa a busca ou navega para outra tela e volta.
+        Resultado: a tela de agentes listava paciente, fornecedor,
+        template de portal e as próprias empresas do grupo.
+
+        Não é só ruído. Nesta lista se MARCA quem recebe comissão: com
+        18 contatos misturados, marcar o errado é questão de tempo — e
+        um agente marcado por engano entra na apuração.
+
+        `domain` é a restrição de verdade: o registro que não casa não
+        entra no recordset, independente do que o usuário faça na
+        busca. O `default_agent` é preservado para que "Novo" já nasça
+        com a marca ligada.
+
+        Sobrescrever a ação do OCA daqui, em vez de editar o módulo,
+        mantém o upstream intacto — mesma decisão dos menus acima.
+    -->
+    <record id="commission_oca.action_agent_form" model="ir.actions.act_window">
+        <field name="path">financeiro-agent-form</field>
+        <field name="name">Representantes</field>
+        <field name="domain">[('agent', '=', True)]</field>
+        <field name="context">{'default_agent': 1}</field>
+    </record>
+
+</odoo>

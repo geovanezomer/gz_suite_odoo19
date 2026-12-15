@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_checkin_wizard_form" model="ir.ui.view">
+        <field name="name">gz.clinica.checkin.wizard.form</field>
+        <field name="model">gz.clinica.checkin.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirmar Check-in">
+                <group>
+                    <field name="paciente_id" readonly="1"/>
+                    <field name="profissional_id" readonly="1"/>
+                    <field name="data_hora_agendada" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirmar_checkin" type="object"
+                            string="Confirmar Chegada" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_checkin_wizard" model="ir.actions.act_window">
+        <field name="name">Check-in de Paciente</field>
+        <field name="res_model">gz.clinica.checkin.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Lista de recepção: consultas agendadas de hoje, com botão de
+         check-in que abre o wizard de confirmação -->
+    <record id="view_consulta_checkin_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.checkin.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Check-in de Pacientes" create="false">
+                <field name="name"/>
+                <field name="data_hora"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="tipo_visita"/>
+                <button name="%(action_checkin_wizard)d" type="action"
+                        string="Fazer Check-in" class="btn-primary"
+                        context="{'default_consulta_id': id}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_checkin_lista" model="ir.actions.act_window">
+        <field name="name">Check-in de Pacientes</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_checkin_list"/>
+        <field name="domain">[('estado', '=', 'agendada')]</field>
+        <field name="context">{'search_default_filter_hoje': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhuma consulta agendada aguardando check-in
+            </p>
+        </field>
+    </record>
+
+</odoo>

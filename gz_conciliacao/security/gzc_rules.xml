@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Multi-company isolation of every gzc.* model (decisao_admin §2.2/§2.6, D8).
+         Global rules (no group): same domain as the core statement line rule. -->
+    <record id="gzc_importacao_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation import: multi-company</field>
+        <field name="model_id" ref="model_gzc_importacao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="gzc_sugestao_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation suggestion: multi-company</field>
+        <field name="model_id" ref="model_gzc_sugestao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="gzc_decisao_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation decision: multi-company</field>
+        <field name="model_id" ref="model_gzc_decisao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="gzc_lote_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation batch: multi-company</field>
+        <field name="model_id" ref="model_gzc_lote"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="gzc_padrao_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation pattern: multi-company</field>
+        <field name="model_id" ref="model_gzc_padrao"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="gzc_padrao_evento_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation pattern event: multi-company</field>
+        <field name="model_id" ref="model_gzc_padrao_evento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="gzc_par_empresa_comp_rule" model="ir.rule">
+        <field name="name">GZ reconciliation company pair: multi-company</field>
+        <field name="model_id" ref="model_gzc_par_empresa"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

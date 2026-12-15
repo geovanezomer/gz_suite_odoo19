@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- ============================================================
+             CONCILIAÇÃO LINHA CONTRA LINHA
+
+             Complementa conciliar_sugerir / conciliar_aplicar, que só
+             resolvem extrato contra título. Aqui não há extrato: são
+             duas linhas de razão na mesma conta que precisam se
+             anular — transitória entre estabelecimentos, adiantamento
+             contra a nota, cheque saindo da transitória, ajuste manual
+             contra o título que ele corrige.
+
+             Mesma separação de sempre: quem LÊ não pede consentimento,
+             quem GRAVA pede.
+             ============================================================ -->
+
+        <record id="tool_conta_linhas_abertas" model="ai.tool">
+            <field name="name">conta_linhas_abertas</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="description">Lista as linhas de razao em aberto (nao conciliadas) de uma conta contabil reconciliavel, com saldo residual e os pares debito/credito que se anulam. E o equivalente a tela Contabilidade &gt; Conciliacao filtrada pela conta. Nao grava nada. Use antes de conciliar_linhas.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "account_id": {"type": "integer", "description": "Id da conta contabil. Alternativa a codigo_conta"},
+                    "codigo_conta": {"type": "string", "description": "Codigo da conta no plano (ex: 1.1.3.01). Resolvido dentro da empresa informada, porque o codigo e por empresa nesta base"},
+                    "partner_id": {"type": "integer", "description": "Filtra por parceiro. Util em conta de adiantamento, onde cada fornecedor tem o proprio par"},
+                    "data_de": {"type": "string", "description": "Data inicial (AAAA-MM-DD)"},
+                    "data_ate": {"type": "string", "description": "Data final (AAAA-MM-DD)"},
+                    "limite": {"type": "integer", "description": "Quantas linhas retornar (padrao 100). O total em aberto vem sempre completo no campo linhas_em_aberto"}
+                },
+                "required": []
+            }</field>
+        </record>
+
+        <record id="tool_conciliar_linhas" model="ai.tool">
+            <field name="name">conciliar_linhas</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Concilia duas ou mais linhas de razao da MESMA conta contabil — sem extrato envolvido. Use para zerar conta transitoria, casar conta corrente de socio, abater adiantamento contra a nota que chegou, ou religar conciliacao destruida por move_rascunho. DUAS FASES: sem token planeja e NAO grava, devolvendo cada linha com debito, credito e amount_residual, o residual previsto e o token; com token aplica. Se as linhas nao se anulam, a parcial exige confirmar_parcial. Na confirmacao NAO repita company_id: a empresa vem do plano.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_line_ids": {"type": "array", "description": "Ids das linhas a conciliar. Minimo dois, com ao menos um debito e um credito. Todas na mesma conta, na mesma empresa, postadas e ainda nao totalmente conciliadas. Obrigatorio na fase de plano; ignorado na confirmacao, que usa os ids do plano"},
+                    "token": {"type": "string", "description": "Ausente: planeja e nao grava. Presente: aplica o plano daquele token. O token vale 15 minutos e uma vez so"},
+                    "confirmar_parcial": {"type": "boolean", "description": "Confirma que sobrar residual e intencional — pagamento em parcelas, por exemplo. Sem isto, selecao que nao zera e recusada na confirmacao"}
+                },
+                "required": []
+            }</field>
+        </record>
+
+        <record id="tool_desconciliar_linhas" model="ai.tool">
+            <field name="name">desconciliar_linhas</field>
+            <field name="implementation">builtin</field>
+            <field name="active" eval="True"/>
+            <field name="requires_user_consent" eval="True"/>
+            <field name="description">Desfaz a conciliacao das linhas informadas. DUAS FASES: sem token mostra o grupo inteiro que seria afetado e NAO grava; com token aplica. Atencao: conciliacao e grupo — desfazer uma linha desfaz todas as amarradas a ela. Fatura que estava paga volta a aparecer na carteira.</field>
+            <field name="input_schema">{
+                "type": "object",
+                "properties": {
+                    "company_id": {"type": "integer", "description": "Empresa em que a operacao acontece. Sem ele, a ferramenta opera na empresa principal do usuario — o que numa base multiempresa faz a operacao acertar uma empresa e falhar nas demais, com mensagem de permissao que nao explica a causa."},
+                    "move_line_ids": {"type": "array", "description": "Ids das linhas cuja conciliacao deve ser desfeita. Obrigatorio na fase de plano; ignorado na confirmacao"},
+                    "token": {"type": "string", "description": "Ausente: planeja e nao grava. Presente: aplica"}
+                },
+                "required": []
+            }</field>
+        </record>
+
+        <!-- ============================================================
+             LIBERAÇÃO DE FÁBRICA
+
+             O seed do `ai.tool.access` só cria regra de LEITURA, e só
+             na primeira instalação do gateway. Sem isto, as duas
+             ferramentas que gravam nasceriam bloqueadas e o erro
+             pareceria defeito de código.
+
+             O método é idempotente e guardado por parâmetro próprio:
+             libera uma vez e nunca reabre o que um administrador
+             fechar depois. Ver o docstring da classe.
+             ============================================================ -->
+        <function model="ai.tool.access"
+                  name="_gz_liberar_conciliacao_linhas"/>
+
+    </data>
+</odoo>

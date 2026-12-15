@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- O link de emissão é vinculado a UMA empresa e é o que
+             autoriza emitir nota em nome dela. Ver o link de outra
+             empresa equivale a poder emitir por ela. -->
+        <record id="rule_gz_emissao_link_company" model="ir.rule">
+            <field name="name">Links de emissão: multiempresa</field>
+            <field name="model_id" ref="model_gz_emissao_link"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                [('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
+        <record id="rule_gz_emissao_registro_company" model="ir.rule">
+            <field name="name">Registros de emissão: multiempresa</field>
+            <field name="model_id" ref="model_gz_emissao_registro"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                [('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
+    </data>
+</odoo>

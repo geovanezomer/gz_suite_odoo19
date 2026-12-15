@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_gz_rh_conta_config_list" model="ir.ui.view">
+        <field name="name">gz.rh.conta.config.list</field>
+        <field name="model">gz.rh.conta.config</field>
+        <field name="arch" type="xml">
+            <list string="Contas da Folha" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="finalidade"/>
+                <field name="account_id"
+                       options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gz_rh_conta_config" model="ir.actions.act_window">
+        <field name="path">rh-conta-config</field>
+        <field name="name">Contas da Folha</field>
+        <field name="res_model">gz.rh.conta.config</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure a conta contábil da folha e dos serviços PJ.
+            </p>
+            <p>
+                A carga inicial casa automaticamente com o plano de contas.
+                As contas de INSS, FGTS e IRRF NÃO estão aqui:
+                essas entram pelas guias (GPS, GFIP, DARF), que
+                já têm caminho próprio no MCP.
+            </p>
+        </field>
+    </record>
+
+</odoo>

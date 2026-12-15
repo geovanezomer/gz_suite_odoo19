@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Página dos termos assinados por token (AD1P, 15/10/2026; decisao_admin §2.8).
+
+     Regras GLOBAIS por empresa. O link é credencial de acesso aos termos (e aos PDFs, com CPF,
+     nascimento e UC da família) de UMA unidade: ver ou gerar o link de outra unidade equivale a
+     ver os termos dela. O ACL já restringe ao administrador; a regra é o que separa as cinco
+     empresas quando o administrador está com uma só marcada no seletor.
+
+     O registro de acesso sem link (token que nunca existiu) não tem empresa: aparece para o
+     administrador de qualquer unidade — só tem IP, navegador e o fato da recusa.
+
+     PAR2 (entrega 1710b): o link tem VÁRIAS unidades. Ver ou gerar o link equivale a ver os
+     termos de TODAS elas: o link aparece só com todas as unidades dele marcadas no seletor (a
+     regra de antes, por conjunto). Empresa arquivada não conta (não há como marcá-la). O
+     registro de acesso segue o link: o ato do link inteiro de várias unidades (abrir, recusa,
+     limite) não tem empresa e aparece com o link; o ato de uma unidade (download, reenvio,
+     WhatsApp) leva a unidade.
+
+     Sem noupdate: a correção de um domínio aqui tem de chegar à base no próximo -u. -->
+<odoo>
+    <record id="regra_gz_termo_link_empresa" model="ir.rule">
+        <field name="name">Links dos termos assinados: multiempresa</field>
+        <field name="model_id" ref="model_gz_termo_link"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('company_ids', 'not any', [('id', 'not in', company_ids), ('active', '=', True)])]</field>
+    </record>
+
+    <record id="regra_gz_termo_link_log_empresa" model="ir.rule">
+        <field name="name">Registro de acesso aos termos assinados: multiempresa</field>
+        <field name="model_id" ref="model_gz_termo_link_log"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids), '|', ('link_id', '=', False), ('link_id.company_ids', 'not any', [('id', 'not in', company_ids), ('active', '=', True)])]</field>
+    </record>
+</odoo>

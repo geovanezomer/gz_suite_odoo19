@@ -1,0 +1,951 @@
+/* Gestão de Contratos (gz_portal_recepcao) — area.css: a BASE do visual novo (obra 0811, lote L1a).
+
+   O que mora aqui (e só aqui):
+     1. as fontes (Montserrat 400/500/600/700, OFL, servidas pelo módulo — nunca de CDN);
+     2. os tokens --cv-* (cores) e --gz-* (medidas), claro e escuro (UIX §3.1);
+     3. a base (corpo, tipografia, links, foco, campos);
+     4. os componentes da UIX §3.2 — o vocabulário fixo que todos os lotes USAM;
+     5. utilitários de layout (substituem os style="" do mockup, UIX §3.3);
+     6. as regras funcionais (comportamento sem JavaScript — nunca apagar);
+     7. ganchos de tela TRANSITÓRIOS (o dono da tela leva para o seu arquivo; o coordenador apaga
+        daqui na integração).
+   Ordem dos arquivos no layout: area → casca → filas → ficha → contratos → telas_relatorios →
+   telas_familia. Arquivo de tela usa seletor com o escopo da tela (.gz-tela-<chave> …) e não
+   redefine componente; precisou de variante, pede ao L1a.
+
+   Regras (o teste-guarda test_v_base confere): nenhuma cor literal fora dos blocos de token;
+   escuro sem light-dark() (iOS < 17.5 invalida a variável inteira); hover só em
+   @media (hover: hover); campo com 16 px (sem zoom do iOS); alvo de 44 px no toque e no celular;
+   foco visível; prefers-reduced-motion respeitado; nada de overflow-x: hidden no html/body (os
+   testes de navegador medem a rolagem horizontal). Celular = até 860 px (D-V3). */
+
+/* ═══ 1. Fontes ═══════════════════════════════════════════════════════════════════════════ */
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("../fonts/montserrat-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 500; font-display: swap;
+    src: url("../fonts/montserrat-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 600; font-display: swap;
+    src: url("../fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url("../fonts/montserrat-latin-700-normal.woff2") format("woff2"); }
+
+/* ═══ 2. Tokens ═══════════════════════════════════════════════════════════════════════════
+   Valores = mockup aprovado (Main.dc.html 16-18). Contraste (repro_uix/contraste.txt e o teste):
+   todo par de texto ≥ 4,5:1 nos dois temas; contorno de controle (--cv-borda-forte) e foco
+   (--cv-acao) ≥ 3:1. --cv-borda é SÓ divisória/decoração (1,36:1): nunca contorno de controle.
+   O escuro aparece duas vezes de propósito: sistema escuro sem escolha gravada, e escolha
+   gravada "escuro" (cookie gz_rc_tema → <html data-tema="escuro">). Os dois só valem na TELA:
+   impresso sai sempre claro (texto claro em papel branco some).
+   V6 (conselho V5, E1/APL-10): no escuro o cartão (--cv-superficie #132b2f) e o nível de cima
+   (--cv-superficie-2 #1a383c) ficam um pouco mais claros que o fundo — a profundidade não depende só
+   da borda. --cv-sobre-acao continua o literal #0f2326 (texto sobre o teal claro). */
+:root {
+    color-scheme: light;
+    /* superfícies e texto */
+    --cv-fundo: #f4f8f9;
+    --cv-superficie: #ffffff;
+    --cv-superficie-2: #eef6f7;
+    --cv-tinta: #17363a;
+    --cv-texto-2: #4f6a6e;
+    --cv-borda: #cfe0e2;
+    --cv-borda-forte: #5f8a8f;
+    --cv-acao: #1b6f78;
+    --cv-sobre-acao: #ffffff;
+    --cv-matiz: #dcefef;
+    --cv-teal: #24909c;
+    --cv-laranja: #ef8120;      /* o do mockup (o REL tirou o #EF781E transitório da FR6) */
+    --cv-ambar: #f49e23;
+    /* estados: sempre cor + texto */
+    --cv-ok: #1d6b3a;            --cv-ok-fundo: #e3f4ea;
+    --cv-atencao: #7a4300;       --cv-atencao-fundo: #fff1dc;
+    --cv-perigo: #b42318;        --cv-perigo-fundo: #fde8e6;
+    --cv-info: #1f4e8c;          --cv-info-fundo: #e4eef9;
+    /* fixos (iguais nos dois temas) */
+    --cv-verde-botao: #1d7a45;
+    --cv-sobre-fixo: #ffffff;
+    --cv-tinta-fixa: #17363a;
+    --cv-visor-fundo: #2b3a3c;
+    --cv-marca-dagua: rgba(255, 255, 255, .24);
+    --cv-marca-dagua-sombra: rgba(0, 0, 0, .3);
+    --cv-veu: rgba(10, 25, 28, .45);
+    --cv-sombra: 0 1px 2px rgba(23, 54, 58, .06), 0 4px 16px rgba(23, 54, 58, .06);
+    --cv-sombra-alta: 0 20px 50px rgba(0, 0, 0, .3);
+    --cv-sombra-gaveta: -12px 0 32px rgba(0, 0, 0, .18);
+    /* forma */
+    --cv-raio-xs: 4px; --cv-raio-s: 8px; --cv-raio-m: 10px; --cv-raio-l: 12px; --cv-raio-xl: 16px;
+    --cv-raio-pilula: 999px;
+    /* texto, medida e camadas */
+    --gz-fonte: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --gz-texto: 15px;
+    --gz-texto-campo: 16px;
+    --gz-alvo: 44px;
+    --gz-alvo-mini: 36px;
+    --gz-margem: 28px;
+    --gz-espaco: 24px;
+    --gz-menu-largura: 256px; --gz-menu-recolhido: 76px;
+    --gz-topo-altura: 72px;
+    --gz-baixo-altura: 68px;
+    --gz-z-topo: 20; --gz-z-baixo: 30; --gz-z-veu: 40; --gz-z-gaveta: 45; --gz-z-dialogo: 50;
+    --gz-transicao: .15s;
+    /* apelidos (nomes antigos e do rascunho de tokens): somem na integração, quando o grep der zero */
+    --cv-primario: var(--cv-acao);
+    --cv-turquesa: var(--cv-acao);
+    --cv-petroleo: var(--cv-teal);
+    --cv-borda-leve: var(--cv-borda-forte);
+    --cv-borda-campo: var(--cv-borda-forte);
+    --gz-raio: var(--cv-raio-m);
+    --gz-raio-cartao: var(--cv-raio-xl);
+    --gz-raio-pilula: var(--cv-raio-pilula);
+}
+/* o fundo do <dialog> (::backdrop) só herda do :root nos navegadores de 2024 em diante */
+::backdrop { --cv-veu: rgba(10, 25, 28, .45); }
+@media screen and (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) {
+        color-scheme: dark;
+        --cv-fundo: #0b1c1f; --cv-superficie: #132b2f; --cv-superficie-2: #1a383c;
+        --cv-tinta: #e8f2f3; --cv-texto-2: #9db5b8; --cv-borda: #2d4a4e; --cv-borda-forte: #6f989d;
+        --cv-acao: #4cc3c6; --cv-sobre-acao: #0f2326; --cv-matiz: #173f43;
+        --cv-ok: #7fdca6; --cv-ok-fundo: #123a2a; --cv-atencao: #ffc46b; --cv-atencao-fundo: #3a2a10;
+        --cv-perigo: #ff9c94; --cv-perigo-fundo: #3d1614; --cv-info: #9cc4f5; --cv-info-fundo: #152a44;
+        --cv-sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+        --cv-sombra-gaveta: -12px 0 32px rgba(0, 0, 0, .45);
+    }
+}
+@media screen {
+    :root[data-tema="escuro"] {
+        color-scheme: dark;
+        --cv-fundo: #0b1c1f; --cv-superficie: #132b2f; --cv-superficie-2: #1a383c;
+        --cv-tinta: #e8f2f3; --cv-texto-2: #9db5b8; --cv-borda: #2d4a4e; --cv-borda-forte: #6f989d;
+        --cv-acao: #4cc3c6; --cv-sobre-acao: #0f2326; --cv-matiz: #173f43;
+        --cv-ok: #7fdca6; --cv-ok-fundo: #123a2a; --cv-atencao: #ffc46b; --cv-atencao-fundo: #3a2a10;
+        --cv-perigo: #ff9c94; --cv-perigo-fundo: #3d1614; --cv-info: #9cc4f5; --cv-info-fundo: #152a44;
+        --cv-sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+        --cv-sombra-gaveta: -12px 0 32px rgba(0, 0, 0, .45);
+    }
+}
+@media (max-width: 860px) {
+    :root { --gz-margem: 16px; --gz-espaco: 18px; }
+}
+/* V6-FICHA (APL-2): a sombra para CIMA da barra fixa do "Aprovar" (o conteúdo passa por baixo) — num
+   bloco próprio, com a versão do escuro nos mesmos dois casos do tema */
+:root { --cv-sombra-barra: 0 -8px 16px -12px rgba(23, 54, 58, .25); }
+@media screen and (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) { --cv-sombra-barra: 0 -8px 18px -10px rgba(0, 0, 0, .6); }
+}
+@media screen {
+    :root[data-tema="escuro"] { --cv-sombra-barra: 0 -8px 18px -10px rgba(0, 0, 0, .6); }
+}
+
+/* o botão de tema mostra só a ação possível (sem JS, sem o servidor saber o tema do sistema).
+   Só regras de ESCONDER: "display: revert" voltaria ao padrão do navegador e desfaria o flex. */
+:root[data-tema="escuro"] .gz-so-tema-claro,
+:root[data-tema="claro"] .gz-so-tema-escuro { display: none !important; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) .gz-so-tema-claro { display: none !important; }
+}
+@media (prefers-color-scheme: light) {   /* "light" vale também sem preferência */
+    :root:not([data-tema="escuro"]) .gz-so-tema-escuro { display: none !important; }
+}
+
+/* ═══ 3. Base ═════════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+    margin: 0; font-family: var(--gz-fonte); font-size: var(--gz-texto); font-weight: 400;
+    line-height: 1.5; color: var(--cv-tinta); background: var(--cv-fundo); overflow-wrap: break-word;
+}
+:where(h1, h2, h3, h4, h5, h6) { margin: 0; line-height: 1.25; letter-spacing: -.01em; }
+:where(h1) { font-size: 28px; font-weight: 700; }
+:where(h2) { font-size: 18px; font-weight: 600; }
+:where(h3) { font-size: 16px; font-weight: 600; }
+:where(h4, h5, h6) { font-size: 15px; font-weight: 600; }
+:where(b, strong) { font-weight: 700; }
+:where(small) { font-size: 13px; }
+:where(a) { color: var(--cv-acao); text-underline-offset: 2px; }
+:where(img, video) { max-width: 100%; height: auto; }
+:where(iframe, canvas) { max-width: 100%; }
+:where(table) { border-collapse: collapse; }
+:where(fieldset) { min-width: 0; margin: 0; padding: 0; border: 0; }
+:where(legend) { padding: 0; }
+:where(hr) { height: 0; margin: 0; border: 0; border-top: 1px solid var(--cv-borda); }
+:where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
+:where(input, select, textarea) { font-size: var(--gz-texto-campo); max-width: 100%; }
+:where(button) { cursor: pointer; }
+:where(button:disabled) { cursor: not-allowed; }
+:where(input[type="checkbox"], input[type="radio"]) {
+    width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--cv-acao);
+}
+::placeholder { color: var(--cv-texto-2); opacity: 1; }
+@media (max-width: 860px) {
+    :where(h1) { font-size: 23px; }
+}
+@media (hover: hover) {
+    :where(a:hover) { color: var(--cv-tinta); }
+}
+
+/* foco visível em tudo (contraste ≥ 3:1 nos dois temas); campo de texto também no clique */
+:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-campo:focus,
+:where(textarea, select, input:not([type]), input[type="text"], input[type="search"], input[type="email"],
+       input[type="tel"], input[type="date"], input[type="number"], input[type="password"]):focus {
+    outline: 2px solid var(--cv-acao); outline-offset: 2px;
+}
+:where([tabindex="-1"]):focus:not(:focus-visible) { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important; animation: none !important; scroll-behavior: auto !important;
+    }
+}
+
+/* ═══ 4. Componentes (UIX §3.2 — vocabulário fixo) ════════════════════════════════════════ */
+
+/* ── 4.1 Ícones (o template gz_portal_recepcao.icone; caminhos do mockup) ── */
+svg.gz-ic {
+    width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; vertical-align: middle;
+}
+svg.gz-ic.gz-ic-sm { width: 16px; height: 16px; }
+
+/* ── 4.2 Botões ── mockup .btn.prim / .btn / .btn.ok / .btn.perigo / .btn.fant
+   .gz-btn = primário (teal). .gz-btn-contorno = o .btn do mockup (contorno neutro). Um botão
+   cheio por grupo (UI-04): teal = principal; verde = aprovar/fechar; vermelho = encerrar/bloquear;
+   laranja = acento (Ligar, Não atendeu). Cor no variante, forma no .gz-btn/.gz-btn-mini. */
+.gz-btn, .gz-btn-mini, .gz-btn-discreto {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: var(--gz-alvo); max-width: 100%; padding: 8px 18px;
+    border: 1px solid transparent; border-radius: var(--cv-raio-m);
+    font: inherit; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center;
+    text-decoration: none; white-space: normal; cursor: pointer; vertical-align: middle;
+    transition: background-color var(--gz-transicao), border-color var(--gz-transicao),
+                filter var(--gz-transicao), transform .1s;
+}
+.gz-btn { background: var(--cv-acao); border-color: var(--cv-acao); color: var(--cv-sobre-acao); }
+.gz-btn-mini {
+    min-height: var(--gz-alvo-mini); padding: 4px 12px; border-radius: var(--cv-raio-s); font-size: 13px;
+}
+.gz-btn-contorno, .gz-btn-neutro {
+    background: var(--cv-superficie); border-color: var(--cv-borda-forte); color: var(--cv-tinta);
+}
+/* "Número errado" e "Caixa postal" (Ligar, FR12): o contorno neutro — regra sozinha, no nível 0
+   (test_fr12.test_css_sem_chave_aberta procura este seletor) */
+.gz-btn-discreto { background: var(--cv-superficie); border-color: var(--cv-borda-forte); color: var(--cv-tinta); }
+.gz-btn-verde { background: var(--cv-verde-botao); border-color: var(--cv-verde-botao); color: var(--cv-sobre-fixo); }
+.gz-btn-vermelho { background: var(--cv-perigo); border-color: var(--cv-perigo); color: var(--cv-superficie); }
+.gz-btn-laranja { background: var(--cv-laranja); border-color: var(--cv-laranja); color: var(--cv-tinta-fixa); }
+.gz-btn-perigo { background: transparent; border-color: var(--cv-perigo); color: var(--cv-perigo); }
+.gz-btn-fant { background: transparent; border-color: transparent; color: var(--cv-tinta); }
+.gz-btn:active:not(:disabled), .gz-btn-mini:active:not(:disabled) { transform: scale(.98); }
+.gz-btn:disabled, .gz-btn-mini:disabled, .gz-btn-discreto:disabled,
+.gz-btn[aria-disabled="true"], .gz-btn-mini[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.gz-btn .gz-qtd, .gz-btn-mini .gz-qtd { margin-left: 2px; }
+/* V6 (T2/UXA-10): o botão enviado fica OCUPADO (conferencia.js: data-gz-desligou + aria-busy) — um sinal
+   girando no fim do rótulo; parado com prefers-reduced-motion (a regra geral desliga a animação) */
+[data-gz-desligou], [aria-busy="true"] { cursor: progress; }
+:is(.gz-btn, .gz-btn-mini)[aria-busy="true"]::after {
+    content: ""; flex: none; width: 14px; height: 14px; border: 2px solid currentColor;
+    border-right-color: transparent; border-radius: 50%; animation: gz-girar .8s linear infinite;
+}
+@keyframes gz-girar { to { transform: rotate(360deg); } }
+
+/* .gz-quadrado = .btn-ic do mockup (botão só de ícone, 44 × 44) */
+.gz-quadrado {
+    display: inline-grid; place-items: center; flex: none; width: var(--gz-alvo); height: var(--gz-alvo);
+    padding: 0; border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-m);
+    background: var(--cv-superficie); color: var(--cv-tinta); font: inherit; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+}
+
+/* voltar (mockup 402/531) e link de ação */
+.gz-voltar {
+    display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: var(--gz-alvo-mini);
+    padding: 0; border: 0; background: none; color: var(--cv-tinta); font: inherit; font-size: 14px;
+    font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.gz-link {
+    display: inline-flex; align-items: center; min-height: var(--gz-alvo); color: var(--cv-acao);
+    font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .gz-btn:not(:disabled):hover, .gz-btn-verde:not(:disabled):hover, .gz-btn-vermelho:not(:disabled):hover,
+    .gz-btn-laranja:not(:disabled):hover { filter: brightness(1.08); }
+    .gz-btn-contorno:not(:disabled):hover, .gz-btn-neutro:not(:disabled):hover,
+    .gz-btn-discreto:not(:disabled):hover, .gz-btn-fant:not(:disabled):hover,
+    .gz-quadrado:hover { background: var(--cv-superficie-2); color: var(--cv-tinta); filter: none; }
+    .gz-btn-perigo:not(:disabled):hover { background: var(--cv-perigo-fundo); color: var(--cv-perigo); filter: none; }
+    .gz-voltar:hover, .gz-link:hover { color: var(--cv-acao); text-decoration-thickness: 2px; }
+}
+
+/* ── 4.3 Chips (filtros) com contagem ── mockup .chips .chip .chip.on .cont
+   Ligado: .gz-chip-on, [aria-current], [aria-pressed="true"] ou o rádio marcado (sem JS). */
+.gz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gz-chip {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 38px;
+    max-width: 100%; padding: 4px 14px; border: 1px solid var(--cv-borda-forte);
+    border-radius: var(--cv-raio-pilula); background: var(--cv-superficie); color: var(--cv-texto-2);
+    font: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer;
+}
+/* V6 (dono, 10/11 — Q2 do conselho V5, E1): o ligado em teal claro, o mesmo "selecionado" do menu
+   (fundo --cv-matiz, texto e contorno --cv-acao: 4,9:1 claro, 5,4:1 escuro) — não mais o bloco quase
+   preto (no escuro, quase branco) que era o objeto mais forte da tela */
+.gz-chip-on, .gz-chip[aria-pressed="true"], .gz-chip[aria-current]:not([aria-current="false"]) {
+    background: var(--cv-matiz); border-color: var(--cv-acao); color: var(--cv-acao);
+    box-shadow: inset 0 0 0 1px var(--cv-acao);
+}
+/* o rádio dentro do chip (relatórios, período): escondido, o chip é o alvo */
+.gz-chip-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.gz-chip:has(.gz-chip-radio:focus-visible) { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+@media (hover: hover) {
+    .gz-chip:not(.gz-chip-on):not([aria-pressed="true"]):not([aria-current]):not(:has(.gz-chip-radio:checked)):hover {
+        background: var(--cv-superficie-2); color: var(--cv-tinta);
+    }
+}
+
+/* contador (menu, chip, botão) — mockup .cont / .cont.quente */
+.gz-qtd {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px;
+    border-radius: var(--cv-raio-pilula); background: var(--cv-superficie-2); color: var(--cv-tinta);
+    font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.gz-chip .gz-qtd { min-width: 20px; height: 20px; padding: 0 6px; font-size: 11px; }
+.gz-qtd.gz-qtd-quente { background: var(--cv-laranja); color: var(--cv-tinta-fixa); }
+/* V6 (L4/UIX-08): o "0" não pesa como o "2" */
+.gz-qtd.gz-qtd-zero { background: transparent; color: var(--cv-texto-2); font-weight: 500; }
+
+/* ── 4.4 Selos (status: SEMPRE cor + texto; o ponto é aria-hidden) ── mockup .selo .ponto
+   Apelidos que o servidor/os templates emitem: .gz-sla-ok, .gz-sla-atraso (consultas.py),
+   .gz-etiqueta*, .gz-novo, .gz-badge-prazo, .gz-selo-celular. */
+.gz-selo, .gz-sla-ok, .gz-sla-atraso, .gz-etiqueta, .gz-novo, .gz-badge-prazo, .gz-selo-celular {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 26px; max-width: 100%;
+    padding: 2px 10px; border-radius: var(--cv-raio-pilula); font-size: 13px; font-weight: 600;
+    line-height: 1.3; vertical-align: middle; overflow-wrap: anywhere;
+    background: var(--cv-superficie-2); color: var(--cv-texto-2);
+}
+/* o tom padrão de cada apelido antigo vem antes; os variantes (-pronto, -falta, -atraso…) depois */
+.gz-etiqueta, .gz-selo-celular { background: var(--cv-atencao-fundo); color: var(--cv-atencao); }
+.gz-novo, .gz-badge-prazo { background: var(--cv-info-fundo); color: var(--cv-info); }
+.gz-selo-ok, .gz-sla-ok, .gz-etiqueta-pronto { background: var(--cv-ok-fundo); color: var(--cv-ok); }
+.gz-selo-alerta, .gz-etiqueta-falta { background: var(--cv-atencao-fundo); color: var(--cv-atencao); }
+.gz-selo-perigo, .gz-sla-atraso, .gz-etiqueta-atraso, .gz-badge-alerta {
+    background: var(--cv-perigo-fundo); color: var(--cv-perigo);
+}
+.gz-selo-info { background: var(--cv-info-fundo); color: var(--cv-info); }
+.gz-selo-neutro { background: var(--cv-superficie-2); color: var(--cv-texto-2); }
+.gz-selo.gz-selo-grande { min-height: 38px; padding: 4px 14px; }
+.gz-ponto { width: 7px; height: 7px; flex: none; border-radius: 50%; background: currentColor; }
+
+/* tons utilitários (fundo + cor): o ícone dos KPIs, os cartões da saída */
+.gz-tom-acao { background: var(--cv-matiz); color: var(--cv-acao); }
+.gz-tom-ok { background: var(--cv-ok-fundo); color: var(--cv-ok); }
+.gz-tom-alerta { background: var(--cv-atencao-fundo); color: var(--cv-atencao); }
+.gz-tom-perigo { background: var(--cv-perigo-fundo); color: var(--cv-perigo); }
+.gz-tom-info { background: var(--cv-info-fundo); color: var(--cv-info); }
+
+/* ── 4.5 Cartões ── mockup .card (sem respiro: o conteúdo traz o seu) e .secao (com respiro)
+   Uso: <section class="gz-cartao gz-secao">; lista: <div class="gz-cartao gz-lista">. */
+.gz-cartao {
+    min-width: 0; background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda);
+    border-radius: var(--cv-raio-xl); box-shadow: var(--cv-sombra);
+}
+.gz-secao { padding: 20px 22px; }
+.gz-secao > h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+.gz-secao > h2 + .gz-sub { margin: 0 0 14px; font-size: 14px; }
+.gz-cartao-cab {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    padding: 16px 16px 10px;
+}
+.gz-cartao-cab > h2 { font-size: 17px; margin: 0; }
+.gz-cartao.gz-titular {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 20px;
+}
+.gz-cartao.gz-filtros, .gz-filtros {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 16px 20px;
+}
+/* cartão de ato (foto nova, não aprovar, corrigir…) e cartão centrado (neutra, unidade) */
+.gz-cartao-ato {
+    display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 720px; margin-inline: auto;
+    padding: 24px;
+}
+.gz-cartao-centro {
+    display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 560px; margin: 32px auto;
+    padding: 32px; background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda);
+    border-radius: var(--cv-raio-xl); box-shadow: var(--cv-sombra);
+}
+.gz-cartao-centro > h1 { font-size: 24px; }
+
+/* ── 4.6 KPIs ── mockup .kpis .kpi (.n .l .d) .kpi-top .bolinha. Nunca .gz-dia-cartao (FR13). */
+.gz-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
+.gz-kpi {
+    display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 20px;
+    background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda);
+    border-radius: var(--cv-raio-xl); box-shadow: var(--cv-sombra); text-align: left; text-decoration: none;
+    transition: transform var(--gz-transicao), border-color var(--gz-transicao);
+}
+.gz-kpi-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--cv-texto-2); }
+.gz-kpi-n { font-size: 34px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.gz-kpi-l { font-weight: 600; }
+.gz-kpi-d { font-size: 13px; color: var(--cv-texto-2); }
+.gz-kpi-icone {
+    display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--cv-raio-m);
+}
+@media (hover: hover) {
+    a.gz-kpi:hover { transform: translateY(-2px); border-color: var(--cv-acao); color: var(--cv-tinta); }
+}
+
+/* cartão de escolha (rádio dentro; ligado com :has) — mockup .kpi.sel (saída) */
+.gz-opcao-cartao {
+    position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 20px;
+    background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda-forte);
+    border-radius: var(--cv-raio-xl); text-align: left; cursor: pointer;
+}
+.gz-opcao-cartao > input[type="radio"], .gz-opcao-cartao > input[type="checkbox"] {
+    position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none;
+}
+.gz-opcao-cartao:has(> input:checked), .gz-opcao-cartao[aria-pressed="true"] {
+    border-color: var(--cv-acao); box-shadow: 0 0 0 2px var(--cv-acao);
+}
+.gz-opcao-cartao:has(> input:focus-visible) { outline: 2px solid var(--cv-acao); outline-offset: 4px; }
+
+/* opção (link, botão ou rótulo) — mockup .opc; com ícone (svg.gz-ic) vira linha */
+.gz-opt {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px;
+    background: var(--cv-superficie); color: var(--cv-tinta); border: 1px solid var(--cv-borda-forte);
+    border-radius: var(--cv-raio-l); text-align: left; text-decoration: none; cursor: pointer;
+}
+.gz-opt:has(> svg.gz-ic) { flex-direction: row; align-items: flex-start; gap: 12px; }
+.gz-opt small, .gz-opt .gz-sub { display: block; color: var(--cv-texto-2); font-weight: 400; }
+.gz-opt-on, .gz-opt[aria-pressed="true"], .gz-opt:has(input:checked) {
+    border-color: var(--cv-acao); box-shadow: 0 0 0 2px var(--cv-acao);
+}
+.gz-opt-perigo { border-color: var(--cv-perigo); }
+.gz-opt-marca { flex-direction: row; align-items: center; gap: 10px; }
+.gz-opt-off { opacity: .6; cursor: not-allowed; }
+@media (hover: hover) {
+    .gz-opt:not(.gz-opt-off):hover, .gz-opcao-cartao:hover { background: var(--cv-superficie-2); color: var(--cv-tinta); }
+}
+
+/* ── 4.7 Listas ── mockup .lista .lin-cab .linha .pessoa .ini .meta .vazio
+   Dentro de .gz-lista as linhas são uma grade; as colunas vêm de --gz-colunas (a tela pode
+   trocar: .gz-tela-x .gz-lista { --gz-colunas: … }). Fora dela, .gz-linha é um cartão em linha.
+   Linha clicável: <a class="gz-linha" … href> (href por último; gancho dos testes). */
+.gz-lista {
+    --gz-colunas: minmax(0, 2.2fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    display: grid; grid-template-columns: var(--gz-colunas); column-gap: 16px; row-gap: 0; overflow: hidden;
+    background: var(--cv-superficie); border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-xl);
+    box-shadow: var(--cv-sombra);
+}
+.gz-lista > * { grid-column: 1 / -1; min-width: 0; }
+/* cada linha herda as colunas da lista (subgrid): as colunas alinham de uma linha para a outra;
+   navegador sem subgrid fica com a grade por linha (a 1ª declaração) */
+.gz-lin-cab {
+    display: grid; grid-template-columns: var(--gz-colunas); grid-template-columns: subgrid; gap: 16px;
+    padding: 12px 20px; background: var(--cv-superficie-2); border-bottom: 1px solid var(--cv-borda);
+    color: var(--cv-texto-2); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+}
+.gz-linha {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+    width: 100%; min-width: 0; padding: 16px 20px; background: var(--cv-superficie); color: var(--cv-tinta);
+    border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l); text-align: left; text-decoration: none;
+    transition: background-color var(--gz-transicao), border-color var(--gz-transicao);
+}
+.gz-lista > .gz-linha {
+    display: grid; grid-template-columns: var(--gz-colunas); grid-template-columns: subgrid; gap: 16px;
+    background: transparent; border: 0; border-top: 1px solid var(--cv-borda); border-radius: 0;
+}
+.gz-lista > .gz-linha:first-child, .gz-lin-cab + .gz-linha { border-top: 0; }
+/* a lista recorta o que passa da borda (overflow: hidden, cantos redondos): o anel de foco da
+   linha fica DENTRO dela, senão some nas laterais, no topo da 1ª e na base da última */
+.gz-lista > .gz-linha:focus-visible { outline-offset: -3px; }
+.gz-lista > .gz-linha > * { min-width: 0; }
+.gz-lista > .gz-linha > :is(.gz-selo, .gz-sla-ok, .gz-sla-atraso, .gz-etiqueta, .gz-badge-prazo) { justify-self: start; }
+.gz-linha-quem { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
+.gz-linha-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gz-linha-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gz-pessoa { display: flex; align-items: center; gap: 12px; min-width: 0; color: inherit; text-decoration: none; }
+.gz-pessoa > :not(.gz-ini) { min-width: 0; }
+.gz-pessoa b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gz-pessoa small { display: block; color: var(--cv-texto-2); font-size: 13px; }
+.gz-ini {
+    display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--cv-superficie-2); color: var(--cv-acao); border: 1px solid var(--cv-borda);
+    font-size: 13px; font-weight: 700;
+}
+.gz-meta { min-width: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.gz-meta small { display: block; color: var(--cv-texto-2); font-size: 13px; }
+.gz-vazio-cartao {
+    padding: 40px 20px; text-align: center; color: var(--cv-texto-2); background: var(--cv-superficie);
+    border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-xl);
+}
+.gz-lista > .gz-vazio-cartao { border: 0; border-radius: 0; background: transparent; }
+.gz-paginas {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+    color: var(--cv-texto-2); font-size: 14px;
+}
+@media (hover: hover) {
+    a.gz-linha:hover { background: var(--cv-superficie-2); color: var(--cv-tinta); }
+    a.gz-pessoa:hover { color: var(--cv-acao); }
+}
+/* V6 (C2/APL-11): a linha, a opção e o número respondem ao dedo (no celular não há hover) */
+a.gz-linha, .gz-opt, a.gz-kpi { -webkit-tap-highlight-color: transparent; }
+a.gz-linha:active, .gz-opt:active, a.gz-kpi:active {
+    background: var(--cv-superficie-2); transition: background-color 80ms;
+}
+/* V6 (L4/UIX-07): código, CPF, UC e data não quebram no meio ("TINCL/2026/00 ⏎ 54"); o nome e o e-mail
+   continuam quebrando onde precisar */
+.gz-cod { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* V6 (L4/APL-7): no computador o selo da lista fica numa linha (rótulo curto não quebra) */
+@media (min-width: 860.02px) {
+    .gz-lista .gz-selo { white-space: nowrap; }
+}
+/* celular: cada linha com a sua grade (--gz-colunas-celular): a pessoa e a última coluna (situação
+   ou ações) na 1ª linha; o resto embaixo, inteiro. A tela pode trocar as duas variáveis e a posição
+   das suas colunas (UIX-06: nada some no celular). */
+@media (max-width: 860px) {
+    .gz-lista { --gz-colunas-celular: minmax(0, 1fr) fit-content(45%); display: flex; flex-direction: column; }
+    .gz-lin-cab { display: none; }
+    .gz-linha, .gz-lista > .gz-linha { gap: 8px 12px; padding: 14px 16px; }
+    .gz-lista > .gz-linha { grid-template-columns: var(--gz-colunas-celular); align-items: start; }
+    .gz-lista > .gz-linha > * { grid-column: 1 / -1; }
+    .gz-lista > .gz-linha > :first-child { grid-column: 1; grid-row: 1; }
+    .gz-lista > .gz-linha > :last-child:not(:first-child) { grid-column: 2; grid-row: 1; justify-self: end; }
+    .gz-pessoa b { white-space: normal; }
+}
+
+/* dados (rótulo e valor) — mockup .dados .dado; .gz-dados-largo ocupa a linha inteira */
+.gz-dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 0; }
+.gz-dados dt {
+    font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--cv-texto-2);
+}
+.gz-dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.gz-dados > div { min-width: 0; }
+.gz-dados-largo { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+    .gz-dados { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* dependentes (lista de pessoas da família) — mockup .deps .dep */
+.gz-deps { display: flex; flex-direction: column; gap: 8px; }
+.gz-dep {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    min-width: 0; padding: 12px 14px; border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-l);
+}
+.gz-dep small { color: var(--cv-texto-2); }
+.gz-dep.gz-dep-novo { flex-direction: column; align-items: stretch; gap: 12px; background: var(--cv-superficie-2); }
+.gz-dep.gz-sai b, .gz-dep.gz-sai .gz-dep-nome { text-decoration: line-through; color: var(--cv-texto-2); }
+
+/* ── 4.8 Cabeçalho de tela ── mockup .cab .sobre h1.tit .sub; raiz: <div class="gz-tela gz-tela-<chave>"> */
+.gz-tela { display: flex; flex-direction: column; gap: var(--gz-espaco); min-width: 0; }
+.gz-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.gz-cab > div { min-width: 0; }
+.gz-cab-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gz-sobre {
+    margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--cv-texto-2);
+}
+.gz-tit { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.gz-sub { color: var(--cv-texto-2); font-size: 14px; }
+.gz-cab .gz-sub { margin: 6px 0 0; font-size: 15px; }
+p.gz-sub, p.gz-mini { margin: 0; }
+.gz-mini { color: var(--cv-texto-2); font-size: 13px; }
+.gz-forte { font-weight: 700; }
+.gz-h2 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.gz-h3 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.gz-contagem { color: var(--cv-texto-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+    .gz-tit { font-size: 23px; }
+}
+
+/* ── 4.9 Avisos, dica e toast ── mockup .aviso.alerta/.info .dica .toast (no fluxo: UIX-13)
+   Tons: ok · info · alerta (= atenção) · perigo (UI-05, UI-06). Apelidos que os templates e o JS
+   emitem: .gz-alerta, .gz-alerta-fotos, .gz-aviso-aditivo, .gz-aviso-nao (alerta); .gz-erro,
+   .gz-erros (perigo; class="gz-erro" com texto direto é gancho de teste); .gz-ok, .gz-rascunho-aviso
+   (ok); .gz-previa (info, guarda as quebras de linha). */
+.gz-aviso, .gz-alerta, .gz-alerta-fotos, .gz-aviso-aditivo, .gz-aviso-nao, .gz-erro, .gz-erros,
+.gz-ok, .gz-rascunho-aviso, .gz-previa {
+    margin: 0; padding: 14px 16px; border-radius: var(--cv-raio-l); font-size: 14px; line-height: 1.5;
+    overflow-wrap: anywhere; background: var(--cv-superficie-2); color: var(--cv-tinta);
+}
+.gz-aviso, .gz-alerta, .gz-rascunho-aviso { display: flex; align-items: flex-start; gap: 12px; }
+.gz-aviso > svg, .gz-alerta > svg { flex: none; }
+.gz-aviso > span, .gz-aviso > div { min-width: 0; }
+.gz-aviso-alerta, .gz-aviso-atencao, .gz-alerta, .gz-alerta-fotos, .gz-aviso-aditivo, .gz-aviso-nao {
+    background: var(--cv-atencao-fundo); color: var(--cv-atencao);
+}
+.gz-aviso-info, .gz-previa { background: var(--cv-info-fundo); color: var(--cv-info); }
+.gz-aviso-ok, .gz-ok, .gz-rascunho-aviso { background: var(--cv-ok-fundo); color: var(--cv-ok); }
+.gz-aviso-perigo, .gz-erro, .gz-erros { background: var(--cv-perigo-fundo); color: var(--cv-perigo); }
+.gz-erro, .gz-erros, .gz-ok, .gz-aviso-nao { font-weight: 600; }
+.gz-previa { white-space: pre-line; }
+.gz-rascunho-aviso { flex-wrap: wrap; align-items: center; }
+.gz-aviso a, .gz-alerta a, .gz-toast a { color: inherit; font-weight: 600; }
+.gz-aviso b, .gz-alerta b { color: inherit; }
+.gz-alerta-fotos ol, .gz-alerta-fotos ul { margin: 6px 0 0; padding-left: 20px; }
+
+.gz-dica {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-radius: var(--cv-raio-l);
+    background: var(--cv-superficie-2); color: var(--cv-texto-2); border: 1px solid var(--cv-borda); font-size: 14px;
+}
+.gz-dica > svg { flex: none; }
+.gz-dica b { color: var(--cv-tinta); }
+
+/* V3 (dono, 09/11): a dica recolhida num "?" — <details class="gz-ajuda"> no cabeçalho da tela
+   (.gz-cab), fechada por padrão; abre sem JS. No computador a dica abre como balão sob o botão,
+   alinhado à direita; no celular abre em linha, com a largura toda. */
+.gz-ajuda { position: relative; flex: none; margin-left: auto; align-self: flex-end; }
+.gz-ajuda > summary {
+    display: inline-flex; align-items: center; gap: 8px; min-height: var(--gz-alvo); padding: 0 14px;
+    border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-m); background: var(--cv-superficie);
+    color: var(--cv-texto-2); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none;
+    user-select: none;
+}
+.gz-ajuda > summary::-webkit-details-marker { display: none; }
+.gz-ajuda > summary::marker { content: ""; }
+.gz-ajuda > summary:focus-visible { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-ajuda[open] > summary { background: var(--cv-matiz); color: var(--cv-acao); border-color: var(--cv-acao); }
+.gz-ajuda > .gz-dica {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; width: min(440px, calc(100vw - 32px));
+    background: var(--cv-superficie); box-shadow: var(--cv-sombra);
+}
+@media (max-width: 860px) {
+    .gz-ajuda { margin-left: 0; align-self: auto; }
+    .gz-ajuda[open] { flex: 1 1 100%; order: 99; }
+    .gz-ajuda > .gz-dica { position: static; width: auto; margin-top: 8px; }
+    /* V6 (C2/UIX-10, D2/UXA-02): o "?" vira só o ícone (o nome fica no title e para o leitor de tela);
+       no cabeçalho de tela ele sobe para o lado do título e, aberto, a dica desce inteira logo abaixo
+       dele, com o "?" no mesmo canto (a ficha tem a sua regra em ficha.css) */
+    .gz-ajuda > summary { width: var(--gz-alvo); padding: 0; justify-content: center; }
+    .gz-ajuda .gz-ajuda-rot {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .gz-cab:not(.gz-cab-ficha) > .gz-ajuda { order: 1; margin-left: auto; }
+    .gz-cab:not(.gz-cab-ficha) > .gz-ajuda[open] { display: flex; flex-direction: column; align-items: flex-end; }
+    .gz-cab:not(.gz-cab-ficha) > .gz-ajuda[open] > .gz-dica { align-self: stretch; }
+    .gz-cab:not(.gz-cab-ficha) > .gz-cab-acoes { order: 2; }
+}
+@media (hover: hover) {
+    .gz-ajuda > summary:hover { background: var(--cv-superficie-2); color: var(--cv-tinta); }
+}
+/* o cabeçalho com ações: as ações e o "?" à direita do título enquanto couber (mockup .cab) */
+.gz-cab > .gz-cab-acoes { margin-left: auto; }
+@media (max-width: 860px) {
+    .gz-cab > .gz-cab-acoes { margin-left: 0; }
+}
+
+.gz-toast {
+    display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px; border-radius: var(--cv-raio-l);
+    background: var(--cv-tinta); color: var(--cv-superficie); font-weight: 600; overflow-wrap: anywhere;
+    box-shadow: var(--cv-sombra);
+}
+.gz-toast > svg { flex: none; }
+.gz-toast-ok { background: var(--cv-ok-fundo); color: var(--cv-ok); }
+.gz-toast-info { background: var(--cv-info-fundo); color: var(--cv-info); }
+.gz-toast-alerta, .gz-toast-atencao { background: var(--cv-atencao-fundo); color: var(--cv-atencao); }
+.gz-toast-perigo { background: var(--cv-perigo-fundo); color: var(--cv-perigo); }
+
+/* ── 4.10 Campos e grade de formulário ── mockup .form .campo .largo (campo 16 px: UIX-06) ── */
+.gz-campo {
+    display: block; width: 100%; max-width: 100%; min-height: 46px; padding: 0 12px;
+    border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-m); background: var(--cv-superficie);
+    color: var(--cv-tinta); font: inherit; font-size: var(--gz-texto-campo); line-height: 1.3;
+}
+textarea.gz-campo { min-height: 88px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+select.gz-campo { padding-right: 8px; cursor: pointer; }
+.gz-campo:disabled, .gz-campo[readonly] { background: var(--cv-superficie-2); color: var(--cv-texto-2); }
+.gz-campo:disabled { cursor: not-allowed; }
+.gz-campo[aria-invalid="true"] { border-color: var(--cv-perigo); }
+/* UC: 4 dígitos, 96 px de verdade (UI-11) */
+.gz-campo.gz-campo-uc { width: 96px; flex: none; letter-spacing: .2em; text-align: center; font-variant-numeric: tabular-nums; }
+
+.gz-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.gz-grade > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gz-grade label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
+.gz-grade small { color: var(--cv-texto-2); font-size: 13px; font-weight: 400; }
+.gz-grade .gz-campo { flex: none; }
+.gz-largo { grid-column: 1 / -1; }
+.gz-rotulo-campo { font-weight: 600; font-size: 14px; }
+.gz-campo-acao { display: flex; flex-direction: column; justify-content: flex-end; }
+/* campo com botão ao lado (CEP) */
+.gz-linha-campo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gz-linha-campo > .gz-campo { flex: 1 1 auto; width: auto; min-width: 0; }
+.gz-linha-campo > .gz-btn, .gz-linha-campo > .gz-btn-mini { flex: none; align-self: stretch; }
+/* caixa de marcar com o texto ao lado (rótulo da linha inteira é o alvo) */
+.gz-check, .gz-marca-linha, .gz-opcao-marca {
+    display: flex; flex-direction: row; align-items: flex-start; gap: 10px; min-height: var(--gz-alvo-mini);
+    font-weight: 600; cursor: pointer;
+}
+.gz-grade label.gz-check, .gz-grade label.gz-marca-linha, .gz-grade label.gz-opcao-marca { flex-direction: row; gap: 10px; }
+.gz-check > input, .gz-marca-linha > input, .gz-opcao-marca > input { margin-top: 2px; }
+@media (max-width: 860px) {
+    .gz-grade { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── 4.11 Tabela (rola só dentro do contêiner) ── mockup .tabwrap table.tab ── */
+.gz-tabela-rolar { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.gz-cartao.gz-tabela-rolar { padding: 0; }
+.gz-tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.gz-tabela th {
+    padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--cv-texto-2); background: var(--cv-superficie-2);
+    border-bottom: 1px solid var(--cv-borda);
+}
+.gz-tabela td {
+    padding: 14px 16px; vertical-align: top; border-bottom: 1px solid var(--cv-borda);
+    font-variant-numeric: tabular-nums;
+}
+.gz-tabela tr:last-child td { border-bottom: 0; }
+/* V3: um nome (ou e-mail) sem espaço não empurra as colunas para fora — quebra dentro da célula */
+.gz-tabela td { overflow-wrap: anywhere; word-break: normal; }
+.gz-tabela td b, .gz-tabela td a { overflow-wrap: anywhere; }
+td.gz-sub { color: var(--cv-texto-2); }
+
+/* ── 4.12 Diálogo (<dialog class="gz-dialogo">) e caixa por :target (.gz-alvo, sem JS) ──
+   FECHADO o <dialog> fica SEM display próprio (o navegador esconde; test_r1_tours confere). */
+.gz-dialogo, .gz-alvo-caixa {
+    width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto;
+    flex-direction: column; gap: 14px; padding: 24px; background: var(--cv-superficie); color: var(--cv-tinta);
+    border: 1px solid var(--cv-borda); border-radius: var(--cv-raio-xl); box-shadow: var(--cv-sombra-alta);
+}
+.gz-dialogo::backdrop { background: var(--cv-veu); }
+.gz-dialogo h2, .gz-alvo-caixa h2 { font-size: 18px; font-weight: 600; }
+.gz-dialogo p, .gz-alvo-caixa p { margin: 0; }
+.gz-dialogo-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.gz-alvo {
+    position: fixed; inset: 0; z-index: var(--gz-z-dialogo); align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto; background: var(--cv-veu);
+}
+.gz-alvo-caixa { display: flex; margin: auto; max-height: none; }
+
+/* ── 4.13 Progresso (<progress class="gz-prog" max="N" value="n">; o JS só muda value) ── */
+.gz-prog {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; border: 0;
+    border-radius: 3px; overflow: hidden; background: var(--cv-superficie-2); color: var(--cv-ok);
+}
+.gz-prog::-webkit-progress-bar { background: var(--cv-superficie-2); border-radius: 3px; }
+.gz-prog::-webkit-progress-value { background: var(--cv-ok); border-radius: 3px; transition: width .25s; }
+.gz-prog::-moz-progress-bar { background: var(--cv-ok); border-radius: 3px; }
+
+/* ── 4.14 Linha do tempo (gaveta e andamento) ── mockup .ev .ev-p / .num.ok
+   Marcas (o servidor escolhe; aria-hidden): .gz-mk-sis (sistema), .gz-mk-nota (nota da equipe),
+   .gz-mk-ok (feito), .gz-mk-pendente (falta). O texto ao lado diz o que é. */
+.gz-tempo { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.gz-tempo-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; }
+.gz-tempo-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.gz-tempo-tit, .gz-tempo-o { font-size: 14px; font-weight: 600; }
+.gz-tempo-o { white-space: pre-line; }
+.gz-tempo-autor {
+    font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--cv-texto-2);
+}
+.gz-tempo-mais { margin: 0; }
+.gz-mk-sis, .gz-mk-nota { flex: none; width: 10px; height: 10px; margin-top: 6px; }
+.gz-mk-sis { border-radius: 50%; background: var(--cv-teal); }
+.gz-mk-nota { border-radius: 2px; background: var(--cv-laranja); }
+.gz-mk-ok, .gz-mk-pendente {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+}
+.gz-mk-ok { background: var(--cv-verde-botao); color: var(--cv-sobre-fixo); }
+.gz-mk-ok::after {
+    content: ""; width: 10px; height: 6px; margin-top: -2px; border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor; transform: rotate(-45deg);
+}
+.gz-mk-pendente { border: 1.5px dashed var(--cv-borda-forte); color: var(--cv-texto-2); }
+.gz-mk-pendente::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ── 4.15 Passos (Contrato novo) ── mockup .passos .passo.on; sem JS viram âncoras ── */
+.gz-passos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gz-passo {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 8px;
+    border-radius: var(--cv-raio-pilula); background: var(--cv-superficie-2); color: var(--cv-texto-2);
+    font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.gz-passo > i, .gz-passo-n {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--cv-superficie); border: 1px solid var(--cv-borda-forte); font-style: normal;
+}
+.gz-passo[aria-current="step"], .gz-passo-on { background: var(--cv-matiz); color: var(--cv-acao); }
+.gz-passo[aria-current="step"] > i, .gz-passo[aria-current="step"] .gz-passo-n,
+.gz-passo-on > i, .gz-passo-on .gz-passo-n {
+    background: var(--cv-acao); border-color: var(--cv-acao); color: var(--cv-sobre-acao);
+}
+
+/* ── 4.16 Abas das fotos (só a ficha) — role="group" + aria-pressed; ativa com contorno ≥ 3:1 ── */
+.gz-ftabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--cv-raio-l); background: var(--cv-superficie-2); }
+.gz-ftab {
+    flex: 1 1 0; min-width: 0; min-height: 38px; padding: 4px 10px; border: 1px solid transparent;
+    border-radius: var(--cv-raio-s); background: transparent; color: var(--cv-texto-2); font: inherit;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.gz-ftab-on, .gz-ftab[aria-pressed="true"] {
+    background: var(--cv-superficie); border-color: var(--cv-borda-forte); color: var(--cv-tinta);
+    box-shadow: var(--cv-sombra);
+}
+
+/* ── 4.17 Gaveta "Histórico e notas" (atributo hidden; o JS abre) ── mockup .gaveta .gav-cab .gav-pe ── */
+.gz-gaveta-fundo { position: fixed; inset: 0; z-index: var(--gz-z-veu); background: var(--cv-veu); }
+.gz-gaveta {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: var(--gz-z-gaveta); display: flex;
+    flex-direction: column; width: min(420px, 100%); overflow-y: auto; overscroll-behavior: contain;
+    padding-right: env(safe-area-inset-right, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--cv-superficie); color: var(--cv-tinta); border-left: 1px solid var(--cv-borda);
+    box-shadow: var(--cv-sombra-gaveta);
+}
+.gz-gaveta:focus { outline: none; }
+.gz-gaveta-cab {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 20px;
+    border-bottom: 1px solid var(--cv-borda);
+}
+.gz-gaveta-tit { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gz-gaveta-nome { margin: 0; font-size: 18px; font-weight: 700; }
+.gz-nota-form { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 16px 20px; }
+.gz-nota-form:not(:last-child) { border-bottom: 1px solid var(--cv-borda); }
+.gz-nota-form:last-child { margin-top: auto; border-top: 1px solid var(--cv-borda); }
+.gz-gaveta-cab + .gz-nota-form { border-top: 0; }
+.gz-gaveta .gz-tempo { padding: 6px 20px 16px; }
+.gz-gaveta .gz-tempo-mais { padding: 0 20px 16px; }
+
+/* ── 4.18 Só no celular / só no computador (só ESCONDE: a exibição é a do elemento) ── */
+@media (min-width: 860.02px) {
+    .gz-so-celular { display: none !important; }
+}
+@media (max-width: 860px) {
+    .gz-so-computador { display: none !important; }
+}
+
+/* ── 4.19 Alvo de toque: 44 px no celular e em tela de toque (mini, chip, aba, voltar) ── */
+@media (max-width: 860px), (pointer: coarse) {
+    .gz-btn-mini, .gz-chip, .gz-ftab, .gz-voltar, .gz-check, .gz-marca-linha, .gz-opcao-marca {
+        min-height: var(--gz-alvo);
+    }
+    .gz-check, .gz-marca-linha, .gz-opcao-marca { align-items: center; }
+}
+
+/* ═══ 5. Utilitários de layout (UIX §3.3: no lugar dos style="" do mockup) ═════════════════ */
+.gz-pilha { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.gz-pilha.gz-pilha-curta, .gz-pilha-curta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gz-duas { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--gz-espaco); align-items: start; }
+.gz-grade-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+hr.gz-sep, .gz-sep { height: 0; margin: 6px 0; border: 0; border-top: 1px solid var(--cv-borda); }
+.gz-auto-inicio { align-self: flex-start; }
+.gz-nowrap { white-space: nowrap; }
+.gz-form-linha { display: inline-flex; margin: 0; }
+/* um respiro acima, onde o pai não tem gap (texto corrido seguido de um formulário, por ex.) */
+.gz-espaco-acima { margin-top: 8px; }
+/* a ordem na tela independe da ordem no código (o 1º submit é o do Enter — BF-01) */
+.gz-ordem-1 { order: 1; } .gz-ordem-2 { order: 2; } .gz-ordem-3 { order: 3; }
+/* só para leitor de tela; com .gz-foco-mostra, aparece quando recebe o foco */
+.gz-pular-leitor {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.gz-pular-leitor.gz-foco-mostra:focus, .gz-pular-leitor.gz-foco-mostra:focus-visible {
+    position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none;
+    white-space: normal;
+}
+/* "Ir para o conteúdo": fora da tela até receber o foco */
+.gz-pular {
+    position: absolute; top: 8px; left: 8px; z-index: var(--gz-z-dialogo); padding: 10px 14px;
+    border-radius: var(--cv-raio-m); background: var(--cv-superficie); color: var(--cv-acao); font-weight: 600;
+    transform: translateY(-200%);
+}
+.gz-pular:focus, .gz-pular:focus-visible { transform: none; }
+@media (max-width: 860px) {
+    .gz-duas { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ═══ 6. Regras funcionais (comportamento sem JavaScript — NUNCA apagar; UIX §3.2) ════════ */
+/* o atributo hidden sempre vence (o JS e os testes usam hidden, nunca uma classe) */
+[hidden] { display: none !important; }
+/* "O associado quer cancelar?" e afins: caixa que abre pelo #âncora (:target) */
+.gz-alvo { display: none; }
+.gz-alvo:target { display: flex; }
+/* <dialog> só aparece aberto (showModal ou open) */
+.gz-dialogo[open] { display: flex; }
+/* chip com rádio (período dos relatórios): ligado sem JS */
+.gz-chip:has(.gz-chip-radio:checked) {
+    background: var(--cv-matiz); border-color: var(--cv-acao); color: var(--cv-acao);
+    box-shadow: inset 0 0 0 1px var(--cv-acao);
+}
+/* o que só serve sem JS some quando o area.js liga html.gz-js */
+.gz-js [data-gz-sem-js] { display: none !important; }
+
+/* ═══ 7. Ganchos de tela TRANSITÓRIOS ════════════════════════════════════════════════════
+   Regras antigas que JS ou teste usam e que pertencem a outro arquivo: ficam aqui só até o dono
+   da tela trazê-las para o seu (o coordenador apaga daqui na integração). Tudo em tokens. */
+
+/* L3 · ficha.css — o visor: zoom e girar (area.js) só funcionam com o painel absoluto e o recorte */
+.gz-visor { position: relative; height: 470px; overflow: hidden; border-radius: var(--cv-raio-l); background: var(--cv-visor-fundo); }
+.gz-visor-painel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.gz-visor-giro { display: flex; max-width: 100%; max-height: 100%; transform-origin: center; transition: transform .2s; }
+.gz-visor-img { display: block; max-width: 100%; max-height: 470px; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.gz-visor-pdf { width: 100%; height: 100%; border: 0; background: var(--cv-superficie); }
+.gz-visor-zoom .gz-visor-painel { cursor: grab; touch-action: none; }
+.gz-visor-zoom.gz-visor-arrastando .gz-visor-painel { cursor: grabbing; }
+.gz-visor-arrastando .gz-visor-giro { transition: none; }
+.gz-marca-dagua {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px;
+    color: var(--cv-marca-dagua); font-size: 24px; font-weight: 700; text-align: center;
+    text-shadow: 0 0 2px var(--cv-marca-dagua-sombra); transform: rotate(-24deg); pointer-events: none;
+}
+@media (max-width: 860px) {
+    .gz-visor { height: 360px; }
+    .gz-visor-img { max-height: 360px; }
+}
+/* L3 · ficha.css — o destaque do dado e do item (conferencia.js liga gz-hl-on / gz-item-on) */
+.gz-hl {
+    border-radius: var(--cv-raio-xs); transition: background-color var(--gz-transicao);
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.gz-hl-on { background: var(--cv-atencao-fundo); color: var(--cv-atencao); box-shadow: 0 0 0 2px var(--cv-laranja); }
+.gz-item-on { background: var(--cv-matiz); box-shadow: inset 3px 0 0 var(--cv-acao); }
+/* L3 · ficha.css — Confere / Não confere: o rádio marcado mostra o estado (UIX-01) */
+.gz-chk-ok .gz-chk-sim, .gz-chk-sim:has(input:checked) { background: var(--cv-ok-fundo); color: var(--cv-ok); border-color: var(--cv-ok); }
+.gz-chk-mal .gz-chk-nao, .gz-chk-nao:has(input:checked) { background: var(--cv-perigo-fundo); color: var(--cv-perigo); border-color: var(--cv-perigo); }
+/* L3 · ficha.css — "Não aprovar": o motivo escolhido abre a prévia sem JS (test_r2_tours) */
+.gz-motivo { display: flex; flex-direction: column; }
+.gz-motivo-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.gz-motivo-radio:checked + .gz-opt { border-color: var(--cv-acao); box-shadow: 0 0 0 2px var(--cv-acao); }
+.gz-motivo-radio:focus-visible + .gz-opt { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-motivo-detalhe { display: none; flex-direction: column; gap: 8px; padding: 8px 2px 4px; }
+.gz-motivo-radio:checked ~ .gz-motivo-detalhe { display: flex; }
+/* L3 · ficha.css — subir as fotos pela ficha: o rótulo é o botão (test_fr12 lê estes seletores no nível 0) */
+.gz-substituir { display: flex; flex-direction: column; gap: 12px; }
+.gz-substituir-botao {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+    padding: 10px 14px; border: 1px solid var(--cv-borda-forte); border-radius: var(--cv-raio-m);
+    background: var(--cv-superficie); color: var(--cv-tinta); font-weight: 600; cursor: pointer;
+}
+.gz-substituir-botao input[type="file"] {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0; opacity: 0;
+}
+.gz-substituir-botao:focus-within { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+
+
+/* L4 · contratos.css — a foto do contrato: o campo de arquivo cobre o chip (sem ele o chip vaza a 390 px) */
+.gz-foto-chip { position: relative; overflow: hidden; }
+.gz-arquivo-chip { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.gz-foto-chip:focus-within { outline: 2px solid var(--cv-acao); outline-offset: 2px; }
+.gz-uc-nova[hidden] { display: none; }
+.gz-campo.gz-mudou { border-color: var(--cv-laranja); background: var(--cv-atencao-fundo); box-shadow: 0 0 0 2px var(--cv-laranja); }
+
+/* V3 (0811c): no cabeçalho, o título encolhe (e quebra) antes de as ações e o "?" descerem de linha */
+.gz-cab > div:first-child { flex: 1 1 360px; }
+.gz-cab > .gz-cab-acoes + .gz-ajuda { margin-left: 0; }
+
+/* V3b (fidelidade, 09/11): no cabeçalho de tela, o bloco do título encolhe (base 420 px) para as ações e o
+   "?" ficarem na MESMA linha, à direita (mockup .cab); só descem quando não cabem de verdade. A ficha
+   (.gz-cab-ficha) tem a sua regra em ficha.css. */
+.gz-cab:not(.gz-cab-ficha) > div:first-child:not(.gz-cab-acoes) { flex: 1 1 420px; }
+@media (max-width: 860px) {
+    .gz-cab:not(.gz-cab-ficha) > div:first-child:not(.gz-cab-acoes) { flex-basis: 100%; }
+    /* V6 (C2/UIX-10): com o "?" no cabeçalho, o título deixa o canto dele (44 px + o respiro) */
+    .gz-cab:not(.gz-cab-ficha):has(> .gz-ajuda) > div:first-child:not(.gz-cab-acoes) {
+        flex-basis: calc(100% - var(--gz-alvo) - 16px);
+    }
+    .gz-cab:not(.gz-cab-ficha) > .gz-ajuda { align-self: flex-start; }
+}
+
+/* dono (10/11): o "Recuperamos o que você tinha digitado" no cabeçalho, ao lado do "Como funciona" */
+.gz-cab > .gz-rascunho-aviso.gz-rascunho-no-cab { margin: 0 0 0 auto; align-self: flex-end; padding: 8px 12px; }
+.gz-cab > .gz-rascunho-aviso.gz-rascunho-no-cab + .gz-ajuda { margin-left: 0; }

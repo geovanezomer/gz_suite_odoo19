@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- DRE IFRS 18 (21/09/2026)
+
+             Estrutura do IFRS 18 (Apresentação e Divulgação), com as
+             convenções brasileiras que ele comporta:
+
+             OPERACIONAL      receita, deduções, custo, despesas por
+                              natureza, tarifas, maquininha, alienação
+                              de imobilizado
+             = Resultado operacional                 (subtotal exigido)
+             INVESTIMENTO     rendimento de aplicações e caixa
+             = Resultado antes do financiamento e dos tributos
+                                                     (subtotal exigido)
+             FINANCIAMENTO    juros e demais despesas de financiamento
+             TRIBUTOS         IRPJ e CSLL
+             = Resultado líquido
+
+             Três classificações que MUDAM em relação ao DRE antigo:
+
+             * Rendimento de aplicação sai de "outras receitas" e vai
+               para INVESTIMENTO — no IFRS 18, retorno de caixa e
+               aplicação é investimento para quem não tem investir
+               como atividade principal.
+
+             * Tarifa bancária e taxa de maquininha ficam no
+               OPERACIONAL. Não são juros de passivo de
+               financiamento: são custo de receber e movimentar.
+               Tratá-las como resultado financeiro inflaria o
+               resultado operacional.
+
+             * DAS do Simples é DEDUÇÃO da receita, não tributo sobre
+               o lucro: é calculado sobre a receita bruta, e o IAS 12
+               só alcança tributo sobre lucro tributável.
+
+             Sinal invertido (-1) em TODOS os nós: receita positiva,
+             custo e despesa negativos, em qualquer nível. O DRE antigo
+             misturava — receita positiva num nível, negativa no filho.
+
+             noupdate="0" de propósito: é o padrão da casa e o
+             upgrade o mantém. Para variações, DUPLIQUE a árvore em
+             vez de editar esta. -->
+
+        <!-- RAIZ ─────────────────────────────────────────────────── -->
+        <record id="gz_dre_ifrs18_raiz" model="account.financial.report">
+            <field name="name">DRE IFRS 18 — Resultado líquido do período</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">1</field>
+            <field name="gz_subtotal_abaixo" eval="True"/>
+            <field name="gz_categoria_ifrs18">subtotal</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_antes_tributos" model="account.financial.report">
+            <field name="name">= Resultado antes dos tributos sobre o lucro</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_raiz"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+            <field name="gz_categoria_ifrs18">subtotal</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_antes_financiamento" model="account.financial.report">
+            <field name="name">= Resultado antes do financiamento e dos tributos sobre o lucro</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_antes_tributos"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+            <field name="gz_categoria_ifrs18">subtotal</field>
+        </record>
+
+        <!-- OPERACIONAL ──────────────────────────────────────────── -->
+        <record id="gz_dre_ifrs18_operacional" model="account.financial.report">
+            <field name="name">= Resultado operacional</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_antes_financiamento"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">2</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_lucro_bruto" model="account.financial.report">
+            <field name="name">= Lucro bruto</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_operacional"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">3</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_receita_liquida" model="account.financial.report">
+            <field name="name">= Receita líquida</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_lucro_bruto"/>
+            <field name="sequence">10</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">3</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_receita_bruta" model="account.financial.report">
+            <field name="name">Receita bruta de serviços</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_receita_liquida"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.01.01</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_deducoes" model="account.financial.report">
+            <field name="name">(−) Deduções da receita (ISS, PIS, COFINS, DAS, cancelamentos)</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_receita_liquida"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.01.02</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_custos" model="account.financial.report">
+            <field name="name">(−) Custo dos serviços prestados</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_lucro_bruto"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.03</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <!-- Despesas operacionais POR NATUREZA — o IFRS 18 permite
+             natureza, função ou misto; para clínica, natureza informa
+             mais que função. -->
+        <record id="gz_dre_ifrs18_despesas_op" model="account.financial.report">
+            <field name="name">(−) Despesas operacionais</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_operacional"/>
+            <field name="sequence">20</field>
+            <field name="type">sum</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">no_detail</field>
+            <field name="style_overwrite">3</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_pessoal" model="account.financial.report">
+            <field name="name">Pessoal e encargos</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">10</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07.01.01,3.01.01.07.01.02,3.01.01.07.01.03,3.01.01.07.01.05,3.01.01.07.01.06,3.01.01.07.01.13,3.01.01.07.01.26,3.01.01.07.01.27,3.01.01.07.01.90</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_ocupacao" model="account.financial.report">
+            <field name="name">Ocupação e utilidades</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07.01.18,3.01.01.07.01.19,3.01.01.07.01.36,3.01.01.07.01.37,3.01.01.07.01.38</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_terceiros" model="account.financial.report">
+            <field name="name">Serviços de terceiros</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07.01.04,3.01.01.07.01.50,3.01.01.07.01.51</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_veiculos" model="account.financial.report">
+            <field name="name">Veículos e viagens</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">40</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07.01.45,3.01.01.07.01.46,3.01.01.07.01.47,3.01.01.07.01.48,3.01.01.07.01.53</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_tributos_taxas" model="account.financial.report">
+            <field name="name">Tributos e taxas (exceto sobre receita e lucro)</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">50</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07.01.16</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_depreciacao" model="account.financial.report">
+            <field name="name">Depreciação</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">60</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07.01.23</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <!-- Residual: toda despesa operacional sem grupo próprio. Conta
+             nova em 3.01.01.07 cai AQUI, não some. -->
+        <record id="gz_dre_ifrs18_demais_op" model="account.financial.report">
+            <field name="name">Demais despesas operacionais</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_despesas_op"/>
+            <field name="sequence">70</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.07</field>
+            <field name="gz_residual" eval="True"/>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <record id="gz_dre_ifrs18_outros_op" model="account.financial.report">
+            <field name="name">(±) Outros resultados operacionais (tarifas, maquininha, alienação de imobilizado)</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_operacional"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.09.03,3.01.01.09.01.21,3.01.01.09.01.90,3.01.01.09.02.90</field>
+            <field name="gz_categoria_ifrs18">operacional</field>
+        </record>
+
+        <!-- INVESTIMENTO ─────────────────────────────────────────── -->
+        <record id="gz_dre_ifrs18_investimento" model="account.financial.report">
+            <field name="name">(+) Resultado de investimentos (rendimento de aplicações)</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_antes_financiamento"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.09.02</field>
+            <field name="gz_residual" eval="True"/>
+            <field name="gz_categoria_ifrs18">investimento</field>
+        </record>
+
+        <!-- FINANCIAMENTO ────────────────────────────────────────── -->
+        <record id="gz_dre_ifrs18_financiamento" model="account.financial.report">
+            <field name="name">(−) Resultado de financiamento (juros e encargos de dívida)</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_antes_tributos"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.01.01.09.01</field>
+            <field name="gz_residual" eval="True"/>
+            <field name="gz_categoria_ifrs18">financiamento</field>
+        </record>
+
+        <!-- TRIBUTOS SOBRE O LUCRO ───────────────────────────────── -->
+        <!-- Vazio nas empresas do Simples, e corretamente: o DAS já
+             saiu como dedução da receita. Recebe IRPJ e CSLL de quem
+             for Lucro Presumido ou Real (grupo 3.02 do referencial). -->
+        <record id="gz_dre_ifrs18_tributos_lucro" model="account.financial.report">
+            <field name="name">(−) Tributos sobre o lucro (IRPJ e CSLL)</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_raiz"/>
+            <field name="sequence">20</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">4</field>
+            <field name="gz_prefixos">3.02</field>
+            <field name="gz_categoria_ifrs18">tributos</field>
+        </record>
+
+        <!-- CONTROLE ─────────────────────────────────────────────── -->
+        <!-- Pega-tudo do grupo 3. ZERADO confirma que toda conta de
+             resultado foi classificada; COM VALOR é alarme — há conta
+             nova fora de qualquer grupo. Ela entra no resultado mesmo
+             assim, para o total nunca mentir. -->
+        <record id="gz_dre_ifrs18_nao_classificado" model="account.financial.report">
+            <field name="name">(!) Contas de resultado não classificadas — deve ficar zerado</field>
+            <field name="parent_id" ref="gz_dre_ifrs18_raiz"/>
+            <field name="sequence">30</field>
+            <field name="type">accounts</field>
+            <field name="sign">-1</field>
+            <field name="display_detail">detail_flat</field>
+            <field name="style_overwrite">5</field>
+            <field name="gz_prefixos">3</field>
+            <field name="gz_residual" eval="True"/>
+            <field name="gz_categoria_ifrs18">controle</field>
+        </record>
+
+        <!-- O menu "Profit and Loss" passa a abrir o DRE IFRS 18. A
+             árvore antiga continua selecionável no assistente. -->
+        <record id="base_accounting_kit.action_profit_and_loss_report" model="ir.actions.act_window">
+            <field name="path">financeiro-profit-and-loss-report</field>
+            <field name="context" eval="{'default_account_report_id': ref('gz_financeiro_br.gz_dre_ifrs18_raiz')}"/>
+        </record>
+
+        <function model="account.financial.report" name="gz_sincronizar_todos"/>
+
+    </data>
+</odoo>

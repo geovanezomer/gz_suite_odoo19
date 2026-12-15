@@ -1,0 +1,220 @@
+/* gz_clinica — câmera guiada (núcleo único do balcão e do site, 2010c FK1).
+   Só classes `gzcg-*` e utilitários do Bootstrap que o backend e o site já têm. */
+
+.gzcg {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: #ffffff;
+}
+
+/* ── Palco: na proporção do vídeo (a moldura cai no lugar certo) ───────── */
+.gzcg-palco {
+    --gzcg-razao: 1.3333;
+    --gzcg-altura-max: 62vh;
+    position: relative;
+    width: min(100%, calc(var(--gzcg-altura-max) * var(--gzcg-razao)));
+    aspect-ratio: var(--gzcg-razao);
+    margin: 0 auto;
+    background: #10151c;
+    overflow: hidden;
+}
+
+.gzcg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Só a prévia ao vivo do rosto; nada é gravado espelhado. */
+.gzcg-espelhado {
+    transform: scaleX(-1);
+}
+
+/* ── Moldura ─────────────────────────────────────────────────────────── */
+.gzcg-moldura {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.gzcg-sombra {
+    fill: rgba(0, 0, 0, 0.38);
+}
+
+.gzcg-contorno {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-dasharray: 14 10;
+    transition: stroke 0.2s ease;
+}
+
+.gzcg[data-checagem] .gzcg-contorno {
+    stroke: #ffc94d;
+    stroke-dasharray: none;
+}
+
+.gzcg.gzcg-verde .gzcg-contorno {
+    stroke: #2ecc71;
+    stroke-dasharray: none;
+}
+
+/* ── Mensagens ───────────────────────────────────────────────────────── */
+.gzcg-mensagem {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.66);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    pointer-events: none;
+}
+
+.gzcg-mensagem-ok {
+    background: rgba(25, 135, 84, 0.92);
+}
+
+.gzcg-mensagem-vazia {
+    display: none;
+}
+
+.gzcg-dica,
+.gzcg-aviso-topo {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.gzcg-dica {
+    background: rgba(255, 255, 255, 0.92);
+    color: #212529;
+}
+
+.gzcg-aviso-topo {
+    background: #fff3cd;
+    color: #664d03;
+}
+
+.gzcg-contagem {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 108px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+/* ── Painel (ligando, escolhendo a foto, erro) ───────────────────────── */
+.gzcg-painel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    color: #e8edf3;
+    background: #10151c;
+}
+
+.gzcg-painel-sobreposto {
+    background: rgba(16, 21, 28, 0.82);
+}
+
+.gzcg-painel-erro {
+    color: #ffd9d4;
+}
+
+.gzcg-painel-titulo {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.gzcg-painel-dica {
+    margin: 0;
+    max-width: 460px;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.85;
+}
+
+/* ── Barra ───────────────────────────────────────────────────────────── */
+.gzcg-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.gzcg-barra-esq,
+.gzcg-barra-dir {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.gzcg-barra-esq {
+    flex-wrap: nowrap;
+}
+
+.gzcg-seletor {
+    max-width: 240px;
+}
+
+.gzcg-barra .btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .gzcg-palco {
+        --gzcg-altura-max: 58vh;
+    }
+    .gzcg-barra-esq,
+    .gzcg-barra-dir {
+        flex: 1 1 100%;
+    }
+    .gzcg-barra-esq {
+        flex-wrap: wrap;
+    }
+    .gzcg-barra-dir .btn {
+        flex: 1 1 0;
+    }
+    .gzcg-seletor {
+        max-width: none;
+        flex: 1 1 auto;
+    }
+    .gzcg-mensagem {
+        font-size: 14px;
+    }
+}

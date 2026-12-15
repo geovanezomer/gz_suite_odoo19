@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gz_tracking_crm_regra_view_list" model="ir.ui.view">
+        <field name="name">gz.tracking.crm.regra.list</field>
+        <field name="model">gz.tracking.crm.regra</field>
+        <field name="arch" type="xml">
+            <list string="Estágios enviados ao Meta" editable="bottom" decoration-muted="not active">
+                <field name="sequence" column_invisible="1"/>
+                <field name="stage_id" options="{'no_create': True}"/>
+                <field name="evento"/>
+                <field name="enviar_valor"/>
+                <field name="enviados_30d"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gz_tracking_crm_regra" model="ir.actions.act_window">
+        <field name="name">Estágios enviados ao Meta</field>
+        <field name="path">rastreamento-crm-estagios</field>
+        <field name="res_model">gz.tracking.crm.regra</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum estágio enviado ao Meta</p>
+            <p>Escolha os estágios do funil que o Meta deve conhecer. Quando um
+               lead chega num deles, o Meta é avisado — e passa a otimizar os
+               anúncios para quem avança, não só para quem preenche formulário.</p>
+        </field>
+    </record>
+
+    <!-- Configurações → Rastreamento: bloco do CRM. -->
+    <record id="res_config_settings_view_form_gz_tracking_crm" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz_tracking_crm</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_tracking.res_config_settings_view_form_gz_tracking"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_trk_eventos']" position="after">
+                <block title="CRM → Meta (conversões do funil)" name="gz_trk_crm">
+                    <setting string="Enviar os avanços do CRM"
+                             help="Quando um lead chega num estágio escolhido, o Meta é avisado e passa a otimizar os anúncios para quem avança no funil — não só para quem preenche formulário.">
+                        <field name="gz_trk_crm_ativo"/>
+                        <div class="mt-2">
+                            <button name="action_gz_trk_crm_regras" type="object"
+                                    string="Escolher os estágios" class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                    </setting>
+                    <setting string="Leads que não vieram do site"
+                             help="Cadastrados pela equipe, importados ou de formulário de anúncio do Meta. Vão para o Pixel do site padrão.">
+                        <field name="gz_trk_crm_sem_origem"/>
+                        <div class="mt-1" invisible="not gz_trk_crm_sem_origem">
+                            <field name="gz_trk_crm_site_padrao_id" options="{'no_create': True}"
+                                   placeholder="Site padrão"/>
+                        </div>
+                    </setting>
+                    <setting string="Nome do CRM para o Meta"
+                             help="Aparece para o Meta como a origem das conversões.">
+                        <field name="gz_trk_crm_nome" placeholder="Odoo CRM"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

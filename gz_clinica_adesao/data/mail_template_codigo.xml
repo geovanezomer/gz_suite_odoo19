@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FW2 (22/10/2026): o CÓDIGO do autoatendimento também por e-mail — o mesmo código do
+         WhatsApp, enviado PRIMEIRO e na hora (`_gz_disparar_codigo`). noupdate="0": o texto é do
+         sistema e chega a produção no -u. O assunto NÃO leva o código (decisão do dono): aparece na
+         notificação do celular e na lista da caixa de entrada. auto_delete: depois de enviado, o
+         corpo com o código não fica guardado. O remetente é o e-mail da UNIDADE do pedido (vem em
+         `email_values`); sem ele, o da empresa do pedido. Variáveis: ctx gz_codigo, gz_minutos,
+         gz_assunto. -->
+    <data noupdate="0">
+        <record id="mail_template_codigo" model="mail.template">
+            <field name="name">Autoatendimento: código de acesso (e-mail)</field>
+            <field name="model_id" ref="gz_clinica_adesao.model_gz_clinica_adesao"/>
+            <field name="subject">{{ ctx.get('gz_assunto') or 'Seu código de acesso Convsul' }}</field>
+            <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+            <field name="use_default_to" eval="False"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="email_layout_xmlid">gz_base.layout_email_associado</field>
+            <field name="body_html" type="html">
+<div>
+    <p style="margin:0 0 6px 0;font-size:13px;font-weight:600;color:#1f8a93;">Código de acesso</p>
+    <p style="margin:0 0 18px 0;font-size:24px;line-height:31px;font-weight:700;color:#1d1d1f;">Este é o seu código.</p>
+    <p style="margin:0 0 14px 0;font-size:16px;line-height:25px;color:#1d1d1f;">Digite na página do cadastro:</p>
+    <p style="margin:8px 0 22px 0;font-size:40px;line-height:44px;letter-spacing:10px;font-weight:700;color:#1d1d1f;"><t t-out="ctx.get('gz_codigo') or ''"/></p>
+    <p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6e6e73;">Ele vale por <t t-out="ctx.get('gz_minutos') or 10"/> minutos. É o mesmo código que enviamos pelo WhatsApp.</p>
+    <p style="margin:0 0 10px 0;font-size:13px;line-height:20px;color:#6e6e73;"><strong>Não compartilhe este código com ninguém</strong> — nem com quem disser que é da equipe. Se você não pediu este código, ignore esta mensagem.</p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

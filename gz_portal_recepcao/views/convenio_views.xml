@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D-R1: os dois campos informativos do Relatório de inclusão, na aba "Dados do Convênio" do
+     convênio (gz_clinica). -->
+<odoo>
+    <record id="view_partner_form_convenio_relatorio" model="ir.ui.view">
+        <field name="name">res.partner.form.gz_portal_recepcao.relatorio</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='dados_convenio']/group" position="after">
+                <group string="Relatório de inclusão (Gestão de Contratos)" name="gz_rc_relatorio">
+                    <field name="gz_rc_periodicidade"/>
+                    <field name="gz_rc_email_cooperativa" widget="email"/>
+                    <field name="gz_rc_dia_envio"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

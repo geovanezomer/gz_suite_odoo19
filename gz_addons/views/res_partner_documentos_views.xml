@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Smart button "Documentos" no formulário do contato + campos
+         invisíveis usados por count/badge -->
+    <record id="view_partner_form_gz_documentos" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.documentos</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <field name="gz_documentos_vencidos_count" invisible="1"/>
+                <field name="gz_documentos_faltando" invisible="1"/>
+                <button name="action_gz_abrir_documentos"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-folder-open-o">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="gz_documento_count"/>
+                        </span>
+                        <span class="o_stat_text">Documentos</span>
+                        <span class="o_stat_text text-danger fw-bold"
+                              invisible="not gz_documentos_vencidos_count">
+                            <field name="gz_documentos_vencidos_count"/> vencidos
+                        </span>
+                        <span class="o_stat_text text-warning"
+                              invisible="not gz_documentos_faltando">
+                            Faltando
+                        </span>
+                    </div>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <!-- Form dedicado de ir.attachment para edição dos metadados
+         (a form padrão de attachment só tem nome + tags) -->
+    <record id="view_ir_attachment_documento_form" model="ir.ui.view">
+        <field name="name">ir.attachment.documento.form</field>
+        <field name="model">ir.attachment</field>
+        <field name="inherit_id" ref="base.view_attachment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/group[1]" position="before">
+                <group name="gz_documento_meta" string="Metadados do documento">
+                    <group>
+                        <field name="gz_tipo_documento_id"
+                               options="{'no_create_edit': True}"/>
+                        <field name="gz_data_emissao"/>
+                    </group>
+                    <group>
+                        <field name="gz_data_validade"/>
+                        <field name="gz_status_validade" widget="badge"
+                               decoration-danger="gz_status_validade == 'vencido'"
+                               decoration-warning="gz_status_validade == 'proximo_vencimento'"
+                               decoration-success="gz_status_validade == 'valido'"
+                               readonly="1"/>
+                        <field name="gz_confidencial" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

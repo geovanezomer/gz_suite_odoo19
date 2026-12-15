@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Termo de adesão (23/09/2026): as condições do plano CONGELADO no
+     vínculo, com o aviso legal do convênio. É o documento que o titular
+     assina — sem ele, a multa por saída antecipada não se sustenta. -->
+<odoo>
+    <record id="action_report_termo_adesao" model="ir.actions.report">
+        <field name="name">Termo de adesão</field>
+        <field name="model">gz.clinica.paciente.convenio</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_clinica.termo_adesao_document</field>
+        <field name="report_file">gz_clinica.termo_adesao_document</field>
+        <field name="print_report_name">'Termo de adesao - %s' % (object.paciente_id.name,)</field>
+    </record>
+
+    <template id="termo_adesao_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="p" t-value="o.plano_id"/>
+                    <div class="page">
+                        <h2 class="text-center">Termo de Adesão</h2>
+                        <p class="text-center"><span t-field="o.convenio_id.name"/> — plano <span t-esc="p.name or '-'"/></p>
+
+                        <h4>Titular</h4>
+                        <p><span t-field="o.paciente_id.name"/> · CPF <span t-esc="o.paciente_id.vat or '-'"/><br/>
+                           Identificação no convênio: <span t-field="o.numero_identificacao"/></p>
+
+                        <h4>Condições do plano</h4>
+                        <ul>
+                            <li>Mensalidade do titular: R$ <span t-esc="'%.2f' % (o.convenio_id.valor_mensalidade or 0)"/>;
+                                por dependente: R$ <span t-esc="'%.2f' % (o.convenio_id.valor_dependente or 0)"/>.</li>
+                            <li t-if="p.taxa_adesao">Taxa de adesão: R$ <span t-esc="'%.2f' % p.taxa_adesao"/>.</li>
+                            <li t-if="p.taxa_inclusao_dependente">Taxa por dependente incluído: R$ <span t-esc="'%.2f' % p.taxa_inclusao_dependente"/>.</li>
+                            <li t-if="p.permanencia_meses">Permanência mínima de <span t-esc="p.permanencia_meses"/> meses.
+                                <t t-if="p.multa_modelo == 'proporcional'">Saída antes do prazo: multa de <span t-esc="'%.0f' % p.multa_percentual"/>% das mensalidades restantes, cobrada à parte (não na conta de energia).</t>
+                                <t t-if="p.multa_modelo == 'fixa'">Saída antes do prazo: multa de R$ <span t-esc="'%.2f' % p.multa_valor_fixo"/>, cobrada à parte.</t></li>
+                            <li>Incluir dependentes é livre. Substituir quem saiu: até <span t-esc="p.trocas_max"/> troca(s) a cada <span t-esc="p.trocas_periodo_meses"/> meses<t t-if="p.quarentena_reinclusao_dias">; quem sai só volta após <span t-esc="p.quarentena_reinclusao_dias"/> dias</t>.</li>
+                            <li t-if="p.prazo_ids">Prazo para uso do desconto, contado da adesão de cada pessoa:
+                                <t t-foreach="p.prazo_ids" t-as="pz"><span t-esc="pz.descricao or 'procedimentos'"/> — <span t-esc="pz.dias"/> dias; </t>
+                                durante o prazo, o atendimento é pelo preço particular.</li>
+                            <li t-if="p.teto_incluidos_mes">Até <span t-esc="p.teto_incluidos_mes"/> procedimento(s) incluído(s) por pessoa por mês; acima disso, preço particular.</li>
+                        </ul>
+
+                        <t t-if="o.convenio_id.aviso_legal">
+                            <h4>Aviso legal</h4>
+                            <div t-field="o.convenio_id.aviso_legal"/>
+                        </t>
+                        <t t-if="o.convenio_id.como_cancelar">
+                            <h4>Como cancelar</h4>
+                            <div t-field="o.convenio_id.como_cancelar"/>
+                        </t>
+
+                        <p class="mt-4">Declaro que li e aceito as condições acima.</p>
+                        <p class="mt-5">______________________________________<br/>
+                           <span t-field="o.paciente_id.name"/> — Data: ____/____/______</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

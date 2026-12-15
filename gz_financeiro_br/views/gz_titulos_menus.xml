@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             VENCIDOS E CONCILIAÇÃO
+
+             A versão anterior tinha um grupo "Posições Consolidadas" com
+             Contas a Pagar, Contas a Receber, Vencidos e Conciliação
+             Bancária. Removido: os dois primeiros já existiam dentro de
+             Fornecedores e Clientes, e ter a mesma tela em dois caminhos
+             faz o operador duvidar se são a mesma coisa.
+
+             Os dois que sobraram foram para onde pertencem: vencidos junto
+             de quem os resolve (uma lista por natureza), e conciliação
+             dentro do Financeiro, que é o menu de quem mexe em banco.
+             ============================================================ -->
+
+        <!-- Vencidos a pagar: segunda posição em Fornecedores, logo depois
+             de Contas a Pagar. Os itens seguintes recuam uma casa, em
+             gz_menus.xml. -->
+        <menuitem id="menu_gz_vencidos_pagar"
+                  name="Vencidos"
+                  parent="account.menu_finance_payables"
+                  action="action_gz_vencidos_pagar"
+                  sequence="2"/>
+
+        <!-- Vencidos a receber: mesma posição em Clientes. -->
+        <menuitem id="menu_gz_vencidos_receber"
+                  name="Vencidos"
+                  parent="account.menu_finance_receivables"
+                  action="action_gz_vencidos_receber"
+                  sequence="2"/>
+
+        <!-- "Conciliação Bancária" removida em 19.0.29.0.0.
+             Apontava para o widget do base_accounting_kit, que ficou
+             redundante com "Conciliar Extratos" — a fila de duas
+             colunas com sugestão e aceitar. Dois menus para a mesma
+             tarefa, com telas diferentes, confundem mais que ajudam. -->
+
+
+        <!-- ============================================================
+             Importar Extrato como item de menu.
+
+             O botão dentro da tela de conciliação não funciona: <header>
+             em list view é a barra de ações em massa e só aparece com
+             linhas selecionadas — justamente o contrário do momento em
+             que se importa.
+
+             O link no texto de tela vazia usa /odoo/action-{xmlid}, que é
+             o formato do Odoo 17+ e nunca foi usado nesta base. O item de
+             menu é a garantia: caminho conhecido, sem depender de
+             comportamento que não pudemos verificar.
+             ============================================================ -->
+        <menuitem id="menu_gz_importar_extrato"
+                  name="Importar Extrato (CSV/XLSX)"
+                  parent="account.menu_finance_entries"
+                  action="base_accounting_kit.import_bank_statement_view_action"
+                  sequence="15"/>
+
+    </data>
+</odoo>

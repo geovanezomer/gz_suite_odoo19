@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FR14 (26/10/2026): os termos do SISTEMA ANTIGO (titular sem cadastro no Odoo). Só a prova: o
+     efeito é "nenhum" (nada de convênio, cobrança ou carteirinha); os dados digitados pela recepção
+     ficam no termo (`gz_rc_saida_antigo`, o grupo {{ antigo.* }}). Assinatura só em papel, na
+     unidade. noupdate: o texto é da empresa (Contratos › Modelos) depois de instalado. Texto
+     PADRÃO no estilo dos termos v5, a validar pelo jurídico. -->
+<odoo>
+    <data noupdate="1">
+        <record id="tipo_termo_exclusao_antigo" model="gz.contrato.tipo">
+            <field name="name">Termo de exclusão de dependente (sistema antigo)</field>
+            <field name="codigo">TEXCA</field>
+            <field name="efeito">nenhum</field>
+            <field name="empresa_assina" eval="False"/>
+            <field name="ordem">paralela</field>
+            <field name="sequence">6</field>
+        </record>
+        <record id="tipo_termo_cancelamento_antigo" model="gz.contrato.tipo">
+            <field name="name">Termo de cancelamento (sistema antigo)</field>
+            <field name="codigo">TCANA</field>
+            <field name="efeito">nenhum</field>
+            <field name="empresa_assina" eval="False"/>
+            <field name="ordem">paralela</field>
+            <field name="sequence">7</field>
+        </record>
+
+        <record id="modelo_termo_exclusao_antigo" model="gz.contrato.modelo">
+            <field name="name">Termo de exclusão de dependente (sistema antigo)</field>
+            <field name="tipo_id" ref="tipo_termo_exclusao_antigo"/>
+        </record>
+        <record id="versao_termo_exclusao_antigo" model="gz.contrato.modelo.versao">
+            <field name="modelo_id" ref="modelo_termo_exclusao_antigo"/>
+            <field name="numero">1</field>
+            <field name="estado">publicada</field>
+            <field name="publicada_em" eval="time.strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="corpo" type="html">
+<h2>Termo de exclusão de dependente</h2>
+<p>Termo nº {{ contrato.numero }}. <strong>{{ antigo.titular_nome }}</strong>, CPF {{ antigo.cpf }}, titular da Unidade Consumidora {{ antigo.uc }} no {{ antigo.convenio }}, convênio de descontos em serviços médicos e odontológicos oferecido por {{ empresa.razao_social }}, CNPJ {{ empresa.cnpj }}, com adesão em {{ antigo.adesao }} (contrato do sistema anterior), registra a saída do seu grupo familiar de: <strong>{{ antigo.pessoas }}</strong>. Motivo: {{ antigo.motivo }}. Pedido feito em {{ antigo.data_pedido }}.</p>
+<h3>1. Cobrança e atendimento</h3>
+<p>A partir da primeira fatura possível depois do pedido, a mensalidade lançada na conta de energia da UC {{ antigo.uc }} deixa de incluir essas pessoas, e o titular AUTORIZA a cooperativa a ajustar o valor lançado. Os valores lançados em faturas emitidas até esta data continuam devidos. O desconto do convênio deixa de valer para essas pessoas a partir da saída, inclusive em consultas já agendadas para depois dessa data.</p>
+<h3>2. Declaração e dados</h3>
+<p>O titular declara que: (a) é o titular da Unidade Consumidora {{ antigo.uc }}, leu este termo e entendeu as consequências da saída; e (b) está ciente de que o histórico de atendimento e o prontuário de cada pessoa são preservados pelo prazo exigido em lei e continuam acessíveis a ela, e de que os demais dados pessoais são tratados conforme a Política de Privacidade (versão {{ privacidade.versao }}, em {{ privacidade.url }}) e a Lei 13.709/2018.</p>
+<h3>3. Assinatura e foro</h3>
+<p>Este termo é assinado em papel, na unidade, pelo titular, com a conferência de um documento com foto; a via assinada é digitalizada e guardada pela empresa. Fica eleito o foro do domicílio do titular.</p>
+<p>{{ empresa.cidade }}, {{ data_documento }}.</p>
+            </field>
+        </record>
+        <record id="tipo_termo_exclusao_antigo" model="gz.contrato.tipo">
+            <field name="modelo_id" ref="modelo_termo_exclusao_antigo"/>
+        </record>
+
+        <record id="modelo_termo_cancelamento_antigo" model="gz.contrato.modelo">
+            <field name="name">Termo de cancelamento (sistema antigo)</field>
+            <field name="tipo_id" ref="tipo_termo_cancelamento_antigo"/>
+        </record>
+        <record id="versao_termo_cancelamento_antigo" model="gz.contrato.modelo.versao">
+            <field name="modelo_id" ref="modelo_termo_cancelamento_antigo"/>
+            <field name="numero">1</field>
+            <field name="estado">publicada</field>
+            <field name="publicada_em" eval="time.strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="corpo" type="html">
+<h2>Termo de cancelamento</h2>
+<p>Termo nº {{ contrato.numero }}. <strong>{{ antigo.titular_nome }}</strong>, CPF {{ antigo.cpf }}, titular da Unidade Consumidora {{ antigo.uc }} no {{ antigo.convenio }}, convênio de descontos em serviços médicos e odontológicos oferecido por {{ empresa.razao_social }}, CNPJ {{ empresa.cnpj }}, com adesão em {{ antigo.adesao }} (contrato do sistema anterior), registra o cancelamento da sua participação, junto com a de todo o seu grupo familiar ({{ antigo.pessoas }}). Motivo: {{ antigo.motivo }}. Pedido feito em {{ antigo.data_pedido }}.</p>
+<h3>1. Cobrança</h3>
+<p>A mensalidade deixa de ser lançada na conta de energia da UC {{ antigo.uc }} a partir da primeira fatura possível depois do pedido, e o titular AUTORIZA a cooperativa a encerrar o lançamento. A autorização de cobrança dada na adesão termina com este cancelamento. Os valores lançados em faturas emitidas até esta data continuam devidos, por corresponderem ao período em que o grupo familiar estava no convênio.</p>
+<h3>2. Atendimento</h3>
+<p>O desconto do convênio deixa de valer para todo o grupo familiar a partir do cancelamento. Consultas e procedimentos já agendados para depois dessa data passam ao preço particular, ou podem ser cancelados sem custo. Uma nova adesão é feita como adesão nova.</p>
+<h3>3. Declaração e dados</h3>
+<p>O titular declara que: (a) é o titular da Unidade Consumidora {{ antigo.uc }}, leu este termo e entendeu as consequências do cancelamento, em especial o fim do desconto para todo o grupo familiar; e (b) está ciente de que o histórico de atendimento e o prontuário de cada pessoa são preservados pelo prazo exigido em lei e continuam acessíveis a ela, e de que os demais dados pessoais são tratados só pelo necessário ao encerramento, conforme a Política de Privacidade (versão {{ privacidade.versao }}, em {{ privacidade.url }}) e a Lei 13.709/2018.</p>
+<h3>4. Assinatura e foro</h3>
+<p>Este termo é assinado em papel, na unidade, pelo titular, com a conferência de um documento com foto; a via assinada é digitalizada e guardada pela empresa. Fica eleito o foro do domicílio do titular.</p>
+<p>{{ empresa.cidade }}, {{ data_documento }}.</p>
+            </field>
+        </record>
+        <record id="tipo_termo_cancelamento_antigo" model="gz.contrato.tipo">
+            <field name="modelo_id" ref="modelo_termo_cancelamento_antigo"/>
+        </record>
+    </data>
+</odoo>

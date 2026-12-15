@@ -1,0 +1,26 @@
+{
+ "adiar": {
+  "aninhadas": {
+   "proximas_pendentes[]": [
+    "data",
+    "descricao",
+    "statement_line_id",
+    "valor"
+   ]
+  },
+  "chaves": [
+   "aviso",
+   "conciliado",
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "motivo",
+   "prazo",
+   "proximas_pendentes",
+   "statement_line_id",
+   "sucesso",
+   "valor"
+  ]
+ }
+}

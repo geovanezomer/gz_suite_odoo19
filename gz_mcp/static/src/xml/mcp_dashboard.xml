@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_mcp.McpDashboard">
+        <div class="o_mcp_dashboard o_content p-3">
+
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h2 class="mb-0">MCP Gateway</h2>
+                    <small class="text-muted" t-if="state.atualizadoEm">
+                        Atualizado as <t t-esc="state.atualizadoEm"/>
+                    </small>
+                </div>
+                <button class="btn btn-secondary" t-on-click="() => this.carregar()">
+                    <i class="fa fa-refresh me-1"/> Atualizar
+                </button>
+            </div>
+
+            <div t-if="state.erro" class="alert alert-danger">
+                <strong>Falha ao ler o painel.</strong>
+                <div class="small mt-1"><t t-esc="state.erro"/></div>
+            </div>
+
+            <div t-if="state.carregando and !state.dados" class="text-center text-muted py-5">
+                <i class="fa fa-circle-o-notch fa-spin fa-2x"/>
+                <div class="mt-2">Carregando...</div>
+            </div>
+
+            <t t-if="state.dados">
+
+                <!-- Indicadores -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="card h-100 o_mcp_card" t-on-click="abrirSessoes">
+                            <div class="card-body">
+                                <div class="text-muted small text-uppercase">Sessoes abertas</div>
+                                <div class="display-6"><t t-esc="dados.mcp_server.sessions"/></div>
+                                <div class="small text-muted">
+                                    Uptime <t t-esc="dados.mcp_server.uptime"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card h-100 o_mcp_card" t-on-click="abrirLogs">
+                            <div class="card-body">
+                                <div class="text-muted small text-uppercase">Chamadas hoje</div>
+                                <div class="display-6"><t t-esc="dados.tools.calls_today"/></div>
+                                <div class="small text-muted">
+                                    <t t-esc="dados.tools.success_rate"/>% de sucesso
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card h-100 o_mcp_card" t-on-click="abrirFerramentas">
+                            <div class="card-body">
+                                <div class="text-muted small text-uppercase">Ferramentas ativas</div>
+                                <div class="display-6"><t t-esc="dados.tools.enabled"/></div>
+                                <div class="small text-muted">
+                                    de <t t-esc="dados.tools.total"/> declaradas
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card h-100 o_mcp_card" t-on-click="abrirConsentimentos">
+                            <div class="card-body">
+                                <div class="text-muted small text-uppercase">Consentimentos</div>
+                                <div t-att-class="dados.stats.consents_require_review ? 'display-6 text-warning' : 'display-6'">
+                                    <t t-esc="dados.stats.pending_consents"/>
+                                </div>
+                                <div class="small text-muted">
+                                    Resposta media <t t-esc="dados.stats.avg_response_s"/>s
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- Provedores -->
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span>Provedores ativos</span>
+                                <button class="btn btn-sm btn-link p-0" t-on-click="abrirProvedores">
+                                    ver todos
+                                </button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div t-if="!dados.providers.list.length" class="p-3 text-muted">
+                                    Nenhum provedor ativo.
+                                </div>
+                                <table t-else="" class="table table-sm mb-0">
+                                    <tbody>
+                                        <tr t-foreach="dados.providers.list" t-as="p" t-key="p_index">
+                                            <td>
+                                                <div><t t-esc="p.name"/></div>
+                                                <small class="text-muted"><t t-esc="p.service"/></small>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-att-class="classeStatus(p.status)">
+                                                    <t t-esc="p.status"/>
+                                                </span>
+                                                <div class="small text-muted" t-if="p.last_checked">
+                                                    <t t-esc="p.last_checked"/>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sessoes -->
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header">Clientes conectados</div>
+                            <div class="card-body p-0">
+                                <div t-if="!dados.mcp_server.sessions_list.length" class="p-3 text-muted">
+                                    Nenhuma sessao aberta.
+                                </div>
+                                <table t-else="" class="table table-sm mb-0">
+                                    <tbody>
+                                        <tr t-foreach="dados.mcp_server.sessions_list" t-as="s" t-key="s_index">
+                                            <td>
+                                                <t t-esc="s.client_name"/>
+                                                <small class="text-muted" t-if="s.client_version">
+                                                    <t t-esc="s.client_version"/>
+                                                </small>
+                                            </td>
+                                            <td class="text-muted"><t t-esc="s.user"/></td>
+                                            <td class="text-end text-muted small"><t t-esc="s.transport"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Atividade -->
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span>Atividade recente</span>
+                                <button class="btn btn-sm btn-link p-0" t-on-click="abrirLogs">
+                                    ver o log completo
+                                </button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div t-if="!dados.activity.length" class="p-3 text-muted">
+                                    Nenhuma chamada registrada.
+                                </div>
+                                <table t-else="" class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Hora</th>
+                                            <th>Ferramenta</th>
+                                            <th>Modelo</th>
+                                            <th>Origem</th>
+                                            <th class="text-end">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="dados.activity" t-as="a" t-key="a_index">
+                                            <td class="text-muted"><t t-esc="a.time"/></td>
+                                            <td><t t-esc="a.action"/></td>
+                                            <td class="text-muted"><t t-esc="a.model"/></td>
+                                            <td class="text-muted"><t t-esc="a.agent"/></td>
+                                            <td class="text-end">
+                                                <span t-att-class="classeStatus(a.status)">
+                                                    <t t-esc="a.status"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </t>
+
+        </div>
+    </t>
+
+</templates>

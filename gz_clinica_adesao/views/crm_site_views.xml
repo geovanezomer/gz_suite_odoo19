@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2611 (dono, 03/11/2026): o lead do site que virou contrato, e com quantos dependentes
+     (models/crm_site.py). Filtros, agrupamento pela unidade do pedido, a soma na lista e o
+     botão do pedido no lead. -->
+<odoo>
+    <!-- ── busca: oportunidades (o funil) e leads ─────────────────────── -->
+    <record id="crm_lead_site_search_oportunidades" model="ir.ui.view">
+        <field name="name">crm.lead.search.gz.site</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_won_status_lost']" position="after">
+                <separator/>
+                <filter string="Veio do site" name="gz_site" domain="[('gz_origem_site', '=', True)]"/>
+                <filter string="Autoatendimento" name="gz_autoatendimento"
+                        domain="[('gz_autoatendimento', '=', True)]"/>
+                <separator/>
+                <filter string="Contrato concluído" name="gz_concluido"
+                        domain="[('gz_contrato_concluido', '=', True)]"/>
+                <filter string="Com dependente" name="gz_com_dependente"
+                        domain="[('gz_com_dependente', '=', True)]"/>
+                <filter string="Fechamentos Geral" name="gz_fechamentos"
+                        domain="[('gz_autoatendimento', '=', True), ('gz_titulares_com_dep', '&gt;', 0)]"
+                        help="Titulares que fecharam contrato com dependente: um registro por família"/>
+                <filter string="Fechamentos Comercial" name="gz_fechamentos_comercial"
+                        domain="[('gz_autoatendimento', '=', True), ('gz_titulares_com_dep', '&gt;', 0), ('gz_assinado_papel', '=', False)]"
+                        help="Os fechamentos sem os contratos assinados em papel"/>
+                <filter string="Assinado em papel" name="gz_assinado_papel"
+                        domain="[('gz_assinado_papel', '=', True)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='source']" position="after">
+                <filter string="Unidade do pedido" name="gz_unidade" context="{'group_by': 'gz_unidade_id'}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="crm_lead_site_search_leads" model="ir.ui.view">
+        <field name="name">crm.lead.search.lead.gz.site</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_leads_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='lost']" position="after">
+                <separator/>
+                <filter string="Veio do site" name="gz_site" domain="[('gz_origem_site', '=', True)]"/>
+                <filter string="Autoatendimento" name="gz_autoatendimento"
+                        domain="[('gz_autoatendimento', '=', True)]"/>
+                <separator/>
+                <filter string="Contrato concluído" name="gz_concluido"
+                        domain="[('gz_contrato_concluido', '=', True)]"/>
+                <filter string="Com dependente" name="gz_com_dependente"
+                        domain="[('gz_com_dependente', '=', True)]"/>
+                <filter string="Fechamentos Geral" name="gz_fechamentos"
+                        domain="[('gz_autoatendimento', '=', True), ('gz_titulares_com_dep', '&gt;', 0)]"
+                        help="Titulares que fecharam contrato com dependente: um registro por família"/>
+                <filter string="Fechamentos Comercial" name="gz_fechamentos_comercial"
+                        domain="[('gz_autoatendimento', '=', True), ('gz_titulares_com_dep', '&gt;', 0), ('gz_assinado_papel', '=', False)]"
+                        help="Os fechamentos sem os contratos assinados em papel"/>
+                <filter string="Assinado em papel" name="gz_assinado_papel"
+                        domain="[('gz_assinado_papel', '=', True)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='source']" position="after">
+                <filter string="Unidade do pedido" name="gz_unidade" context="{'group_by': 'gz_unidade_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── lista: a soma no rodapé (e por grupo) ─────────────────────── -->
+    <record id="crm_lead_site_list_oportunidades" model="ir.ui.view">
+        <field name="name">crm.lead.list.gz.site</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='expected_revenue']" position="before">
+                <field name="gz_unidade_id" optional="show" string="Unidade do pedido"/>
+                <field name="gz_titulares_com_dep" optional="show" sum="Titulares" string="Titulares"/>
+                <field name="gz_dependentes_aprovados" optional="show" sum="Dependentes" string="Dependentes"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="crm_lead_site_list_leads" model="ir.ui.view">
+        <field name="name">crm.lead.list.lead.gz.site</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='medium_id']" position="after">
+                <field name="gz_unidade_id" optional="show" string="Unidade do pedido"/>
+                <field name="gz_titulares_com_dep" optional="show" sum="Titulares" string="Titulares"/>
+                <field name="gz_dependentes_aprovados" optional="show" sum="Dependentes" string="Dependentes"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── kanban: o selo no cartão (a soma da coluna continua a receita do funil) ── -->
+    <record id="crm_lead_site_kanban" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.gz.site</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban/field[@name='won_status']" position="after">
+                <field name="gz_contrato_concluido"/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/field[@name='tag_ids']" position="before">
+                <div invisible="not gz_contrato_concluido" class="small">
+                    <span class="badge text-bg-success">Contrato concluído</span>
+                    <span class="badge text-bg-info ms-1" invisible="not gz_dependentes_aprovados">
+                        <field name="gz_dependentes_aprovados"/> dependente(s)
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ── formulário: o botão do pedido ──────────────────────────────── -->
+    <record id="crm_lead_site_form" model="ir.ui.view">
+        <field name="name">crm.lead.form.gz.site</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_gz_pedidos_autoatendimento" type="object" class="oe_stat_button"
+                        icon="fa-id-card-o" invisible="not gz_pedidos_count"
+                        groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system,gz_clinica_adesao.group_conferencia">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="gz_pedidos_count"/></span>
+                        <span class="o_stat_text">Pedido do autoatendimento</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

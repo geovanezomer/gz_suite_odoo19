@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Idade máxima do dependente: só age em planos que a definem
+             (idade > 0). No plano da cooperativa fica desligado. -->
+        <record id="cron_gz_idade_dependentes" model="ir.cron">
+            <field name="name">GZ Convênio: idade máxima de dependentes</field>
+            <field name="model_id" ref="model_gz_clinica_paciente_convenio"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_idade_dependentes()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

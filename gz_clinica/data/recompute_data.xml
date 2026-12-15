@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Força o recálculo do display_name_cid a cada atualização do
+         módulo (-u gz_clinica). Necessário porque o campo é store=True
+         e os dados vêm de CSV — sem isso, registros já existentes
+         nunca recalculam mesmo que a lógica de exibição mude. -->
+    <function model="gz.clinica.cid10" name="action_recompute_display_names"
+              eval="[[]]"/>
+
+    <!-- Recomputa is_odontologica em todas as consultas existentes.
+         Necessário porque o campo foi adicionado depois de consultas
+         já terem sido criadas — sem isso o valor fica NULL. -->
+    <function model="gz.clinica.consulta" name="action_recompute_is_odontologica"
+              eval="[[]]"/>
+
+</odoo>

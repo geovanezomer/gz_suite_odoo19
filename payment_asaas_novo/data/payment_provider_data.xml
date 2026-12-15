@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================
+         PAYMENT METHOD: PIX
+         ======================================== -->
+    <record id="payment_method_asaas_pix" model="payment.method">
+        <field name="code">pix</field>
+        <field name="name">PIX</field>
+        <field name="sequence">10</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">partial</field>
+    </record>
+
+    <!-- ========================================
+         PAYMENT METHOD: BOLETO
+         ======================================== -->
+    <record id="payment_method_asaas_boleto" model="payment.method">
+        <field name="code">boleto</field>
+        <field name="name">Boleto</field>
+        <field name="sequence">20</field>
+        <field name="support_tokenization">False</field>
+        <field name="support_express_checkout">False</field>
+        <field name="support_manual_capture">none</field>
+        <field name="support_refund">partial</field>
+    </record>
+
+    <!-- ========================================
+         PAYMENT PROVIDER: ASAAS NOVO
+         ======================================== -->
+    <record id="payment_provider_asaas_novo" model="payment.provider">
+        <field name="name">Asaas Novo</field>
+        
+        <field name="code">asaas_novo</field>
+        <field name="image_128" type="base64" file="payment_asaas_novo/static/description/icon.png"/>
+        <field name="state">disabled</field>
+        <field name="asaas_environment">sandbox</field>
+        <field name="asaas_default_billing_type">UNDEFINED</field>
+        <field name="asaas_max_installments">12</field>
+        <field name="inline_form_view_id" ref="asaas_novo_inline_form"/>
+        
+        <!-- VINCULAR PAYMENT METHODS -->
+        <field name="payment_method_ids" eval="[
+            (6, 0, [
+                ref('payment.payment_method_card'),
+                ref('payment_method_asaas_pix'),
+                ref('payment_method_asaas_boleto'),
+            ])
+        ]"/>
+        
+        <!-- Capabilities -->
+        <field name="allow_tokenization">False</field>
+        <field name="allow_express_checkout">False</field>
+    </record>
+</odoo>

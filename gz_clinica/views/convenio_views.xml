@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Ação que lista os parceiros marcados como convênio.
+         O cadastro completo é feito no próprio formulário de contatos
+         do Odoo — os campos clínicos aparecem na aba "Dados do Convênio"
+         que injetamos via paciente_views.xml. -->
+    <record id="action_convenio" model="ir.actions.act_window">
+        <field name="path">clinica-convenio</field>
+        <field name="name">Convênios</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_convenio', '=', True), ('is_company', '=', True)]</field>
+        <field name="context">{'default_is_company': True, 'default_is_convenio': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum convênio cadastrado</p>
+            <p>Crie um contato do tipo empresa e marque "É Convênio".</p>
+        </field>
+    </record>
+
+</odoo>

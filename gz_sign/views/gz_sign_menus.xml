@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- SEM `web_icon`: ele apontaria para um PNG em
+             static/description, e arquivo ausente deixa o menu com um
+             quadrado quebrado. Sem o atributo, o Odoo usa o padrão.
+
+             `base.group_system` acompanha o grupo próprio: o
+             administrador tem os dados por ACL mas não pertence ao
+             grupo, e sem ele na lista o menu some justamente para quem
+             depura. -->
+        <menuitem id="menu_gz_sign_root"
+                  name="Assinaturas"
+                  sequence="72"
+                  groups="group_gz_sign_user,base.group_system"/>
+
+        <menuitem id="menu_gz_sign_request"
+                  name="Pedidos de assinatura"
+                  parent="menu_gz_sign_root"
+                  action="action_gz_sign_request"
+                  sequence="10"/>
+
+    </data>
+</odoo>

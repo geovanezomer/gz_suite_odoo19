@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Regras dos relatórios: indicadores de atendimento e linhas de
+     procedimento (tarefa T10, decisão §3.6 e Q5).
+
+     Regras de GRUPO se somam (OU) e as GLOBAIS se multiplicam (E)
+     (`odoo/addons/base/models/ir_rule.py`, `_compute_domain`). Por isso:
+       * a regra global de empresa corta por filial para todo mundo;
+       * "só o próprio" é regra de grupo do médico e do dentista;
+       * a equipe (recepção, enfermagem, gestor) tem `[(1, '=', 1)]`, que
+         soma ao "só o próprio" de quem acumula papéis — o médico que
+         também é recepção ou gestor vê a filial inteira, e quem é SÓ
+         profissional continua vendo só o seu.
+     O "próprio" é `profissional_id.user_id = user.id`, como em
+     `rule_consulta_profissional` (security.xml): não `user.employee_ids`,
+     que se limita às empresas do contexto (`hr/models/res_users.py`), e
+     há um `hr.employee` por empresa com o mesmo usuário.
+
+     Sem `noupdate`: o `-u` reaplica o domínio. -->
+<odoo>
+    <!-- ── Indicadores de atendimento (visão SQL) ─────────────────────
+         Visão SQL NÃO herda a regra da consulta: sem as regras abaixo, o
+         médico com leitura do modelo veria os colegas. -->
+    <record id="rule_relatorio_atendimento_empresa" model="ir.rule">
+        <field name="name">Indicadores de atendimento: multi-empresa</field>
+        <field name="model_id" ref="model_gz_clinica_relatorio_atendimento"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+    <record id="rule_relatorio_atendimento_profissional" model="ir.rule">
+        <field name="name">Indicadores de atendimento: profissional vê só os próprios</field>
+        <field name="model_id" ref="model_gz_clinica_relatorio_atendimento"/>
+        <field name="domain_force">[('profissional_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.set([ref('group_medico'), ref('group_dentista')])]"/>
+    </record>
+
+    <record id="rule_relatorio_atendimento_gestor" model="ir.rule">
+        <field name="name">Indicadores de atendimento: gestor vê a filial</field>
+        <field name="model_id" ref="model_gz_clinica_relatorio_atendimento"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('group_gestor')])]"/>
+    </record>
+
+    <!-- ── Procedimentos do atendimento (produção) ─────────────────────
+         Antes só havia a regra multi-empresa (`rule_consulta_procedimento_multi_company`,
+         security.xml): o médico lia os valores e a produção dos colegas.
+         A trava vale também para escrever e criar: o médico lança
+         procedimento só nas próprias consultas. Rotinas do sistema que
+         precisam da família inteira (teto, prazo, repasse) já leem com
+         `sudo()` depois de montar o domínio. -->
+    <record id="rule_consulta_procedimento_profissional" model="ir.rule">
+        <field name="name">Procedimento do atendimento: profissional vê só os próprios</field>
+        <field name="model_id" ref="model_gz_clinica_consulta_procedimento"/>
+        <field name="domain_force">[('consulta_id.profissional_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.set([ref('group_medico'), ref('group_dentista')])]"/>
+    </record>
+
+    <record id="rule_consulta_procedimento_equipe" model="ir.rule">
+        <field name="name">Procedimento do atendimento: equipe vê a filial</field>
+        <field name="model_id" ref="model_gz_clinica_consulta_procedimento"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.set([ref('group_recepcao'), ref('group_enfermagem'), ref('group_gestor')])]"/>
+    </record>
+</odoo>

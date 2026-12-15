@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_notificacao_portal,gz.clinica.notificacao.portal,model_gz_clinica_notificacao,base.group_portal,1,1,0,0
+access_gz_notificacao_user,gz.clinica.notificacao.user,model_gz_clinica_notificacao,base.group_user,1,1,1,0
+access_gz_notificacao_system,gz.clinica.notificacao.system,model_gz_clinica_notificacao,base.group_system,1,1,1,1

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Alerta carrega números da operação — total a pagar, títulos
+             vencidos, nomes de fornecedor. Vazar entre empresas expõe
+             posição financeira de uma para quem opera a outra. -->
+        <record id="rule_gz_alerta_company" model="ir.rule">
+            <field name="name">Alertas: multiempresa</field>
+            <field name="model_id" ref="model_gz_alerta"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                [('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
+        <record id="rule_gz_alerta_destinatario_company" model="ir.rule">
+            <field name="name">Destinatários de alerta: multiempresa</field>
+            <field name="model_id" ref="model_gz_alerta_destinatario"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                [('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
+    </data>
+</odoo>

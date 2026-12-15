@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+import logging
+
+from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
+
+#: Batch size of the daily reopening job (decisao_admin §2.8).
+LOTE_CRON = 200
+
+
+class AccountBankStatementLine(models.Model):
+    """Reconciliation fields on the statement line (decisao_admin §2.2).
+
+    None of these fields is in the list watched by ``_synchronize_to_moves``
+    (payment_ref, amount, amount_currency, foreign_currency_id, currency_id,
+    partner_id), so writing them never rewrites the line's journal entry.
+
+    ``gzc_estado`` (stored) — precedence, first match wins:
+
+    1. ``aguardando_par``: the line has an intercompany pair
+       (``gzc_linha_par_id``) and the two sides are not both reconciled
+       (e.g. side A applied, user had no access to company B: §3.7 item 8).
+       Undoing an intercompany transfer must clear ``gzc_linha_par_id`` on
+       both lines (T6), otherwise they stay here.
+    2. ``conciliada``: ``is_reconciled``.
+    3. ``adiada``: ``gzc_adiada_ate`` is a date **after today** at compute time.
+    4. ``pendente``: anything else.
+
+    Because "today" is not a dependency, a postponed line does not reopen by
+    itself at midnight: the daily job ``_cron_gzc_reabrir_adiadas`` clears
+    ``gzc_adiada_ate`` once it is due, which triggers the recompute. Between
+    midnight and the job run the line still reads ``adiada``; queries that
+    need exactness can add ``gzc_adiada_ate > today``.
+    """
+    _inherit = 'account.bank.statement.line'
+
+    gzc_fitid = fields.Char(string='Bank transaction ID', copy=False,
+                            help="Bank transaction id (OFX FITID) of the imported line.")
+    gzc_importacao_id = fields.Many2one(
+        'gzc.importacao', string='Import', ondelete='set null', copy=False,
+        check_company=True, index='btree_not_null')
+    gzc_adiada_ate = fields.Date(string='Postponed until', copy=False)
+    gzc_adiada_motivo = fields.Char(string='Postpone reason', copy=False)
+    gzc_responsavel_id = fields.Many2one('res.users', string='Responsible', copy=False)
+    gzc_linha_par_id = fields.Many2one(
+        'account.bank.statement.line', string='Intercompany pair line', copy=False,
+        ondelete='set null', index='btree_not_null',
+        help="Statement line on the other company of an intercompany transfer "
+             "(different company by design, hence no company check).")
+    gzc_possivel_duplicata = fields.Boolean(
+        string='Possible duplicate', copy=False,
+        help="Imported with the same date and amount as an existing line but a different "
+             "description. Check before reconciling.")
+    gzc_estado = fields.Selection(
+        [('pendente', 'To reconcile'), ('adiada', 'Postponed'),
+         ('aguardando_par', 'Waiting for pair'), ('conciliada', 'Reconciled')],
+        string='Reconciliation status', compute='_compute_gzc_estado', store=True)
+    gzc_sugestao_ids = fields.One2many('gzc.sugestao', 'statement_line_id',
+                                       string='Suggestions')
+    gzc_sugestao_id = fields.Many2one('gzc.sugestao', string='Suggestion',
+                                      compute='_compute_gzc_sugestao_id')
+
+    _gzc_fitid_unico = models.UniqueIndex(
+        "(journal_id, gzc_fitid) WHERE gzc_fitid IS NOT NULL",
+        "A line with this FITID already exists in this journal (duplicate transaction).",
+    )
+    # ``date`` lives on account_move (_inherits): ``internal_index`` starts with
+    # the date (YYYYMMDD...) and is the core's own sort key for statement lines.
+    _gzc_company_estado_idx = models.Index("(company_id, gzc_estado, internal_index)")
+
+    @api.depends('is_reconciled', 'gzc_adiada_ate', 'gzc_linha_par_id',
+                 'gzc_linha_par_id.is_reconciled')
+    def _compute_gzc_estado(self):
+        for linha in self:
+            # sudo: the pair lives in another company; only its flag is read.
+            par = linha.sudo().gzc_linha_par_id
+            hoje = fields.Date.context_today(linha)
+            if par and not (linha.is_reconciled and par.is_reconciled):
+                linha.gzc_estado = 'aguardando_par'
+            elif linha.is_reconciled:
+                linha.gzc_estado = 'conciliada'
+            elif linha.gzc_adiada_ate and linha.gzc_adiada_ate > hoje:
+                linha.gzc_estado = 'adiada'
+            else:
+                linha.gzc_estado = 'pendente'
+
+    @api.depends('gzc_sugestao_ids')
+    def _compute_gzc_sugestao_id(self):
+        for linha in self:
+            linha.gzc_sugestao_id = linha.gzc_sugestao_ids[:1]
+
+    def _gzc_reabrir_adiadas(self, limite=LOTE_CRON):
+        """Clear due postponements (``gzc_adiada_ate <= today``); returns (done, remaining)."""
+        dominio = [('gzc_adiada_ate', '!=', False),
+                   ('gzc_adiada_ate', '<=', fields.Date.context_today(self))]
+        linhas = self.search(dominio, limit=limite)
+        linhas.write({'gzc_adiada_ate': False})
+        restantes = self.search_count(dominio) if len(linhas) == limite else 0
+        return len(linhas), restantes
+
+    @api.model
+    def _cron_gzc_reabrir_adiadas(self):
+        """Daily job ``gzc_reabrir_adiadas`` (replaces ``_cron_gz_reabrir_adiadas``)."""
+        Cron = self.env['ir.cron']
+        while True:
+            feitas, restantes = self._gzc_reabrir_adiadas()
+            _logger.info("gzc_reabrir_adiadas: %s lines reopened, %s remaining", feitas, restantes)
+            tempo = Cron._commit_progress(feitas, remaining=restantes)
+            if not restantes or tempo <= 0:
+                break

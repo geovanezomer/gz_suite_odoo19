@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_website_export_wizard_form" model="ir.ui.view">
+        <field name="name">website.export.wizard.form</field>
+        <field name="model">website.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export Website">
+                <group invisible="state != 'configure'">
+                    <group>
+                        <field name="website_id" options="{'no_create': True}"/>
+                        <field name="full_clone"/>
+                    </group>
+                    <group string="Export Options">
+                        <field name="export_views"/>
+                        <field name="export_pages"/>
+                        <field name="export_menus"/>
+                        <field name="export_attachments"/>
+                        <field name="export_assets"/>
+                        <field name="export_snippet_filters"/>
+                        <field name="export_redirects"/>
+                        <field name="export_settings"/>
+                    </group>
+                </group>
+                <group invisible="state != 'done'">
+                    <div class="alert alert-success" role="alert" colspan="2">
+                        <strong>Exportação concluída.</strong>
+                        Baixe o ZIP abaixo e confira os avisos.
+                    </div>
+                    <field name="export_file" filename="export_filename"/>
+                    <field name="export_filename" invisible="1"/>
+                    <field name="export_log" widget="text" colspan="2"/>
+                </group>
+                <field name="state" invisible="1"/>
+                <footer>
+                    <button name="action_export" string="Export" type="object"
+                            class="btn-primary" invisible="state != 'configure'"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_website_export_wizard" model="ir.actions.act_window">
+        <field name="name">Export Website</field>
+        <field name="res_model">website.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

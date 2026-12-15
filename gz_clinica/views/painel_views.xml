@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Painel por perfil (ação cliente e menu) — tarefa R1 do upgrade clínico.
+
+     A ação cliente não tem modelo, logo não tem ACL: sem `groups` o menu
+     apareceria para todo mundo (parecer UI-X §1). Os números vêm de
+     `gz.clinica.indicadores.gz_painel`, com as regras de acesso de quem
+     abre; as abas saem de `_gz_perfis`. Registrado depois de menus.xml
+     (o pai `menu_clinica_root` é declarado lá). -->
+<odoo>
+
+    <record id="action_painel_clinica" model="ir.actions.client">
+        <field name="name">Painel</field>
+        <field name="tag">gz_clinica.painel</field>
+        <field name="path">clinica-painel</field>
+    </record>
+
+    <menuitem id="menu_painel_clinica" name="Painel"
+              parent="menu_clinica_root" sequence="5"
+              action="action_painel_clinica"
+              groups="group_recepcao,group_medico,group_dentista,group_gestor,base.group_system"/>
+
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- B15 (09/10/2026): linha adiada volta à fila no dia marcado. -->
+<odoo>
+    <data noupdate="1">
+        <record id="cron_gz_reabrir_adiadas" model="ir.cron">
+            <field name="name">GZ: devolver à fila as linhas adiadas vencidas</field>
+            <field name="model_id" ref="account.model_account_bank_statement_line"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_reabrir_adiadas()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall"
+                   eval="(DateTime.now().replace(hour=4, minute=30, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

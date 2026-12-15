@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==============================================================
+         Estilos condicionais: sidebar sem sticky (desktop) + CTA fixo
+         no rodapé (mobile)
+         ==============================================================
+         Em vez de sobrescrever a estrutura/classes originais dos
+         templates do Odoo (risco de quebrar em atualizações), o CSS
+         dessas duas personalizações é injetado apenas quando ativas.
+         Se desativadas, nenhum CSS extra é enviado e o comportamento
+         nativo do tema prevalece.
+    -->
+    <template id="gz_event_conditional_styles"
+        inherit_id="website.layout"
+        name="GZ Eventos - Estilos condicionais">
+        <xpath expr="//head" position="inside">
+            <t t-set="gz_evt_cfg" t-value="request.env['gz.event.config'].sudo()"/>
+
+            <style t-if="gz_evt_cfg.is_enabled('event_sidebar_no_sticky')">
+                #o_wevent_event_main_sidebar {
+                    position: relative !important;
+                    top: auto !important;
+                    bottom: auto !important;
+                    align-self: auto !important;
+                    height: auto !important;
+                    max-height: none !important;
+                }
+            </style>
+
+            <style t-if="gz_evt_cfg.is_enabled('event_mobile_fixed_cta')">
+                @media (max-width: 991.98px) {
+                    .o_wevent_event_main_cta_block {
+                        position: fixed !important;
+                        bottom: 0 !important;
+                        left: 0 !important;
+                        right: 0 !important;
+                        z-index: 1000 !important;
+                        width: 100% !important;
+                        background-color: #ffffff;
+                        padding: 0.75rem;
+                        border-top: 1px solid rgba(0, 0, 0, 0.12);
+                        box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.12);
+                        margin: 0 !important;
+                    }
+                    .o_wevent_event_main_cta_block .btn {
+                        width: 100% !important;
+                        margin: 0 !important;
+                    }
+                    #o_wevent_event_main_col {
+                        padding-bottom: 6rem;
+                    }
+                    #o_wevent_event_main_sidebar {
+                        position: relative !important;
+                        top: auto !important;
+                        bottom: auto !important;
+                    }
+                }
+            </style>
+        </xpath>
+    </template>
+
+    <!-- ==============================================================
+         Botão de inscrição abre modal em vez de navegar (desktop)
+         ==============================================================
+         Adiciona data-bs-toggle/data-bs-target ao botão já existente,
+         SEM substituí-lo. O Bootstrap 5 intercepta automaticamente o
+         clique em qualquer elemento com data-bs-toggle="modal" e
+         cancela a navegação — então o link original (href) continua
+         intacto, inclusive como fallback: se a personalização for
+         desativada, o atributo simplesmente não é adicionado (t-att
+         com valor None = atributo omitido) e o link volta a navegar
+         normalmente, exatamente como no Odoo padrão.
+    -->
+    <template id="gz_event_modal_cta"
+        inherit_id="website_event.registration_template"
+        priority="25"
+        name="GZ Eventos - CTA abre modal (desktop)">
+        <xpath expr="//a[@t-if='event_page and event.event_registrations_open']" position="attributes">
+            <attribute name="t-att-data-bs-toggle">"modal" if request.env['gz.event.config'].sudo().is_enabled('event_modal_cta') else None</attribute>
+            <attribute name="t-attf-data-bs-target">#modal_{{'slot' if event.is_multi_slots else 'ticket'}}_registration</attribute>
+        </xpath>
+    </template>
+
+    <!-- Mesma lógica para o botão de inscrição do menu mobile -->
+    <template id="gz_event_modal_cta_mobile"
+        inherit_id="website_event.navbar"
+        priority="25"
+        name="GZ Eventos - CTA abre modal (mobile)">
+        <xpath expr="//div[@id='o_wevent_submenu_mobile']//a[@t-if='is_rendering_cta']" position="attributes">
+            <attribute name="t-att-data-bs-toggle">"modal" if request.env['gz.event.config'].sudo().is_enabled('event_modal_cta') else None</attribute>
+            <attribute name="t-attf-data-bs-target">#modal_ticket_registration</attribute>
+        </xpath>
+    </template>
+
+    <!-- ==============================================================
+         Tradução "Online event" → "Evento online"
+         ==============================================================
+    -->
+    <template id="event_online_text_pt"
+        inherit_id="website_event.event_description_full"
+        priority="25"
+        name="GZ Eventos - Tradução Evento Online (PT)">
+        <!-- hasclass(): ver comentário em login_templates.xml -->
+        <xpath expr="//i[hasclass('fa', 'fa-map-marker')]" position="replace">
+            <t t-if="request.env['gz.event.config'].sudo().is_enabled('event_online_text_pt')">
+                <i class="fa fa-map-marker" title="Localização"/> Evento online
+            </t>
+            <t t-else="">
+                <i class="fa fa-map-marker" title="Localização"/> Online event
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ==============================================================
+         Botão "Entrar no Grupo de WhatsApp" na confirmação de inscrição
+         ==============================================================
+         O template website_event.registration_ticket_access exibe:
+         - Se event.address_id → botão "Download Tickets"
+         - Senão              → botão "Join online"
+         Este override adiciona um botão verde de WhatsApp APÓS o botão
+         existente, quando a personalização estiver ativa e o evento
+         tiver whatsapp_group_url preenchida.
+    -->
+    <template id="registration_complete_whatsapp_btn"
+        inherit_id="website_event.registration_ticket_access"
+        priority="25"
+        name="GZ Eventos - Botão WhatsApp na confirmação">
+        <xpath expr="//div[hasclass('o_wevent_registration_ticket_access')]//div[hasclass('col-12')]" position="inside">
+
+            <t t-set="gz_whatsapp_enabled" t-value="request.env['gz.event.config'].sudo().is_enabled('event_whatsapp_button_enabled')"/>
+
+            <a t-if="gz_whatsapp_enabled and event.whatsapp_group_url"
+               t-att-href="event.whatsapp_group_url"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-success ms-md-2 mt-2 mt-md-0">
+                <i class="fa fa-whatsapp me-2"/>
+                Entrar no Grupo de WhatsApp
+            </a>
+
+            <!-- Redirecionamento automático simples após 3 segundos -->
+            <meta t-if="gz_whatsapp_enabled and event.whatsapp_auto_redirect and event.whatsapp_group_url"
+                http-equiv="refresh"
+                t-attf-content="3;url=#{event.whatsapp_group_url}"/>
+
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_tracking_event_designer,gz.tracking.event.designer,model_gz_tracking_event,website.group_website_designer,1,0,0,0
+access_gz_tracking_event_admin,gz.tracking.event.admin,model_gz_tracking_event,base.group_system,1,1,1,1

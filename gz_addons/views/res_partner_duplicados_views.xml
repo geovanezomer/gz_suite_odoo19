@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Auditoria da base já cadastrada.
+         Registrada como binding em res.partner: aparece no menu "Ações" (⚙)
+         da lista de Contatos, sem precisar criar item de menu novo. -->
+    <record id="action_gz_contatos_duplicados" model="ir.actions.server">
+        <field name="name">Localizar contatos duplicados</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = model.action_gz_listar_duplicados()</field>
+    </record>
+
+    <!-- Chaves normalizadas disponíveis para busca e agrupamento.
+         Ficam ocultas no formulário; servem para auditar e para o usuário
+         entender POR QUE dois contatos foram considerados iguais. -->
+    <record id="view_partner_form_gz_duplicados" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.duplicados</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <field name="vat" position="after">
+                <field name="gz_doc_norm" invisible="1"/>
+                <field name="gz_email_norm" invisible="1"/>
+                <field name="gz_fone_norm" invisible="1"/>
+                <field name="gz_nome_norm" invisible="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_gz_duplicados" model="ir.ui.view">
+        <field name="name">res.partner.search.gz.duplicados</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <group name="group_by" position="inside">
+                <filter name="gz_group_doc" string="CPF/CNPJ (duplicidade)"
+                        context="{'group_by': 'gz_doc_norm'}"/>
+                <filter name="gz_group_email" string="E-mail (duplicidade)"
+                        context="{'group_by': 'gz_email_norm'}"/>
+                <filter name="gz_group_fone" string="Telefone (duplicidade)"
+                        context="{'group_by': 'gz_fone_norm'}"/>
+            </group>
+        </field>
+    </record>
+
+</odoo>

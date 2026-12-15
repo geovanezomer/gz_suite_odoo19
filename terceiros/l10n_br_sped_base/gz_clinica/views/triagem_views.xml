@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_triagem_form" model="ir.ui.view">
+        <field name="name">gz.clinica.triagem.form</field>
+        <field name="model">gz.clinica.triagem</field>
+        <field name="arch" type="xml">
+            <form string="Triagem">
+                <header>
+                    <button name="action_concluir_triagem" type="object"
+                            string="Concluir Triagem" class="btn-primary"
+                            invisible="concluida"/>
+                    <field name="concluida" widget="statusbar" statusbar_visible="False,True"
+                           invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="paciente_id" readonly="1"/>
+                        </h1>
+                        <h3>
+                            Destino: <field name="profissional_destino_id" readonly="1" class="oe_inline"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Sinais Vitais">
+                            <field name="pressao_sistolica" placeholder="Ex: 120"/>
+                            <field name="pressao_diastolica" placeholder="Ex: 80"/>
+                            <field name="frequencia_cardiaca" placeholder="bpm"/>
+                            <field name="frequencia_respiratoria" placeholder="irpm"/>
+                            <field name="temperatura" placeholder="°C"/>
+                            <field name="saturacao_o2" placeholder="%"/>
+                        </group>
+                        <group string="Antropometria">
+                            <field name="peso"/>
+                            <field name="altura"/>
+                            <field name="imc" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="queixa_inicial" placeholder="O que o paciente relata..."/>
+                    </group>
+                    <group>
+                        <field name="observacoes" placeholder="Observações adicionais da triagem..."/>
+                    </group>
+                    <group>
+                        <field name="responsavel_triagem_id" readonly="1"/>
+                        <field name="data_hora" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_triagem_list" model="ir.ui.view">
+        <field name="name">gz.clinica.triagem.list</field>
+        <field name="model">gz.clinica.triagem</field>
+        <field name="arch" type="xml">
+            <list string="Triagens">
+                <field name="paciente_id"/>
+                <field name="profissional_destino_id"/>
+                <field name="data_hora"/>
+                <field name="pressao_sistolica"/>
+                <field name="pressao_diastolica"/>
+                <field name="temperatura"/>
+                <field name="concluida" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Fila de pacientes aguardando triagem: são consultas com
+         estado 'aguardando_triagem', ainda sem registro de triagem -->
+    <record id="view_consulta_aguardando_triagem_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.aguardando.triagem.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Aguardando Triagem" create="false">
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="hora_checkin"/>
+                <field name="tipo_visita"/>
+                <button name="action_iniciar_triagem_e_abrir" type="object"
+                        string="Iniciar Triagem" class="btn-primary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_aguardando_triagem" model="ir.actions.act_window">
+        <field name="name">Pacientes Aguardando Triagem</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_aguardando_triagem_list"/>
+        <field name="domain">[('estado', 'in', ('aguardando_triagem', 'em_triagem'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum paciente aguardando triagem no momento
+            </p>
+        </field>
+    </record>
+
+    <record id="action_triagem_dia" model="ir.actions.act_window">
+        <field name="name">Triagens do Dia</field>
+        <field name="res_model">gz.clinica.triagem</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

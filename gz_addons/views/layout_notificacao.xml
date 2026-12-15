@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- O layout das NOTIFICAÇÕES (histórico, seguidores) no visual Convsul
+         (03/10/2026). Substitui, na hora do envio, os layouts nativos
+         mail.mail_notification_layout/_light (models/gz_layout_email.py), sem
+         alterá-los. Escolhe a moldura pelo DESTINATÁRIO: notification_group_name
+         'user' (usuário interno) → aviso interno; 'portal'/'customer' →
+         associado, com o rodapé SEMPRE (no nativo ele sumia para autor externo).
+         Preserva o que o nativo entrega: contexto, corpo, rastreamento,
+         assinatura, botão de acesso e "deixar de seguir". -->
+    <template id="layout_notificacao_convsul" name="Convsul: notificação (associado ou interno)">
+        <t t-set="gz_interno" t-value="notification_group_name == 'user'"/>
+        <t t-set="body">
+            <div>
+                <p t-if="subtitles and not is_discussion" style="margin:0 0 14px 0;font-size:13px;font-weight:600;color:#1f8a93;">
+                    <t t-foreach="subtitles" t-as="subtitle"><t t-out="subtitle"/><t t-if="not subtitle_last"> · </t></t>
+                </p>
+                <div style="font-size:15px;line-height:23px;color:#1d1d1f;" t-out="message.body"/>
+                <table t-if="tracking_values" role="presentation" cellpadding="0" cellspacing="0" border="0"
+                       style="width:100%;margin:16px 0 0 0;font-size:13px;line-height:20px;">
+                    <tr t-foreach="tracking_values" t-as="tracking">
+                        <td style="padding:4px 10px 4px 0;color:#6e6e73;border-top:1px solid #e5e5ea;" t-out="tracking[0]"/>
+                        <td style="padding:4px 0;color:#1d1d1f;border-top:1px solid #e5e5ea;">
+                            <t t-if="tracking[1]"><span style="color:#a1a1a6;" t-out="tracking[1]"/> → </t>
+                            <t t-if="tracking[2]"><strong t-out="tracking[2]"/></t>
+                        </td>
+                    </tr>
+                </table>
+                <div t-if="email_add_signature and not is_html_empty(signature)"
+                     style="margin:18px 0 0 0;font-size:13px;line-height:20px;color:#6e6e73;" t-out="signature"/>
+                <table t-if="has_button_access" role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0 0;">
+                    <tr><td t-att-style="'border-radius:980px;background-color:%s;' % ('#1f8a93' if gz_interno else '#f28c28')">
+                        <a t-att-href="button_access['url']" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;"
+                           t-out="button_access['title']"/>
+                    </td></tr>
+                </table>
+                <p t-if="show_unfollow" id="mail_unfollow" style="margin:22px 0 0 0;font-size:12px;color:#a1a1a6;">
+                    <a href="/mail/unfollow" style="color:#a1a1a6;">Deixar de seguir</a>
+                </p>
+            </div>
+        </t>
+        <t t-if="gz_interno" t-call="gz_base.layout_email_interno"/>
+        <t t-else="" t-call="gz_base.layout_email_associado"/>
+    </template>
+</odoo>

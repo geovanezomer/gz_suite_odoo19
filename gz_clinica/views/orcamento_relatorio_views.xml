@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Orçamentos e tratamentos (REL-15) — tarefa R3, catálogo §4.6.
+
+     Fonte: o próprio `gz.clinica.plano.tratamento` (D8: direto sobre o
+     modelo real). Período pela data de APRESENTAÇÃO (gravada em
+     `action_apresentar`); a conversão vai na ajuda e no painel — uma taxa
+     gravada 100/0 no plano mentiria na média (D7).
+
+     Também aqui, por herança da tela do plano: o botão "Agendar sessão"
+     (abre a consulta nova com o tipo `sessao`), as datas da decisão e o
+     motivo da recusa (editável só no plano recusado).
+
+     Visões com prioridade 90: são do relatório e não tomam o lugar da
+     lista e da busca padrão dos planos. Carregado DEPOIS de menus.xml. -->
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         Tela do plano: decisão do paciente e "Agendar sessão"
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_plano_tratamento_form_decisao" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.form.decisao</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="inherit_id" ref="gz_clinica.view_plano_tratamento_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_gz_agendar_sessao" type="object"
+                        string="Agendar sessão" icon="fa-calendar-plus-o"
+                        invisible="estado not in ('aprovado', 'em_execucao')"
+                        help="Abre uma consulta nova do tipo Sessão de procedimento, com o paciente e o profissional do plano."/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <field name="gz_tem_consulta_futura" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="estado not in ('aprovado', 'em_execucao') or gz_tem_consulta_futura or percentual_concluido &gt;= 100">
+                    <b>Tratamento sem consulta marcada.</b> Use "Agendar
+                    sessão" para marcar a próxima com o paciente.
+                </div>
+            </xpath>
+            <xpath expr="//page[@name='acompanhamento']/group" position="after">
+                <group string="Decisão do paciente" name="gz_decisao">
+                    <field name="data_apresentacao"/>
+                    <field name="data_decisao"/>
+                    <field name="motivo_recusa" colspan="2"
+                           readonly="estado != 'recusado'"
+                           invisible="estado != 'recusado'"
+                           placeholder="O que o paciente disse ao recusar"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         REL-15 Orçamentos e tratamentos
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_rel_orcamentos_search" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.relatorio.search</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Orçamentos e tratamentos">
+                <field name="name"/>
+                <field name="company_id" string="Unidade"/>
+                <field name="profissional_id"/>
+                <field name="paciente_id"/>
+                <filter name="f_periodo" string="Período (apresentação)"
+                        date="data_apresentacao"/>
+                <separator/>
+                <filter name="f_apresentados" string="Apresentados"
+                        domain="[('estado', '!=', 'rascunho')]"/>
+                <separator/>
+                <filter name="f_em_aberto" string="Em aberto"
+                        domain="[('estado', '=', 'apresentado'), '|', ('validade', '=', False), ('validade', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_vencidos" string="Vencidos"
+                        domain="[('estado', '=', 'apresentado'), ('validade', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="f_sem_consulta" string="Aprovados sem consulta futura"
+                        domain="[('estado', 'in', ('aprovado', 'em_execucao')), ('percentual_concluido', '&lt;', 100), ('gz_tem_consulta_futura', '=', False)]"/>
+                <filter name="f_recusados" string="Recusados"
+                        domain="[('estado', '=', 'recusado')]"/>
+                <group>
+                    <filter name="g_profissional" string="Profissional"
+                            context="{'group_by': 'profissional_id'}"/>
+                    <filter name="g_estado" string="Situação"
+                            context="{'group_by': 'estado'}"/>
+                    <filter name="g_unidade" string="Unidade"
+                            context="{'group_by': 'company_id'}"/>
+                    <filter name="g_motivo" string="Motivo da recusa"
+                            context="{'group_by': 'motivo_recusa'}"/>
+                    <separator/>
+                    <filter name="g_mes" string="Mês da apresentação"
+                            context="{'group_by': 'data_apresentacao:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_rel_orcamentos_list" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.relatorio.list</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Orçamentos e tratamentos" create="0" edit="0"
+                  delete="0" default_order="data_apresentacao desc"
+                  decoration-muted="estado == 'recusado'"
+                  decoration-success="estado == 'concluido'">
+                <field name="name"/>
+                <field name="data_apresentacao"/>
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="company_id" optional="hide"
+                       groups="base.group_multi_company"/>
+                <field name="estado" widget="badge"/>
+                <field name="valor_final" string="Apresentado" sum="Total"/>
+                <field name="valor_executado" sum="Total" optional="show"/>
+                <field name="valor_pendente" sum="Total"/>
+                <field name="validade" optional="show"/>
+                <field name="data_decisao" optional="hide"/>
+                <field name="motivo_recusa" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <!-- Só ícone e dica, por último na linha. -->
+                <button name="action_gz_agendar_sessao" type="object"
+                        icon="fa-calendar-plus-o" title="Agendar sessão"
+                        invisible="estado not in ('aprovado', 'em_execucao')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rel_orcamentos_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.relatorio.pivot</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="Orçamentos e tratamentos" display_quantity="1">
+                <field name="profissional_id" type="row"/>
+                <field name="estado" type="col"/>
+                <field name="valor_final" type="measure" string="Apresentado"/>
+                <field name="valor_executado" type="measure" string="Executado"/>
+                <field name="valor_pendente" type="measure" string="A executar"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_rel_orcamentos_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.plano.tratamento.relatorio.graph</field>
+        <field name="model">gz.clinica.plano.tratamento</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <graph string="Orçamentos por mês e situação" type="bar"
+                   stacked="1">
+                <field name="data_apresentacao" type="row" interval="month"/>
+                <field name="estado" type="col"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_rel_orcamentos" model="ir.actions.act_window">
+        <field name="name">Orçamentos e tratamentos</field>
+        <field name="path">clinica-rel-orcamentos</field>
+        <field name="res_model">gz.clinica.plano.tratamento</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_rel_orcamentos_search"/>
+        <field name="context">{'search_default_f_apresentados': 1, 'search_default_f_periodo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum orçamento apresentado no período</p>
+            <p>Quanto dos orçamentos vira tratamento, e quanto não andou?
+               Por profissional e situação, no período em que o plano foi
+               apresentado ao paciente.</p>
+            <ul>
+                <li><b>Conversão (quantidade)</b> = (aprovados + em execução +
+                    concluídos) ÷ apresentados. "Apresentados" é tudo que
+                    saiu do rascunho; agrupe por Situação para ver a conta.</li>
+                <li><b>Conversão (R$)</b> = Apresentado dos aprovados, em
+                    execução e concluídos ÷ Apresentado de todos.</li>
+                <li><b>Apresentado</b> = valor final do plano (total − desconto);
+                    <b>Executado</b> = procedimentos feitos; <b>A executar</b> =
+                    o que falta.</li>
+                <li><b>Em aberto</b> = apresentado dentro da validade (ou sem
+                    validade); <b>Vencidos</b> = apresentado com a validade
+                    passada.</li>
+                <li><b>Aprovados sem consulta futura</b> = aprovado ou em
+                    execução, com procedimento por fazer, sem consulta marcada
+                    com o profissional do plano nem sessão com outro. O ícone
+                    da linha agenda a sessão.</li>
+            </ul>
+        </field>
+    </record>
+
+    <record id="action_rel_orcamentos_pivot_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_rel_orcamentos_pivot"/>
+        <field name="act_window_id" ref="action_rel_orcamentos"/>
+    </record>
+    <record id="action_rel_orcamentos_graph_view" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_rel_orcamentos_graph"/>
+        <field name="act_window_id" ref="action_rel_orcamentos"/>
+    </record>
+    <record id="action_rel_orcamentos_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_rel_orcamentos_list"/>
+        <field name="act_window_id" ref="action_rel_orcamentos"/>
+    </record>
+
+    <!-- Favoritos compartilhados (user_ids vazio = todos). -->
+    <record id="filtro_orcamentos_conversao" model="ir.filters">
+        <field name="name">Conversão por profissional</field>
+        <field name="model_id">gz.clinica.plano.tratamento</field>
+        <field name="action_id" ref="action_rel_orcamentos"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '!=', 'rascunho')]</field>
+        <field name="context">{'pivot_row_groupby': ['profissional_id'], 'pivot_column_groupby': ['estado'], 'pivot_measures': ['__count', 'valor_final']}</field>
+    </record>
+    <record id="filtro_orcamentos_motivos" model="ir.filters">
+        <field name="name">Motivos de recusa</field>
+        <field name="model_id">gz.clinica.plano.tratamento</field>
+        <field name="action_id" ref="action_rel_orcamentos"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', '=', 'recusado')]</field>
+        <field name="context">{'pivot_row_groupby': ['motivo_recusa'], 'pivot_column_groupby': ['profissional_id'], 'pivot_measures': ['__count', 'valor_final']}</field>
+    </record>
+    <record id="filtro_orcamentos_a_executar" model="ir.filters">
+        <field name="name">A executar por profissional, mês a mês</field>
+        <field name="model_id">gz.clinica.plano.tratamento</field>
+        <field name="action_id" ref="action_rel_orcamentos"/>
+        <field name="user_ids" eval="False"/>
+        <field name="domain">[('estado', 'in', ('aprovado', 'em_execucao'))]</field>
+        <field name="context">{'pivot_row_groupby': ['profissional_id'], 'pivot_column_groupby': ['data_apresentacao:month'], 'pivot_measures': ['valor_pendente', 'valor_executado', '__count']}</field>
+    </record>
+
+    <!-- Menu (§3.7): grupos explícitos. -->
+    <menuitem id="menu_rel_orcamentos" name="Orçamentos e tratamentos"
+              parent="menu_rel_sec_qualidade" sequence="20"
+              action="action_rel_orcamentos"
+              groups="group_gestor,base.group_system"/>
+</odoo>

@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_transferencia_billing,gz.transferencia.billing,model_gz_transferencia,account.group_account_invoice,1,1,1,1
+access_gz_transferencia_accountant,gz.transferencia.accountant,model_gz_transferencia,account.group_account_user,1,1,1,1
+access_gz_regras_conciliacao,gz.regras.conciliacao,model_gz_regras_conciliacao,account.group_account_user,1,1,1,1
+access_gz_fluxo_projetado_report_readonly,gz.fluxo.projetado.report readonly,model_gz_fluxo_projetado_report,account.group_account_readonly,1,0,0,0
+access_gz_fluxo_projetado_report_invoice,gz.fluxo.projetado.report invoice,model_gz_fluxo_projetado_report,account.group_account_invoice,1,0,0,0
+access_gz_fluxo_projetado_report_manager,gz.fluxo.projetado.report manager,model_gz_fluxo_projetado_report,account.group_account_manager,1,0,0,0
+access_gz_contrato_reajuste_billing,gz.contrato.reajuste.billing,model_gz_contrato_reajuste,account.group_account_invoice,1,0,0,0
+access_gz_contrato_reajuste_accountant,gz.contrato.reajuste.accountant,model_gz_contrato_reajuste,account.group_account_user,1,1,1,1
+access_gz_contrato_suspender_wizard,gz.contrato.suspender.wizard,model_gz_contrato_suspender_wizard,account.group_account_invoice,1,1,1,1
+access_gz_contrato_reajuste_wizard,gz.contrato.reajuste.wizard,model_gz_contrato_reajuste_wizard,account.group_account_user,1,1,1,1
+access_gz_conciliar_wizard,gz.conciliar.wizard,model_gz_conciliar_wizard,account.group_account_invoice,1,1,1,1
+access_gz_importar_ofx_wizard,gz.importar.ofx.wizard,model_gz_importar_ofx_wizard,account.group_account_invoice,1,1,1,1
+access_gz_adiar_linha_wizard,gz.adiar.linha.wizard,model_gz_adiar_linha_wizard,account.group_account_invoice,1,1,1,1
+access_gz_extrato_importado,gz.extrato.importado,model_gz_extrato_importado,account.group_account_invoice,1,1,1,1
+access_gz_criar_regra_wizard,gz.criar.regra.wizard,model_gz_criar_regra_wizard,account.group_account_invoice,1,1,1,1
+access_gz_rel_gerencial_wizard,gz.relatorio.gerencial.wizard,model_gz_relatorio_gerencial_wizard,account.group_account_user,1,1,1,1
+access_gz_rel_gerencial_linha,gz.relatorio.gerencial.linha,model_gz_relatorio_gerencial_linha,account.group_account_user,1,1,1,1

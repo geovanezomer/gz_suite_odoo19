@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Importar extrato OFX.
+
+    O importador do base_accounting_kit é o único alcançável pela tela
+    e não serve para extrato brasileiro — e, o que é pior, não grava o
+    FITID. Sem ele não há detecção de duplicidade: o mesmo arquivo
+    importado duas vezes cria tudo de novo.
+
+    O `ofx_importar` da suíte resolve isso e era ferramenta MCP, sem
+    tela. Esta é a porta.
+-->
+<odoo>
+
+    <record id="view_gz_importar_ofx_form" model="ir.ui.view">
+        <field name="name">gz.importar.ofx.form</field>
+        <field name="model">gz.importar.ofx.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importar extrato OFX">
+                <group>
+                    <field name="arquivo" filename="nome_arquivo"
+                           widget="binary"/>
+                    <field name="nome_arquivo" invisible="1"/>
+                    <field name="journal_id"
+                           options="{'no_create': True}"
+                           placeholder="Deixe em branco — o sistema identifica pela conta do arquivo"/>
+                    <field name="conferido" invisible="1"/>
+                    <field name="pode_importar" invisible="1"/>
+                </group>
+
+                <field name="previa" nolabel="1" readonly="1"
+                       widget="html" invisible="not conferido"/>
+
+                <footer>
+                    <!-- Analisar primeiro, sempre. É a prévia que diz de
+                         qual conta é o arquivo e quantas transações já
+                         existem — e é ela que evita importar o extrato
+                         da empresa errada. -->
+                    <button name="action_analisar" type="object"
+                            string="Analisar" class="btn-primary"
+                            invisible="conferido"/>
+                    <button name="action_importar" type="object"
+                            string="Importar e Ir para Conciliação" class="btn-primary"
+                            invisible="not conferido or not pode_importar"/>
+                    <button name="action_analisar" type="object"
+                            string="Analisar de novo" class="btn-secondary"
+                            invisible="not conferido"/>
+                    <button special="cancel" string="Cancelar"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gz_importar_ofx" model="ir.actions.act_window">
+        <field name="path">financeiro-importar-ofx</field>
+        <field name="name">Importar Extrato (OFX)</field>
+        <field name="res_model">gz.importar.ofx.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Antes do item que aponta para o base_accounting_kit: quem
+         procura "importar extrato" acha primeiro o que funciona. -->
+    <menuitem id="menu_gz_importar_ofx"
+              name="Importar Extrato (OFX)"
+              parent="account.menu_finance_entries"
+              action="action_gz_importar_ofx"
+              sequence="10"/>
+
+</odoo>

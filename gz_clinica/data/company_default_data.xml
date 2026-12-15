@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Se a company principal ainda não tiver código de filial,
+         preenche com "MTZ" (matriz) na primeira instalação. -->
+    <record id="base.main_company" model="res.company">
+        <field name="codigo_filial">MTZ</field>
+    </record>
+
+</odoo>

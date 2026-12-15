@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<record id="view_voucher_wizard_form" model="ir.ui.view">
+    <field name="name">gz.clinica.voucher.wizard.form</field>
+    <field name="model">gz.clinica.voucher.wizard</field>
+    <field name="arch" type="xml">
+        <form string="Aplicar voucher">
+            <group>
+                <field name="procedimento" readonly="1"/>
+                <field name="valor_atual" readonly="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="codigo" placeholder="ABCD2345"/>
+            </group>
+            <div class="text-muted">
+                O código tem oito caracteres e não usa as letras O e I
+                nem os números 0 e 1 — são os que mais se confundem ao
+                ler de um papel ou da tela do celular.
+            </div>
+            <footer>
+                <button name="action_aplicar" type="object"
+                        string="Aplicar" class="btn-primary"/>
+                <button string="Cancelar" special="cancel"/>
+            </footer>
+        </form>
+    </field>
+</record>
+
+</odoo>

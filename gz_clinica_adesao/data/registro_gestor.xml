@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obra 0811 (item 16a; BUG-06): o protocolo do "Registrar para o gestor" (models/registro_gestor.py).
+     A sequência é o número do protocolo, no molde de AUT/ e CANC/ (PRD, padrão 4). -->
+<odoo>
+    <data noupdate="1">
+        <record id="seq_gz_clinica_registro_gestor" model="ir.sequence">
+            <field name="name">Registro para o gestor (protocolo)</field>
+            <field name="code">gz.clinica.registro.gestor</field>
+            <field name="prefix">GES/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+    <!-- Cada unidade vê os registros dela (global, como as regras do autoatendimento). -->
+    <record id="regra_gz_registro_gestor_empresa" model="ir.rule">
+        <field name="name">Registro para o gestor: por empresa</field>
+        <field name="model_id" ref="model_gz_clinica_registro_gestor"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

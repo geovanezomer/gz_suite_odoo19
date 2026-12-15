@@ -1,0 +1,912 @@
+[
+ {
+  "id": "v7a_tolerancia_com_arredondamento",
+  "descricao": "V7-a: tol_valor = R$ 0,05 e |Δ| = R$ 0,03 ≤ tolerância → conta como valor exato para a faixa; a diferença vai para a conta de arredondamento configurada → L2 verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "v7a",
+   "tolerancia"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 5,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -100003,
+    "texto": "PIX ENVIADO 13.579.246/0001-01"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      7101
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7101,
+    "move_id": 71010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07101",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "v7a_tolerancia_sem_conta_arredondamento",
+  "descricao": "V7-a: mesma tolerância e mesmo Δ, mas a empresa não configurou conta de arredondamento → teto azul (Confira).",
+  "tags": [
+   "L2_documento",
+   "v7a",
+   "tolerancia",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 5,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -100003,
+    "texto": "PIX ENVIADO 13.579.246/0001-01"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      7102
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7102,
+    "move_id": 71020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07102",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "v7a_fora_da_tolerancia",
+  "descricao": "V7-a (controle): tol_valor = R$ 0,05 e Δ = R$ 0,08 > tolerância → não é valor exato; diferença imaterial vai para a L6 (baixa), azul.",
+  "tags": [
+   "L6_diferenca",
+   "v7a",
+   "tolerancia",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 5,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -100008,
+    "texto": "PIX ENVIADO 13.579.246/0001-01"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      7103
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7103,
+    "move_id": 71030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07103",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101"
+   }
+  ]
+ },
+ {
+  "id": "v7b_l6_dois_candidatos",
+  "descricao": "V7-b: parceiro identificado pelo CNPJ e dois títulos dele cabem no critério da L6 (R$ 990 contra R$ 1.000 e R$ 1.050) → laranja ambíguo, sem pré-seleção.",
+  "tags": [
+   "L6_diferenca",
+   "v7b",
+   "ambiguo",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -99000,
+    "texto": "PIX ENVIADO 81.357.924/0001-41 TECNODENT"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7201,
+    "move_id": 72010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07201",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   },
+   {
+    "aml_id": 7202,
+    "move_id": 72020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -105000,
+    "data": "2026-09-20",
+    "vencimento": "2026-09-20",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07202",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "v7b_l6_um_so_cabe",
+  "descricao": "V7-b (controle): dois títulos do parceiro, mas só o de R$ 1.000 cabe no critério (R$ 990 > 120% de R$ 500) → L6 parcial azul nesse título.",
+  "tags": [
+   "L6_diferenca",
+   "v7b",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -99000,
+    "texto": "PIX ENVIADO 81.357.924/0001-41 TECNODENT"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      7203
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7203,
+    "move_id": 72030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -100000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07203",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   },
+   {
+    "aml_id": 7204,
+    "move_id": 72040,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -50000,
+    "data": "2026-09-20",
+    "vencimento": "2026-09-20",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07204",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "v7c_ref_substring_nao_conta",
+  "descricao": "V7-c: ref '1234' aparece só como pedaço de '123456' no texto: casamento é por fronteira de palavra, então não é evidência L2; candidato único de valor exato → L8 azul.",
+  "tags": [
+   "L2_documento",
+   "L8_valor",
+   "v7c",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -78000,
+    "texto": "PAG BOLETO 123456"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      7301
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7301,
+    "move_id": 73010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07301",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141",
+    "ref": "1234"
+   }
+  ]
+ },
+ {
+  "id": "v7c_nome_move_prefixo_nao_conta",
+  "descricao": "V7-c: 'BILL/2026/0412' não está contido como palavra em 'BILL/2026/04123'; sem outra evidência, dois títulos de mesmo valor → L8 ambíguo, Atenção.",
+  "tags": [
+   "L2_documento",
+   "L8_valor",
+   "v7c",
+   "ambiguo",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -64000,
+    "texto": "PIX ENVIADO REF BILL/2026/04123"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7302,
+    "move_id": 73020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -64000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/0412",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   },
+   {
+    "aml_id": 7303,
+    "move_id": 73030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -64000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/0977",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102"
+   }
+  ]
+ },
+ {
+  "id": "v7c_ref_fronteira_conta",
+  "descricao": "V7-c (controle): ref 'A1234' aparece como palavra inteira; dois títulos de mesmo valor de fornecedores diferentes, só um com a ref → L2 único, verde Pronto.",
+  "tags": [
+   "L2_documento",
+   "v7c",
+   "numero_doc"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -78000,
+    "texto": "PAG BOLETO A1234 VENC 15 09"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      7304
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7304,
+    "move_id": 73040,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07304",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141",
+    "ref": "A1234"
+   },
+   {
+    "aml_id": 7305,
+    "move_id": 73050,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -78000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07305",
+    "partner_id": 110,
+    "partner_nome": "ESTERIMED ESTERILIZACAO",
+    "partner_vat": "92468135000102",
+    "ref": "B9999"
+   }
+  ]
+ },
+ {
+  "id": "v7d_nf_desempata_com_cnpj",
+  "descricao": "V7-d: dois títulos iguais do mesmo fornecedor (CNPJ no texto casa os dois) e o nº da NF de um deles no texto → a proposta é esse título, teto azul (Confira) com 'outra conta de mesmo valor'; nunca Pronto.",
+  "tags": [
+   "L2_documento",
+   "v7d",
+   "numero_doc",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 NF 1234"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      7401
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7401,
+    "move_id": 74010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07401",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101",
+    "ref": "1234"
+   },
+   {
+    "aml_id": 7402,
+    "move_id": 74020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-12",
+    "vencimento": "2026-09-12",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07402",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101",
+    "ref": "1240"
+   }
+  ]
+ },
+ {
+  "id": "v7d_nf_sem_cnpj_zeros",
+  "descricao": "V7-d: sem CNPJ, 'NF 001234' no texto equivale à ref '1234' de um de dois títulos iguais do mesmo fornecedor → proposta nesse título, teto azul (há outra conta de mesmo valor).",
+  "tags": [
+   "L2_documento",
+   "v7d",
+   "numero_doc",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO NF 001234"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "azul",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      7403
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7403,
+    "move_id": 74030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07403",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101",
+    "ref": "1234"
+   },
+   {
+    "aml_id": 7404,
+    "move_id": 74040,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-12",
+    "vencimento": "2026-09-12",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07404",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101",
+    "ref": "1240"
+   }
+  ]
+ },
+ {
+  "id": "v7d_nf_de_nenhum",
+  "descricao": "V7-d (controle): CNPJ casa os dois títulos iguais e a NF citada não é de nenhum deles → ambíguo, Atenção sem pré-seleção.",
+  "tags": [
+   "L2_documento",
+   "v7d",
+   "ambiguo",
+   "nunca_verde"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -150000,
+    "texto": "PIX ENVIADO 13.579.246/0001-01 NF 9999"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "laranja",
+    "exibicao_maxima": "atencao"
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 7405,
+    "move_id": 74050,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-10",
+    "vencimento": "2026-09-10",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07405",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101",
+    "ref": "1234"
+   },
+   {
+    "aml_id": 7406,
+    "move_id": 74060,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -150000,
+    "data": "2026-09-12",
+    "vencimento": "2026-09-12",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/07406",
+    "partner_id": 101,
+    "partner_nome": "DENTALMIX DISTRIBUIDORA LTDA",
+    "partner_vat": "13579246000101",
+    "ref": "1240"
+   }
+  ]
+ }
+]

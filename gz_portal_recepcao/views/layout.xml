@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O layout da Gestão de Contratos (guia §3, item 6; F13; parecer 01 §4.1).
+
+     PRÓPRIO, no molde da página dos termos (`gz_contratos_clinica.termos_layout`): sem
+     `website.layout` nem `web.frontend_layout` — é no layout do site que o `gz_tracking` injeta
+     Pixel, GTM e Clarity (o Clarity grava a tela, e aqui há foto de documento e CPF). CSS, JS, fontes
+     (Montserrat, OFL, servida pelo módulo) e logos do próprio módulo: nenhum
+     recurso externo, CSP só do próprio site. Renderizado no servidor: funciona sem JavaScript (o JS
+     só melhora: contador da sessão, gaveta, zoom e girar da foto, aviso sem internet). Preparado
+     para o PWA futuro: nada de dado pessoal em cache (páginas `no-store`). -->
+<odoo>
+    <template id="cabeca" name="Gestão de Contratos — cabeça">
+        <meta charset="utf-8"/>
+        <!-- viewport-fit=cover: a barra de baixo e as gavetas usam env(safe-area-inset-*) (UIX §6) -->
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+        <meta name="robots" content="noindex,nofollow"/>
+        <meta name="referrer" content="no-referrer"/>
+        <!-- CD-V2: o tema gravado no cookie (o servidor lê); sem escolha, o do sistema -->
+        <meta name="color-scheme" t-att-content="{'claro': 'light', 'escuro': 'dark'}.get(tema, 'light dark')"/>
+        <title t-out="titulo or 'Gestão de Contratos'"/>
+        <link rel="icon" type="image/png" href="/gz_portal_recepcao/static/src/img/coracao.png"/>
+        <!-- obra 0811: a base (area.css) e um arquivo por grupo de telas, cada um com um dono
+             (PLANO.md §5.2), nesta ordem: base → casca → filas → ficha → contratos → relatórios → família.
+             O ?v= é SEMPRE a versão do manifesto (`versao_estaticos`, posta pelo `_gz_valores` e pela
+             página neutra), nunca a `versao` de um ato (a ficha, o Corrigir e o Devolver mandam a
+             versão do pedido com esse nome — achado do T0). -->
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/area.css?v=#{versao_estaticos}"/>
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/casca.css?v=#{versao_estaticos}"/>
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/filas.css?v=#{versao_estaticos}"/>
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/ficha.css?v=#{versao_estaticos}"/>
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/contratos.css?v=#{versao_estaticos}"/>
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/telas_relatorios.css?v=#{versao_estaticos}"/>
+        <link rel="stylesheet" t-attf-href="/gz_portal_recepcao/static/src/css/telas_familia.css?v=#{versao_estaticos}"/>
+        <script t-attf-src="/gz_portal_recepcao/static/src/js/area.js?v=#{versao_estaticos}" defer="defer"/>
+        <script t-attf-src="/gz_portal_recepcao/static/src/js/menu.js?v=#{versao_estaticos}" defer="defer"/>
+        <script t-attf-src="/gz_portal_recepcao/static/src/js/conferencia.js?v=#{versao_estaticos}" defer="defer"/>
+        <script t-attf-src="/gz_portal_recepcao/static/src/js/contrato_dependentes.js?v=#{versao_estaticos}" defer="defer"/>
+        <script t-attf-src="/gz_portal_recepcao/static/src/js/correcao.js?v=#{versao_estaticos}" defer="defer"/>
+        <script t-attf-src="/gz_portal_recepcao/static/src/js/relatorios.js?v=#{versao_estaticos}" defer="defer"/>
+    </template>
+
+    <template id="marca" name="Gestão de Contratos — marca">
+        <!-- o logo da Convsul como hoje (decisão de 21:38): coração + nome, os dois de static/src/img
+             (também usados nos PDFs ao convênio: não renomear). No menu recolhido, só o coração. -->
+        <span class="gz-marca">
+            <img class="gz-marca-coracao" src="/gz_portal_recepcao/static/src/img/coracao.png" alt="" width="32" height="29"/>
+            <span class="gz-marca-txt">
+                <img class="gz-marca-nome" src="/gz_portal_recepcao/static/src/img/nome_convsul.png" alt="Convsul" width="107" height="18"/>
+                <span class="gz-marca-area">Gestão de Contratos</span>
+            </span>
+        </span>
+    </template>
+
+    <template id="icone" name="Gestão de Contratos — ícone">
+        <!-- Ícone do mockup (Main.dc.html: objeto I e os SVG das telas), traço 1,8, cor do texto.
+             Parâmetros: `ic` (o nome do ícone) e, opcional, `ic_classe` ("gz-ic-sm" = 16 px). Aceita também
+             `nome`/`classe` (como chamam o REL e o L4); `ic` vence (`nome` é o nome da pessoa em várias telas). Atributos de apresentação, não `style` (a CSP deixa).
+             UIX-12: as setas ← → do texto viram "voltar"/"seguir". -->
+        <t t-set="gz_ic_d" t-value="{
+            'inicio': 'M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+            'conferir': 'M9 3h6v3H9zM8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 14l2 2 4-4',
+            'relogio': 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+            'telefone': 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+            'concluido': 'M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+            'novo': 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M12 11v6M9 14h6',
+            'dependentes': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+            'saida': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 11h6',
+            'relatorio': 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+            'auditoria': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+            'menu': 'M3 6h18M3 12h18M3 18h18',
+            'fechar': 'M18 6 6 18M6 6l12 12',
+            'busca': 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',
+            'unidade': 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+            'lua': 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+            'sol': 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
+            'recolher': 'M3 4h18v16H3zM9 4v16',
+            'sair': 'M15 3h4a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3',
+            'confere': 'M20 6 9 17l-5-5',
+            'info': 'M12 16v-4M12 8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+            'alerta': 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+            'voltar': 'M19 12H5M12 19l-7-7 7-7',
+            'seguir': 'M9 18l6-6-6-6',
+            'nota': 'M4 4h16v12H8l-4 4z',
+            'dica': 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z',
+            'mais': 'M12 5v14M5 12h14',
+            'baixar': 'M12 4v12M7 11l5 5 5-5M4 20h16',
+            'pacote': 'M21 8v13H3V8M1 3h22v5H1zM10 12h4',
+            'local': 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+            'qr': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z',
+            'enviar': 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
+            'camera': 'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+            'imprimir': 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
+            'trocar': 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
+            'desfazer': 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+            'email': 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
+            'documento': 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6',
+            'bandeira': 'M4 22V4M4 4h13l-2 4 2 4H4',
+        }.get(ic or nome, '')"/>
+        <svg t-attf-class="gz-ic #{ic_classe or classe or ''}" viewBox="0 0 24 24" width="20" height="20" fill="none"
+             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true" focusable="false"><path t-att-d="gz_ic_d"/></svg>
+    </template>
+
+    <template id="preferencia_tema" name="Gestão de Contratos — tema claro ou escuro">
+        <!-- CD-V2: o tema vai num COOKIE (gz_rc_tema) que o servidor lê e põe em <html data-tema>.
+             Sem JS: POST /preferencias → cookie → 303 de volta (`volta`). Com JS (menu.js): troca na
+             hora e grava por fetch. Os 2 botões: o CSS da base (area.css §2) mostra só a ação possível
+             (.gz-so-tema-claro = "estou no claro" → "Tema escuro"), sem o servidor saber o tema do
+             sistema. `so_icone`: o do topo (computador); sem ele, o do rodapé do menu. -->
+        <form t-attf-class="gz-pref-form gz-tema-form #{'gz-so-computador' if so_icone else ''}" method="post"
+              action="/recepcao/contratos/preferencias" data-gz-preferencia="tema">
+            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+            <input type="hidden" name="volta" t-att-value="volta"/>
+            <button type="submit" name="tema" value="escuro"
+                    t-attf-class="gz-so-tema-claro #{'gz-quadrado' if so_icone else 'gz-menu-item'}"
+                    title="Tema escuro" t-att-aria-label="'Tema escuro' if so_icone else None">
+                <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'lua'"/></t>
+                <span t-if="not so_icone" class="gz-menu-rot">Tema escuro</span>
+            </button>
+            <button type="submit" name="tema" value="claro"
+                    t-attf-class="gz-so-tema-escuro #{'gz-quadrado' if so_icone else 'gz-menu-item'}"
+                    title="Tema claro" t-att-aria-label="'Tema claro' if so_icone else None">
+                <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'sol'"/></t>
+                <span t-if="not so_icone" class="gz-menu-rot">Tema claro</span>
+            </button>
+        </form>
+    </template>
+
+    <template id="layout" name="Gestão de Contratos — layout">&lt;!DOCTYPE html&gt;
+<html lang="pt-BR" t-att-data-tema="tema or None">
+<head>
+    <t t-call="gz_portal_recepcao.cabeca"/>
+</head>
+<body class="gz-rc" t-att-data-gz-u="uid_area" t-att-data-gz-unidade="unidade_id or None"
+      t-att-data-menu="'recolhido' if menu_recolhido else None">
+    <!-- obra 0811 (L1b): a casca do mockup aprovado — menu lateral em 4 grupos (D-V1), topo (D-V2),
+         gaveta ☰ + barra de baixo no celular (D-V3), tema por cookie (CD-V2). Tudo é <a href> ou
+         formulário: funciona sem JS (☰ e "Mais" abrem o menu pelo #gz-menu, :target). A conta das
+         filas é UMA por página e só quando o menu aparece (`menu` preguiçoso; sem unidade: sem menu).
+         Os formulários da casca ficam FORA do main#gz-conteudo (os ajudantes dos testes procuram lá). -->
+    <t t-set="gz_grupos" t-value="menu.grupos() if menu else []"/>
+    <t t-set="gz_atalhos" t-value="menu.atalhos() if menu else []"/>
+    <div id="gz-offline" class="gz-offline" role="alert" hidden="hidden">
+        Sem internet — nada foi enviado. Confira a conexão e tente de novo.
+    </div>
+    <a class="gz-pular" href="#gz-conteudo">Ir para o conteúdo</a>
+    <div t-attf-class="gz-app #{'gz-app-menu' if gz_grupos else 'gz-app-simples'}">
+        <!-- ── menu lateral (D-V1): .gz-abas e a.gz-aba (href ANTES de class) são ganchos dos testes ── -->
+        <nav t-if="gz_grupos" id="gz-menu" class="gz-menu gz-abas" aria-label="Menu principal">
+            <div class="gz-menu-cab">
+                <a class="gz-topo-marca" href="/recepcao/contratos" aria-label="Gestão de Contratos: início">
+                    <t t-call="gz_portal_recepcao.marca"/>
+                </a>
+                <a class="gz-quadrado gz-menu-fechar gz-so-celular" href="#gz-conteudo" data-gz-fecha-menu="1"
+                   aria-label="Fechar o menu">
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'fechar'"/></t>
+                </a>
+            </div>
+            <t t-foreach="gz_grupos" t-as="g">
+                <p class="gz-menu-grupo" t-att-id="'gz-g-%s' % g['chave']" t-out="g['nome']"/>
+                <ul class="gz-menu-lista" t-att-aria-labelledby="'gz-g-%s' % g['chave']">
+                    <li t-foreach="g['itens']" t-as="it">
+                        <a t-att-href="it['url']" t-attf-class="gz-aba gz-menu-item #{'gz-menu-fixo' if it['chave'] in ('dia', 'novo') else ''}"
+                           t-att-aria-current="'page' if it['ativo'] else None" t-att-title="it['rotulo']">
+                            <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="it['icone']"/></t>
+                            <span class="gz-menu-rot" t-out="it['rotulo']"/>
+                            <span t-if="it['qtd']" t-attf-class="gz-qtd #{'gz-qtd-quente' if it['quente'] else ''}"
+                                  t-out="it['qtd_texto']"/>
+                        </a>
+                    </li>
+                </ul>
+            </t>
+            <div class="gz-menu-rodape">
+                <form class="gz-pref-form gz-so-computador" method="post" action="/recepcao/contratos/preferencias"
+                      data-gz-preferencia="menu">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input type="hidden" name="volta" t-att-value="volta"/>
+                    <button type="submit" name="menu" t-att-value="'aberto' if menu_recolhido else 'recolhido'"
+                            class="gz-menu-item" t-att-title="'Abrir o menu' if menu_recolhido else 'Recolher o menu'">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'recolher'"/></t>
+                        <span class="gz-menu-rot" t-out="'Abrir o menu' if menu_recolhido else 'Recolher o menu'"/>
+                    </button>
+                </form>
+                <t t-call="gz_portal_recepcao.preferencia_tema"/>
+                <form class="gz-sair-form" method="post" action="/recepcao/contratos/sair">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <button type="submit" class="gz-menu-item gz-sair" title="Sair">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'sair'"/></t>
+                        <span class="gz-menu-rot">Sair</span>
+                    </button>
+                </form>
+            </div>
+        </nav>
+        <!-- o véu fecha o menu do celular sem JS (#gz-menu:target + .gz-veu-menu) -->
+        <a t-if="gz_grupos" class="gz-veu-menu" href="#gz-conteudo" tabindex="-1" aria-hidden="true"
+           data-gz-fecha-menu="1"/>
+        <div class="gz-principal">
+            <!-- ── topo (D-V2) ── -->
+            <header class="gz-topo">
+                <a t-if="gz_grupos" class="gz-quadrado gz-so-celular gz-topo-menu" href="#gz-menu"
+                   data-gz-abre-menu="1" aria-label="Abrir o menu">
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'menu'"/></t>
+                </a>
+                <a t-if="not gz_grupos" class="gz-topo-marca" href="/recepcao/contratos"
+                   aria-label="Gestão de Contratos: início">
+                    <t t-call="gz_portal_recepcao.marca"/>
+                </a>
+                <!-- a busca de sempre (POST, o CPF não vai para o endereço), agora no topo -->
+                <form t-if="gz_grupos" class="gz-topo-busca" method="post" action="/recepcao/contratos/buscar"
+                      role="search">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <input t-if="aba" type="hidden" name="aba" t-att-value="aba"/>
+                    <input t-if="aba and filtro" type="hidden" name="filtro" t-att-value="filtro"/>
+                    <label for="gz-q" class="gz-pular-leitor">Buscar nome, CPF ou UC</label>
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'busca'"/></t>
+                    <input id="gz-q" name="q" type="search" enterkeyhint="search" autocomplete="off"
+                           spellcheck="false" maxlength="100" placeholder="Buscar nome, CPF ou UC"
+                           aria-keyshortcuts="/" t-att-value="busca and busca.get('texto') or ''"/>
+                    <kbd class="gz-so-computador" aria-hidden="true">/</kbd>
+                    <button type="submit" class="gz-btn gz-btn-mini gz-pular-leitor gz-foco-mostra">Buscar</button>
+                </form>
+                <span class="gz-topo-espaco" aria-hidden="true"/>
+                <!-- a unidade que atende: com mais de uma, a escolha (POST na rota de sempre) -->
+                <form t-if="gz_grupos and unidade_nome and multi" class="gz-unidade" method="post"
+                      action="/recepcao/contratos/unidade">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'unidade'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>
+                    <label for="gz-unidade-sel" class="gz-pular-leitor">Unidade que atende (trocar volta ao início)</label>
+                    <select id="gz-unidade-sel" name="unidade" data-gz-trocar-unidade="1">
+                        <option t-foreach="unidades_menu" t-as="u" t-att-value="u['id']"
+                                t-att-selected="'selected' if u['atual'] else None" t-out="u['nome']"/>
+                    </select>
+                    <button type="submit" class="gz-btn-mini gz-btn-contorno gz-unidade-trocar">Trocar</button>
+                </form>
+                <span t-elif="gz_grupos and unidade_nome" class="gz-unidade gz-unidade-fixa">
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'unidade'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>
+                    <span class="gz-unidade-nome" t-out="unidade_nome"/>
+                </span>
+                <span class="gz-sessao gz-so-computador">
+                    <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'relogio'"/><t t-set="ic_classe" t-value="'gz-ic-sm'"/></t>
+                    <span>Sessão fecha em <b class="gz-relogio" t-att-data-segundos="sessao_segundos" t-out="'%02d:00' % sessao_minutos"/> sem uso</span>
+                </span>
+                <t t-if="gz_grupos" t-call="gz_portal_recepcao.preferencia_tema"><t t-set="so_icone" t-value="True"/></t>
+                <span class="gz-avatar" aria-hidden="true" t-att-title="quem" t-out="iniciais"/>
+                <span class="gz-pular-leitor">Você entrou como <t t-out="quem"/></span>
+                <form t-if="not gz_grupos" class="gz-sair-form" method="post" action="/recepcao/contratos/sair">
+                    <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                    <button type="submit" class="gz-sair">Sair</button>
+                </form>
+            </header>
+            <main id="gz-conteudo" class="gz-conteudo" tabindex="-1">
+                <!-- o aviso depois de um ato: no fluxo, no alto da página, com o tom (UIX-13, UI-05) -->
+                <div t-if="aviso" t-attf-class="gz-toast gz-toast-#{aviso_tom}" role="status">
+                    <t t-call="gz_portal_recepcao.icone">
+                        <t t-set="ic" t-value="{'info': 'info', 'atencao': 'alerta', 'alerta': 'alerta', 'perigo': 'alerta'}.get(aviso_tom, 'confere')"/>
+                    </t>
+                    <span t-out="aviso"/>
+                </div>
+                <t t-out="0"/>
+            </main>
+            <footer class="gz-rodape">
+                <span>Uso interno da Convsul. Computador compartilhado? Saia ao terminar.</span>
+                <!-- dono (10/11): escondido — só o administrador muda as senhas (a rota /my/security continua) -->
+            </footer>
+        </div>
+        <!-- ── barra de baixo do celular (D-V3); a classe NÃO começa com gz-aba (test_fr11) ── -->
+        <nav t-if="gz_atalhos" class="gz-baixo" aria-label="Atalhos">
+            <a t-foreach="gz_atalhos" t-as="a" t-att-href="a['url']" class="gz-baixo-item"
+               t-att-aria-current="'page' if a['ativo'] else None">
+                <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="a['icone']"/></t>
+                <span class="gz-baixo-rot" t-out="a['rotulo']"/>
+                <span t-if="a['qtd']" t-attf-class="gz-qtd #{'gz-qtd-quente' if a['quente'] else ''}" t-out="a['qtd_texto']"/>
+            </a>
+            <a class="gz-baixo-item" href="#gz-menu" data-gz-abre-menu="1">
+                <t t-call="gz_portal_recepcao.icone"><t t-set="ic" t-value="'menu'"/></t>
+                <span class="gz-baixo-rot">Mais</span>
+            </a>
+        </nav>
+    </div>
+    <!-- A gaveta "Histórico e notas" (o JS a preenche; sem JS, o botão abre a página). -->
+    <div class="gz-gaveta-fundo" data-gz-fechar-gaveta="1" hidden="hidden"/>
+    <aside id="gz-gaveta" class="gz-gaveta" aria-label="Histórico e notas" hidden="hidden" tabindex="-1"/>
+    <!-- O aviso de fim de sessão (só com JS: o contador também é JS). Esc = Continuar (BF-19). -->
+    <dialog id="gz-dlg-sessao" class="gz-dialogo" aria-labelledby="gz-dlg-sessao-titulo">
+        <h2 id="gz-dlg-sessao-titulo">Sua sessão vai fechar em 1 minuto</h2>
+        <p>Por segurança, a Gestão de Contratos fecha depois de <t t-out="sessao_minutos"/> minutos sem uso. Ainda está aí?</p>
+        <div class="gz-dialogo-botoes">
+            <button type="submit" form="gz-form-sair" class="gz-btn gz-btn-contorno">Sair</button>
+            <button type="button" class="gz-btn" data-gz-sessao-continuar="1" t-att-data-csrf="csrf">Continuar</button>
+        </div>
+    </dialog>
+    <form id="gz-form-sair" method="post" action="/recepcao/contratos/sair" hidden="hidden">
+        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+    </form>
+</body>
+</html>
+    </template>
+
+    <!-- A página de "não": a MESMA para tudo (pedido que não existe, de outra unidade, quem não é
+         da área, limite). Sem dado nenhum, sem topo com nome. -->
+    <template id="neutro" name="Gestão de Contratos — página neutra">&lt;!DOCTYPE html&gt;
+<html lang="pt-BR" t-att-data-tema="tema or None">
+<head>
+    <t t-call="gz_portal_recepcao.cabeca">
+        <t t-set="titulo" t-value="'Gestão de Contratos'"/>
+    </t>
+</head>
+<body class="gz-rc gz-rc-neutro">
+    <!-- A MESMA página para todo "não" (sem menu, sem contador, sem nome): só o tema do cookie e a
+         versão dos arquivos, que não dizem nada sobre o pedido nem sobre quem pediu. -->
+    <main class="gz-cartao-centro gz-neutro">
+        <t t-call="gz_portal_recepcao.marca"/>
+        <h1>Página não disponível</h1>
+        <p t-out="motivo"/>
+        <p><a class="gz-btn gz-btn-contorno" href="/recepcao/contratos">Voltar para a Gestão de Contratos</a></p>
+    </main>
+</body>
+</html>
+    </template>
+
+    <!-- A recepcionista sem nenhuma unidade com a área ligada. -->
+    <template id="sem_unidade" name="Gestão de Contratos — sem unidade">
+        <!-- sem unidade: a casca simples (marca, quem, "Não é você? Sair"), sem menu e sem contador -->
+        <t t-call="gz_portal_recepcao.layout">
+            <section class="gz-cartao-centro">
+                <h1>A Gestão de Contratos ainda não está ligada na sua unidade</h1>
+                <p>Fale com o gestor da sua unidade. Enquanto isso, nada aparece aqui.</p>
+            </section>
+        </t>
+    </template>
+</odoo>

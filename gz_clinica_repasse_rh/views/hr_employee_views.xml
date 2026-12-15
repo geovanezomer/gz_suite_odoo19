@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Como contar" na ficha do profissional — tarefa B1 do upgrade clínico.
+
+     Decisão D2: com "Contar no módulo clínico", quem paga o VARIÁVEL são as
+     regras de repasse da clínica (aba "Repasse"), e a produção chega ao
+     fechamento do RH pelo botão "Trazer produção". O "Valor por atendimento"
+     some para ninguém preencher onde não conta — e, se preencher no
+     fechamento, a ponte recusa somar os dois.
+
+     O campo só aparece com a ponte instalada: sem a clínica, "Contar no
+     módulo clínico" não tem o que contar. -->
+<odoo>
+
+    <record id="view_hr_employee_form_repasse_clinica" model="ir.ui.view">
+        <field name="name">hr.employee.form.repasse.clinica</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="gz_rh_clts_pjs.view_hr_employee_br_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='gz_valor_consulta']" position="before">
+                <field name="gz_origem_quantidade"
+                       invisible="gz_modelo_repasse not in ('fixo', 'fixo_variavel')"/>
+            </xpath>
+            <xpath expr="//field[@name='gz_valor_consulta']" position="attributes">
+                <attribute name="invisible">gz_modelo_repasse not in ('fixo', 'fixo_variavel') or gz_origem_quantidade == 'clinica'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

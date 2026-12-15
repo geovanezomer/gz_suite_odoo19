@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Auditoria e idempotência crescem a cada requisição. Sem
+             limpeza viram problema de armazenamento E de LGPD: guardar
+             dado além da finalidade também é irregular. -->
+        <record id="cron_gz_api_limpar_auditoria" model="ir.cron">
+            <field name="name">GZ API: limpar auditoria antiga</field>
+            <field name="model_id" ref="model_gz_clinica_api_auditoria"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_limpar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">weeks</field>
+        </record>
+
+        <record id="cron_gz_api_limpar_idempotencia" model="ir.cron">
+            <field name="name">GZ API: limpar chaves de idempotência</field>
+            <field name="model_id" ref="model_gz_clinica_api_idempotencia"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_limpar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>

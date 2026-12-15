@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Motor único da agenda no formulário da consulta (upgrade clínico, T1a).
+
+     Herança, e não edição de consulta_views.xml (arquivo de outra tarefa):
+     * A15 — "Autorizar sala compartilhada" só aparece quando há conflito de
+       sala (gz_conflito_sala, calculado pelo mesmo motor do salvamento) ou
+       quando já está marcado. Sempre visível, vira caixinha marcada por
+       reflexo, e deixa de ser decisão.
+     * "Permitir em dia fechado" (gz_fechamento_ok) passa a ser lido pela
+       regra e aparece quando o dia da consulta está fechado (feriado,
+       recesso), com o motivo. -->
+<odoo>
+
+    <record id="view_consulta_form_agenda_motor" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.agenda.motor</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='gz_sobreposicao_ok']" position="before">
+                <field name="gz_conflito_sala" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='gz_sobreposicao_ok']" position="attributes">
+                <attribute name="invisible">not gz_conflito_sala and not gz_sobreposicao_ok</attribute>
+            </xpath>
+            <xpath expr="//field[@name='data_hora_fim']" position="after">
+                <div class="alert alert-warning mb-0" role="alert" colspan="2"
+                     invisible="not gz_dia_fechado_motivo or gz_fechamento_ok">
+                    <b>Dia fechado:</b>
+                    <field name="gz_dia_fechado_motivo" readonly="1" class="d-inline"/>.
+                    Para atendimento excepcional (plantão, urgência), marque
+                    «Permitir em dia fechado» — fica registrado quem autorizou.
+                </div>
+                <field name="gz_fechamento_ok" widget="boolean_toggle"
+                       invisible="not gz_dia_fechado_motivo and not gz_fechamento_ok"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Rede de segurança do auto-match rate.
+
+    Marca as linhas conciliadas que ficaram sem classificação. A
+    marcação explícita nos caminhos conhecidos continua valendo e é
+    mais precisa — ela sabe se houve ajuste. Isto pega o que passou.
+
+    O LOG DESTE CRON É UM DIAGNÓSTICO: se ele marcar muitas linhas
+    todo dia, existe caminho de conciliação sem marcação explícita, e
+    o indicador está perdendo precisão. Número alto aqui é sinal de
+    manutenção pendente, não de funcionamento normal.
+-->
+<odoo>
+    <data noupdate="1">
+        <record id="cron_gz_marcar_resolucoes" model="ir.cron">
+            <field name="name">GZ: classificar conciliações sem marca</field>
+            <field name="model_id" ref="model_account_bank_statement_line"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_marcar_resolucoes()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall"
+                   eval="(DateTime.now().replace(hour=5, minute=0, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

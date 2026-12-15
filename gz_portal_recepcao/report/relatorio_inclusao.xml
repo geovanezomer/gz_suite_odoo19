@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O Relatório de inclusão em PDF (F10, A11): A4 DEITADO, com o cabeçalho da empresa (a unidade) e
+     do convênio (o da unidade, FR5) e o período (sem "Tipo", FR5), as colunas da tela e o QR Code de cada comprovante (gerado no servidor, embutido).
+     Rodapé SÓ "Documento de uso interno da Convsul." + quem gerou, quando e a página (dono, 21/10
+     23:24: sem a frase de LGPD). Sem quadro de totais (dono, 21/10 23:11). Sem o
+     `web.external_layout`: o rodapé dele traria o endereço e os dados da empresa. -->
+<odoo>
+    <record id="paperformat_relatorio_inclusao" model="report.paperformat">
+        <field name="name">Gestão de Contratos: relatórios de contratos (A4 deitado)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">32</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">26</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_relatorio_inclusao" model="ir.actions.report">
+        <field name="name">Relatórios de contratos (inclusão, exclusão, cancelamento)</field>
+        <field name="model">res.company</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_portal_recepcao.relatorio_inclusao_pdf</field>
+        <field name="report_file">gz_portal_recepcao.relatorio_inclusao_pdf</field>
+        <field name="paperformat_id" ref="paperformat_relatorio_inclusao"/>
+        <field name="binding_model_id" eval="False"/>
+        <!-- Só pelo servidor (a rota da área, em sudo): ninguém imprime pelo menu do Odoo. -->
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <template id="relatorio_inclusao_pdf" name="Gestão de Contratos — relatórios de contratos (PDF)">
+        <t t-call="web.html_container">
+            <div class="header" style="font-family: Arial, sans-serif; color: #0B3D3F;">
+                <table style="width: 100%; border-bottom: 2px solid #1C7780;">
+                    <tr>
+                        <td style="width: 55%; vertical-align: top; padding-bottom: 6px;">
+                            <img src="/gz_portal_recepcao/static/src/img/coracao.png" style="height: 26px;" alt=""/>
+                            <img src="/gz_portal_recepcao/static/src/img/nome_convsul.png" style="height: 15px; margin-left: 4px;" alt="Convsul"/>
+                            <div style="font-weight: bold; font-size: 13px; margin-top: 4px;"><t t-out="cab['unidade']"/> — <t t-out="cab['razao']"/></div>
+                            <div style="font-size: 10px;"><t t-if="cab['cnpj']">CNPJ <t t-out="cab['cnpj']"/> · </t><t t-out="cab['endereco']"/><t t-if="cab['telefone']"> · <t t-out="cab['telefone']"/></t></div>
+                        </td>
+                        <td style="width: 45%; vertical-align: top; text-align: right; padding-bottom: 6px;">
+                            <div style="font-weight: bold; font-size: 16px;" t-out="cab['titulo']"/>
+                            <div style="font-size: 11px;"><t t-out="cab['convenio']"/><t t-if="cab['convenio_cnpj']"> — CNPJ <t t-out="cab['convenio_cnpj']"/></t><t t-if="cab['convenio_cidade']"> · <t t-out="cab['convenio_cidade']"/></t></div>
+                            <div style="font-size: 11px;">Período: <t t-out="cab['periodo']"/></div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="article" style="font-family: Arial, sans-serif; color: #0B3D3F;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                    <thead>
+                        <tr style="background: #E8F1F1;">
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Data</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Titular</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">CPF</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">UC</th>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;" t-out="cab['col5']"/>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;" t-out="cab['col6']"/>
+                            <th style="text-align: left; padding: 5px; border-bottom: 1px solid #B8CFD0;">Cidade</th>
+                            <th style="text-align: center; padding: 5px; border-bottom: 1px solid #B8CFD0;">Comprovante</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="linhas" t-as="r" style="page-break-inside: avoid;">
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; white-space: nowrap;"><t t-out="r['data']"/><div t-if="r['tipo']" style="font-size: 9px; color: #4A6466;" t-out="r['tipo']"/><div t-if="r.get('enviado')" style="font-size: 9px; color: #1C7780; font-weight: bold;" t-out="r['enviado']"/></td>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top;" t-out="r['titular']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; white-space: nowrap;" t-out="r['cpf']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top; white-space: nowrap;" t-out="r['uc']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top;" t-out="r['c5']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top;" t-out="r['c6']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; vertical-align: top;" t-out="r['cidade']"/>
+                            <td style="padding: 5px; border-bottom: 1px solid #DDE7E7; text-align: center; vertical-align: top;">
+                                <img t-if="r['qr']" t-att-src="r['qr']" style="width: 58px; height: 58px;" alt="QR Code do comprovante da assinatura"/>
+                                <div t-elif="r.get('papel')" style="font-size: 9px; color: #4A6466;">Assinado em papel (anexo)</div>
+                                <div t-elif="r.get('termo_a_assinar')" style="font-size: 9px; color: #4A6466;">Termo do novo titular a assinar</div>
+                                <div t-elif="not r['termo'] and cab.get('relatorio', 'inclusao') == 'inclusao'" style="font-size: 9px; color: #4A6466;">Assinado em papel</div>
+                                <div t-elif="not r['termo']" style="font-size: 9px; color: #4A6466;">Sem termo assinado</div>
+                                <div style="font-size: 9px; color: #4A6466;" t-out="r['termo']"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-if="not linhas" style="margin-top: 14px; font-size: 12px;"><t t-if="cab.get('relatorio', 'inclusao') == 'inclusao'">Nenhuma inclusão no período.</t><t t-elif="cab['relatorio'] == 'exclusao'">Nenhuma exclusão no período.</t><t t-else="">Nenhum cancelamento no período.</t></p>
+                <p style="margin-top: 10px; font-size: 9px; color: #4A6466;">O QR Code de cada linha abre a página de verificação da assinatura do termo (não mostra dados pessoais).</p>
+            </div>
+            <div class="footer" style="font-family: Arial, sans-serif; font-size: 9px; color: #4A6466; border-top: 1px solid #B8CFD0; padding-top: 4px;">
+                <table style="width: 100%;">
+                    <tr>
+                        <td><b>Documento de uso interno da Convsul.</b></td>
+                        <td style="text-align: right;"><t t-out="rodape"/> · Página <span class="page"/> de <span class="topage"/></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+</odoo>

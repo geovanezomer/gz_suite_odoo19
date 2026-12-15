@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_gz_addons" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.whatsapp</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_open_whatsapp_chat"
+                        type="object"
+                        class="oe_stat_button gz_whatsapp_btn gz_whatsapp_btn_active"
+                        icon="fa-whatsapp"
+                        invisible="not phone">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">WhatsApp</span>
+                    </div>
+                </button>
+                <button class="oe_stat_button gz_whatsapp_btn gz_whatsapp_btn_disabled"
+                        icon="fa-whatsapp"
+                        invisible="phone">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">WhatsApp</span>
+                    </div>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

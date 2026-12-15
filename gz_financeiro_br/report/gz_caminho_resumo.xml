@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Caminho do Dinheiro v2 (10/10/2026): os blocos 1 a 3 numa página,
+         para mandar ao sócio. O conteúdo é o mesmo da tela (resumo_pdf). -->
+    <record id="paperformat_gz_caminho" model="report.paperformat">
+        <field name="name">Caminho do Dinheiro — uma página</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_caminho_resumo" model="ir.actions.report">
+        <field name="name">Caminho do Dinheiro (uma página)</field>
+        <field name="model">gz.relatorio.gerencial.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gz_financeiro_br.report_caminho_resumo</field>
+        <field name="report_file">gz_financeiro_br.report_caminho_resumo</field>
+        <field name="print_report_name">'Caminho do Dinheiro %s a %s' % (object.data_inicio, object.data_fim)</field>
+        <field name="paperformat_id" ref="paperformat_gz_caminho"/>
+    </record>
+
+    <template id="report_caminho_resumo">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-size: 11px;">
+                        <h3>Caminho do Dinheiro</h3>
+                        <t t-out="o.resumo_pdf"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_wl_recipient_list_form" model="ir.ui.view">
+        <field name="name">wl.recipient.list.form</field>
+        <field name="model">wl.recipient.list</field>
+        <field name="arch" type="xml">
+            <form string="Lista de Destinatários">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-address-book" type="object"
+                            name="action_open_import_lines">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="line_count" />
+                                </span>
+                                <span class="o_stat_text">Contatos</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Nome da lista" />
+                        </h1>
+                    </div>
+
+                    <group string="Importar Contatos">
+                        <field name="import_source" widget="radio" />
+
+                        <field name="bulk_numbers_file" filename="bulk_numbers_filename"
+                            invisible="import_source != 'txt'" />
+                        <field name="bulk_numbers_filename" invisible="1" />
+
+                        <field name="import_group_id"
+                            invisible="import_source != 'whatsapp_group'" />
+
+                        <field name="import_event_id"
+                            invisible="import_source != 'event_import'" />
+                    </group>
+                    <div invisible="import_source != 'whatsapp_group'" class="mb-3">
+                        <button name="action_open_group_fetch_wizard" type="object"
+                            string="🔄 Buscar Grupos do WhatsApp Conectado"
+                            class="btn-secondary" />
+                        <span class="text-muted ms-2">
+                            Mostra os grupos reais do número conectado — Evolution API apenas.
+                        </span>
+                    </div>
+                    <field name="bulk_numbers_text" nolabel="1"
+                        invisible="import_source != 'paste'" />
+                    <button name="action_add_bulk_numbers" type="object"
+                        string="Importar Contatos" class="btn-primary" />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wl_recipient_list_list" model="ir.ui.view">
+        <field name="name">wl.recipient.list.list</field>
+        <field name="model">wl.recipient.list</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="line_count" string="Contatos" />
+            </list>
+        </field>
+    </record>
+
+    <record id="action_wl_recipient_list" model="ir.actions.act_window">
+        <field name="path">whatsapp-wl-recipient-list</field>
+        <field name="name">Listas de Destinatários</field>
+        <field name="res_model">wl.recipient.list</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crie sua primeira lista de destinatários
+            </p>
+            <p>
+                Reutilize a mesma lista em várias campanhas — importe
+                números colando, por arquivo TXT, de um grupo de WhatsApp
+                ou dos inscritos de um evento.
+            </p>
+        </field>
+    </record>
+
+    <!-- Linhas da lista (contatos individuais) -->
+    <record id="view_wl_recipient_list_line_list" model="ir.ui.view">
+        <field name="name">wl.recipient.list.line.list</field>
+        <field name="model">wl.recipient.list.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name" />
+                <field name="phone" />
+            </list>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ============================================================
+             Isolamento multiempresa das mensagens da clínica.
+
+             O mais sensível do portfólio: a outbox carrega telefone de
+             paciente e o vínculo com a consulta. Numa rede com várias
+             unidades, a recepção de uma via as mensagens — e portanto os
+             pacientes — de todas as outras.
+
+             O gz_clinica já isola consulta, triagem, prescrição e
+             atestado por empresa; a mensagem sobre elas escapava.
+             ============================================================ -->
+
+        <record id="rule_gz_whatsapp_message_company" model="ir.rule">
+            <field name="name">Mensagens WhatsApp da clínica: multiempresa</field>
+            <field name="model_id" ref="model_gz_clinica_whatsapp_message"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                [('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
+        <!-- A regra é da mensagem, não do modelo de regra: template de
+             lembrete é configuração, e compartilhá-lo entre unidades da
+             mesma rede é o comportamento desejado. Fica registrado como
+             decisão, não como esquecimento. -->
+        <record id="rule_gz_whatsapp_rule_company" model="ir.rule">
+            <field name="name">Regras de WhatsApp da clínica: multiempresa</field>
+            <field name="model_id" ref="model_gz_clinica_whatsapp_rule"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">
+                ['|', ('company_id', '=', False),
+                      ('company_id', 'in', company_ids)]
+            </field>
+        </record>
+
+    </data>
+</odoo>

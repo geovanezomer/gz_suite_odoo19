@@ -1,0 +1,706 @@
+// Reconciliation workspace. Colours come from Bootstrap/Odoo variables so the
+// dark bundle (web.assets_web_dark recompiles this file) keeps contrast.
+
+.o_gzc_conciliar {
+    outline: none;
+    background-color: $o-view-background-color;
+
+    .o_gzc_num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // Muted text of the theme is 4.33:1 on white (axe "color-contrast"): a darker muted
+    // tone, derived from the body colour so the dark theme keeps its contrast too.
+    .text-muted,
+    .form-text,
+    .o_gzc_progresso_texto {
+        color: rgba(var(--#{$prefix}body-color-rgb), 0.78) !important;
+    }
+
+    .o_gzc_item_check {
+        cursor: pointer;
+        color: var(--#{$prefix}secondary-color);
+        font-size: 1.1em;
+    }
+
+    .o_gzc_entrada {
+        color: var(--#{$prefix}success-text-emphasis);
+    }
+
+    .o_gzc_cor_ok {
+        color: var(--#{$prefix}success-text-emphasis);
+    }
+
+    .o_gzc_cor_alerta {
+        color: var(--#{$prefix}warning-text-emphasis);
+    }
+
+    .min-h-0 {
+        min-height: 0;
+    }
+
+    .min-w-0 {
+        min-width: 0;
+    }
+
+    // ---------------------------------------------------------------- badges
+    .o_gzc_selo {
+        border: 1px solid transparent;
+        font-weight: $o-font-weight-medium;
+    }
+
+    @each $nivel, $cor in (pronto: success, confira: info, atencao: warning, sem: secondary) {
+        .o_gzc_selo_#{$nivel} {
+            color: var(--#{$prefix}#{$cor}-text-emphasis);
+            background-color: var(--#{$prefix}#{$cor}-bg-subtle);
+            border-color: var(--#{$prefix}#{$cor}-border-subtle);
+        }
+    }
+
+    .o_gzc_selo_feita {
+        color: var(--#{$prefix}success-text-emphasis);
+        background-color: var(--#{$prefix}tertiary-bg);
+        border-color: var(--#{$prefix}success-border-subtle);
+    }
+
+    // Warnings as text: the "emphasis" tone keeps 4.5:1 on the light and dark backgrounds.
+    .o_gzc_texto_aviso {
+        color: var(--#{$prefix}warning-text-emphasis);
+    }
+
+    .o_gzc_faixa_aprendizado {
+        color: var(--#{$prefix}info-text-emphasis);
+        background-color: var(--#{$prefix}info-bg-subtle);
+        border: 1px solid var(--#{$prefix}info-border-subtle);
+    }
+
+    .o_gzc_qualidade .o_gzc_qualidade_disjuntor {
+        color: var(--#{$prefix}warning-text-emphasis);
+        background-color: var(--#{$prefix}warning-bg-subtle);
+    }
+
+    .o_gzc_saldo_diferenca {
+        &:focus-visible {
+            outline: 2px solid var(--#{$prefix}primary);
+            outline-offset: 2px;
+        }
+    }
+
+    .o_gzc_selo_calculando {
+        color: var(--#{$prefix}secondary-color);
+        background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    .o_gzc_selo_empresa {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+    }
+
+    .o_gzc_chip {
+        color: var(--#{$prefix}body-color);
+        background-color: var(--#{$prefix}tertiary-bg);
+        border: 1px solid var(--#{$prefix}border-color);
+        font-weight: $o-font-weight-normal;
+
+        &.o_gzc_chip_forte {
+            border-color: var(--#{$prefix}success-border-subtle);
+        }
+
+        &.o_gzc_chip_contra {
+            color: var(--#{$prefix}warning-text-emphasis);
+            background-color: var(--#{$prefix}warning-bg-subtle);
+            border-color: var(--#{$prefix}warning-border-subtle);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--#{$prefix}primary);
+            outline-offset: 1px;
+        }
+    }
+
+    // ----------------------------------------------------------------- queue
+    .o_gzc_abas .o_gzc_aba {
+        color: var(--#{$prefix}secondary-color);
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: map-get($spacers, 2) map-get($spacers, 2);
+
+        &.active {
+            color: var(--#{$prefix}body-color);
+            border-bottom-color: var(--#{$prefix}primary);
+            font-weight: $o-font-weight-medium;
+        }
+    }
+
+    .o_gzc_lista {
+        outline: none;
+
+        &:focus-visible .o_gzc_item_focada {
+            outline: 2px solid var(--#{$prefix}primary);
+            outline-offset: -2px;
+        }
+    }
+
+    .o_gzc_item {
+        cursor: pointer;
+        position: relative;
+        min-height: 56px;
+        border-left: 4px solid transparent;
+        transition: background-color 0.15s ease;
+
+        &:hover {
+            background-color: var(--#{$prefix}tertiary-bg);
+        }
+
+        &.o_gzc_item_compacta {
+            min-height: 32px;
+            padding-top: map-get($spacers, 1) !important;
+            padding-bottom: map-get($spacers, 1) !important;
+        }
+
+        &.o_gzc_item_focada {
+            border-left-color: var(--#{$prefix}primary);
+            background-color: var(--#{$prefix}primary-bg-subtle);
+        }
+
+        &.o_gzc_item_selecionada:not(.o_gzc_item_focada) {
+            background-color: var(--#{$prefix}secondary-bg);
+        }
+
+        &.o_gzc_item_em_voo {
+            opacity: $o-opacity-muted;
+        }
+
+        .o_gzc_item_data {
+            min-width: 3em;
+        }
+
+        .o_gzc_item_check .o-checkbox {
+            margin: 0;
+        }
+    }
+
+    .o_gzc_osso {
+        display: block;
+        height: 1rem;
+        border-radius: $border-radius;
+        background-color: var(--#{$prefix}secondary-bg);
+        animation: o_gzc_pulso 1.2s ease-in-out infinite alternate;
+    }
+
+    // ----------------------------------------------------------------- panel
+    .o_gzc_painel {
+        background-color: $o-view-background-color;
+    }
+
+    .o_gzc_abas_painel kbd {
+        font-size: 0.75em;
+    }
+
+    .o_gzc_soma {
+        background-color: var(--#{$prefix}tertiary-bg);
+
+        &.o_gzc_soma_ok {
+            border-color: var(--#{$prefix}success-border-subtle) !important;
+
+            .o_gzc_soma_falta_valor {
+                color: var(--#{$prefix}success-text-emphasis);
+            }
+        }
+
+        &.o_gzc_soma_falta .o_gzc_soma_falta_valor {
+            color: var(--#{$prefix}danger-text-emphasis);
+        }
+    }
+
+    .o_gzc_grade {
+        max-height: 40vh;
+        overflow: auto;
+
+        .o_gzc_col_check {
+            width: 2rem;
+        }
+
+        .o_gzc_valor_usar {
+            min-width: 7rem;
+        }
+
+        // Item chosen to be matched: light green (the "match" colour), also under hover,
+        // with a green accent on the left edge. Cells read --bs-table-bg-state.
+        .o_gzc_candidato_marcado > * {
+            --#{$prefix}table-bg-state: var(--#{$prefix}success-bg-subtle);
+            --#{$prefix}table-color-state: var(--#{$prefix}body-color);
+        }
+
+        .o_gzc_candidato_marcado > :first-child {
+            box-shadow: inset 3px 0 0 var(--#{$prefix}success),
+                inset 0 0 0 9999px var(--#{$prefix}success-bg-subtle);
+        }
+    }
+
+    // Account different from the product's account (Post tab).
+    .o_gzc_aviso_produto {
+        color: var(--#{$prefix}warning-text-emphasis);
+        background-color: var(--#{$prefix}warning-bg-subtle);
+        border: 1px solid var(--#{$prefix}warning-border-subtle);
+    }
+
+    .o_gzc_rodape_painel {
+        background-color: $o-view-background-color;
+
+        .o_gzc_kbd_principal {
+            opacity: $o-opacity-muted;
+        }
+    }
+
+    .o_gzc_lote {
+        background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    .o_gzc_filtros {
+        .o_gzc_filtro {
+            min-width: 0;
+        }
+
+        .o_gzc_periodo input {
+            max-width: 9rem;
+        }
+
+        .o_gzc_busca {
+            min-width: 12rem;
+        }
+
+        .o_gzc_filtro_diarios {
+            min-width: 11rem;
+            max-width: 18rem;
+        }
+    }
+
+    .o_gzc_progresso {
+        height: 6px;
+    }
+
+    // ------------------------------------------------------------ responsive
+    .o_gzc_coluna_painel {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .o_gzc_coluna_fila {
+        min-height: 0;
+    }
+
+    // ≥ 992 px: two columns (ResizablePanel from 1200 px).
+    &.o_gzc_duas_colunas {
+        .o_gzc_corpo > .o_gzc_coluna_fila {
+            flex: 0 0 40%;
+            max-width: 40%;
+        }
+
+        .o_resizable_panel.o_gzc_coluna_fila {
+            max-width: 70%;
+        }
+    }
+
+    // 768–991 px: queue full width, panel as a 480 px drawer on the right.
+    &.o_gzc_gaveta {
+        .o_gzc_coluna_fila {
+            flex: 1 1 auto;
+        }
+
+        .o_gzc_coluna_painel {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 480px;
+            max-width: 100%;
+            z-index: $zindex-dropdown;
+            box-shadow: $box-shadow-lg;
+            border-left: 1px solid var(--#{$prefix}border-color);
+        }
+    }
+
+    // ≤ 767 px: queue only; the panel opens full screen, main button pinned.
+    &.o_gzc_celular {
+        .o_gzc_coluna_fila {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+
+        .o_gzc_coluna_painel {
+            position: absolute;
+            inset: 0;
+            z-index: $zindex-dropdown;
+        }
+
+        // Full screen: the panel replaces filters, balance and tabs.
+        &.o_gzc_painel_aberto {
+            .o_gzc_filtros,
+            .o_gzc_saldo,
+            .o_gzc_abas,
+            .o_gzc_config_pendente,
+            .o_gzc_qualidade,
+            .o_gzc_faixa_aprendizado,
+            .o_gzc_lote {
+                display: none !important;
+            }
+        }
+
+        .o_gzc_item,
+        .o_gzc_rodape_painel .btn,
+        .o_gzc_lote .btn {
+            min-height: 44px;
+        }
+
+        // Phone: the quality card stays in "⋯ More › Quality"; the queue gets the room.
+        .o_gzc_qualidade {
+            display: none !important;
+        }
+
+        .o_gzc_item_check {
+            min-width: 44px;
+            min-height: 44px;
+            margin: -#{map-get($spacers, 2)} 0 -#{map-get($spacers, 2)} -#{map-get($spacers, 3)};
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .o_gzc_rodape_painel .o_gzc_principal {
+            flex: 1 1 100%;
+        }
+
+        .o_gzc_filtros .o_gzc_filtro {
+            flex: 1 1 100%;
+        }
+
+        // Tabs wrap instead of scrolling sideways (U13): every tab stays visible.
+        .o_gzc_abas {
+            display: flex;
+            flex-wrap: wrap;
+            column-gap: map-get($spacers, 1);
+
+            .o_gzc_aba {
+                padding-left: map-get($spacers, 1);
+                padding-right: map-get($spacers, 1);
+            }
+        }
+
+        .o_gzc_periodo input {
+            max-width: none;
+        }
+    }
+}
+
+// Balance explanation popover (rendered in the popover container, outside the action).
+.o_gzc_explicacao {
+    min-width: 18rem;
+
+    .text-muted {
+        color: rgba(var(--#{$prefix}body-color-rgb), 0.78) !important;
+    }
+
+    max-width: 26rem;
+    max-width: #{"min(26rem, 90vw)"};
+
+    .o_gzc_num {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@keyframes o_gzc_pulso {
+    from {
+        opacity: 0.55;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_gzc_conciliar {
+        .o_gzc_item,
+        .o_gzc_osso {
+            transition: none;
+            animation: none;
+        }
+    }
+}
+
+// ------------------------------------------------------------ import dialog
+// The dialog is rendered outside the workspace (overlay), so its styles live at top level.
+.o_gzc_dialog_importar {
+    .o_gzc_num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .text-muted {
+        color: rgba(var(--#{$prefix}body-color-rgb), 0.78) !important;
+    }
+
+    .o_gzc_zona_arquivo {
+        border-style: dashed !important;
+        cursor: pointer;
+        transition: background-color 0.15s ease-in-out;
+
+        &:hover {
+            background-color: var(--#{$prefix}tertiary-bg);
+        }
+    }
+
+    .o_gzc_zona_compacta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 1rem;
+        min-width: 0;
+
+        .o_gzc_zona_icone {
+            font-size: 1.25rem;
+            color: var(--#{$prefix}primary);
+        }
+    }
+
+    .o_gzc_imp_etiqueta {
+        color: var(--#{$prefix}secondary-text-emphasis);
+        background-color: var(--#{$prefix}secondary-bg-subtle);
+        border: 1px solid var(--#{$prefix}secondary-border-subtle);
+        font-weight: $o-font-weight-medium;
+    }
+
+    // Number tiles: neutral, green (will be imported), yellow (skipped), red (errors).
+    .o_gzc_imp_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+        gap: 0.5rem;
+    }
+
+    .o_gzc_imp_kpi {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--#{$prefix}border-color);
+        border-radius: var(--#{$prefix}border-radius);
+        background-color: var(--#{$prefix}tertiary-bg);
+
+        .o_gzc_imp_kpi_n {
+            font-size: 1.5rem;
+            font-weight: 600;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .o_gzc_imp_kpi_rotulo {
+            font-size: 0.8125rem;
+            color: rgba(var(--#{$prefix}body-color-rgb), 0.78);
+        }
+    }
+
+    @each $tom, $cor in (ok: success, alerta: warning, erro: danger) {
+        .o_gzc_imp_kpi_#{$tom} {
+            background-color: var(--#{$prefix}#{$cor}-bg-subtle);
+            border-color: var(--#{$prefix}#{$cor}-border-subtle);
+
+            .o_gzc_imp_kpi_n,
+            .o_gzc_imp_kpi_rotulo {
+                color: var(--#{$prefix}#{$cor}-text-emphasis);
+            }
+        }
+    }
+
+    // Alerts in light colours by severity (Bootstrap subtle tones), text in the emphasis tone.
+    @each $nivel in (success, warning, danger) {
+        .o_gzc_imp_alerta_#{$nivel},
+        .alert-#{$nivel}.o_gzc_imp_alerta {
+            color: var(--#{$prefix}#{$nivel}-text-emphasis);
+            background-color: var(--#{$prefix}#{$nivel}-bg-subtle);
+            border-color: var(--#{$prefix}#{$nivel}-border-subtle);
+        }
+    }
+
+    .o_gzc_imp_alerta {
+        font-size: 0.875rem;
+    }
+
+    // Collapsible lists (skipped duplicates, new lines).
+    .o_gzc_imp_bloco {
+        overflow: hidden;
+    }
+
+    .o_gzc_imp_bloco_titulo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 0;
+        text-align: left;
+        color: var(--#{$prefix}body-color);
+        background-color: var(--#{$prefix}tertiary-bg);
+    }
+
+    .o_gzc_imp_bloco_alerta .o_gzc_imp_bloco_titulo {
+        color: var(--#{$prefix}warning-text-emphasis);
+        background-color: var(--#{$prefix}warning-bg-subtle);
+    }
+
+    .o_gzc_imp_bloco_ok .o_gzc_imp_bloco_titulo {
+        color: var(--#{$prefix}success-text-emphasis);
+        background-color: var(--#{$prefix}success-bg-subtle);
+    }
+
+    .o_gzc_imp_tabela {
+        max-height: 34vh;
+        overflow: auto;
+        border-top: 1px solid var(--#{$prefix}border-color);
+
+        table {
+            table-layout: fixed;
+            font-size: 0.875rem;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            font-size: 0.8125rem;
+            font-weight: $o-font-weight-medium;
+            color: rgba(var(--#{$prefix}body-color-rgb), 0.78);
+            background-color: var(--#{$prefix}body-bg);
+            box-shadow: inset 0 -1px 0 var(--#{$prefix}border-color);
+        }
+
+        td,
+        th {
+            padding: 0.4rem 0.6rem;
+        }
+
+        .o_gzc_imp_c_check {
+            width: 4.5rem;
+        }
+
+        .o_gzc_imp_c_data {
+            width: 4.5rem;
+        }
+
+        .o_gzc_imp_c_valor {
+            width: 9rem;
+        }
+
+        .o_gzc_imp_c_motivo {
+            width: 11rem;
+        }
+
+        .o_gzc_imp_forcada > * {
+            --#{$prefix}table-bg-state: var(--#{$prefix}success-bg-subtle);
+        }
+
+        // The theme's checkbox border is too faint on white: make "Import" clearly clickable.
+        .form-check-input:not(:checked) {
+            border-color: rgba(var(--#{$prefix}body-color-rgb), 0.45);
+        }
+
+        // Phones: drop the "why" column (the yellow header already says it) to avoid side scrolling.
+        @include media-breakpoint-down(md) {
+            .o_gzc_imp_c_motivo,
+            .o_gzc_imp_col_motivo {
+                display: none;
+            }
+
+            .o_gzc_imp_c_check {
+                width: 3rem;
+            }
+
+            .o_gzc_imp_c_valor {
+                width: 6.5rem;
+            }
+        }
+    }
+
+    .o_gzc_imp_entrada {
+        color: var(--#{$prefix}success-text-emphasis);
+    }
+
+    .o_gzc_imp_motivo {
+        font-weight: $o-font-weight-medium;
+        border: 1px solid transparent;
+    }
+
+    .o_gzc_imp_motivo_chave,
+    .o_gzc_imp_motivo_fitid_repetido_no_arquivo {
+        color: var(--#{$prefix}warning-text-emphasis);
+        background-color: var(--#{$prefix}warning-bg-subtle);
+        border-color: var(--#{$prefix}warning-border-subtle);
+    }
+
+    .o_gzc_imp_motivo_fitid {
+        color: var(--#{$prefix}secondary-text-emphasis);
+        background-color: var(--#{$prefix}secondary-bg-subtle);
+        border-color: var(--#{$prefix}secondary-border-subtle);
+    }
+}
+
+// 2611 (owner): the difference block at a glance — amount + direction, the suggested account as
+// one card, the other ways as chips. Theme variables only (the dark bundle recompiles this file).
+.o_gzc_conciliar .o_gzc_dif2 {
+    border: 1px solid var(--#{$prefix}border-color);
+    background-color: var(--#{$prefix}body-bg);
+
+    .o_gzc_dif_titulo {
+        font-size: 1rem;
+        font-weight: $o-font-weight-medium;
+    }
+    .o_gzc_dif_sentido {
+        background-color: var(--#{$prefix}secondary-bg);
+        color: var(--#{$prefix}body-color);
+        border: 1px solid var(--#{$prefix}border-color);
+        font-weight: 400;
+    }
+    .o_gzc_dif_ajuda {
+        cursor: help;
+    }
+    .o_gzc_dif_alerta {
+        color: var(--#{$prefix}warning-text-emphasis);
+    }
+    .o_gzc_dif_card,
+    .o_gzc_dif_chip {
+        border: 1px solid var(--#{$prefix}border-color);
+        cursor: pointer;
+        transition: border-color .12s, background-color .12s;
+
+        &:hover {
+            border-color: var(--#{$prefix}primary);
+        }
+    }
+    .o_gzc_dif_card .form-check-input,
+    .o_gzc_dif_chip .form-check-input {
+        flex-shrink: 0;
+        float: none;
+        position: static;
+        margin: 0;
+    }
+    .o_gzc_dif_card .o_gzc_dif_icone {
+        font-size: 1.25rem;
+        color: var(--#{$prefix}primary);
+    }
+    .o_gzc_dif_ativa {
+        border-color: var(--#{$prefix}primary);
+        background-color: var(--#{$prefix}primary-bg-subtle);
+        box-shadow: 0 0 0 1px var(--#{$prefix}primary);
+    }
+    .o_gzc_dif_bloq {
+        cursor: not-allowed;
+        opacity: .55;
+
+        &:hover {
+            border-color: var(--#{$prefix}border-color);
+        }
+    }
+    .o_gzc_dif_sugerida {
+        background-color: var(--#{$prefix}success-bg-subtle);
+        color: var(--#{$prefix}success-text-emphasis);
+        border: 1px solid var(--#{$prefix}success-border-subtle);
+        font-weight: $o-font-weight-medium;
+    }
+}
+

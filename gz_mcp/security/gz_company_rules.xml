@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- REGRAS DE EMPRESA (auditoria 09/09/2026).
+
+             Modelo com `company_id` e SEM regra de registro NÃO é
+             isolado pelo Odoo: quem tem acesso a uma empresa vê os
+             registros de todas. Não dá erro nem aviso — a lista
+             mostra mais linhas do que devia, e quem só conhece a
+             própria empresa não saberia.
+
+             O risco cresceu com o MCP: a busca pelo gateway é DIRETA
+             no modelo, sem passar pela tela do pai. -->
+
+        <!-- O plano guarda o que seria gravado, com dados da empresa. -->
+        <record id="rule_gz_mcp_plano_company" model="ir.rule">
+            <field name="name">Plano do gateway: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_mcp_plano"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Related da nota; mesma ressalva do extrato. -->
+        <record id="rule_gz_nfe_parcela_company" model="ir.rule">
+            <field name="name">Parcela de nota recebida: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_nfe_parcela"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Tem padrão GLOBAL de propósito (company_id=False). Regra estrita esconderia o padrão e quebraria o lançamento das notas. -->
+        <record id="rule_gz_codigo_servico_conta_company" model="ir.rule">
+            <field name="name">Mapa código de serviço: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_codigo_servico_conta"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+
+    </data>
+</odoo>

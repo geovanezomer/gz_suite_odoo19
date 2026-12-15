@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- decisao_admin §2.8 item 1 (T9). Triggered with _trigger() after an import, a rule
+         save or a learning rebuild; hourly it picks up pending lines whose suggestion is
+         missing, of another engine version or older than the company watermark. -->
+    <record id="gzc_cron_sugerir_pendentes" model="ir.cron">
+        <field name="name">Bank reconciliation: suggest pending lines</field>
+        <field name="model_id" ref="gz_conciliacao.model_gzc_sugestao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gzc_sugerir_pendentes()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The old reconciliation crons of gz_financeiro_br are noupdate records: they are located by
+     the method they call and deactivated (install and every update of this bridge).
+     _cron_gz_marcar_resolucoes: old auto-match metric (replaced by gzc.decisao).
+     _cron_gz_reabrir_adiadas: old postponement (replaced by gzc_reabrir_adiadas). -->
+<odoo>
+    <function model="gzc.migracao.legado" name="desativar_crons_antigos"/>
+</odoo>

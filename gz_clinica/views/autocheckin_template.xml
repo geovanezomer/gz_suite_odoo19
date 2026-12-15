@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AUTO CHECK-IN (reescrito em 26/09/2026).
+
+         Cores do PAINEL (Configurações da clínica), o mesmo visual da TV da
+         sala de espera. Três passos: CPF (teclado na própria tela: o do
+         aparelho cobria metade dela), resumo do agendamento e confirmação
+         com a posição na fila. Mobile first: do celular ao totem.
+
+         Tela PÚBLICA: só o primeiro nome, nada de convênio, e ela volta ao
+         início sozinha — depois do check-in e também se o paciente
+         abandonar o resumo, para o próximo não ver o nome de ninguém. -->
+    <template id="autocheckin_template" name="Auto Check-in">
+        <html lang="pt-BR">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+            <meta name="theme-color" t-att-content="cor_fundo"/>
+            <title>Confirme sua chegada</title>
+            <style>
+                * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+                html, body { height: 100%; }
+                body {
+                    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                    background: var(--fundo); color: var(--texto);
+                    min-height: 100dvh; display: flex; flex-direction: column;
+                    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+                    -webkit-user-select: none; user-select: none;
+                }
+                .topo { display: flex; align-items: center; gap: 12px; background: var(--cabecalho);
+                        padding: 12px clamp(16px, 4vw, 32px); }
+                .topo img { height: clamp(32px, 6vw, 48px); max-width: 45vw; object-fit: contain; }
+                .topo .marca { font-size: clamp(15px, 2.4vw, 20px); font-weight: 600; }
+                .relogio { margin-left: auto; font-size: clamp(14px, 2.2vw, 20px); opacity: .85; font-variant-numeric: tabular-nums; }
+                main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto;
+                       padding: clamp(16px, 4vw, 40px) clamp(16px, 4vw, 32px);
+                       display: flex; flex-direction: column; }
+                h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 600; line-height: 1.2; }
+                .sub { font-size: clamp(15px, 2.6vw, 19px); opacity: .8; margin: 6px 0 20px; line-height: 1.4; }
+                .etapa { display: none; flex-direction: column; flex: 1; }
+                .etapa.ativa { display: flex; animation: entra .25s ease-out; }
+                @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+                .visor { background: var(--texto); color: var(--fundo); border-radius: 14px;
+                         font-size: clamp(26px, 6vw, 38px); font-weight: 600; letter-spacing: 1px;
+                         text-align: center; padding: 14px 10px; font-variant-numeric: tabular-nums; min-height: 1.9em; }
+                .visor .vazio { opacity: .35; }
+                .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+                .tecla { background: var(--tecla, var(--cabecalho)); color: var(--texto); border: 0; border-radius: 14px;
+                         font: inherit; font-size: clamp(22px, 5vw, 30px); font-weight: 500;
+                         min-height: clamp(56px, 10vh, 76px); cursor: pointer; }
+                .tecla:active { transform: scale(.96); filter: brightness(1.2); }
+                .tecla.menor { font-size: clamp(15px, 3vw, 18px); }
+                .botao { background: var(--botao); color: var(--botao-texto); border: 0; border-radius: 14px;
+                         font: inherit; font-size: clamp(18px, 3.6vw, 22px); font-weight: 600;
+                         min-height: 60px; width: 100%; cursor: pointer; margin-top: auto; }
+                .botao:active { transform: scale(.98); }
+                .botao[aria-busy="true"] { opacity: .6; pointer-events: none; }
+                .link { background: none; border: 0; color: var(--texto); opacity: .75; font: inherit;
+                        font-size: 16px; padding: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+                .abaixo { text-align: center; font-size: clamp(14px, 2.4vw, 17px); opacity: .8; margin-top: 12px; line-height: 1.4; }
+                .erro { background: #fdecec; color: #8a1f1f; border-radius: 12px; padding: 12px 14px;
+                        font-size: 16px; line-height: 1.4; margin-top: 12px; display: none; }
+                .erro.visivel { display: block; }
+                .cartao { background: var(--texto); color: var(--fundo); border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+                .cartao .hora { font-size: clamp(40px, 10vw, 56px); font-weight: 700; line-height: 1; }
+                .cartao .quando { font-size: 15px; opacity: .7; margin: 4px 0 14px; }
+                .cartao ul { list-style: none; border-top: 1px solid rgba(0,0,0,.12); padding-top: 12px; }
+                .cartao li { display: flex; align-items: center; gap: 10px; font-size: clamp(16px, 3vw, 19px); padding: 5px 0; }
+                .cartao svg { width: 20px; height: 20px; flex: none; opacity: .7; }
+                .opcao { width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; }
+                .opcao:active { transform: scale(.98); }
+                .sucesso { align-items: center; text-align: center; }
+                .selo { width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--destaque);
+                        display: flex; align-items: center; justify-content: center; margin: 12px auto 16px; }
+                .selo svg { width: 46px; height: 46px; stroke: var(--destaque); }
+                .posicao { background: var(--cabecalho); border-radius: 18px; padding: 16px 28px; margin: 18px 0 10px; }
+                .posicao .rotulo { font-size: 15px; opacity: .8; }
+                .posicao .numero { font-size: clamp(48px, 12vw, 72px); font-weight: 700; color: var(--destaque); line-height: 1.1; }
+                .contagem { font-size: 14px; opacity: .6; margin-top: auto; padding-top: 16px; }
+                .carregando { display: inline-block; width: 18px; height: 18px; border: 3px solid currentColor;
+                              border-right-color: transparent; border-radius: 50%; animation: gira .7s linear infinite;
+                              vertical-align: -3px; margin-right: 8px; }
+                @keyframes gira { to { transform: rotate(360deg); } }
+                .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+                @media (min-height: 860px) and (min-width: 600px) {
+                    main { justify-content: center; max-width: 620px; }
+                    .etapa.ativa { flex: 0 0 auto; }
+                    .botao { margin-top: 24px; min-height: 72px; }
+                    .tecla { min-height: clamp(72px, 8.5vh, 104px); }
+                    .link { margin-top: 8px; }
+                }
+                @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+            </style>
+        </head>
+        <body t-att-data-company-id="company_id" t-att-data-token="token"
+              t-attf-style="--fundo: #{cor_fundo}; --cabecalho: #{cor_cabecalho}; --destaque: #{cor_destaque}; --texto: #{cor_texto}; --botao: #{cor_botao}; --botao-texto: #{cor_botao_texto}; --tecla: #{cor_tecla};">
+            <header class="topo">
+                <t t-if="logo_base64"><img t-att-src="logo_base64" t-att-alt="titulo_barra"/></t>
+                <span class="marca" t-esc="titulo_barra"/>
+                <span class="relogio" id="relogio" aria-hidden="true"></span>
+            </header>
+            <main>
+                <div id="aviso" class="sr" aria-live="assertive"></div>
+
+                <section id="etapa-cpf" class="etapa ativa" aria-labelledby="t-cpf">
+                    <h1 id="t-cpf" t-esc="boas_vindas"/>
+                    <p class="sub" t-esc="instrucao"/>
+                    <div class="visor" id="visor" role="textbox" aria-label="CPF digitado"></div>
+                    <div class="erro" id="erro-cpf" role="alert"></div>
+                    <div class="teclado" id="teclado">
+                        <button class="tecla" data-d="1">1</button><button class="tecla" data-d="2">2</button><button class="tecla" data-d="3">3</button>
+                        <button class="tecla" data-d="4">4</button><button class="tecla" data-d="5">5</button><button class="tecla" data-d="6">6</button>
+                        <button class="tecla" data-d="7">7</button><button class="tecla" data-d="8">8</button><button class="tecla" data-d="9">9</button>
+                        <button class="tecla menor" data-acao="limpar">Limpar</button>
+                        <button class="tecla" data-d="0">0</button>
+                        <button class="tecla" data-acao="apagar" aria-label="Apagar">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6H9l-6 6 6 6h11a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M12 10l4 4M16 10l-4 4"/></svg>
+                        </button>
+                    </div>
+                    <button class="botao" id="btn-continuar" t-att-data-texto="texto_botao" t-esc="texto_botao"/>
+                    <t t-if="texto_abaixo"><p class="abaixo" t-esc="texto_abaixo"/></t>
+                </section>
+
+                <section id="etapa-escolha" class="etapa" aria-labelledby="t-escolha">
+                    <h1 id="t-escolha"></h1>
+                    <p class="sub">Você tem mais de um atendimento hoje. Qual é agora?</p>
+                    <div id="lista-opcoes"></div>
+                    <button class="link" data-voltar="1">Não sou eu · Voltar</button>
+                </section>
+
+                <section id="etapa-resumo" class="etapa" aria-labelledby="t-resumo">
+                    <h1 id="t-resumo"></h1>
+                    <p class="sub">Confira seu atendimento de hoje</p>
+                    <div class="cartao" id="cartao"></div>
+                    <div class="erro" id="erro-resumo" role="alert"></div>
+                    <button class="botao" id="btn-confirmar">Confirmar chegada</button>
+                    <button class="link" data-voltar="1">Não sou eu · Voltar</button>
+                </section>
+
+                <section id="etapa-sucesso" class="etapa sucesso" aria-labelledby="t-sucesso">
+                    <div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+                    <h1 id="t-sucesso">Chegada confirmada</h1>
+                    <p class="sub">Aguarde ser chamado na sala de espera</p>
+                    <div class="posicao"><div class="rotulo">Sua posição na fila</div><div class="numero" id="posicao"></div></div>
+                    <p class="sub" id="sucesso-detalhe"></p>
+                    <p class="contagem" id="contagem"></p>
+                </section>
+            </main>
+            <script>
+                //<![CDATA[
+                (function () {
+                    var cpf = '', consultas = [], escolhida = null, cronometro = null, contador = null;
+                    var corpo = document.body;
+                    function el(id) { return document.getElementById(id); }
+                    function avisar(t) { el('aviso').textContent = t; }
+
+                    var ICONE = {
+                        pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>',
+                        porta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M14 12v.01"/></svg>',
+                        ficha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v-1h6v1M9 11h6M9 15h4"/></svg>'
+                    };
+                    function esc(t) { var d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
+
+                    function relogio() {
+                        var a = new Date();
+                        el('relogio').textContent = ('0' + a.getHours()).slice(-2) + ':' + ('0' + a.getMinutes()).slice(-2);
+                    }
+                    relogio(); setInterval(relogio, 15000);
+
+                    function mostrar(etapa) {
+                        ['etapa-cpf', 'etapa-escolha', 'etapa-resumo', 'etapa-sucesso'].forEach(function (id) {
+                            el(id).classList.toggle('ativa', id === etapa);
+                        });
+                    }
+                    function reiniciar() {
+                        clearTimeout(cronometro); clearInterval(contador);
+                        cpf = ''; consultas = []; escolhida = null;
+                        desenharCpf(); erro('erro-cpf', ''); erro('erro-resumo', '');
+                        mostrar('etapa-cpf');
+                    }
+                    function inatividade(segundos) {
+                        clearTimeout(cronometro);
+                        cronometro = setTimeout(reiniciar, segundos * 1000);
+                    }
+                    ['click', 'touchstart', 'keydown'].forEach(function (ev) {
+                        document.addEventListener(ev, function () {
+                            if (!el('etapa-sucesso').classList.contains('ativa')) {
+                                inatividade(cpf || escolhida || consultas.length ? 30 : 60);
+                            }
+                        }, { passive: true });
+                    });
+
+                    function erro(id, texto) {
+                        var e = el(id); e.textContent = texto; e.classList.toggle('visivel', !!texto);
+                        if (texto) avisar(texto);
+                    }
+                    function formatar(d) {
+                        var m = '___.___.___-__', i = 0;
+                        return m.replace(/_/g, function () { return i < d.length ? d[i++] : '_'; });
+                    }
+                    function desenharCpf() {
+                        var f = formatar(cpf), p = cpf.length ? f.indexOf('_') : 0;
+                        el('visor').innerHTML = p < 0 ? esc(f)
+                            : esc(f.slice(0, p)) + '<span class="vazio">' + esc(f.slice(p)) + '</span>';
+                    }
+                    function digito(d) { if (cpf.length < 11) { cpf += d; desenharCpf(); erro('erro-cpf', ''); } }
+                    // Limpar e apagar também tiram QUALQUER mensagem da tela
+                    // (26/09/2026): o aviso de uma busca anterior ficava lá.
+                    function semMensagens() { erro('erro-cpf', ''); el('aviso').textContent = ''; }
+                    function apagar() { cpf = cpf.slice(0, -1); desenharCpf(); semMensagens(); }
+                    function limpar() { cpf = ''; desenharCpf(); semMensagens(); }
+
+                    el('teclado').addEventListener('click', function (e) {
+                        var b = e.target.closest('button'); if (!b) return;
+                        if (b.dataset.d) digito(b.dataset.d);
+                        else if (b.dataset.acao === 'apagar') apagar();
+                        else if (b.dataset.acao === 'limpar') limpar();
+                    });
+                    document.addEventListener('keydown', function (e) {
+                        if (!el('etapa-cpf').classList.contains('ativa')) return;
+                        if (/^[0-9]$/.test(e.key)) digito(e.key);
+                        else if (e.key === 'Backspace') apagar();
+                        else if (e.key === 'Escape') limpar();
+                        else if (e.key === 'Enter') buscar();
+                    });
+                    Array.prototype.forEach.call(document.querySelectorAll('[data-voltar]'), function (b) {
+                        b.addEventListener('click', reiniciar);
+                    });
+
+                    function enviar(url, campos) {
+                        var f = new FormData();
+                        Object.keys(campos).forEach(function (k) { f.append(k, campos[k]); });
+                        f.append('company_id', corpo.getAttribute('data-company-id') || '');
+                        f.append('token', corpo.getAttribute('data-token') || '');
+                        return fetch(url, { method: 'POST', body: f }).then(function (r) { return r.json(); });
+                    }
+                    function ocupado(botao, sim, texto) {
+                        botao.setAttribute('aria-busy', sim ? 'true' : 'false');
+                        botao.innerHTML = sim ? '<span class="carregando" aria-hidden="true"></span>' + esc(texto) : esc(texto);
+                    }
+
+                    function buscar() {
+                        if (cpf.length !== 11) { erro('erro-cpf', 'Digite os 11 números do CPF.'); return; }
+                        var b = el('btn-continuar'), rotulo = b.getAttribute('data-texto') || 'Continuar';
+                        ocupado(b, true, 'Buscando');
+                        enviar('/clinica/autocheckin/buscar', { cpf: cpf }).then(function (r) {
+                            ocupado(b, false, rotulo);
+                            if (!r.ok) { erro('erro-cpf', r.erro); return; }
+                            consultas = r.consultas;
+                            var ola = 'Olá, ' + (r.paciente_nome || '');
+                            if (consultas.length > 1) {
+                                el('t-escolha').textContent = ola;
+                                el('lista-opcoes').innerHTML = consultas.map(function (c, i) {
+                                    return '<button class="cartao opcao" data-i="' + i + '"><div class="hora">' + esc(c.hora) +
+                                        '</div><ul><li>' + ICONE.pessoa + esc(c.profissional) + '</li>' +
+                                        (c.consultorio ? '<li>' + ICONE.porta + esc(c.consultorio) + '</li>' : '') + '</ul></button>';
+                                }).join('');
+                                el('t-resumo').textContent = ola;
+                                mostrar('etapa-escolha'); inatividade(30);
+                            } else {
+                                el('t-resumo').textContent = ola;
+                                resumo(consultas[0]);
+                            }
+                        }).catch(function () {
+                            ocupado(b, false, rotulo);
+                            erro('erro-cpf', 'Sem conexão no momento. Tente de novo ou procure a recepção.');
+                        });
+                    }
+                    el('btn-continuar').addEventListener('click', buscar);
+                    el('lista-opcoes').addEventListener('click', function (e) {
+                        var b = e.target.closest('[data-i]'); if (b) resumo(consultas[+b.dataset.i]);
+                    });
+
+                    function resumo(c) {
+                        escolhida = c;
+                        el('cartao').innerHTML = '<div class="hora">' + esc(c.hora) + '</div>' +
+                            '<div class="quando">Hoje, ' + esc(c.data) + '</div><ul>' +
+                            (c.profissional ? '<li>' + ICONE.pessoa + esc(c.profissional) + '</li>' : '') +
+                            (c.consultorio ? '<li>' + ICONE.porta + esc(c.consultorio) + '</li>' : '') +
+                            (c.tipo ? '<li>' + ICONE.ficha + esc(c.tipo) + '</li>' : '') + '</ul>';
+                        erro('erro-resumo', '');
+                        mostrar('etapa-resumo'); inatividade(30);
+                        avisar('Atendimento às ' + c.hora + (c.profissional ? ' com ' + c.profissional : ''));
+                    }
+
+                    el('btn-confirmar').addEventListener('click', function () {
+                        if (!escolhida) return;
+                        var b = el('btn-confirmar'); ocupado(b, true, 'Confirmando');
+                        enviar('/clinica/autocheckin/confirmar', { consulta_id: escolhida.id, cpf: cpf }).then(function (r) {
+                            ocupado(b, false, 'Confirmar chegada');
+                            if (!r.ok) { erro('erro-resumo', r.erro); return; }
+                            el('posicao').textContent = (r.posicao || 1) + 'º';
+                            el('sucesso-detalhe').textContent = [r.profissional, r.consultorio].filter(Boolean).join(' · ');
+                            mostrar('etapa-sucesso');
+                            avisar('Chegada confirmada. Sua posição na fila: ' + (r.posicao || 1));
+                            var s = 10;
+                            clearTimeout(cronometro); clearInterval(contador);
+                            el('contagem').textContent = 'Esta tela volta ao início em ' + s + ' s';
+                            contador = setInterval(function () {
+                                s -= 1;
+                                if (s <= 0) { reiniciar(); return; }
+                                el('contagem').textContent = 'Esta tela volta ao início em ' + s + ' s';
+                            }, 1000);
+                        }).catch(function () {
+                            ocupado(b, false, 'Confirmar chegada');
+                            erro('erro-resumo', 'Sem conexão no momento. Tente de novo ou procure a recepção.');
+                        });
+                    });
+
+                    desenharCpf();
+                })();
+                //]]>
+            </script>
+        </body>
+        </html>
+    </template>
+</odoo>

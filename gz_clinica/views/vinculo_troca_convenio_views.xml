@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O5B (onda 5 do ciclo do contrato; D1, cenário 6b): troca para OUTRA cooperativa ou convênio,
+     com continuidade (sem multa, prazos e permanência herdados). A regra mora no modelo
+     (`vinculo_troca_convenio.py`); aqui só a janela do gestor e o botão. -->
+<odoo>
+    <record id="view_gz_troca_convenio_wizard" model="ir.ui.view">
+        <field name="name">gz.clinica.troca.convenio.wizard.form</field>
+        <field name="model">gz.clinica.troca.convenio.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Trocar de cooperativa ou convênio">
+                <field name="gz_pode_trocar" invisible="1"/>
+                <field name="convenio_novo_cooperativa" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    A família inteira passa para a nova cooperativa no mesmo ato: o contrato
+                    antigo encerra sem multa e o novo continua os prazos, a permanência e as
+                    trocas do contrato original. O titular assina antes o termo de adesão da nova
+                    cooperativa (a autorização de débito na UC nova). Na mesma cooperativa, a
+                    troca da conta de luz é o aditivo ("Editar contrato").
+                </div>
+                <group>
+                    <field name="vinculo_id"/>
+                    <field name="titular_id"/>
+                    <field name="convenio_atual_id"/>
+                    <field name="convenio_novo_id" options="{'no_create': True}"/>
+                    <field name="uc_id" options="{'no_create': True}"
+                           invisible="not convenio_novo_cooperativa"/>
+                    <field name="numero" invisible="uc_id"/>
+                    <field name="termo" filename="termo_nome" required="1"/>
+                    <field name="termo_nome" invisible="1"/>
+                    <field name="motivo"/>
+                </group>
+                <div class="alert alert-warning" role="status" invisible="not previa_texto">
+                    <b>O que vai acontecer:</b>
+                    <field name="previa_texto" nolabel="1"/>
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="not previa_erro">
+                    <field name="previa_erro" nolabel="1"/>
+                </div>
+                <div class="alert alert-info" role="alert" invisible="gz_pode_trocar">
+                    Trocar de cooperativa é do gestor. A recepção prepara pela Gestão de
+                    Contratos e o gestor confere e conclui.
+                </div>
+                <footer>
+                    <button name="action_sim" type="object" string="Sim, prosseguir"
+                            class="btn-primary"
+                            invisible="not gz_pode_trocar or not previa_texto or previa_erro"/>
+                    <button string="Não" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- o botão no titular ativo (aba Convênio da ficha do paciente), só para o gestor -->
+    <record id="view_partner_form_troca_convenio" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.troca.convenio</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_plano_comercial"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='convenio_ids']/list/button[@name='action_gz_cancelar_contrato']"
+                   position="before">
+                <button name="action_gz_trocar_convenio" type="object" icon="fa-truck"
+                        title="Trocar de cooperativa ou convênio"
+                        groups="gz_clinica.group_gestor,base.group_system"
+                        invisible="tipo_titularidade != 'titular' or not ativo"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

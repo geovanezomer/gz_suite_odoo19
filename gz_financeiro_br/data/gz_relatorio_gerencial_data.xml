@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- MAPA CONTA → SIGLA GERENCIAL (21/09/2026)
+
+             Fallback da precedência: vale quando a linha não tem
+             produto. Carregado em TODAS as empresas, em laço, porque o
+             código da conta é dependente de empresa no Odoo 19 — e os
+             mútuos têm registro próprio por empresa (ids diferentes,
+             mesmo código). Nunca por id.
+
+             Só preenche conta vazia: ajuste manual feito na tela da
+             conta não é sobrescrito na próxima atualização.
+
+             BLOCO 1 — tabela da especificação.
+             BLOCO 2 — contas que existem no plano, fora da tabela, com
+                       a sigla que a natureza sugere. CONFIRMAR com a
+                       contabilidade; sem elas, cairiam em "Não
+                       classificado" (o que também é seguro — só mais
+                       ruidoso).
+             BLOCO 3 — contas de BALANÇO, usadas pelo Caminho do
+                       Dinheiro (mútuo, sócio, tributos, financiamento,
+                       investimento). -->
+        <function model="account.account" name="gz_carregar_mapa_gerencial"
+                  eval="[[
+            ('3.01.01.01.01.06', 'REC'),
+            ('3.01.01.01.02.04', 'DED'), ('3.01.01.01.02.05', 'DED'),
+            ('3.01.01.01.02.06', 'DED'), ('3.01.01.01.02.09', 'DED'),
+            ('3.01.01.03.01.03', 'REDE'), ('3.01.01.03.02.01', 'MAT'),
+            ('3.01.01.07.01.02', 'CLT'), ('3.01.01.07.01.03', 'CLT'),
+            ('3.01.01.07.01.06', 'CLT'), ('3.01.01.07.01.13', 'CLT'),
+            ('3.01.01.07.01.01', 'PLAB'),
+            ('3.01.01.07.01.18', 'OCUP'), ('3.01.01.07.01.36', 'OCUP'),
+            ('3.01.01.07.01.37', 'OCUP'), ('3.01.01.07.01.38', 'OCUP'),
+            ('3.01.01.07.01.04', 'TERC'), ('3.01.01.07.01.50', 'TERC'),
+            ('3.01.01.07.01.51', 'TERC'), ('3.01.01.07.01.92', 'TERC'),
+            ('3.01.01.07.01.19', 'MANUT'), ('3.01.01.07.01.49', 'MANUT'),
+            ('3.01.01.07.01.45', 'VEIC'), ('3.01.01.07.01.46', 'VEIC'),
+            ('3.01.01.07.01.48', 'VEIC'), ('3.01.01.07.01.53', 'VEIC'),
+            ('3.01.01.07.01.20', 'MKT'),
+            ('3.01.01.07.01.40', 'ADM'), ('3.01.01.07.01.54', 'ADM'),
+            ('3.01.01.07.01.91', 'ADM'),
+            ('3.01.01.07.01.22', 'CONT'), ('3.01.01.07.01.52', 'CONT'),
+            ('3.01.01.09.01.08', 'FIN'), ('3.01.01.09.02.01', 'FIN'),
+            ('3.01.01.09.03.01', 'FIN'),
+            ('3.01.01.09.01.90', 'NOP'), ('3.01.01.09.02.90', 'NOP'),
+
+            ('3.01.01.01.02.01', 'DED'), ('3.01.01.01.02.02', 'DED'),
+            ('3.01.01.07.01.05', 'CLT'), ('3.01.01.07.01.26', 'CLT'),
+            ('3.01.01.07.01.27', 'CLT'), ('3.01.01.07.01.90', 'CLT'),
+            ('3.01.01.07.01.16', 'ADM'), ('3.01.01.07.01.23', 'ADM'),
+            ('3.01.01.07.01.47', 'VEIC'), ('3.01.01.09.01.21', 'FIN'),
+            ('3.02', 'IRCS'),
+
+            ('1.01.02.03.92', 'MUT'), ('1.02.01.01.03', 'MUT'),
+            ('2.01.01.17.03', 'MUT'), ('2.02.01.11.03', 'MUT'),
+            ('2.03.04.01.02', 'SOC'), ('2.01.01.17.13', 'SOC'),
+            ('2.03.01', 'SOC'),
+            ('2.01.01.09', 'TRIB'), ('2.01.01.01.03', 'TRIB'),
+            ('1.01.02.03.93', 'TRIB'),
+            ('2.01.01.07', 'FINAN'), ('2.02.01.07', 'FINAN'),
+            ('1.02.03', 'INV'),
+        ]]"/>
+
+        <!-- Regime por raiz de CNPJ: FOR/MFU/IMB no Simples, ICA e GPR
+             no Lucro Real. Só preenche empresa sem regime definido. -->
+        <function model="res.company" name="gz_carregar_regimes"
+                  eval="[{'29979661': 'simples', '54319416': 'lucro_real',
+                          '52922308': 'lucro_real'}]"/>
+    
+        <!-- Contas dos produtos do catálogo em todas as empresas: roda a
+             cada atualização e só preenche o que está vazio. -->
+        <function model="product.template" name="gz_completar_contas_catalogo"/>
+    </data>
+</odoo>

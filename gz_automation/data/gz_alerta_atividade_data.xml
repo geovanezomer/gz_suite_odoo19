@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Obra 2811 (F2.3, conselho ODO-2/ODO-B1): os alertas financeiros (`gz.alerta`) têm um tipo
+         de atividade próprio. Antes eram "To-Do" e se misturavam no sino com as tarefas do gestor
+         do convênio. Não muda quem recebe; só dá para filtrar e agrupar. Sem res_model: a
+         atividade fica no registro do alerta (a fatura, o título) ou no próprio alerta. -->
+    <record id="mail_activity_type_alerta_financeiro" model="mail.activity.type">
+        <field name="name">Alerta financeiro</field>
+        <field name="summary">Alerta financeiro</field>
+        <field name="icon">fa-bell</field>
+        <field name="delay_count">0</field>
+        <field name="sequence">40</field>
+    </record>
+</odoo>

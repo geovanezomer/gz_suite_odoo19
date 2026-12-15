@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Inscreve leads elegíveis nas sequências com gatilho automático -->
+    <record id="cron_wl_sequence_auto_enroll" model="ir.cron">
+        <field name="name">Whats MKT: inscrever leads em sequências automáticas</field>
+        <field name="model_id" ref="model_wl_sequence" />
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_enroll()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">10</field>
+    </record>
+
+    <!-- Processa os envios pendentes das sequências (passo a passo) -->
+    <record id="cron_wl_sequence_process_enrollments" model="ir.cron">
+        <field name="name">Whats MKT: processar envios de sequências</field>
+        <field name="model_id" ref="model_wl_sequence_enrollment" />
+        <field name="state">code</field>
+        <field name="code">model._cron_process_enrollments()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="priority">10</field>
+    </record>
+</odoo>

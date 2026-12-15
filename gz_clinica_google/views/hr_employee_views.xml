@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ficha do profissional: Google conectado — tarefa T7.
+     Herda a aba "Dados Clínicos" do gz_clinica (`view_employee_form_clinica`,
+     página `dados_clinicos_profissional`); só aparece com usuário ligado. -->
+<odoo>
+    <record id="view_employee_form_gz_clinica_google" model="ir.ui.view">
+        <field name="name">hr.employee.form.gz.clinica.google</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="gz_clinica.view_employee_form_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='dados_clinicos_profissional']" position="inside">
+                <group string="Google Agenda" name="gz_google" invisible="not user_id">
+                    <div class="alert alert-warning" role="alert" colspan="2"
+                         invisible="gz_google_empresa_ok">
+                        O usuário deste profissional não tem acesso à filial dele:
+                        a cópia das consultas não consegue ir ao Google.
+                        Inclua a filial nas empresas permitidas do usuário.
+                    </div>
+                    <field name="gz_google_conectado"/>
+                    <field name="gz_google_empresa_ok" invisible="1"/>
+                    <div class="text-muted" colspan="2">
+                        Cada profissional conecta o próprio Google no Calendário do Odoo.
+                        A cópia da consulta vai como "Ocupado": sem paciente,
+                        sem participantes e sem Meet.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

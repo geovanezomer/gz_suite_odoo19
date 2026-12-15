@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings › Accounting › "Bank Reconciliation" (decisao_admin §2.7).
+         Company pairs: an inline one2many is not viable on the transient
+         settings record, so a button opens the pair list of the company. -->
+    <record id="res_config_settings_view_form_gzc" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.gz_conciliacao</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='bank_cash']/.." position="after">
+                <block title="Bank Reconciliation" id="gzc_conciliacao" groups="gz_conciliacao.group_gzc_gestor">
+                    <setting id="gzc_sigla" string="Company short code" company_dependent="1"
+                             help="Badge shown in the Reconcile queue when several companies are listed (up to 6 characters). Empty: initials of the company name.">
+                        <field name="gzc_sigla" placeholder="e.g. FOR"/>
+                    </setting>
+                    <setting id="gzc_tolerancias" groups="base.group_no_one" string="Tolerances and windows" company_dependent="1"
+                             help="How close an amount and a date must be for the engine to propose a match.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="gzc_tol_valor" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_tol_valor"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_janela_antes" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_janela_antes"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_janela_depois" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_janela_depois"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_janela_verde" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_janela_verde"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="gzc_diferenca" groups="base.group_no_one" string="Immaterial difference" company_dependent="1"
+                             help="Up to both limits any reconciler may write off a difference; above them only a Manager.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="gzc_dif_abs" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_dif_abs"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_dif_pct" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_dif_pct"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="gzc_pronto" groups="base.group_no_one" string="Ready and batch" company_dependent="1"
+                             help="When a green suggestion may be confirmed in batch or automatically.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="gzc_teto_pronto" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_teto_pronto"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_exigir_parceiro" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_exigir_parceiro"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_lote_max" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_lote_max"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="gzc_disjuntor" string="Circuit breaker" company_dependent="1"
+                             help="Switches batch and automatic rules off when green suggestions stop being reliable.">
+                        <div class="content-group">
+                            <div class="row mt8" groups="base.group_no_one">
+                                <label for="gzc_precisao_min" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_precisao_min"/>
+                            </div>
+                            <div class="row mt8" groups="base.group_no_one">
+                                <label for="gzc_disjuntor_min" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_disjuntor_min"/>
+                            </div>
+                            <div class="row mt8" invisible="not gzc_disjuntor_ativo">
+                                <div class="col text-danger">
+                                    <i class="fa fa-exclamation-triangle" role="img" aria-label="Warning" title="Warning"/>
+                                    The circuit breaker is tripped: batch confirmation and automated rules are off.
+                                </div>
+                            </div>
+                            <field name="gzc_disjuntor_ativo" invisible="1"/>
+                        </div>
+                    </setting>
+                    <setting id="gzc_contas" string="Difference accounts" company_dependent="1"
+                             help="Without an account, the matching difference option stays disabled in the Reconcile screen.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="gzc_conta_tarifa_id" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_conta_tarifa_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_conta_juros_pagos_id" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_conta_juros_pagos_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_conta_juros_recebidos_id" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_conta_juros_recebidos_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_conta_desconto_concedido_id" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_conta_desconto_concedido_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_conta_desconto_obtido_id" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_conta_desconto_obtido_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="gzc_conta_arredondamento_id" class="col-lg-5 o_light_label"/>
+                                <field name="gzc_conta_arredondamento_id"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="gzc_pares" groups="base.group_no_one" string="Intercompany pairs" company_dependent="1"
+                             help="Accounts used for transfers between group companies.">
+                        <div class="content-group">
+                            <div class="mt8">
+                                <field name="gzc_n_pares" class="oe_inline"/> pair(s) configured
+                            </div>
+                            <button name="action_gzc_abrir_pares" type="object" string="Configure pairs"
+                                    icon="oi-arrow-right" class="btn-link"/>
+                        </div>
+                    </setting>
+                    <setting id="gzc_regras_br" string="Ready-made rules" company_dependent="1"
+                             help="Bank fees, IOF, interest, investment income and DAS, in the current company. They only suggest (manual, no taxes); an account missing in the chart is skipped with a warning. To use other account codes, set the system parameter gz_conciliacao.regras_br.&lt;rule&gt; (tarifa, iof, juros, rendimento, das) with your codes, separated by commas.">
+                        <div class="content-group">
+                            <button name="action_gzc_ativar_regras_br" type="object"
+                                    string="Activate ready-made rules for Brazilian banks"
+                                    icon="oi-arrow-right" class="btn-link"/>
+                        </div>
+                    </setting>
+                    <!-- B1 (0811r, UX-2): tolerances, windows, batch, breaker thresholds and
+                         intercompany pairs only in developer mode; the values keep applying. -->
+                    <setting id="gzc_avancado" string="Advanced" groups="!base.group_no_one"
+                             help="Tolerances and windows, immaterial difference, ready and batch, circuit breaker thresholds and intercompany pairs. The defaults fit most companies.">
+                        <a role="button" class="btn btn-link p-0"
+                           href="/odoo/action-account.action_account_config?debug=1">Show advanced settings</a>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

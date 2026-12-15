@@ -1,0 +1,702 @@
+[
+ {
+  "id": "pol_teto_exato",
+  "descricao": "Verde L2 de exatamente R$ 5.000,00 = teto → Pronto (|valor| ≤ teto).",
+  "tags": [
+   "L2_documento",
+   "pol_teto_pos",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -500000,
+    "texto": "PIX ENVIADO 81.357.924/0001-41"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      6101
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6101,
+    "move_id": 61010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -500000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/06101",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "pol_teto_mais_um_centavo",
+  "descricao": "Verde L2 de R$ 5.000,01 → Confira ('acima de R$ 5.000,00').",
+  "tags": [
+   "L2_documento",
+   "pol_teto_neg",
+   "limite"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -500001,
+    "texto": "PIX ENVIADO 81.357.924/0001-41"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      6102
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6102,
+    "move_id": 61020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -500001,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/06102",
+    "ref": "",
+    "partner_id": 109,
+    "partner_nome": "TECNODENT EQUIPAMENTOS",
+    "partner_vat": "81357924000141"
+   }
+  ]
+ },
+ {
+  "id": "pol_disjuntor_ligado",
+  "descricao": "Disjuntor ativo na empresa (precisão do verde < 98%): verde vira Confira.",
+  "tags": [
+   "L2_documento",
+   "pol_disjuntor_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": true,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -87000,
+    "texto": "PIX ENVIADO 46.813.579/0001-02"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      6103
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6103,
+    "move_id": 61030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -87000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/06103",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ]
+ },
+ {
+  "id": "pol_exigir_parceiro_desligado",
+  "descricao": "Empresa com exigir_parceiro desligado: L2 verde continua Pronto.",
+  "tags": [
+   "L2_documento",
+   "pol_teto_pos"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": false,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -87000,
+    "texto": "PIX ENVIADO 46.813.579/0001-02"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "aml_ids": [
+      6103
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 6103,
+    "move_id": 61030,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -87000,
+    "data": "2026-09-15",
+    "vencimento": "2026-09-15",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/06103",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ]
+ },
+ {
+  "id": "pol_regra_sem_parceiro_isenta",
+  "descricao": "exigir_parceiro ligado, mas L3 regra sem parceiro é isenta → IOF lançado como Pronto.",
+  "tags": [
+   "L3_regra",
+   "pol_exigir_parceiro_isento"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -1873,
+    "texto": "IOF ADICIONAL CONTA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "account_id": 5105
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 31,
+    "company_id": 1,
+    "nome": "Regra 31",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5105
+     }
+    ],
+    "match_label": "contains",
+    "match_label_param": "IOF",
+    "destino": "pronto"
+   }
+  ]
+ },
+ {
+  "id": "pol_transferencia_mesma_empresa_isenta",
+  "descricao": "exigir_parceiro ligado; L1 na mesma empresa é isenta → transferência Pronto.",
+  "tags": [
+   "L1_transferencia",
+   "pol_exigir_parceiro_isento"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -60000,
+    "texto": "TRANSFERENCIA ENVIADA"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "transferir",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "pronto",
+    "alvo": {
+     "journal_destino_id": 11,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 1,
+    "journal_id": 11,
+    "data": "2026-09-15",
+    "valor": 60000,
+    "texto": "TRANSFERENCIA RECEBIDA"
+   }
+  ]
+ },
+ {
+  "id": "pol_intercompany_nunca_pronto",
+  "descricao": "Intercompany verde de apenas R$ 100 → ainda Confira ('envolve outra empresa').",
+  "tags": [
+   "L1_transferencia",
+   "pol_intercompany_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -10000,
+    "texto": "PIX ENVIADO 40.512.877/0003-48 CONVSUL IMB"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "intercompany",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "company_destino_id": 3,
+     "linha_par_id": 2
+    }
+   }
+  },
+  "pares": [
+   {
+    "company_id": 1,
+    "company_par_id": 2,
+    "account_id": 1303,
+    "partner_id": 902,
+    "documento": "40512877000267",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 3,
+    "account_id": 1304,
+    "partner_id": 903,
+    "documento": "40512877000348",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 4,
+    "account_id": 1305,
+    "partner_id": 904,
+    "documento": "51623988000186",
+    "ativo": true
+   },
+   {
+    "company_id": 1,
+    "company_par_id": 5,
+    "account_id": 1306,
+    "partner_id": 905,
+    "documento": "62734099000102",
+    "ativo": true
+   }
+  ],
+  "linhas_contraparte": [
+   {
+    "id": 2,
+    "company_id": 3,
+    "journal_id": 30,
+    "data": "2026-09-15",
+    "valor": 10000,
+    "texto": "PIX RECEBIDO"
+   }
+  ]
+ },
+ {
+  "id": "pol_teto_personalizado",
+  "descricao": "Empresa com teto de Pronto de R$ 300: L4 verde (padrão válido) de R$ 480 → Confira.",
+  "tags": [
+   "L4_parceiro",
+   "pol_teto_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 30000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -48000,
+    "texto": "PIX ENVIADO ORTHOPHYSIO"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "casar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "aml_ids": [
+      5201
+     ]
+    }
+   }
+  },
+  "candidatos": [
+   {
+    "aml_id": 5201,
+    "move_id": 52010,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05201",
+    "ref": "",
+    "partner_id": 102,
+    "partner_nome": "ORTHOPHYSIO SERVICOS MEDICOS E FISIOTERAPIA LTDA",
+    "partner_vat": "24681357000140"
+   },
+   {
+    "aml_id": 5202,
+    "move_id": 52020,
+    "company_id": 1,
+    "account_id": 2101,
+    "tipo": "titulo",
+    "residual": -48000,
+    "data": "2026-09-14",
+    "vencimento": "2026-09-14",
+    "account_type": "liability_payable",
+    "nome_move": "BILL/2026/05202",
+    "ref": "",
+    "partner_id": 104,
+    "partner_nome": "RADIOVIX IMAGEM ODONTOLOGICA",
+    "partner_vat": "46813579000102"
+   }
+  ],
+  "padroes": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "sentido": "saida",
+    "tipo": "parceiro",
+    "tipo_chave": "texto",
+    "chave": "ORTHOPHYSIO",
+    "n_pos": 5,
+    "n_neg": 0,
+    "predominancia": 1.0,
+    "estado": "ativo",
+    "destino_partner_id": 102
+   }
+  ]
+ },
+ {
+  "id": "pol_automatica_acima_teto",
+  "descricao": "Regra automática verde de R$ 7.000 (aluguel) → acima do teto → Confira (não vira Pronto nem automático).",
+  "tags": [
+   "L3_regra",
+   "pol_teto_neg"
+  ],
+  "config": {
+   "company_id": 1,
+   "hoje": "2026-09-30",
+   "tol_valor": 0,
+   "dif_abs": 100,
+   "dif_pct_bp": 50,
+   "janela_antes": 90,
+   "janela_depois": 30,
+   "janela_verde": 10,
+   "teto_pronto": 500000,
+   "exigir_parceiro": true,
+   "disjuntor_ativo": false,
+   "contas_diferenca": {
+    "tarifa": 5101,
+    "juros_pagos": 5102,
+    "juros_recebidos": 4102,
+    "desconto_concedido": 5103,
+    "desconto_obtido": 4103,
+    "arredondamento": 5199
+   },
+   "conta_transferencia_id": 1190,
+   "documentos_empresa": [
+    "40512877000186"
+   ]
+  },
+  "linhas": [
+   {
+    "id": 1,
+    "company_id": 1,
+    "journal_id": 10,
+    "data": "2026-09-15",
+    "valor": -700000,
+    "texto": "PIX ENVIADO ALUGUEL SALA 204"
+   }
+  ],
+  "esperado": {
+   "1": {
+    "acao": "lancar",
+    "faixa_maxima": "verde",
+    "exibicao_maxima": "confira",
+    "alvo": {
+     "account_id": 5203
+    }
+   }
+  },
+  "regras": [
+   {
+    "id": 4,
+    "company_id": 1,
+    "nome": "Regra 4",
+    "sequence": 10,
+    "linhas": [
+     {
+      "account_id": 5203
+     }
+    ],
+    "match_label": "match_regex",
+    "match_label_param": "aluguel sala \\d+",
+    "sentido": "saida",
+    "trigger": "auto_reconcile",
+    "destino": "pronto"
+   }
+  ]
+ }
+]

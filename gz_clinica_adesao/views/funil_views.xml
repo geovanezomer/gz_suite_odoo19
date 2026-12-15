@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gz_clinica_adesao_funil_view_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.funil.graph</field>
+        <field name="model">gz.clinica.adesao.funil</field>
+        <field name="arch" type="xml">
+            <graph string="Funil dos pedidos do site" type="bar">
+                <field name="etapa"/>
+                <field name="quantidade" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="gz_clinica_adesao_funil_view_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.funil.pivot</field>
+        <field name="model">gz.clinica.adesao.funil</field>
+        <field name="arch" type="xml">
+            <pivot string="Funil dos pedidos do site">
+                <field name="data" interval="month" type="row"/>
+                <field name="etapa" type="col"/>
+                <field name="quantidade" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="gz_clinica_adesao_funil_view_search" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.funil.search</field>
+        <field name="model">gz.clinica.adesao.funil</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="convenio_id"/>
+                <field name="company_id"/>
+                <filter name="f_link" string="Pelo link pessoal" domain="[('pelo_link', '=', True)]"/>
+                <filter name="f_pagina" string="Pela página" domain="[('pelo_link', '=', False)]"/>
+                <separator/>
+                <filter name="f_data" string="Data" date="data"/>
+                <group>
+                    <filter name="g_convenio" string="Convênio" context="{'group_by': 'convenio_id'}"/>
+                    <filter name="g_unidade" string="Unidade" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_gz_clinica_adesao_funil" model="ir.actions.act_window">
+        <field name="name">Funil dos pedidos do site</field>
+        <field name="path">clinica-funil-autoatendimento</field>
+        <field name="res_model">gz.clinica.adesao.funil</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sem dados ainda</p>
+            <p>Cada barra é uma etapa: a queda de uma para a outra mostra onde as
+               pessoas desistem.</p>
+        </field>
+    </record>
+    <!-- REL-13 (upgrade clínico, T10): em Relatórios › Convênio, junto de
+         Titulares e dependentes e Adesões e saídas — é relatório, não rotina
+         do Relacionamento. Grupos explícitos: "Relatórios" também abre para
+         o financeiro. -->
+    <menuitem id="menu_gz_clinica_adesao_funil" name="Funil dos pedidos do site"
+              parent="gz_clinica.menu_rel_sec_convenio" action="action_gz_clinica_adesao_funil"
+              sequence="30" groups="gz_clinica.group_gestor,base.group_system"/>
+
+    <!-- FM2 (2110a): o funil curto por etapa — quantos pedidos chegaram a cada tela (a primeira
+         vez) e quantos minutos depois da entrada, em média. Sem dado pessoal. -->
+    <record id="gz_clinica_adesao_funil_tela_view_graph" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.funil.tela.graph</field>
+        <field name="model">gz.clinica.adesao.funil.tela</field>
+        <field name="arch" type="xml">
+            <graph string="Quantos chegaram em cada etapa" type="bar">
+                <field name="etapa"/>
+                <field name="quantidade" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="gz_clinica_adesao_funil_tela_view_pivot" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.funil.tela.pivot</field>
+        <field name="model">gz.clinica.adesao.funil.tela</field>
+        <field name="arch" type="xml">
+            <pivot string="Quantos chegaram em cada etapa">
+                <field name="etapa" type="row"/>
+                <field name="quantidade" type="measure"/>
+                <field name="minutos" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="gz_clinica_adesao_funil_tela_view_search" model="ir.ui.view">
+        <field name="name">gz.clinica.adesao.funil.tela.search</field>
+        <field name="model">gz.clinica.adesao.funil.tela</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="convenio_id"/>
+                <field name="company_id"/>
+                <filter name="f_cadastro" string="Cadastro novo" domain="[('tipo', '=', 'cadastro')]"/>
+                <filter name="f_inclusao" string="Inclusão de dependentes" domain="[('tipo', '=', 'inclusao')]"/>
+                <separator/>
+                <filter name="f_em" string="Data" date="em"/>
+                <group>
+                    <filter name="g_etapa" string="Etapa" context="{'group_by': 'etapa'}"/>
+                    <filter name="g_convenio" string="Convênio" context="{'group_by': 'convenio_id'}"/>
+                    <filter name="g_unidade" string="Unidade" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_gz_clinica_adesao_funil_tela" model="ir.actions.act_window">
+        <field name="name">Funil por etapa (pedidos do site)</field>
+        <field name="path">clinica-funil-etapas</field>
+        <field name="res_model">gz.clinica.adesao.funil.tela</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sem dados ainda</p>
+            <p>Cada barra é uma etapa do autoatendimento (entrada, CPF, código, dados, dependentes,
+               assinar, assinado, fotos, documentos, aprovado): quantos pedidos chegaram a ela. A
+               queda de uma barra para a outra mostra onde as pessoas desistem.</p>
+        </field>
+    </record>
+    <menuitem id="menu_gz_clinica_adesao_funil_tela" name="Funil por etapa (pedidos do site)"
+              parent="gz_clinica.menu_rel_sec_convenio" action="action_gz_clinica_adesao_funil_tela"
+              sequence="31" groups="gz_clinica.group_gestor,base.group_system"/>
+</odoo>

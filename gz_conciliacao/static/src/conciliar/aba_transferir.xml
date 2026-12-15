@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.AbaTransferir">
+        <div class="o_gzc_aba_transferir d-flex flex-column gap-2">
+            <div class="row g-2 align-items-center">
+                <label class="col-4 col-form-label col-form-label-sm text-muted" for="gzc_destino">Destination</label>
+                <div class="col" t-ref="destino">
+                    <div t-if="destinoEmpresa" class="d-flex align-items-center gap-2 o_gzc_destino_empresa">
+                        <span class="fw-medium" t-esc="rotuloDestino"/>
+                        <button id="gzc_destino" type="button" class="btn btn-sm btn-link p-0" t-on-click="() => state.trocar = true">Change</button>
+                    </div>
+                    <RecordSelector t-else="" resModel="'account.journal'" resId="proposta.journal_destino_id || false" domain="dominio"
+                                    update.bind="onDestino" placeholder.translate="Destination bank account"/>
+                </div>
+            </div>
+            <div t-if="entreEmpresas" class="small text-muted o_gzc_entre_empresas"><i class="fa fa-exchange me-1" aria-hidden="true"/>Between companies (intercompany loan account)</div>
+            <div t-if="par and proposta.linha_par_id" class="o_gzc_par alert alert-success py-2 mb-0" role="status">
+                <i class="fa fa-check me-1" aria-hidden="true"/>
+                <strong>Other end found</strong> ·
+                <t t-if="par.empresa"><t t-esc="par.empresa.sigla"/> · </t>
+                <t t-if="parSemAcesso">you have no access to this company: your side is booked and the other side waits for a user of that company.</t>
+                <t t-else="">
+                    <t t-esc="data(par.data)"/> · <span class="o_gzc_num" t-esc="valor(par.valor)"/>
+                    <div class="small text-truncate" t-esc="par.historico"/>
+                </t>
+            </div>
+            <div t-else="" class="o_gzc_aguardando alert alert-info py-2 mb-0" role="status">
+                <i class="fa fa-hourglass-half me-1" aria-hidden="true"/>
+                Waiting for the other end. When its statement arrives, it is matched automatically.
+            </div>
+        </div>
+    </t>
+
+</templates>

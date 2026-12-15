@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_paciente_form" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.form</field>
+        <field name="model">gz.clinica.paciente</field>
+        <field name="arch" type="xml">
+            <form string="Paciente">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_consultas" type="object"
+                                class="oe_stat_button" icon="fa-stethoscope">
+                            <field name="consulta_count" widget="statinfo" string="Consultas"/>
+                        </button>
+                        <button name="action_ver_prescricoes" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="prescricao_count" widget="statinfo" string="Prescrições"/>
+                        </button>
+                        <button name="action_ver_exames" type="object"
+                                class="oe_stat_button" icon="fa-flask">
+                            <field name="exame_count" widget="statinfo" string="Exames"/>
+                        </button>
+                    </div>
+                    <field name="foto_paciente" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nome do Paciente"/>
+                        <h1><field name="name" placeholder="Nome completo"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="data_nascimento"/>
+                            <field name="idade" readonly="1"/>
+                            <field name="sexo"/>
+                            <field name="cpf_paciente"/>
+                            <field name="rg"/>
+                        </group>
+                        <group>
+                            <field name="phone"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                            <field name="tem_convenio_ativo" readonly="1" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="street" string="Endereço"/>
+                        <field name="street2" string="Complemento"/>
+                        <field name="city" string="Cidade"/>
+                        <field name="state_id" string="Estado"/>
+                        <field name="zip" string="CEP"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Informações Gerais" name="info_gerais">
+                            <group>
+                                <group>
+                                    <field name="tipo_sanguineo"/>
+                                    <field name="falecido"/>
+                                    <field name="data_falecimento" invisible="not falecido"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="alergias" placeholder="Alergias conhecidas do paciente..."/>
+                            </group>
+                            <group>
+                                <field name="medicacoes_uso_regular" placeholder="Medicações que o paciente usa regularmente..."/>
+                            </group>
+                            <group>
+                                <field name="informacoes_criticas" placeholder="Informações que todo profissional precisa ver antes do atendimento..."/>
+                            </group>
+                        </page>
+
+                        <page string="Convênio" name="convenio">
+                            <field name="convenio_ids">
+                                <list editable="bottom">
+                                    <field name="convenio_id"/>
+                                    <field name="numero_carteira"/>
+                                    <field name="tipo_titularidade"/>
+                                    <field name="nome_titular" column_invisible="parent.tipo_titularidade == 'titular'"/>
+                                    <field name="data_validade"/>
+                                    <field name="ativo"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Doenças" name="doencas">
+                            <field name="doenca_ids">
+                                <list editable="bottom">
+                                    <field name="cid_id"/>
+                                    <field name="nome_doenca"/>
+                                    <field name="data_diagnostico"/>
+                                    <field name="status"/>
+                                    <field name="is_familiar"/>
+                                    <field name="parentesco" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Estilo de Vida" name="estilo_vida">
+                            <field name="estilo_vida_ids">
+                                <list editable="bottom">
+                                    <field name="fumante"/>
+                                    <field name="cigarros_dia"/>
+                                    <field name="consome_alcool"/>
+                                    <field name="pratica_exercicio"/>
+                                    <field name="tipo_dieta"/>
+                                    <field name="horas_sono"/>
+                                    <field name="uso_drogas"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Vacinas" name="vacinas">
+                            <field name="vacina_ids">
+                                <list editable="bottom">
+                                    <field name="nome_vacina"/>
+                                    <field name="dose"/>
+                                    <field name="data_aplicacao"/>
+                                    <field name="lote"/>
+                                    <field name="profissional_id"/>
+                                    <field name="proxima_dose"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Consultas" name="consultas">
+                            <field name="consulta_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="data_hora"/>
+                                    <field name="profissional_id"/>
+                                    <field name="tipo_visita"/>
+                                    <field name="estado"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Exames" name="exames">
+                            <field name="exame_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="tipo_exame"/>
+                                    <field name="categoria"/>
+                                    <field name="data_solicitacao"/>
+                                    <field name="estado"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Prescrições" name="prescricoes">
+                            <field name="prescricao_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="data"/>
+                                    <field name="profissional_id"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Socioeconômica" name="socioeconomico">
+                            <field name="socioeconomico_ids">
+                                <list editable="bottom">
+                                    <field name="escolaridade"/>
+                                    <field name="ocupacao"/>
+                                    <field name="renda_familiar"/>
+                                    <field name="tipo_moradia"/>
+                                    <field name="condicoes_saneamento"/>
+                                    <field name="pessoas_residencia"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_paciente_list" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.list</field>
+        <field name="model">gz.clinica.paciente</field>
+        <field name="arch" type="xml">
+            <list string="Pacientes">
+                <field name="name"/>
+                <field name="cpf_paciente"/>
+                <field name="data_nascimento"/>
+                <field name="idade"/>
+                <field name="phone"/>
+                <field name="tem_convenio_ativo" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_paciente_search" model="ir.ui.view">
+        <field name="name">gz.clinica.paciente.search</field>
+        <field name="model">gz.clinica.paciente</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Pacientes">
+                <field name="name" string="Nome"/>
+                <field name="cpf_paciente" string="CPF"/>
+                <field name="phone" string="Telefone"/>
+                <filter string="Com Convênio Ativo" name="com_convenio" domain="[('tem_convenio_ativo', '=', True)]"/>
+                <filter string="Falecidos" name="falecidos" domain="[('falecido', '=', True)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Sexo" name="group_sexo" context="{'group_by': 'sexo'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_paciente" model="ir.actions.act_window">
+        <field name="name">Pacientes</field>
+        <field name="res_model">gz.clinica.paciente</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Cadastre seu primeiro paciente
+            </p>
+        </field>
+    </record>
+
+</odoo>

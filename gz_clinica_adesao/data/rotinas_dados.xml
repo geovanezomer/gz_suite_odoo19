@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Upgrade do autoatendimento (AD2R, 15/10/2026; decisao_admin §2.8, decisão 9).
+         As duas rotinas só REGISTRAM na fila: quem envia é "Autoatendimento: enviar mensagens
+         (fila)", na janela de horário local da unidade. Prazos, máximos e a hora do resumo são
+         de cada unidade: Definições → Contratos → Autoatendimento do convênio. -->
+    <record id="cron_gz_clinica_adesao_lembretes" model="ir.cron">
+        <field name="name">Autoatendimento: lembretes ao associado (assinatura e documentos)</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_lembretes()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+    <!-- Onda c1 (FC3, 17/10/2026; auditoria funcional 1710b, M1): o pedido com o termo sem
+         assinatura há os dias da unidade (padrão 30; 0 = nunca) se encerra sozinho, avisa o
+         associado ("o prazo terminou; refaça quando quiser") e libera o CPF. -->
+    <record id="cron_gz_clinica_adesao_encerrar" model="ir.cron">
+        <field name="name">Autoatendimento: encerrar pedido sem assinatura</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_encerrar_sem_assinatura()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+    <record id="cron_gz_clinica_adesao_resumo" model="ir.cron">
+        <field name="name">Autoatendimento: resumo diário aos responsáveis</field>
+        <field name="model_id" ref="model_gz_clinica_adesao"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_resumo_diario()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+
+    <!-- M7: motivo de perda do lead do pedido encerrado (crm_funil.MOTIVOS_PERDA). Editáveis no
+         CRM (noupdate): o nome é só o rótulo. -->
+    <data noupdate="1">
+        <record id="crm_perda_preenchimento" model="crm.lost.reason">
+            <field name="name">Autoatendimento: parou no preenchimento</field>
+        </record>
+        <record id="crm_perda_assinatura" model="crm.lost.reason">
+            <field name="name">Autoatendimento: não assinou o termo</field>
+        </record>
+        <record id="crm_perda_equipe" model="crm.lost.reason">
+            <field name="name">Autoatendimento: encerrado ou recusado pela equipe</field>
+        </record>
+    </data>
+</odoo>

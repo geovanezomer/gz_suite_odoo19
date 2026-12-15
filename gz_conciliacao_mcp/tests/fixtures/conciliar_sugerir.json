@@ -1,0 +1,39 @@
+{
+ "linha": {
+  "aninhadas": {
+   "linha_extrato": [
+    "data",
+    "descricao",
+    "id",
+    "natureza",
+    "parceiro",
+    "valor"
+   ],
+   "memoria": [],
+   "regra_configurada": [],
+   "sugestoes[]": [
+    "casamento_exato",
+    "diferenca",
+    "documento",
+    "move_id",
+    "move_line_id",
+    "parceiro",
+    "pontuacao",
+    "razoes",
+    "referencia",
+    "valor_aberto",
+    "vencimento"
+   ]
+  },
+  "chaves": [
+   "buscou_por",
+   "candidatos_avaliados",
+   "linha_extrato",
+   "memoria",
+   "notas_pendentes",
+   "observacao",
+   "regra_configurada",
+   "sugestoes"
+  ]
+ }
+}

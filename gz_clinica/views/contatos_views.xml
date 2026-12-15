@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contatos a fazer — tarefa R2 do upgrade clínico (D5).
+
+     UMA lista, com o motivo, para a recepção: painel lateral de Motivo e
+     Unidade, clique na linha abre a origem (consulta, plano ou paciente) e
+     botões só com ícone no fim da linha. O "Contatado" fica aqui; o
+     WhatsApp (linha e lote) entra pela ponte `gz_clinica_whatsapp`, por
+     herança desta lista.
+
+     Registrado depois de `menus.xml`: o menu pendura em `menu_referral`. -->
+<odoo>
+    <!-- Configuração: o intervalo fica no bloco "Pacientes ativos" (§3.9). -->
+    <record id="res_config_settings_view_form_gz_contatos" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gz.contatos</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_pacientes_ativos"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_clinica_pacientes_ativos']" position="inside">
+                <setting string="Contatos a fazer" company_dependent="1" groups="base.group_no_one"
+                         help="Paciente procurado num motivo some da lista desse motivo por este número de dias.">
+                    <div class="content-group">
+                        <div class="row mt16">
+                            <label for="gz_contato_intervalo_dias" class="col-lg-7"
+                                   string="Não repetir antes de (dias)"/>
+                            <field name="gz_contato_intervalo_dias"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A lista. `action`/`type` no <list>: o clique na linha chama o
+         método (nativo, `list_arch_parser.js`), que abre a origem. -->
+    <record id="view_contato_pendente_list" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.pendente.list</field>
+        <field name="model">gz.clinica.contato.pendente</field>
+        <field name="arch" type="xml">
+            <list string="Contatos a fazer" create="0" edit="0" delete="0"
+                  action="action_gz_abrir_origem" type="object">
+                <header>
+                    <button name="action_gz_marcar_contatado" type="object"
+                            string="Marcar como contatados" icon="fa-check"/>
+                </header>
+                <field name="motivo" widget="badge"
+                       decoration-info="tipo_contato == 'operacional'"
+                       decoration-success="tipo_contato == 'relacionamento'"/>
+                <field name="tipo_contato" column_invisible="1"/>
+                <field name="paciente_id"/>
+                <field name="telefone" widget="phone"/>
+                <field name="referencia" optional="show"/>
+                <field name="data_referencia"/>
+                <field name="profissional_id" optional="show"/>
+                <field name="company_id" optional="show"
+                       groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="valor" optional="show"
+                       invisible="not valor"/>
+                <field name="ultimo_contato_em" optional="show" widget="date"/>
+                <button name="action_gz_marcar_contatado" type="object"
+                        icon="fa-check" title="Marcar como contatado (telefone ou balcão)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_contato_pendente_search" model="ir.ui.view">
+        <field name="name">gz.clinica.contato.pendente.search</field>
+        <field name="model">gz.clinica.contato.pendente</field>
+        <field name="arch" type="xml">
+            <search string="Contatos a fazer">
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="referencia"/>
+                <filter string="Operacionais" name="f_operacional"
+                        domain="[('tipo_contato', '=', 'operacional')]"/>
+                <filter string="Relacionamento" name="f_relacionamento"
+                        domain="[('tipo_contato', '=', 'relacionamento')]"/>
+                <separator/>
+                <filter string="Nunca procurados" name="f_nunca"
+                        domain="[('ultimo_contato_em', '=', False)]"/>
+                <separator/>
+                <filter string="Motivo" name="g_motivo"
+                        context="{'group_by': 'motivo'}"/>
+                <filter string="Unidade" name="g_unidade"
+                        context="{'group_by': 'company_id'}"/>
+                <filter string="Profissional" name="g_profissional"
+                        context="{'group_by': 'profissional_id'}"/>
+                <!-- Painel lateral: o motivo (com contador) é a pergunta que
+                     a recepção faz primeiro ("quem confirmar hoje?").
+                     Unidade sem contador: cada contador é uma leitura
+                     inteira da visão. -->
+                <searchpanel>
+                    <field name="motivo" icon="fa-flag" enable_counters="1"/>
+                    <field name="company_id" icon="fa-building"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_contatos_fazer" model="ir.actions.act_window">
+        <field name="name">Contatos a fazer</field>
+        <field name="res_model">gz.clinica.contato.pendente</field>
+        <field name="path">clinica-contatos-a-fazer</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_contato_pendente_list"/>
+        <field name="search_view_id" ref="view_contato_pendente_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ninguém para procurar agora.</p>
+            <p>
+                A lista junta quem precisa de um contato: confirmação de amanhã,
+                quem avisou que não vem, retorno vencido, falta sem remarcação,
+                orçamento em aberto, tratamento sem agendamento, paciente em
+                risco ou inativo e aniversariantes da semana.
+            </p>
+            <p>
+                Clique na linha para abrir a origem. Depois de falar com o
+                paciente, use <b>Marcar como contatado</b>: ele sai daquele
+                motivo pelo número de dias configurado (Configurações &gt;
+                Pacientes ativos).
+            </p>
+            <p>Se você esperava ver algo aqui, confira se as cinco unidades estão marcadas no seletor de empresas.</p>
+        </field>
+    </record>
+
+    <!-- PRD-4 (11/11/2026): a confirmação de amanhã é rotina do dia — mora na Recepção, não em
+         "Relacionamento". Grupos como estavam. -->
+    <menuitem id="menu_contatos_fazer" name="Contatos a fazer"
+              parent="gz_clinica.menu_recepcao" action="action_contatos_fazer"
+              sequence="15"
+              groups="gz_clinica.group_recepcao,gz_clinica.group_gestor,base.group_system"/>
+</odoo>

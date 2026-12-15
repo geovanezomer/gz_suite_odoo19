@@ -1,0 +1,10 @@
+/* Aumenta a largura das caixas de texto "Descrição do serviço" e
+ * "Termos e Condições" na fatura. Necessário porque o textarea do
+ * Odoo usa display:inline-block e não herda width:100% do
+ * wrapper automaticamente — precisa ser aplicado direto no elemento.
+ */
+div[name="l10n_br_service_description"] textarea.o_input,
+div[name="narration"] textarea.o_input {
+    width: 750px;
+    max-width: 100%;
+}

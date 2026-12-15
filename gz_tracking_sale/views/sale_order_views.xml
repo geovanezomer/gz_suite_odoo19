@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Origem do pedido: aba no pedido de venda. -->
+    <record id="view_order_form_gz_tracking" model="ir.ui.view">
+        <field name="name">sale.order.form.gz_tracking</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Origem" name="gz_trk_origem"
+                      invisible="not website_id">
+                    <group>
+                        <group string="Como chegou">
+                            <field name="gz_trk_primeiro_toque"/>
+                            <field name="gz_trk_ultimo_toque"/>
+                            <field name="gz_trk_landing"/>
+                            <field name="gz_trk_referrer"/>
+                        </group>
+                        <group string="Anúncio">
+                            <field name="gz_trk_utm_content"/>
+                            <field name="gz_trk_utm_term"/>
+                            <field name="gz_trk_fbclid"/>
+                            <field name="gz_trk_gclid"/>
+                            <field name="gz_trk_purchase_event_id"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

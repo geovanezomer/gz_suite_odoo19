@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_consultorio_form" model="ir.ui.view">
+        <field name="name">gz.clinica.consultorio.form</field>
+        <field name="model">gz.clinica.consultorio</field>
+        <field name="arch" type="xml">
+            <form string="Consultório">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tipo"/>
+                            <field name="andar"/>
+                            <field name="permite_simultaneo"
+                                   widget="boolean_toggle"/>
+                            <field name="duracao_limpeza_minutos"
+                                   invisible="permite_simultaneo"/>
+                        </group>
+                        <group>
+                            <field name="company_id" string="Filial"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_consultorio_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consultorio.list</field>
+        <field name="model">gz.clinica.consultorio</field>
+        <field name="arch" type="xml">
+            <list string="Consultórios">
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="andar"/>
+                <!-- Estavam, por engano, dentro do FORMULÁRIO (26/09/2026):
+                     o campo aparecia duas vezes na ficha da sala. -->
+                <field name="permite_simultaneo" optional="hide"
+                       widget="boolean_toggle"/>
+                <field name="duracao_limpeza_minutos" optional="hide"/>
+                <field name="company_id" string="Filial"/>
+                <field name="active" string="Ativo"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_consultorio" model="ir.actions.act_window">
+        <field name="path">clinica-consultorio</field>
+        <field name="name">Consultórios / Salas</field>
+        <field name="res_model">gz.clinica.consultorio</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum consultório cadastrado</p>
+            <p>Cadastre as salas: a agenda confere conflito de sala e a TV de chamadas diz para onde ir.</p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fila_list" model="ir.ui.view">
+        <field name="name">gz.clinica.fila.list</field>
+        <field name="model">gz.clinica.fila</field>
+        <field name="arch" type="xml">
+            <list string="Fila de Atendimento" create="false"
+                  decoration-success="estado == 'em_atendimento'"
+                  decoration-info="estado == 'chamado'">
+                <field name="paciente_id"/>
+                <field name="profissional_id"/>
+                <field name="consultorio_id"/>
+                <field name="hora_entrada_fila"/>
+                <field name="estado" widget="badge"/>
+                <button name="action_chamar" type="object" string="Chamar"
+                        class="btn-primary" invisible="estado != 'aguardando'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fila_atendimento" model="ir.actions.act_window">
+        <field name="name">Fila de Atendimento</field>
+        <field name="res_model">gz.clinica.fila</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('estado', 'in', ('aguardando', 'chamado', 'em_atendimento'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nenhum paciente na fila de atendimento no momento
+            </p>
+        </field>
+    </record>
+
+</odoo>

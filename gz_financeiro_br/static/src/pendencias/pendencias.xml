@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="gz_financeiro_br.Pendencias">
+    <div class="o_gz_pendencias">
+
+        <header class="gz-topo">
+            <div>
+                <h1>O que precisa ser feito</h1>
+                <p class="gz-topo__nota">
+                    <t t-esc="state.dados?.empresa || ''"/>
+                    <t t-if="state.dados?.atualizado_em">
+                        — atualizado em <t t-esc="state.dados.atualizado_em"/>
+                    </t>
+                </p>
+            </div>
+            <button class="gz-recarregar" t-on-click="() => this.carregar()"
+                    title="Atualizar">↻</button>
+        </header>
+
+        <div t-if="state.carregando" class="gz-esqueleto"/>
+
+        <div t-if="state.erro" class="gz-erro">
+            <t t-esc="state.erro"/>
+        </div>
+
+        <t t-if="!state.carregando and state.dados">
+
+            <div class="gz-resumo"
+                 t-att-class="state.dados.total ? 'is-trabalho' : 'is-limpo'">
+                <t t-esc="state.dados.resumo"/>
+            </div>
+
+            <!-- Cada bloco é um tipo de pendência. Fechados por padrão,
+                 menos o primeiro: abrir tudo faria a tela virar um muro
+                 de texto, e fechar tudo obrigaria um clique antes de
+                 qualquer informação aparecer. -->
+            <section t-foreach="state.dados.blocos" t-as="bloco"
+                     t-key="bloco.codigo" class="gz-bloco">
+
+                <header class="gz-bloco__cabecalho"
+                        t-on-click="() => this.alternar(bloco.codigo)">
+                    <span class="gz-bloco__seta"
+                          t-att-class="state.aberto[bloco.codigo] ? 'is-aberta' : ''">▸</span>
+                    <h2><t t-esc="bloco.titulo"/></h2>
+                    <span class="gz-bloco__contador"
+                          t-esc="bloco.quantidade"/>
+                </header>
+
+                <div t-if="state.aberto[bloco.codigo]" class="gz-bloco__corpo">
+                    <p class="gz-bloco__explicacao"
+                       t-esc="bloco.explicacao"/>
+
+                    <ul class="gz-lista">
+                        <li t-foreach="bloco.itens" t-as="item"
+                            t-key="item_index">
+                            <button class="gz-lista__item"
+                                    t-on-click="() => this.abrir(item)">
+                                <span class="gz-lista__texto">
+                                    <strong t-esc="item.titulo"/>
+                                    <small>
+                                        <t t-esc="item.detalhe"/>
+                                        <t t-if="item.data"> · <t t-esc="item.data"/></t>
+                                    </small>
+                                </span>
+                                <span class="gz-parado"
+                                      t-att-class="'is-' + item.gravidade">
+                                    <t t-esc="item.dias"/> dias
+                                </span>
+                                <span class="gz-lista__valor"
+                                      t-esc="fmt(item.valor)"/>
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="gz-bloco__rodape"
+                         t-if="bloco.acao and bloco.quantidade > bloco.itens.length">
+                        <a href="#" t-on-click.prevent="() => this.abrirLista(bloco)">
+                            Ver todas as <t t-esc="bloco.quantidade"/>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <div t-if="!state.dados.blocos.length" class="gz-vazio">
+                <p>Nada pendente.</p>
+                <p class="text-muted">
+                    Faturas postadas, pagamentos conciliados, extrato em
+                    dia. É assim que deve ficar.
+                </p>
+            </div>
+        </t>
+    </div>
+</t>
+
+</templates>

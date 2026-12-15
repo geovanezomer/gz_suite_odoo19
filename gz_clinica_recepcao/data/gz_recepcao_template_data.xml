@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Templates iniciais. noupdate=1 → gestor pode editar/apagar
+         sem que o Odoo restaure na próxima atualização do módulo. -->
+
+    <record id="template_confirmacao_dia" model="gz.recepcao.template">
+        <field name="name">Confirmação (consulta hoje)</field>
+        <field name="categoria">confirmacao</field>
+        <field name="sequence">1</field>
+        <field name="body">Olá {primeiro_nome}! Confirmando sua consulta HOJE às {hora} com {profissional}.
+
+Endereço: {endereco}
+
+Chegue com 10 minutos de antecedência. Qualquer imprevisto, avise por aqui.
+
+{clinica}</field>
+    </record>
+
+    <record id="template_lembrete_amanha" model="gz.recepcao.template">
+        <field name="name">Lembrete (amanhã)</field>
+        <field name="categoria">lembrete</field>
+        <field name="sequence">2</field>
+        <field name="body">Olá {primeiro_nome}! Lembrando que sua consulta é AMANHÃ, {data}, às {hora} com {profissional}.
+
+Endereço: {endereco}
+
+Até lá!
+{clinica}</field>
+    </record>
+
+    <record id="template_remarcacao" model="gz.recepcao.template">
+        <field name="name">Confirmar remarcação</field>
+        <field name="categoria">remarcacao</field>
+        <field name="sequence">3</field>
+        <field name="body">Olá {primeiro_nome}, sua consulta foi remarcada para {data} às {hora} com {profissional}.
+
+Se essa nova data não funcionar, me avise que eu ajusto.
+
+{clinica}</field>
+    </record>
+
+    <record id="template_orientacao_jejum" model="gz.recepcao.template">
+        <field name="name">Orientação: jejum</field>
+        <field name="categoria">orientacao</field>
+        <field name="sequence">4</field>
+        <field name="body">Oi {primeiro_nome}! Lembrete importante: sua consulta é {data} às {hora}, e requer jejum de 8h.
+
+Pode tomar água normalmente. Traga os últimos exames se tiver.
+
+Qualquer dúvida, é só chamar.
+{clinica}</field>
+    </record>
+
+    <record id="template_saudacao_boas_vindas" model="gz.recepcao.template">
+        <field name="name">Boas-vindas (primeiro contato)</field>
+        <field name="categoria">saudacao</field>
+        <field name="sequence">5</field>
+        <field name="body">Olá {primeiro_nome}, tudo bem?
+
+Aqui é a {clinica}. Recebemos seu contato — como posso ajudar?</field>
+    </record>
+
+    <record id="template_pos_consulta" model="gz.recepcao.template">
+        <field name="name">Pós-consulta (agradecimento)</field>
+        <field name="categoria">orientacao</field>
+        <field name="sequence">6</field>
+        <field name="body">Olá {primeiro_nome}, obrigado por sua visita hoje!
+
+Se tiver qualquer dúvida sobre orientações ou receitas, é só me chamar.
+
+Até a próxima!
+{clinica}</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- gz_status_validade é armazenado e compara gz_data_validade com
+         HOJE. O Odoo recomputa quando a dependência muda, e a dependência
+         não muda — o que muda é o dia. Sem este cron o status congela no
+         valor que tinha quando o documento foi gravado, e o contador de
+         vencidos no contato nunca sobe.
+
+         Roda de madrugada: a virada de status acompanha a virada do dia. -->
+    <record id="cron_gz_recomputar_validade" model="ir.cron">
+        <field name="name">GZ Documentos: reavaliar validade</field>
+        <field name="model_id" ref="base.model_ir_attachment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_gz_recomputar_validade()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now().replace(hour=3, minute=10, second=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Satisfação na ficha da consulta.
+
+         O selo de confirmação que morava aqui foi para o gz_clinica
+         (views/confirmacao_views.xml, upgrade clínico T6): a ficha e a
+         lista mostravam duas "Confirmação", uma desta ponte e outra do
+         WhatsApp. Agora é um selo só, com os filtros da recepção.
+
+         A nota é preenchida pela resposta do paciente à pesquisa —
+         readonly de propósito: editar à mão criaria uma avaliação que o
+         paciente não deu. -->
+    <record id="view_consulta_form_gz_automation" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.form.automation</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_form"/>
+        <field name="arch" type="xml">
+            <field name="estado" position="after">
+                <field name="gz_nps" readonly="1" invisible="not gz_nps"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_consulta_list_gz_automation" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.list.automation</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="inherit_id" ref="gz_clinica.view_consulta_list"/>
+        <field name="arch" type="xml">
+            <field name="estado" position="after">
+                <field name="gz_nps" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

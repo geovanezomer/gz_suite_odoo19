@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.BarraSoma">
+        <div class="o_gzc_soma d-flex flex-wrap align-items-center gap-3 rounded border px-3 py-2"
+             t-att-class="props.soma.ok ? 'o_gzc_soma_ok' : 'o_gzc_soma_falta'">
+            <span>Statement <strong class="o_gzc_num o_gzc_soma_extrato" t-esc="fmt(props.soma.extrato)"/></span>
+            <span>Selected <strong class="o_gzc_num o_gzc_soma_selecionado" t-esc="fmt(props.soma.selecionado)"/></span>
+            <span class="ms-auto o_gzc_soma_falta_valor">
+                Missing <strong class="o_gzc_num" t-esc="fmt(props.soma.falta)"/>
+                <i t-if="props.soma.ok" class="fa fa-check ms-1" aria-hidden="true"/>
+                <i t-else="" class="fa fa-times ms-1" aria-hidden="true"/>
+            </span>
+            <span class="visually-hidden" aria-live="polite" aria-atomic="true" t-esc="anuncio"/>
+        </div>
+    </t>
+
+</templates>

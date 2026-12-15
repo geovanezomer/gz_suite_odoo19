@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- REGRAS DE EMPRESA (auditoria 09/09/2026).
+
+             Modelo com `company_id` e SEM regra de registro NÃO é
+             isolado pelo Odoo: quem tem acesso a uma empresa vê os
+             registros de todas. Não dá erro nem aviso — a lista
+             mostra mais linhas do que devia, e quem só conhece a
+             própria empresa não saberia.
+
+             O risco cresceu com o MCP: a busca pelo gateway é DIRETA
+             no modelo, sem passar pela tela do pai. -->
+
+        <!-- `company_id` é related do diário, mas related NÃO isola: busca direta no modelo ignora a regra do pai, e o MCP busca direto. -->
+        <record id="rule_gz_extrato_importado_company" model="ir.rule">
+            <field name="name">Extrato importado: empresa do usuário</field>
+            <field name="model_id" ref="model_gz_extrato_importado"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+
+    </data>
+</odoo>

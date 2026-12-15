@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         LISTA DE ATENDIMENTOS — Consultório
+         Visão consolidada de consultas com foco no que foi
+         registrado no prontuário (queixa, avaliação, CID).
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_consulta_lista_atendimentos_list" model="ir.ui.view">
+        <field name="name">gz.clinica.consulta.lista.atendimentos.list</field>
+        <field name="model">gz.clinica.consulta</field>
+        <field name="arch" type="xml">
+            <list string="Lista de Atendimentos" create="false"
+                  decoration-success="estado == 'finalizada'"
+                  decoration-muted="estado in ('cancelada', 'falta')"
+                  decoration-warning="is_preferencial and estado not in ('finalizada', 'cancelada', 'falta')">
+                <field name="data_hora" string="Data/Hora"/>
+                <field name="paciente_id"/>
+                <field name="paciente_idade" string="Idade"/>
+                <field name="is_preferencial" string="Pref."
+                       widget="boolean_toggle" readonly="1"/>
+                <field name="triagem_queixa" string="Queixa (Triagem)"
+                       optional="show"/>
+                <field name="queixa_principal" string="Queixa Principal"/>
+                <field name="profissional_id" string="Profissional"/>
+                <field name="soap_a" string="Avaliação (A)"/>
+                <field name="cid_ids" widget="many2many_tags" string="CID-10"/>
+                <field name="company_id" string="Filial" groups="base.group_multi_company"/>
+                <field name="estado" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_lista_atendimentos" model="ir.actions.act_window">
+        <field name="path">clinica-lista-atendimentos</field>
+        <field name="name">Lista de Atendimentos</field>
+        <field name="res_model">gz.clinica.consulta</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_consulta_lista_atendimentos_list"/>
+        <field name="domain">[('estado', '!=', 'agendada')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nenhum atendimento registrado ainda</p>
+            <p>Os atendimentos começados ou concluídos aparecem aqui; use os filtros para buscar por paciente ou data. Se esperava ver algo, confira a unidade marcada no seletor de empresas, no alto da tela.</p>
+        </field>
+    </record>
+
+</odoo>

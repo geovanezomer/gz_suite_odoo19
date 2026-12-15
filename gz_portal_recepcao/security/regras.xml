@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O registro de acessos da Gestão de Contratos: o gestor lê o das unidades dele; o administrador,
+     todos (regra "par" com [(1,'=',1)]: regras de grupo se somam por OU, e sem o par a do gestor
+     restringiria o administrador que também é gestor). A recepcionista não lê registro nenhum (sem
+     ACL). -->
+<odoo>
+    <record id="regra_log_gestor" model="ir.rule">
+        <field name="name">Gestão de Contratos: registro das unidades do gestor</field>
+        <field name="model_id" ref="model_gz_recepcao_log"/>
+        <field name="groups" eval="[(4, ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[('empresa_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="regra_log_admin" model="ir.rule">
+        <field name="name">Gestão de Contratos: registro inteiro (administrador)</field>
+        <field name="model_id" ref="model_gz_recepcao_log"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- R3: o registro das correções (o que mudou), como o registro de acessos. -->
+    <record id="regra_correcao_gestor" model="ir.rule">
+        <field name="name">Gestão de Contratos: correções das unidades do gestor</field>
+        <field name="model_id" ref="model_gz_recepcao_correcao"/>
+        <field name="groups" eval="[(4, ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[('empresa_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="regra_correcao_admin" model="ir.rule">
+        <field name="name">Gestão de Contratos: correções (administrador)</field>
+        <field name="model_id" ref="model_gz_recepcao_correcao"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- REL: os relatórios baixados e a resposta "Sim, enviei" (gz.recepcao.exportacao), como o registro. -->
+    <record id="regra_exportacao_gestor" model="ir.rule">
+        <field name="name">Gestão de Contratos: relatórios baixados das unidades do gestor</field>
+        <field name="model_id" ref="model_gz_recepcao_exportacao"/>
+        <field name="groups" eval="[(4, ref('gz_clinica.group_gestor'))]"/>
+        <field name="domain_force">[('empresa_id', 'in', company_ids)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="regra_exportacao_admin" model="ir.rule">
+        <field name="name">Gestão de Contratos: relatórios baixados (administrador)</field>
+        <field name="model_id" ref="model_gz_recepcao_exportacao"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

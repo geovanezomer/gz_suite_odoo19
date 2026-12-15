@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gzc_par_empresa_view_list" model="ir.ui.view">
+        <field name="name">gzc.par.empresa.list</field>
+        <field name="model">gzc.par.empresa</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not active">
+                <field name="company_id"/>
+                <field name="company_par_id"/>
+                <field name="account_id"/>
+                <field name="partner_id"/>
+                <field name="documento_raiz" optional="show"/>
+                <field name="active" widget="boolean" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gzc_par_empresa_view_form" model="ir.ui.view">
+        <field name="name">gzc.par.empresa.form</field>
+        <field name="model">gzc.par.empresa</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_ativar" type="object" string="Activate" class="btn-primary"
+                            invisible="active or not id"
+                            help="Activate this pair and its inverse pair together."/>
+                    <button name="action_desativar" type="object" string="Deactivate"
+                            invisible="not active"
+                            help="Deactivate this pair and its inverse pair together."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Inactive" bg_color="text-bg-secondary" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="company_id" readonly="id"/>
+                            <field name="company_par_id" readonly="id"/>
+                            <field name="documento_raiz"/>
+                        </group>
+                        <group>
+                            <field name="account_id"/>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Transfers between the two companies are booked in each company against its
+                        intercompany account. Create the pair in both directions, then activate.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="gzc_par_empresa_view_search" model="ir.ui.view">
+        <field name="name">gzc.par.empresa.search</field>
+        <field name="model">gzc.par.empresa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                <field name="company_par_id"/>
+                <filter name="filtro_inativos" string="Inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gzc_par_empresa" model="ir.actions.act_window">
+        <field name="name">Intercompany pairs</field>
+        <field name="res_model">gzc.par.empresa</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">gzc-pares</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configure transfers between group companies</p>
+            <p>For each pair of companies, choose the intercompany account used on each side. Create both directions (A → B and B → A), then activate them.</p>
+        </field>
+    </record>
+</odoo>

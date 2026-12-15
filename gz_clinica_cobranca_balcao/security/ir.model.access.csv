@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gz_cobranca_balcao_recepcao,gz.clinica.cobranca.balcao.recepcao,model_gz_clinica_cobranca_balcao,gz_clinica.group_recepcao,1,1,1,0
+access_gz_cobranca_balcao_gestor,gz.clinica.cobranca.balcao.gestor,model_gz_clinica_cobranca_balcao,gz_clinica.group_gestor,1,1,1,0
+access_gz_cobranca_balcao_faturista,gz.clinica.cobranca.balcao.faturista,model_gz_clinica_cobranca_balcao,account.group_account_invoice,1,1,1,0

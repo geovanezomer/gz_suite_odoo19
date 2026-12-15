@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Estende o bloco da Clínica no Settings nativo com a seção
+         de WhatsApp Clínico. Usa a mesma estrutura <block>/<setting>
+         do gz_clinica v16+. -->
+    <record id="view_res_config_settings_wa" model="ir.ui.view">
+        <field name="name">res.config.settings.form.wa.clinica</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="gz_clinica.res_config_settings_view_form_gz_clinica"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='gz_clinica_som']" position="after">
+
+                <block title="WhatsApp Clínico" name="gz_clinica_whatsapp">
+                    <!-- FW1: o mesmo interruptor de Whats MKT ▸ Configurações (uma chave global). -->
+                    <setting string="Envios de WhatsApp"
+                             help="Vale para as cinco empresas. Restrito: só saem o código de validação da assinatura e os envios manuais (Enviar / Reenviar). Lembretes, avisos automáticos, campanhas e rotinas não mandam WhatsApp; o que não saiu fica como não enviado e não sai de uma vez ao voltar para Normal. E-mails seguem normais.">
+                        <field name="gz_whatsapp_modo_envio" widget="radio"/>
+                    </setting>
+                    <setting string="Habilitar WhatsApp clínico"
+                             help="Interruptor geral. Enquanto desligado, nenhuma mensagem clínica é enfileirada ou enviada.">
+                        <field name="gz_wa_enabled"/>
+                    </setting>
+                    <!-- Modo teste e número de teste: SÓ no Whats MKT (valem
+                         para todo o WhatsApp do sistema). -->
+                </block>
+
+                <block title="Controle de Envio" name="gz_clinica_wa_controle" groups="base.group_no_one">
+                    <setting string="Anti-bloqueio (lote, intervalo, teto/hora)"
+                             help="Estes parâmetros são compartilhados com o Whats MKT — a proteção contra bloqueio do número precisa ser sistêmica, não por módulo. Ajuste em Configurações → Whats MKT.">
+                        <div class="text-muted">
+                            <b>Tamanho do lote</b>, <b>intervalo entre envios</b>, <b>teto por hora</b>
+                            e <b>tentativas em caso de falha</b> são configurados no Whats MKT
+                            e valem para o sistema inteiro (campanhas + lembretes clínicos + qualquer outro cliente).
+                        </div>
+                    </setting>
+                    <setting string="Recall após (dias)"
+                             help="Planos de tratamento parados há mais dias que este valor recebem mensagem de recall.">
+                        <field name="gz_wa_recall_dias"/>
+                    </setting>
+                </block>
+
+                <block title="Frequência dos Crons" name="gz_clinica_wa_crons" groups="base.group_no_one">
+                    <setting string="Despacho (envio das mensagens)"
+                             help="A cada quanto tempo o sistema pega mensagens da fila e envia. Recomendado: 10 minutos.">
+                        <div class="d-flex gap-2 align-items-center">
+                            <field name="gz_wa_dispatch_interval" class="oe_inline" style="width: 80px;"/>
+                            <field name="gz_wa_dispatch_unit" class="oe_inline"/>
+                            <button name="action_run_dispatch_now" type="object"
+                                    string="Rodar agora" class="btn-link"
+                                    icon="fa-play"/>
+                        </div>
+                    </setting>
+                    <setting string="Enfileiramento (lembretes agendados)"
+                             help="A cada quanto tempo o sistema varre consultas futuras (próximos 7 dias) e prepara lembretes tipo D-1 e H-2. Recomendado: 1 hora.">
+                        <div class="d-flex gap-2 align-items-center">
+                            <field name="gz_wa_enqueue_interval" class="oe_inline" style="width: 80px;"/>
+                            <field name="gz_wa_enqueue_unit" class="oe_inline"/>
+                            <button name="action_run_enqueue_now" type="object"
+                                    string="Rodar agora" class="btn-link"
+                                    icon="fa-play"/>
+                        </div>
+                    </setting>
+                    <setting string="Recall (pacientes parados)"
+                             help="A cada quanto tempo o sistema identifica planos de tratamento parados e enfileira mensagens de reativação. Recomendado: 7 dias.">
+                        <div class="d-flex gap-2 align-items-center">
+                            <field name="gz_wa_recall_interval" class="oe_inline" style="width: 80px;"/>
+                            <field name="gz_wa_recall_unit" class="oe_inline"/>
+                        </div>
+                    </setting>
+                </block>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

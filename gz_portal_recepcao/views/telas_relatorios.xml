@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obra 0811 · REL: as duas telas do grupo "Relatórios" do menu (mesmos xmlids de antes; saíram de
+     telas_r2.xml e telas_fr8.xml). Vocabulário da base (area.css, L1a; UIX §3.2); escopo
+     .gz-tela-relatorio / .gz-tela-auditoria (static/src/css/telas_relatorios.css); só melhora com
+     relatorios.js. CSP: nenhum style=, <style>, script embutido nem on*=.
+
+     · relatorio — Relatórios de contratos: Inclusão, Exclusão e Cancelamento (D-V6; parâmetro
+       `relatorio`, CD-V4), o convênio da unidade num selo, o período em chips, só os dois downloads
+       (D-V7) e a pergunta "Você já enviou este relatório…?" (item 2; PRD §5-I). CPF e UC inteiros (O10).
+     · auditoria — "quem fez o quê, e quando" na unidade (O5), por ação e período; cartões ≤ 640 px.
+     Os ícones: `gz_portal_recepcao.icone` (L1b). -->
+<odoo>
+
+    <template id="relatorio" name="Gestão de Contratos — relatórios de contratos">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-relatorio">
+                <!-- ── cabeçalho: Relatórios · Relatório de <tipo> (os 2 botões de baixar, D-V7, estão na
+                     linha-resumo — V6, Q4 do dono) ── -->
+                <div class="gz-cab">
+                    <div>
+                        <p class="gz-sobre">Relatórios</p>
+                        <h1 class="gz-tit" t-out="rel['textos']['titulo']"/>
+                        <p class="gz-sub" t-out="rel['textos']['sub']"/>
+                    </div>
+                    <t t-call="gz_portal_recepcao.dica"/>
+                </div>
+
+                <!-- ── item 2: "Já enviou?" (faixa no fluxo, UIX §5.4; funciona sem JS). V4 (dono, 09/11 19:04):
+                     UMA pergunta só — "Sim" ou "Ainda não" (saiu o "Não vou enviar") ──────────── -->
+                <div class="gz-pilha gz-rel-avisos" aria-live="polite">
+                    <!-- os "Sim" de hoje desta pessoa (PRD §5-I2), com Desfazer até o fim do dia (PRD padrão 10) -->
+                    <div t-foreach="confirmadas" t-as="c" class="gz-aviso gz-aviso-ok gz-rel-enviado" role="status">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'confere'"/></t>
+                        <div class="gz-pilha-curta">
+                            <b t-out="c['texto']"/>
+                            <span t-out="c['detalhe']"/>
+                            <span t-if="c['lembretes']" t-out="c['lembretes']"/>
+                        </div>
+                        <form method="post" action="/recepcao/contratos/relatorio/enviou/desfazer" class="gz-form-linha gz-rel-desfazer">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                            <input type="hidden" name="exportacao" t-att-value="c['id']"/>
+                            <input type="hidden" name="relatorio" t-att-value="rel['relatorio']"/>
+                            <input type="hidden" name="periodo" t-att-value="rel['periodo']"/>
+                            <input type="hidden" name="de" t-att-value="rel['de']"/>
+                            <input type="hidden" name="ate" t-att-value="rel['ate']"/>
+                            <button type="submit" class="gz-btn-mini gz-btn-contorno">Desfazer</button>
+                        </form>
+                    </div>
+                    <!-- os downloads sem resposta (≤ 7 dias, desta pessoa e desta unidade), o mais novo primeiro -->
+                    <section t-foreach="pendentes" t-as="p" class="gz-aviso gz-aviso-info gz-rel-enviou"
+                             data-gz-enviou-faixa="1" t-att-aria-labelledby="'gz-rel-enviou-%s' % p['id']">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'info'"/></t>
+                        <div class="gz-pilha-curta">
+                            <h2 class="gz-rel-pergunta" t-att-id="'gz-rel-enviou-%s' % p['id']" t-out="p['pergunta']"/>
+                            <p t-out="p['detalhe']"/>
+                            <form method="post" action="/recepcao/contratos/relatorio/enviou" class="gz-rel-enviou-acoes">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                <input type="hidden" name="exportacao" t-att-value="p['id']"/>
+                                <input type="hidden" name="relatorio" t-att-value="rel['relatorio']"/>
+                                <input type="hidden" name="periodo" t-att-value="rel['periodo']"/>
+                                <input type="hidden" name="de" t-att-value="rel['de']"/>
+                                <input type="hidden" name="ate" t-att-value="rel['ate']"/>
+                                <button type="submit" name="resposta" value="sim" class="gz-btn" data-gz-enviou="sim">Sim</button>
+                                <a class="gz-btn gz-btn-contorno" t-att-href="p['url_depois']" data-gz-enviou-depois="1">Ainda não</a>
+                            </form>
+                        </div>
+                    </section>
+                    <!-- a mesma pergunta para o arquivo desta página: o relatorios.js a mostra logo depois do download
+                         (sem JS ela não aparece: o servidor mostra a de cima na próxima vez que a página abrir) -->
+                    <section t-if="rel['pronto'] and rel['linhas']" id="gz-rel-enviou-js" class="gz-aviso gz-aviso-info gz-rel-enviou"
+                             data-gz-enviou-faixa="1" aria-labelledby="gz-rel-enviou-js-tit" hidden="hidden">
+                        <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'info'"/></t>
+                        <div class="gz-pilha-curta">
+                            <h2 id="gz-rel-enviou-js-tit" class="gz-rel-pergunta" t-out="rel['pergunta']['pergunta']"/>
+                            <p t-out="rel['pergunta']['detalhe']"/>
+                            <form method="post" action="/recepcao/contratos/relatorio/enviou" class="gz-rel-enviou-acoes">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                <input type="hidden" name="chave" t-att-value="chave"/>
+                                <input type="hidden" name="relatorio" t-att-value="rel['relatorio']"/>
+                                <input type="hidden" name="periodo" t-att-value="rel['periodo']"/>
+                                <input type="hidden" name="de" t-att-value="rel['de']"/>
+                                <input type="hidden" name="ate" t-att-value="rel['ate']"/>
+                                <button type="submit" name="resposta" value="sim" class="gz-btn" data-gz-enviou="sim">Sim</button>
+                                <button type="button" class="gz-btn gz-btn-contorno" data-gz-enviou-depois="1">Ainda não</button>
+                            </form>
+                        </div>
+                    </section>
+                    <!-- PRD §5-I3 (com JS; sem JS o mesmo texto vem no aviso do topo, código envio_depois) -->
+                    <p id="gz-rel-depois" class="gz-aviso gz-aviso-info" role="status" hidden="hidden">Certo. Quando enviar, responda "Sim" à pergunta "Já enviou?" aqui.</p>
+                </div>
+
+                <!-- ── filtros: Relatório de · Convênio (selo) · Período — GET, sem JS: escolha + Visualizar ── -->
+                <form class="gz-cartao gz-filtros gz-rel-filtros" method="get" action="/recepcao/contratos/relatorio" data-gz-rel-filtros="1">
+                    <fieldset class="gz-rel-grupo">
+                        <legend class="gz-rotulo-campo">Relatório de</legend>
+                        <div class="gz-chips">
+                            <label t-foreach="rel['tipos']" t-as="t" class="gz-chip">
+                                <input type="radio" name="relatorio" class="gz-chip-radio" t-att-value="t['chave']"
+                                       t-att-checked="'checked' if t['on'] else None"/>
+                                <t t-out="t['rotulo']"/>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <!-- D-V6: sem escolher convênio — o da unidade, num selo; 2+ (Q-REL-9, não acontece hoje): a escolha -->
+                    <div t-if="rel['selo'] and not rel['convenios']" class="gz-rel-grupo">
+                        <span class="gz-rotulo-campo">Convênio</span>
+                        <span class="gz-selo gz-selo-info gz-selo-grande">
+                            <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'local'"/><t t-set="classe" t-value="'gz-ic-sm'"/></t>
+                            <t t-out="rel['selo']"/>
+                        </span>
+                    </div>
+                    <div t-if="rel['convenios']" class="gz-rel-grupo">
+                        <label for="gz-rconv" class="gz-rotulo-campo">Convênio</label>
+                        <select id="gz-rconv" name="convenio" class="gz-campo" required="required">
+                            <option value="">Escolha o convênio</option>
+                            <option t-foreach="rel['convenios']" t-as="c" t-att-value="c['id']"
+                                    t-att-selected="'selected' if c['id'] == rel['convenio_id'] else None" t-out="c['nome']"/>
+                        </select>
+                    </div>
+                    <fieldset class="gz-rel-grupo gz-rel-periodo">
+                        <legend class="gz-rotulo-campo">Período</legend>
+                        <div class="gz-rel-linha">
+                            <label t-foreach="rel['periodos']" t-as="p" class="gz-chip">
+                                <input type="radio" name="periodo" class="gz-chip-radio" t-att-value="p['chave']"
+                                       t-att-checked="'checked' if p['on'] else None"/>
+                                <t t-out="p['rotulo']"/>
+                            </label>
+                            <span class="gz-rel-intervalo">
+                                <span class="gz-rel-data">
+                                    <label for="gz-rde">De</label>
+                                    <input id="gz-rde" name="de" type="date" class="gz-campo" t-att-max="rel['hoje']" t-att-value="rel['de']"/>
+                                </span>
+                                <span class="gz-rel-data">
+                                    <label for="gz-rate">Até</label>
+                                    <input id="gz-rate" name="ate" type="date" class="gz-campo" t-att-max="rel['hoje']" t-att-value="rel['ate']"/>
+                                </span>
+                            </span>
+                            <button type="submit" class="gz-btn gz-btn-contorno" data-gz-visualizar="1">Visualizar</button>
+                        </div>
+                    </fieldset>
+                </form>
+
+                <div t-if="rel['erro']" class="gz-erro" role="alert" t-out="rel['erro']"/>
+                <div t-if="not rel['pronto'] and not rel['erro']" class="gz-cartao gz-vazio-cartao">Escolha o convênio para ver o relatório.</div>
+                <div t-if="aviso_pacote" class="gz-erro" role="alert" data-gz-aviso-pacote="1" t-out="aviso_pacote"/>
+
+                <t t-if="rel['pronto']">
+                    <!-- a linha-resumo (D-V6/Q-REL-4: as datas na tela) e o combinado com a cooperativa. V6 (dono, 10/11,
+                         Q4 do conselho V5): os 2 botões de baixar AQUI, ao lado do período e da quantidade que vão
+                         sair no arquivo (os campos ocultos são os mesmos), logo acima da tabela -->
+                    <div class="gz-rel-resumo-linha"><!-- V6: sem reindentar o resumo e os botões -->
+                    <div class="gz-pilha-curta gz-rel-resumo">
+                        <p class="gz-sub" t-out="rel['resumo']"/>
+                        <p t-if="rel['info']['periodicidade'] or rel['info']['email']" class="gz-mini">
+                            <t t-if="rel['info']['periodicidade']">Periodicidade do convênio: <b t-out="rel['info']['periodicidade']"/></t>
+                            <t t-if="rel['info']['periodicidade'] and rel['info']['email']"> · </t>
+                            <t t-if="rel['info']['email']">E-mail oficial da cooperativa: <b t-out="rel['info']['email']"/></t>
+                        </p>
+                    </div>
+                    <div class="gz-rel-baixar">
+                        <t t-foreach="(('/recepcao/contratos/relatorio/pdf', 'relatorio', 'gz-btn gz-btn-contorno', 'baixar', 'Baixar relatório em PDF'), ('/recepcao/contratos/relatorio/pacote', 'pacote', 'gz-btn', 'pacote', 'Baixar pacote (relatório + contratos em PDF)'))" t-as="b">
+                            <form method="post" t-att-action="b[0]" class="gz-form-linha" data-gz-exportar-form="1">
+                                <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                                <input type="hidden" name="relatorio" t-att-value="rel['relatorio']"/>
+                                <input type="hidden" name="convenio" t-att-value="rel['convenio_id']"/>
+                                <input type="hidden" name="periodo" t-att-value="rel['periodo']"/>
+                                <input type="hidden" name="de" t-att-value="rel['de']"/>
+                                <input type="hidden" name="ate" t-att-value="rel['ate']"/>
+                                <input type="hidden" name="chave" t-att-value="chave"/>
+                                <button type="submit" t-att-class="b[2]" t-att-data-gz-exportar="b[1]"
+                                        t-att-disabled="None if rel['linhas'] else 'disabled'">
+                                    <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="b[3]"/></t>
+                                    <t t-out="b[4]"/>
+                                </button>
+                            </form>
+                        </t>
+                        <!-- PRD §5-I4: período vazio = botões desligados com a frase -->
+                        <p t-if="not rel['linhas']" class="gz-mini gz-rel-nada">Nada para baixar neste período.</p>
+                        <p t-else="" class="gz-mini gz-rel-demora">O pacote pode levar alguns segundos.</p>
+                    </div>
+                    </div>
+                    <!-- a tabela rola só dentro do cartão, com a sombra de rolagem (UI-16/BF-17) -->
+                    <div t-if="rel['linhas']" class="gz-cartao gz-tabela-rolar gz-rel-folha" tabindex="0" role="region"
+                         t-att-aria-label="'%s, %s' % (rel['textos']['titulo'], rel['resumo'])">
+                        <table class="gz-tabela gz-rel-tabela">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Data</th><th scope="col">Titular</th><th scope="col">CPF</th><th scope="col">UC</th>
+                                    <th scope="col" t-out="rel['textos']['col5']"/><th scope="col" t-out="rel['textos']['col6']"/>
+                                    <th scope="col">Cidade</th><th scope="col">Comprovante</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- V4 (UX-8): `data-rotulo` em cada célula — até 640 px a tabela vira cartões (a regra da Auditoria) -->
+                                <tr t-foreach="rel['linhas']" t-as="r">
+                                    <td class="gz-nowrap" data-rotulo="Data"><t t-out="r['data']"/><small t-if="r['tipo']" class="gz-mini gz-rel-tipo" t-out="r['tipo']"/></td>
+                                    <td data-rotulo="Titular"><b t-out="r['titular']"/></td>
+                                    <!-- D-V8 e O10: CPF e UC inteiros (na tela, no PDF e no pacote) -->
+                                    <td class="gz-nowrap" data-rotulo="CPF" t-out="r['cpf']"/>
+                                    <td class="gz-nowrap" data-rotulo="UC" t-out="r['uc']"/>
+                                    <td t-att-data-rotulo="rel['textos']['col5']" t-out="r['c5']"/>
+                                    <td t-att-data-rotulo="rel['textos']['col6']" t-out="r['c6']"/>
+                                    <td data-rotulo="Cidade" t-out="r['cidade']"/>
+                                    <td class="gz-qr" data-rotulo="Comprovante">
+                                        <!-- V5 (dono, 10/11): o QR de verdade (o mesmo do PDF) dentro do link que abre a
+                                             verificação da assinatura do termo (/gz/verificar/<código>, sem dado pessoal), em
+                                             nova aba; depois das primeiras linhas, só o link (controllers/relatorio.py) -->
+                                        <a t-if="r['tem_qr']" class="gz-qr-link" t-att-href="r['url']" target="_blank" rel="noopener"
+                                           t-attf-title="Abrir a verificação da assinatura do termo #{r['termo']} (nova aba)">
+                                            <img t-if="r.get('qr')" class="gz-qr-img" t-att-src="r['qr']" width="64" height="64" alt="QR Code da verificação da assinatura"/>
+                                            <span class="gz-qr-rot"><t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'qr'"/><t t-set="classe" t-value="'gz-ic-sm'"/></t>Verificar</span>
+                                        </a>
+                                        <span t-elif="r['papel']" class="gz-selo gz-selo-neutro">Assinado em papel (anexo)</span>
+                                        <!-- Q8 (pacote 0811p): a troca de titular sem o termo do novo titular assinado ainda -->
+                                        <span t-elif="r.get('termo_a_assinar')" class="gz-selo gz-selo-alerta">Termo do novo titular a assinar</span>
+                                        <span t-elif="not r['termo'] and rel['relatorio'] == 'inclusao'" class="gz-selo gz-selo-neutro">Assinado em papel</span>
+                                        <span t-elif="not r['termo']" class="gz-selo gz-selo-alerta">Sem termo assinado</span>
+                                        <small t-if="r['termo']" class="gz-mini gz-rel-termo" t-out="r['termo']"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- PRD §5-I4 -->
+                    <div t-if="not rel['linhas']" class="gz-cartao gz-vazio-cartao" t-out="rel['textos']['vazio']"/>
+                    <div class="gz-pilha-curta gz-rel-rodape">
+                        <p class="gz-mini"><b>Documento de uso interno da Convsul.</b> <t t-out="rel['rodape']"/></p>
+                        <p class="gz-mini">O QR Code de cada linha (na tela e no PDF) abre a página de verificação da assinatura do termo (sem dados pessoais). O pacote é um arquivo ZIP: o relatório em PDF e o termo assinado de cada linha; o que não tiver o PDF assinado aparece no LEIA-ME.txt.</p>
+                    </div>
+                </t>
+                <!-- UIX Q5: a dica no fim da tela (o texto de cada unidade continua) -->
+            </div>
+        </t>
+    </template>
+
+    <template id="auditoria" name="Gestão de Contratos — auditoria">
+        <t t-call="gz_portal_recepcao.layout">
+            <div class="gz-tela gz-tela-auditoria">
+                <div class="gz-cab">
+                    <div>
+                        <p class="gz-sobre">Relatórios</p>
+                        <h1 class="gz-tit">Auditoria</h1>
+                        <p class="gz-sub">Quem fez o quê, e quando. Somente leitura.</p>
+                    </div>
+                    <form t-if="aud['pronto']" method="post" action="/recepcao/contratos/auditoria/pdf" class="gz-form-linha gz-cab-acoes">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf"/>
+                        <input type="hidden" name="acao" t-att-value="aud['acao']"/>
+                        <input type="hidden" name="periodo" t-att-value="aud['periodo']"/>
+                        <input type="hidden" name="de" t-att-value="aud['de']"/>
+                        <input type="hidden" name="ate" t-att-value="aud['ate']"/>
+                        <button type="submit" class="gz-btn gz-btn-contorno" data-gz-imprimir="1"
+                                t-att-disabled="None if aud['linhas'] else 'disabled'">
+                            <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'baixar'"/></t>Exportar
+                        </button>
+                    </form>
+                    <t t-call="gz_portal_recepcao.dica"/>
+                </div>
+
+                <form class="gz-cartao gz-filtros gz-rel-filtros" method="get" action="/recepcao/contratos/auditoria"
+                      data-gz-aud-filtro="1" data-gz-rel-filtros="1">
+                    <fieldset class="gz-rel-grupo">
+                        <legend class="gz-rotulo-campo">Ação</legend>
+                        <div class="gz-chips">
+                            <label t-foreach="aud['acoes']" t-as="a" class="gz-chip">
+                                <input type="radio" name="acao" class="gz-chip-radio" t-att-value="a['chave']"
+                                       t-att-checked="'checked' if a['on'] else None"/>
+                                <t t-out="a['rotulo']"/> <span t-attf-class="gz-qtd #{'gz-qtd-zero' if not a['qtd'] else ''}" t-out="a['qtd']"/>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="gz-rel-grupo gz-rel-periodo">
+                        <legend class="gz-rotulo-campo">Período</legend>
+                        <div class="gz-rel-linha">
+                            <label t-foreach="aud['periodos']" t-as="p" class="gz-chip">
+                                <input type="radio" name="periodo" class="gz-chip-radio" t-att-value="p['chave']"
+                                       t-att-checked="'checked' if p['on'] else None"/>
+                                <t t-out="p['rotulo']"/>
+                            </label>
+                            <span class="gz-rel-intervalo">
+                                <span class="gz-rel-data">
+                                    <label for="gz-ade">De</label>
+                                    <input id="gz-ade" name="de" type="date" class="gz-campo" t-att-max="aud['hoje']" t-att-value="aud['de']"/>
+                                </span>
+                                <span class="gz-rel-data">
+                                    <label for="gz-aate">Até</label>
+                                    <input id="gz-aate" name="ate" type="date" class="gz-campo" t-att-max="aud['hoje']" t-att-value="aud['ate']"/>
+                                </span>
+                            </span>
+                            <button type="submit" class="gz-btn gz-btn-contorno" data-gz-visualizar="1">Visualizar</button>
+                        </div>
+                    </fieldset>
+                </form>
+
+                <div t-if="aud['erro']" class="gz-erro" role="alert" t-out="aud['erro']"/>
+                <t t-if="aud['pronto']">
+                    <p class="gz-sub gz-rel-resumo" t-out="aud['resumo']"/>
+                    <div t-if="not aud['linhas']" class="gz-cartao gz-vazio-cartao">Nada registrado neste período.</div>
+                    <!-- ≤ 640 px vira cartões (UI-16/BF-17): cada célula diz o seu rótulo (data-rotulo) -->
+                    <div t-else="" class="gz-cartao gz-tabela-rolar gz-aud" tabindex="0" role="region" aria-label="Quem fez o quê">
+                        <table class="gz-tabela gz-aud-tabela">
+                            <thead>
+                                <tr><th scope="col">Quando</th><th scope="col">Ação</th><th scope="col">Pedido</th>
+                                    <th scope="col">Titular</th><th scope="col">Por</th><th scope="col">Detalhe</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="aud['linhas']" t-as="a">
+                                    <td data-rotulo="Quando" class="gz-nowrap" t-out="a['quando']"/>
+                                    <td data-rotulo="Ação"><span t-attf-class="gz-aud-acao gz-aud-#{a['selo']}"><span class="gz-ponto" aria-hidden="true"/><t t-out="a['acao']"/></span></td>
+                                    <td data-rotulo="Pedido" class="gz-nowrap" t-out="a['pedido']"/>
+                                    <td data-rotulo="Titular"><b t-out="a['titular']"/></td>
+                                    <td data-rotulo="Por" t-out="a['por']"/>
+                                    <td data-rotulo="Detalhe" class="gz-sub" t-out="a['detalhe']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p t-if="aud['mais']" class="gz-mini">E mais <t t-out="aud['mais']"/>: use "Exportar" ou escolha um período menor.</p>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

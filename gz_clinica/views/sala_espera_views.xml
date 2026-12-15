@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- URL fixa /clinica/painel — o controller faz fallback automático
+         pra env.company quando não há ID na URL. Isso resolve o
+         cenário do menu de forma limpa: o usuário loga na filial X,
+         clica "Link TV Chamadas" → abre o painel filtrado pra X.
+         Se precisar do link direto de outra filial, use a URL completa
+         /clinica/painel/<id_da_filial>. -->
+    <!-- Link simples, como era.
+    
+         Cheguei a trocar isto por uma ir.actions.server que montava a
+         URL com o token. Era o lado errado do problema: complicou o
+         link para contornar uma rota rígida demais, e custou três
+         rodadas de menu quebrado.
+    
+         A rota agora libera quem está autenticado no Odoo — se o
+         usuário chegou até este menu, já passou pela autenticação e
+         tem acesso à fila pela interface. O token continua obrigatório
+         para a TV, que acessa sem sessão, com a URL completa que a tela
+         de configuração documenta. -->
+    <record id="action_painel_chamada_url" model="ir.actions.act_url">
+        <field name="name">Link TV Chamadas</field>
+        <field name="url">/clinica/painel</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_autocheckin_url" model="ir.actions.act_url">
+        <field name="name">Auto Check-in (Totem)</field>
+        <field name="url">/clinica/autocheckin</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

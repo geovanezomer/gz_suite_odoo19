@@ -1,0 +1,105 @@
+# Changelog
+
+Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
+MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
+correção sem efeito externo observável.
+
+## 19.0.18.11.0 — 2026-11-12 (pacote 0811r: B1 Definições + B2 "O que falta configurar")
+
+**B2** — MINOR. Sem migração. Depende agora do `gz_base` (só `base`, auto_install, já instalado).
+- `models/gz_pendencias_fiscais.py`: as verificações de empresa (CNPJ, país, endereço do
+  prestador) e da Focus (token, aviso registrado, inscrição municipal) saíram do gz_mcp e moram
+  aqui, somadas no ponto `res.company._gz_pendencias()`. Mesmos textos e gravidades; o atalho
+  abre o cadastro da unidade. A tela do gz_base e a ferramenta MCP leem a mesma lista.
+
+**B1** — PATCH. Só VISTA: o campo escondido continua existindo e valendo (nó com `groups="base.group_no_one"` no lugar de sempre, nada movido — as âncoras das pontes ficam onde estão); nenhuma permissão muda, nada renomeado, sem migração. Fora do modo desenvolvedor, "Mostrar o avançado" reabre a mesma página com `?debug=1` (decisão Q10 de 12/11).
+- Definições › Contabilidade: ícone de prédio em "Conexão com a API" e "Dados do Prestador" — são da empresa. Nada mais muda.
+
+## 19.0.18.10.0 — 2026-11-12 (pacote 0811p, FIX-1: a ref e a DPS da NFS-e sobrevivem ao timeout)
+
+MINOR (modelo novo `gz.fiscal.reserva`). Sem migração de dado: o `-u` cria a tabela; as faturas que
+já têm `l10n_br_fiscal_ref_seq`/`l10n_br_dps_numero` continuam valendo (o campo da fatura é lido
+primeiro).
+
+- **FIX-1 (P0) — a nova tentativa depois de um timeout reusa a MESMA ref e a MESMA DPS.** A
+  reserva saía para a própria linha da fatura por um cursor separado; `gz_emitir_nota` trava essa
+  linha (`_gz_travar_fiscal`) antes, então o UPDATE esperava 3 s, desistia e "a emissão seguia".
+  No timeout da Focus o rollback apagava ref e DPS, e a nova tentativa mandava outras — a Focus
+  aceitava como documento novo: duas NFS-e para um atendimento. Agora ref e DPS são reservadas na
+  tabela `gz_fiscal_reserva` (sem FK, `UNIQUE(move_id)`, cursor próprio com commit, `INSERT … ON
+  CONFLICT` que preserva a primeira); `_get_fiscal_ref`/`_get_dps_identificacao` leem a reserva
+  antes de gerar número; a ref vinda da reserva conta como "desta fatura" (a Focus responder "ref
+  já utilizada" é adoção, não colisão). Sem conseguir gravar a reserva, a emissão é RECUSADA
+  antes do envio ("Tente de novo em instantes"; decisão do dono no 20). Acabou a espera de 2 × 3 s
+  em toda emissão por esses caminhos, e o `SerializationFailure` da rotina da emissão rápida com a
+  fatura já gravada. "Reemitir" solta a ref também na reserva. Cópia de `gz_emissao_notas`
+  20.0.4.0.0 BUG-FIN-01/07. Testes: `test_reserva_fiscal.py`, `gz_emissao_rapida`
+  `test_pacote_0811p.py::TestReservaFiscalNaRotina`; `test_resiliencia_focus.py` passou a ler a
+  reserva.
+- Leitura da tabela só para `base.group_system` (ninguém grava pelo ORM).
+- Fora: o gatilho (webhook) da Focus achar a fatura pela reserva (o 20 faz). Sem ele, a nota cuja
+  resposta se perdeu fica "não enviada" até a nova tentativa, que adota a mesma ref — uma nota só.
+
+## 19.0.18.9.0 — 2026-11-11 (FIN-8: NFS-e "ao receber" reconfere o pagamento)
+
+MINOR (a nota deixa de sair num caso). Sem migração.
+
+- A rotina da NFS-e "ao receber" (`_cron_gz_nfse_ao_receber`) emitia toda fatura marcada e
+  lançada; a marca é do momento em que a fatura ficou paga, e desfazer o pagamento nos 5 minutos
+  não a apagava — saía nota de atendimento sem recebimento (cancelamento fiscal depois). Agora só
+  emite com `payment_state` em pago/em pagamento; senão tira a marca (pagando de novo, marca de
+  novo). Teste `test_nfse_ao_receber.py`.
+- BUG-07: o IBGE pela faixa de CEP lia `start_zip`/`end_zip`, que não existem no `l10n_br.zip.range`
+  do Odoo 19 (`start`/`end`) — a busca pelo CEP nunca achava. Teste
+  `test_ibge_resolvido_pela_faixa_de_cep`.
+- (O histórico entre 19.0.16.1.4 e 19.0.18.8.0 não está neste arquivo.)
+
+## 19.0.16.1.4 — 2026-08-29 (parte D)
+
+PATCH.
+
+### Corrigido
+
+- **Percentual de tributos federais contava o mesmo imposto uma vez por
+  palavra do nome (F6).** "PIS/COFINS/CSLL 4,65%" — comum no l10n_br —
+  virava 13,95% no número impresso na nota como tributos aproximados.
+  Agora cada imposto contribui para no máximo UM destino.
+- **`"ir"` casava qualquer nome com essas duas letras.** "Imposto sobre
+  Serviços" era classificado como IR. A comparação passou a exigir
+  limite de palavra, e a ordem das regras põe `csll` antes de `ir`.
+- O grupo do imposto (`tax_group_id`) entra na classificação quando
+  existe: é nome mais confiável que o rótulo da alíquota.
+
+**Limitação registrada no código:** o valor continua vindo de
+`price_subtotal × amount / 100`. Imposto do tipo `group` tem `amount`
+zero e soma zero — erra para MENOS, de forma previsível. Fechar isso
+exige o método de achatamento da hierarquia, cujo nome varia entre
+versões; está marcado como PENDENTE em vez de suposto.
+
+---
+
+## 19.0.16.1.3 — 2026-08-29 (parte C)
+
+PATCH.
+
+### Alterado
+
+- Registrada no `fiscal_cancel_wizard` a razão de manter
+  `_reverse_moves` em vez do wizard `account.move.reversal`: o método é
+  o do ORM que o PRÓPRIO wizard chama por dentro, e aqui passamos
+  `default_values_list` explícito — nada depende de `models.NewId`, que
+  é o caso em que o wizard seria obrigatório. Fica marcado como PENDENTE
+  DE CONFIRMAÇÃO contra o fonte do container.
+
+---
+
+## 19.0.16.1.3 — 2026-08-29
+
+PATCH.
+
+### Corrigido
+
+- **`rollback` antes do 500 no webhook da Focus.** Capturar a exceção e
+  responder não desfaz nada: o Odoo commita a transação ao devolver a
+  resposta, porque do ponto de vista dele nada falhou. O reenvio
+  encontraria a fatura meio processada.

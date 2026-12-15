@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         VIEW PRINCIPAL — sempre ativa (Perfil Fiscal, Discriminação,
+         badges de status, botões). NÃO depende do toggle de
+         personalização da aba "Outras Informações".
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_move_form_inherit_fiscal_br" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.fiscal.br</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- ─── Botões no header ─── -->
+            <xpath expr="//header" position="inside">
+                <button name="action_fiscal_cancel"
+                        type="object"
+                        string="Cancelar NFS-e"
+                        class="btn-secondary"
+                        invisible="l10n_br_fiscal_state != 'authorized'"
+                        confirm="Tem certeza? O cancelamento é irreversível na prefeitura."/>
+                <button name="action_fiscal_consult"
+                        type="object"
+                        string="Consultar Status Fiscal"
+                        class="btn-secondary"
+                        invisible="l10n_br_fiscal_state not in ('pending', 'error')"/>
+                <!--
+                    Sem este botão a action existia e ninguém alcançava:
+                    depois de uma recusa a nota ficava presa, e o único
+                    caminho era mexer no banco.
+
+                    A confirmação explica o que acontece, porque a
+                    consequência de reemitir sobre nota autorizada é
+                    grave — e a ferramenta confere isso com a Focus
+                    antes de liberar.
+                -->
+                <button name="action_gz_reemitir"
+                        type="object"
+                        string="Reemitir"
+                        class="btn-primary"
+                        invisible="l10n_br_fiscal_state != 'error'"
+                        confirm="A referência atual será descartada e a nota receberá uma nova. Antes disso, confirmamos com a Focus que a referência não gerou documento — se tiver gerado, a reemissão é bloqueada."/>
+            </xpath>
+
+            <!-- ─── Badges de status fiscal (mantém acima do título) ─── -->
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="alert alert-success mb-0 py-2" role="alert"
+                     invisible="l10n_br_fiscal_state != 'authorized'">
+                    NFS-e <field name="l10n_br_fiscal_number" readonly="1" class="fw-bold"/>
+                    autorizada — Cód. Verificação:
+                    <field name="l10n_br_fiscal_verification_code" readonly="1"/>
+                </div>
+                <div class="alert alert-warning mb-0 py-2" role="alert"
+                     invisible="l10n_br_fiscal_state != 'pending'">
+                    NFS-e enviada, aguardando autorização da prefeitura...
+                </div>
+                <div class="alert alert-danger mb-0 py-2" role="alert"
+                     invisible="l10n_br_fiscal_state != 'error'">
+                    Erro na emissão fiscal — verifique o chatter para detalhes
+                </div>
+                <div class="alert alert-secondary mb-0 py-2" role="alert"
+                     invisible="l10n_br_fiscal_state != 'cancelled'">
+                    NFS-e cancelada
+                </div>
+                <!-- Pendências ANTES de emitir: transforma a emissão de
+                     tentativa-e-erro (um UserError por vez) em conferência.
+                     O compute zera o campo quando não há o que emitir,
+                     então o invisible cobre os demais estados sozinho. -->
+                <div class="alert alert-info mb-0 py-2" role="alert"
+                     invisible="not l10n_br_fiscal_pendencias">
+                    <strong>Pendências para emitir a NFS-e:</strong>
+                    <field name="l10n_br_fiscal_pendencias" readonly="1"
+                           class="mb-0"/>
+                </div>
+            </xpath>
+
+            <!-- ════════════════════════════════════════════════════════
+                 1. PERFIL FISCAL — logo abaixo de Data de Vencimento
+                    no cabeçalho principal da fatura
+                 ════════════════════════════════════════════════════════ -->
+            <xpath expr="//div[@name='due_date']" position="after">
+                <label for="l10n_br_fiscal_profile_id" string="Perfil Fiscal"
+                       invisible="l10n_br_company_country_code != 'BR' or move_type not in ('out_invoice', 'out_refund')"/>
+                <div invisible="l10n_br_company_country_code != 'BR' or move_type not in ('out_invoice', 'out_refund')">
+                    <field name="l10n_br_fiscal_profile_id"
+                           placeholder="Selecione o perfil fiscal..."
+                           options="{'no_create': True, 'no_open': True}"
+                           readonly="state == 'posted' and l10n_br_fiscal_state != 'not_sent'"/>
+                    <!-- Campos detalhados: só aparecem se NÃO tiver
+                         perfil selecionado (modo "Personalizado") -->
+                    <group invisible="l10n_br_fiscal_profile_id"
+                           class="mt-1 ps-2"
+                           style="border-left: 2px solid #dee2e6;">
+                        <field name="l10n_br_service_code"
+                               string="Código Serviço (LC 116)"
+                               placeholder="Ex: 170101"/>
+                        <field name="l10n_br_cnae"
+                               string="CNAE"
+                               placeholder="Ex: 1813001"/>
+                        <field name="l10n_br_natureza_operacao"
+                               string="Natureza da Operação"/>
+                        <field name="l10n_br_iss_retained"
+                               string="ISS Retido pelo Tomador"/>
+                    </group>
+                </div>
+                <!-- Campos ocultos necessários pro invisible funcionar -->
+                <field name="l10n_br_company_country_code" invisible="1"/>
+                <field name="l10n_br_fiscal_state" invisible="1"/>
+                <field name="l10n_br_fiscal_doc_type" invisible="1"/>
+                <field name="l10n_br_city_tax_code" invisible="1"/>
+            </xpath>
+
+            <!-- ════════════════════════════════════════════════════════
+                 2. DISCRIMINAÇÃO DOS SERVIÇOS — antes de Termos e Condições
+                    na aba principal (Linhas da fatura)
+                 ════════════════════════════════════════════════════════ -->
+            <!-- Os dois ajustes de colspan que existiam aqui foram
+                 removidos: dependiam de <group colspan="8"> e
+                 <group colspan="4">, que não existem na view de fatura
+                 desta versão do Odoo. Um xpath não encontrado ABORTA a
+                 instalação do módulo inteiro, e o ganho era apenas de
+                 largura de coluna — custo alto demais para o benefício. -->
+
+            <xpath expr="//field[@name='narration']" position="before">
+                <field name="l10n_br_service_description"
+                       placeholder="Descrição do serviço na NFS-e. Se vazio, será gerada a partir das linhas."
+                       nolabel="1"
+                       rows="4"
+                       invisible="l10n_br_company_country_code != 'BR' or move_type not in ('out_invoice', 'out_refund')"/>
+                <br invisible="l10n_br_company_country_code != 'BR' or move_type not in ('out_invoice', 'out_refund')"/>
+            </xpath>
+
+            <xpath expr="//field[@name='narration']" position="attributes">
+                <attribute name="rows">4</attribute>
+            </xpath>
+
+            <!-- ════════════════════════════════════════════════════════
+                 3. RENOMEAR ABA E COLUNA (sempre ativo, não depende
+                    do toggle de personalização de "Outras Informações")
+                 ════════════════════════════════════════════════════════ -->
+            <xpath expr="//page[@id='invoice_tab']" position="attributes">
+                <attribute name="string">Detalhamento da Fatura</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']"
+                   position="attributes">
+                <attribute name="string">Produto/Serviço</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════
+         VIEW TOGGLEABLE — personalização da aba "Outras Informações".
+         Controlada por: Faturamento > Configuração > Configurações >
+         "Personalizar aba Outras Informações no faturamento".
+         O campo 'active' deste registro é ligado/desligado via
+         res.company.write() (ver models/res_company.py).
+         ════════════════════════════════════════════════════════════ -->
+    <record id="view_move_form_inherit_fiscal_br_other_info" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.fiscal.br.other.info</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+
+            <!-- Dados da NFS-e emitida, antes da coluna FATURA -->
+            <xpath expr="//group[@name='sale_info_group']" position="before">
+                <group string="Nota Fiscal de Serviço"
+                       invisible="l10n_br_fiscal_state == 'not_sent' or move_type not in ('out_invoice', 'out_refund')">
+                    <field name="l10n_br_fiscal_number" string="Número NFS-e"/>
+                    <field name="l10n_br_fiscal_url" widget="url" string="Espelho NFS-e"/>
+                    <field name="l10n_br_fiscal_ref" string="Referência Focus"/>
+                    <field name="l10n_br_fiscal_pdf_id"
+                           invisible="l10n_br_fiscal_state != 'authorized'"/>
+                    <field name="l10n_br_fiscal_xml_id"
+                           invisible="l10n_br_fiscal_state != 'authorized'"/>
+                </group>
+            </xpath>
+
+            <!-- Renomear a aba pra "Financeiro" e mover pra 2ª posição
+                 (logo após "Detalhamento da Fatura", antes de
+                 "Itens de diário") -->
+            <xpath expr="//page[@id='other_tab']" position="attributes">
+                <attribute name="string">Financeiro</attribute>
+            </xpath>
+            <xpath expr="//page[@id='aml_tab']" position="before">
+                <xpath expr="//page[@id='other_tab']" position="move"/>
+            </xpath>
+
+            <!-- Esconder Incoterm, Localização do Incoterm e Posição Fiscal -->
+            <xpath expr="//field[@name='invoice_incoterm_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='incoterm_location']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fiscal_position_id'][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─── View toggleable: esconder "Marketing" (grupo utm_link) ───
+         Precisa herdar direto de sale.account_invoice_form, já que é
+         essa view (não a account.view_move_form raiz) que define o
+         grupo utm_link em primeiro lugar. Também controlada pelo
+         mesmo toggle acima. -->
+    <record id="view_move_form_inherit_fiscal_br_hide_marketing" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.fiscal.br.hide.marketing</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="sale.account_invoice_form"/>
+        <field name="active" eval="True"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='utm_link']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ─── Campos na list view (sempre ativo) ─── -->
+    <record id="view_move_tree_inherit_fiscal_br" model="ir.ui.view">
+        <field name="name">account.move.list.inherit.fiscal.br</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="l10n_br_fiscal_state"
+                       optional="hide"
+                       string="NFS-e"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Adiciona o checkbox "Acesso à Extensão de Recepção (WhatsApp)"
+         no topo da aba "Direitos de Acesso" do formulário de usuário —
+         visível para qualquer admin, sem precisar de modo desenvolvedor
+         nem navegar pela tela técnica de Grupos. -->
+    <record id="view_users_form_gz_recepcao" model="ir.ui.view">
+        <field name="name">res.users.form.gz.recepcao.extensao</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <page name="access_rights" position="inside">
+                <group string="Extensão Chrome — Recepção Clínica">
+                    <field name="gz_recepcao_extensao"/>
+                    <div class="text-muted" colspan="2"
+                         invisible="not gz_recepcao_extensao">
+                        Este usuário pode usar a extensão Chrome de recepção:
+                        ler dados clínicos, agendar/reagendar/cancelar consultas,
+                        criar tarefas no paciente e enviar templates de WhatsApp.
+                        Não tem acesso a Contabilidade, Vendas, CRM ou outros
+                        módulos fora da Clínica.
+                    </div>
+                </group>
+            </page>
+        </field>
+    </record>
+
+</odoo>

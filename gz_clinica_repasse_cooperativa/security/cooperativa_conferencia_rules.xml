@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visão SQL não herda regra da tabela de origem: sem estas duas, quem só
+     vê a unidade B veria a receita lançada na A. As duas são globais e
+     valem juntas (E). -->
+<odoo>
+    <record id="rule_coop_conferencia_unidade" model="ir.rule">
+        <field name="name">Cooperativa cobrado × receita: unidade da cooperativa</field>
+        <field name="model_id" ref="model_gz_clinica_cooperativa_conferencia"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_coop_conferencia_lancamento" model="ir.rule">
+        <field name="name">Cooperativa cobrado × receita: empresa do lançamento</field>
+        <field name="model_id" ref="model_gz_clinica_cooperativa_conferencia"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('empresa_lancamento_id', '=', False), ('empresa_lancamento_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

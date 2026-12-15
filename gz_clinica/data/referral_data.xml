@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_gz_clinica_indicacao" model="ir.sequence">
+            <field name="name">Indicação</field>
+            <field name="code">gz.clinica.indicacao</field>
+            <field name="prefix">IND/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!--
+            EVENTOS PADRÃO — valores de PARTIDA, não verdades.
+
+            A clínica ajusta na tela. Estão aqui para que o programa
+            funcione no primeiro dia em vez de exigir configuração antes
+            de qualquer teste.
+
+            `noupdate="1"`: mudar o valor e atualizar o módulo não
+            reverte a decisão de ninguém.
+        -->
+        <record id="referral_evento_dependente" model="gz.clinica.referral.evento">
+            <field name="name">Cadastrou dependente</field>
+            <field name="codigo">dependente</field>
+            <field name="pontos">50</field>
+            <field name="sequence">10</field>
+            <field name="descricao">Creditado quando a recepção CONFIRMA o cadastro do dependente — não no momento em que o titular digita o nome. Cadastro que não vira paciente é custo, não resultado.</field>
+        </record>
+
+        <record id="referral_evento_indicacao" model="gz.clinica.referral.evento">
+            <field name="name">Indicou alguém de fora</field>
+            <field name="codigo">indicacao</field>
+            <field name="pontos">30</field>
+            <field name="sequence">20</field>
+            <field name="descricao">Pessoa de fora que virou paciente por indicação do titular.</field>
+        </record>
+
+        <record id="referral_evento_primeira_consulta" model="gz.clinica.referral.evento">
+            <field name="name">Indicado fez a primeira consulta</field>
+            <field name="codigo">primeira_consulta</field>
+            <field name="pontos">20</field>
+            <field name="sequence">30</field>
+            <field name="descricao">Crédito extra quando o indicado é efetivamente atendido. Separar o crédito em dois momentos — cadastro e atendimento — é o que distingue promessa de entrega, e nenhum dos módulos de mercado examinados faz isso.</field>
+        </record>
+
+        <record id="referral_evento_manual" model="gz.clinica.referral.evento">
+            <field name="name">Lançamento manual</field>
+            <field name="codigo">manual</field>
+            <field name="pontos">0</field>
+            <field name="sequence">90</field>
+            <field name="descricao">Para o que não tem gatilho: campanha, cortesia, correção. O valor é informado no lançamento.</field>
+        </record>
+
+        <!-- Crons. Obra 2811 (F5.3, OPS-3): nascem DESLIGADOS — o programa de indicações está
+             desligado nas cinco unidades (`gz_referral_ativo`) e, em 28/11/2026, não havia nenhum
+             movimento de pontos nem voucher na produção. Na base que já tem os dois (noupdate), a
+             pós-migração `post-crons_sem_uso.py` os desliga. Não se apagam: ligar o programa é
+             também marcar os dois como ativos em Ações Agendadas. -->
+        <record id="cron_gz_expirar_pontos" model="ir.cron">
+            <field name="name">Clínica: expirar pontos vencidos</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_gz_expirar_pontos()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="False"/>
+        </record>
+
+        <record id="cron_gz_expirar_vouchers" model="ir.cron">
+            <field name="name">Clínica: expirar vouchers vencidos</field>
+            <field name="model_id" ref="model_gz_clinica_resgate"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_expirar()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="False"/>
+        </record>
+
+        <record id="seq_gz_solicitacao_cadastro" model="ir.sequence">
+            <field name="name">Solicitação de alteração cadastral</field>
+            <field name="code">gz.clinica.solicitacao.cadastro</field>
+            <field name="prefix">SOL/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

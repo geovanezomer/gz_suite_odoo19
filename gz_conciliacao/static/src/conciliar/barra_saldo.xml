@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.BarraSaldo">
+        <div class="o_gzc_saldo px-3 pt-2" aria-live="polite" aria-atomic="true">
+            <t t-if="saldo">
+                <div t-if="comSaldo" class="d-flex flex-wrap align-items-baseline gap-3">
+                    <div class="o_gzc_saldo_item">
+                        <span class="text-muted small">Bank balance<t t-if="saldo.data_saldo"> (<t t-esc="dataSaldo"/>)</t></span>
+                        <span class="o_gzc_num fw-bold ms-1" t-esc="banco"/>
+                    </div>
+                    <div class="o_gzc_saldo_item">
+                        <span class="text-muted small">In the system</span>
+                        <span class="o_gzc_num fw-bold ms-1" t-esc="sistema"/>
+                    </div>
+                    <button type="button" class="btn btn-link p-0 text-decoration-none o_gzc_saldo_item o_gzc_saldo_diferenca"
+                            t-att-class="diferencaZero ? 'o_gzc_cor_ok' : 'o_gzc_cor_alerta'"
+                            title="Why the balances differ" aria-haspopup="dialog"
+                            t-on-click="abrirExplicacao">
+                        <span class="small text-decoration-underline">Difference</span>
+                        <span class="o_gzc_num fw-bold ms-1" t-esc="diferenca"/>
+                        <i t-if="diferencaZero" class="fa fa-check ms-1" aria-hidden="true"/>
+                        <i t-else="" class="fa fa-exclamation-triangle ms-1" aria-hidden="true"/>
+                        <span class="visually-hidden" t-esc="diferencaZero ? textoOk : textoAlerta"/>
+                    </button>
+                </div>
+                <div t-else="" class="small text-muted o_gzc_saldo_convite">
+                    <i class="fa fa-university me-1" aria-hidden="true"/><t t-esc="convite"/>
+                </div>
+                <div t-if="progresso.total" class="d-flex align-items-center gap-2 mt-1">
+                    <div class="progress flex-grow-1 o_gzc_progresso" role="progressbar"
+                         t-att-aria-valuenow="progresso.feitas" aria-valuemin="0" t-att-aria-valuemax="progresso.total"
+                         t-att-aria-label="textoProgresso">
+                        <div class="progress-bar" t-attf-style="width: {{percentual}}%"/>
+                    </div>
+                    <span class="small text-muted text-nowrap o_gzc_progresso_texto" t-esc="textoProgresso"/>
+                </div>
+            </t>
+            <div t-else="" class="d-flex gap-3 text-muted small" aria-busy="true">
+                <span>Bank balance —</span><span>In the system —</span><span>Difference —</span>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="gz_conciliacao.ExplicacaoSaldo">
+        <div class="o_gzc_explicacao p-3" role="dialog" aria-label="Why the balances differ">
+            <div class="fw-bold mb-2">Why the balances differ</div>
+            <div t-if="state.erro" class="text-danger small" role="alert" t-esc="state.erro"/>
+            <div t-elif="!state.dados" class="text-muted small"><i class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>Loading…</div>
+            <t t-else="">
+                <table class="table table-sm mb-2 small">
+                    <tbody>
+                        <tr t-foreach="itens" t-as="item" t-key="item.chave" t-attf-class="o_gzc_exp_{{item.chave}}">
+                            <td t-esc="item.rotulo"/>
+                            <td class="text-end o_gzc_num text-nowrap" t-esc="item.valor"/>
+                        </tr>
+                        <tr t-if="!itens.length"><td colspan="2" class="text-muted">Nothing to explain: the balances match.</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold"><td>Difference</td><td class="text-end o_gzc_num text-nowrap" t-esc="diferenca"/></tr>
+                    </tfoot>
+                </table>
+                <div class="small text-muted">The reconciliation progress is in the bar below; this explains only the balance.</div>
+            </t>
+        </div>
+    </t>
+
+</templates>

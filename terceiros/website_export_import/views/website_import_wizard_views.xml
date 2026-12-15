@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_website_import_wizard_form" model="ir.ui.view">
+        <field name="name">website.import.wizard.form</field>
+        <field name="model">website.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Website">
+                <group invisible="state != 'upload'">
+                    <group>
+                        <field name="import_file" filename="import_filename"/>
+                        <field name="import_filename" invisible="1"/>
+                    </group>
+                </group>
+
+                <group invisible="state != 'preview'">
+                    <group string="Source Information">
+                        <field name="preview_info" nolabel="1" widget="text" colspan="2"/>
+                    </group>
+                    <group string="Data to Import">
+                        <field name="views_count"/>
+                        <field name="pages_count"/>
+                        <field name="menus_count"/>
+                        <field name="attachments_count"/>
+                        <field name="assets_count"/>
+                        <field name="filters_count"/>
+                        <field name="redirects_count"/>
+                        <field name="has_settings"/>
+                    </group>
+                    <group string="New Website Settings">
+                        <field name="website_name" required="state == 'preview'"/>
+                        <field name="company_id" required="state == 'preview'"/>
+                        <field name="apply_theme"/>
+                        <field name="apply_domain"/>
+                        <field name="keep_unmapped_ids"/>
+                    </group>
+                </group>
+
+                <group invisible="state != 'done'">
+                    <div class="alert alert-success" role="alert" colspan="2">
+                        <strong>Importação concluída.</strong>
+                        Leia o log: cada linha "ERRO" ou "Aviso" é algo que não ficou idêntico.
+                    </div>
+                    <field name="created_website_id"/>
+                    <field name="import_log" nolabel="1" widget="text" readonly="1" colspan="2"/>
+                </group>
+
+                <field name="state" invisible="1"/>
+                <footer>
+                    <button name="action_preview" string="Preview" type="object"
+                            class="btn-primary" invisible="state != 'upload'"/>
+                    <button name="action_import" string="Import" type="object"
+                            class="btn-primary" invisible="state != 'preview'"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_website_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Website</field>
+        <field name="res_model">website.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

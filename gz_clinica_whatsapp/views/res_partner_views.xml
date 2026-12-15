@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Adiciona campos de consentimento WhatsApp ao form do paciente.
+         Posicionados na aba de dados pessoais — visíveis pela recepção
+         que é quem coleta o consentimento no cadastro. -->
+    <record id="view_partner_wa_consent" model="ir.ui.view">
+        <field name="name">res.partner.form.wa.consent</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="gz_clinica.view_partner_form_paciente"/>
+        <field name="arch" type="xml">
+            <!-- "Comunicação", depois de Convênio (26/09/2026): ordem da
+                 ficha do paciente = Saúde · Convênio · Comunicação · Perfil. -->
+            <xpath expr="//page[@name='convenio_paciente']" position="after">
+                <page string="Comunicação" name="wa_consent">
+                    <group string="Consentimento para Envio">
+                        <group>
+                            <field name="gz_wa_opt_in"/>
+                            <!-- Data carimbada ao marcar o consentimento
+                                 (T6, A4): somente leitura — é a prova de
+                                 quando ele foi dado. -->
+                            <field name="gz_wa_opt_in_date" readonly="1"
+                                   invisible="not gz_wa_opt_in"/>
+                            <field name="gz_wa_opt_in_source"
+                                   invisible="not gz_wa_opt_in"
+                                   placeholder="recepção, ficha, autocheckin..."/>
+                        </group>
+                        <group>
+                            <field name="gz_wa_clinical_opt_in"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

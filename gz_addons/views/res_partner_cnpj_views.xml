@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_partner_form_gz_cnpj" model="ir.ui.view">
+            <field name="name">res.partner.form.gz.cnpj</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//field[@name='vat']" position="after">
+                    <button name="action_gz_consultar_cnpj" type="object"
+                            string="Buscar na Receita"
+                            class="btn-link"
+                            icon="fa-download"
+                            invisible="not vat or not is_company"
+                            help="Preenche razão social, endereço, telefone, CNAE e situação cadastral. Não sobrescreve o que já estiver preenchido — divergências ficam no histórico."/>
+                </xpath>
+
+                <xpath expr="//notebook" position="inside">
+                    <page string="Dados da Receita" name="gz_receita"
+                          invisible="not is_company">
+                        <div class="alert alert-danger" role="alert"
+                             invisible="not gz_cnpj_risco">
+                            <b>Situação cadastral:
+                                <field name="gz_cnpj_situacao" readonly="1"
+                                       nolabel="1" class="d-inline"/>
+                            </b>
+                            <span invisible="not gz_cnpj_situacao_motivo">
+                                — <field name="gz_cnpj_situacao_motivo"
+                                         readonly="1" nolabel="1"
+                                         class="d-inline"/>
+                            </span>
+                            <p class="mb-0 mt-2">
+                                Emitir nota contra CNPJ sem inscrição ativa
+                                pode ser recusado pela prefeitura, e crédito
+                                fiscal de fornecedor nessa situação pode ser
+                                glosado.
+                            </p>
+                        </div>
+
+                        <group>
+                            <group string="Situação">
+                                <field name="gz_cnpj_situacao"
+                                       invisible="gz_cnpj_risco"/>
+                                <field name="gz_cnpj_situacao_data"/>
+                                <field name="gz_cnpj_situacao_motivo"
+                                       invisible="gz_cnpj_risco"/>
+                                <field name="gz_cnpj_consultado_em"/>
+                                <field name="gz_cnpj_risco" invisible="1"/>
+                            </group>
+                            <group string="Atividade e regime">
+                                <field name="gz_cnae"/>
+                                <field name="gz_cnae_descricao"/>
+                                <field name="gz_natureza_juridica"/>
+                                <field name="gz_porte"/>
+                                <field name="gz_regime_tributario"/>
+                                <field name="gz_matriz_filial"/>
+                                <field name="gz_nome_fantasia"/>
+                                <field name="gz_capital_social"/>
+                                <field name="gz_capital_currency_id"
+                                       invisible="1"/>
+                            </group>
+                        </group>
+
+                        <group string="Atividades secundárias"
+                               invisible="not gz_cnae_secundarios">
+                            <field name="gz_cnae_secundarios" nolabel="1"
+                                   colspan="2"/>
+                        </group>
+
+                        <div class="text-muted">
+                            <p>
+                                Dados da base pública da Receita Federal,
+                                pela BrasilAPI. <b>A consulta não traz
+                                inscrição municipal nem estadual</b> — se o
+                                município exigir a inscrição do tomador na
+                                NFS-e, ela continua sendo preenchida à mão.
+                            </p>
+                            <p>
+                                A situação cadastral muda com o tempo.
+                                Consulta antiga é informação histórica, não
+                                estado atual — vale reconsultar antes de
+                                operações relevantes.
+                            </p>
+                            <p>
+                                O quadro societário <b>não</b> é gravado:
+                                é dado pessoal de terceiro e não é
+                                necessário para faturar.
+                            </p>
+                        </div>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_partner_list_gz_cnpj" model="ir.ui.view">
+            <field name="name">res.partner.list.gz.cnpj</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='email']" position="after">
+                    <field name="gz_cnpj_situacao" optional="hide"
+                           widget="badge"
+                           decoration-danger="gz_cnpj_risco"
+                           decoration-success="gz_cnpj_situacao == 'ativa'"/>
+                    <field name="gz_cnpj_risco" column_invisible="1"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_partner_search_gz_cnpj" model="ir.ui.view">
+            <field name="name">res.partner.search.gz.cnpj</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//search" position="inside">
+                    <filter name="f_gz_cnpj_risco"
+                            string="CNPJ em situação de risco"
+                            domain="[('gz_cnpj_risco', '=', True)]"/>
+                    <filter name="f_gz_nunca_consultado"
+                            string="CNPJ nunca consultado"
+                            domain="[('is_company', '=', True),
+                                     ('vat', '!=', False),
+                                     ('gz_cnpj_consultado_em', '=', False)]"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

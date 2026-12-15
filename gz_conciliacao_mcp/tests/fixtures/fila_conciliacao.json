@@ -1,0 +1,77 @@
+{
+ "todas": {
+  "aninhadas": {
+   "linhas[]": [
+    "acao",
+    "confianca",
+    "contraparte",
+    "data",
+    "descricao",
+    "diario",
+    "empresa",
+    "faixa",
+    "id",
+    "sugestao",
+    "valor"
+   ],
+   "por_acao": [
+    "nenhuma",
+    "titulo"
+   ],
+   "por_faixa": [
+    "amarelo",
+    "cinza",
+    "verde"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "linhas",
+   "pendentes",
+   "por_acao",
+   "por_faixa",
+   "prontas_para_aceitar",
+   "truncado"
+  ]
+ },
+ "verde": {
+  "aninhadas": {
+   "linhas[]": [
+    "acao",
+    "confianca",
+    "contraparte",
+    "data",
+    "descricao",
+    "diario",
+    "empresa",
+    "faixa",
+    "id",
+    "sugestao",
+    "valor"
+   ],
+   "por_acao": [
+    "titulo"
+   ],
+   "por_faixa": [
+    "amarelo",
+    "cinza",
+    "verde"
+   ]
+  },
+  "chaves": [
+   "consolidado",
+   "empresa",
+   "empresa_ids",
+   "empresas",
+   "linhas",
+   "pendentes",
+   "por_acao",
+   "por_faixa",
+   "prontas_para_aceitar",
+   "truncado"
+  ]
+ }
+}
