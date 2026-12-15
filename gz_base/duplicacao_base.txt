@@ -1,0 +1,440 @@
+# Linha de base de duplicação (gz_base/lint.py --gravar-linha-de-base).
+# tipo<TAB>chave<TAB>membros. Só deve DESCER: pague a dívida e regrave.
+colecao	col:062f9b989f4b	gz_conciliacao/motor/tipos.py | gz_conciliacao/services/regras.py
+colecao	col:0a603c51722c	gz_financeiro_br/wizards/gz_relatorio_gerencial_wizard.py | gz_financeiro_br/wizards/gz_relatorio_gerencial_wizard.py
+colecao	col:104252764293	gz_portal_recepcao/controllers/contrato.py | gz_portal_recepcao/models/contrato_dependentes.py
+colecao	col:1083113a592e	gz_contratos_clinica/models/termo_link.py | gz_contratos_clinica/models/termos.py
+colecao	col:16c7142960bc	gz_mcp/models/mcp_fiscal.py | gz_mcp/wizards/gz_nfe_import_wizard.py
+colecao	col:27eccdcd50d9	gz_conciliacao/services/aplicador.py | gz_conciliacao/services/auditoria.py
+colecao	col:2fe24485621d	gz_portal_recepcao/controllers/contrato.py | gz_portal_recepcao/controllers/correcao.py
+colecao	col:491a38b30976	gz_clinica_adesao/models/mensagens.py | gz_clinica_adesao/models/registro_gestor.py
+colecao	col:4db7eb968424	gz_conciliacao/motor/tipos.py | gz_conciliacao/services/aplicador.py
+colecao	col:6a4d1f91c341	gz_mcp/models/account_move_nfe.py | gz_mcp/models/account_move_nfe.py
+colecao	col:735c17f95958	gz_automation/models/gz_alerta.py | gz_conciliacao/services/regras.py | gz_conciliacao/services/simulacao.py | gz_mcp/models/gz_carga_memoria.py | gz_mcp/models/mcp_catalogo.py | gz_mcp_clinica/models/ai_tool_access.py | gz_portal_recepcao/models/relatorio.py | gz_sign/models/gz_sign_request.py
+colecao	col:80e8d2b6a20d	gz_conciliacao_mcp/models/ai_tool_conciliacao.py | gz_mcp/models/mcp_conciliacao_nova.py
+colecao	col:81f37e4aeae8	gz_financeiro_br/models/gz_painel_financeiro.py | gz_portal/controllers/portal.py
+colecao	col:825182f04146	gz_conciliacao/motor/tipos.py | gz_conciliacao/services/regras.py
+colecao	col:87535489672e	gz_clinica/models/consulta.py | gz_clinica/models/painel_indicadores.py
+colecao	col:88d9b9c14d01	gz_conciliacao/motor/tipos.py | gz_conciliacao/services/regras.py
+colecao	col:8fc5067dffc8	gz_financeiro_br/models/gz_painel_dre.py | gz_financeiro_br/models/gz_relatorio_gerencial.py
+colecao	col:ac6e2a52cfd6	gz_clinica/wizard/reagendar_wizard.py | gz_portal_recepcao/models/dia.py
+colecao	col:b7a6ba412253	gz_conciliacao/motor/tipos.py | gz_conciliacao/services/regras.py
+colecao	col:b9ff9a6ad952	gz_conciliacao/services/aplicador.py | gz_mcp/models/gz_areas.py
+colecao	col:da3d25494f72	gz_conciliacao_mcp/models/ai_tool_conciliacao.py | gz_mcp/models/mcp_configuracao.py | gz_rh_clts_pjs/models/gz_dominio_export.py
+colecao	col:e1a1c2a73b10	gz_clinica/models/consulta.py | gz_clinica/models/gz_prontuario_imutavel.py | gz_clinica/models/plano_tratamento.py
+colecao	col:ed8f242560c3	gz_emissao_rapida/models/gz_emissao_registro.py | gz_financeiro_br/models/gz_caminho_visao.py | gz_portal_recepcao/models/dia.py
+colecao	col:f149ace24c30	gz_mcp/models/gz_conciliacao_memoria.py | gz_mcp/models/gz_nfe_recebida.py
+colecao	col:f4991c442f4f	gz_clinica_adesao/models/familia_termos.py | gz_contratos_clinica/models/contato_ponte.py | gz_portal_recepcao/models/migracao_0811.py | gz_portal_recepcao/models/saida.py
+colecao	sel:01d9958fe0a2	gz_clinica/models/triagem.py | gz_clinica/models/triagem.py
+colecao	sel:06ab852e46e3	gz_clinica/models/fila_espera_tempo.py | gz_clinica/models/fila_espera_tempo.py
+colecao	sel:12e73b04c29f	gz_clinica/models/exame.py | gz_clinica/models/exame_catalogo.py | gz_clinica/models/exame_catalogo_subcategoria.py
+colecao	sel:18c35b8d33d0	gz_fechamento/models/gz_arquivo_mensal.py | gz_fechamento/models/gz_fechamento_mes.py | gz_fechamento/models/gz_prestacao_contas.py
+colecao	sel:1d3f07d5eb9c	payment_asaas_novo/models/payment_asaas_subscription.py | payment_asaas_novo/wizard/payment_asaas_subscription_wizard.py
+colecao	sel:2587e9c0677c	gz_rh_clts_pjs/models/gz_repasse.py | gz_rh_clts_pjs/models/hr_employee.py
+colecao	sel:39195f612f7e	gz_clinica_adesao/models/cadastro.py | gz_portal_recepcao/models/fr12.py
+colecao	sel:3a944f852172	gz_emissao_rapida/models/gz_emissao_pagamento.py | gz_emissao_rapida/models/gz_emissao_registro.py
+colecao	sel:45504a5c36ce	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/models/fiscal_service_profile.py
+colecao	sel:4ed9f9526664	gz_clinica_adesao/models/funil.py | gz_emissao_notas_focus/models/gz_classificacao_tributaria.py
+colecao	sel:4fab18e487bd	gz_clinica/models/consulta_faturamento.py | gz_clinica/models/convenio.py | gz_clinica/models/plano_tratamento_convenio.py
+colecao	sel:73a6e71437b6	gz_clinica/models/consulta.py | gz_clinica_whatsapp/models/gz_whatsapp_rule.py
+colecao	sel:7aa8299ee283	gz_emissao_notas_focus/models/res_company.py | gz_emissao_notas_focus/models/res_company.py
+colecao	sel:a9e1434d9a2b	gz_clinica/models/hr_employee.py | gz_portal_recepcao/models/fr8.py
+colecao	sel:b7620e94f47d	gz_rh_clts_pjs/models/gz_repasse.py | gz_rh_clts_pjs/models/hr_employee.py | gz_rh_clts_pjs/wizards/gz_pj_valor_wizards.py
+colecao	sel:cbf578d2cb7e	gz_clinica_adesao/models/cadastro.py | gz_portal_recepcao/models/contrato_dependentes.py
+colecao	sel:cd577eea27d5	gz_mcp/models/gz_analitica_memoria.py | gz_mcp/models/gz_conciliacao_memoria.py | gz_mcp/models/gz_conta_memoria.py
+colecao	sel:d37511942cbf	gz_mcp/models/ai_model.py | gz_mcp/wizards/fetch_model_wizard.py
+colecao	sel:d74a70a9bf46	gz_clinica/models/paciente.py | gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/cadastro.py
+colecao	sel:e0d88e67491f	gz_clinica/models/uc.py | gz_clinica/models/uc.py
+colecao	sel:eb3f81355236	payment_asaas_novo/models/payment_asaas_payment_link.py | payment_asaas_novo/models/payment_asaas_subscription.py | payment_asaas_novo/models/payment_provider.py | payment_asaas_novo/wizard/payment_asaas_charge_wizard.py | payment_asaas_novo/wizard/payment_asaas_subscription_wizard.py
+colecao	sel:f364340d8e55	gz_clinica/models/aceite_contrato.py | gz_clinica/models/consentimento_autorizacao.py
+colecao	sel:f94b8de2279b	gz_clinica_adesao/models/codigo_canais.py | gz_clinica_adesao/models/codigo_canais.py
+constante	AMOUNT_TYPES=062f9b989f4b	gz_conciliacao/motor/tipos.py:AMOUNT_TYPES | gz_conciliacao/services/regras.py:AMOUNT_TYPES
+constante	API_TIMEOUT=22d200f8670d	gz_emissao_notas_focus/models/focus_nfe_client.py:API_TIMEOUT | payment_asaas_novo/models/asaas_client.py:API_TIMEOUT
+constante	AREA=891f17d48996	gz_portal_recepcao/controllers/login.py:AREA | gz_portal_recepcao/models/dia.py:AREA | gz_portal_recepcao/models/familia.py:AREA | gz_portal_recepcao/models/o4b_fluxos.py:AREA | gz_portal_recepcao/models/porta_unica.py:AREA
+constante	CABECALHOS_PRIVADOS~diferentes	gz_clinica_adesao/controllers/conferencia.py:CABECALHOS_PRIVADOS | gz_contratos_clinica/controllers/termos_publico.py:CABECALHOS_PRIVADOS | gz_portal_recepcao/controllers/area.py:CABECALHOS_PRIVADOS
+constante	CAMPOS_DEPENDENTE~diferentes	gz_clinica_adesao/models/edicao.py:CAMPOS_DEPENDENTE | gz_portal_recepcao/controllers/contrato.py:CAMPOS_DEPENDENTE
+constante	CAMPOS_DO_TEXTO~diferentes	gz_contratos/models/contrato.py:CAMPOS_DO_TEXTO | gz_contratos_clinica/models/contrato_clinica.py:CAMPOS_DO_TEXTO
+constante	DIAS_DA_SEMANA=491a38b30976	gz_clinica_adesao/models/mensagens.py:DIAS_DA_SEMANA | gz_clinica_adesao/models/registro_gestor.py:DIAS_DA_SEMANA
+constante	DIAS_DESISTENCIA=902ba3cda188	gz_clinica/models/vinculo_contrato.py:DIAS_DESISTENCIA | gz_portal_recepcao/models/desistencia.py:DIAS_DESISTENCIA
+constante	DIAS_PENDENCIA=22d200f8670d	gz_conciliacao/services/auditoria.py:DIAS_PENDENCIA | gz_conciliacao/services/saldo.py:DIAS_PENDENCIA
+constante	DIAS_SEMANA~diferentes	gz_clinica/models/relatorio_atendimento.py:DIAS_SEMANA | gz_clinica/wizard/reagendar_wizard.py:DIAS_SEMANA | gz_portal_recepcao/models/fr8.py:DIAS_SEMANA
+constante	ESTADOS_A_ASSINAR=f4991c442f4f	gz_clinica_adesao/models/familia_termos.py:ESTADOS_A_ASSINAR | gz_contratos_clinica/models/contato_ponte.py:ESTADOS_A_ASSINAR | gz_portal_recepcao/models/saida.py:ESTADOS_A_ASSINAR
+constante	ESTADOS_ENCERRADOS=e1a1c2a73b10	gz_clinica/models/consulta.py:ESTADOS_ENCERRADOS | gz_clinica/models/plano_tratamento.py:ESTADOS_ENCERRADOS
+constante	ESTADOS~diferentes	gz_clinica/models/contato_troca.py:ESTADOS | gz_clinica_repasse/models/repasse_linha.py:ESTADOS | gz_mcp/models/mcp_emissao.py:ESTADOS
+constante	FATURA_PAGA=a1db0b866e19	gz_clinica/models/consulta_faturamento.py:FATURA_PAGA | gz_clinica_repasse/models/repasse_linha.py:FATURA_PAGA
+constante	FINALIDADE_GERAL=d24b9a0579dd	gz_clinica_adesao/models/mensagens.py:FINALIDADE_GERAL | whatsapp_mkt/models/wl_provider.py:FINALIDADE_GERAL
+constante	FINALIDADE_PROCESSO=a1ecb6123a62	gz_clinica_adesao/models/mensagens.py:FINALIDADE_PROCESSO | whatsapp_mkt/models/wl_provider.py:FINALIDADE_PROCESSO
+constante	FUSO_PADRAO=3bde38e237e7	gz_base/hoje.py:FUSO_PADRAO | gz_contratos_clinica/models/arquivo_email.py:FUSO_PADRAO | gz_sign/models/gz_sign_comprovante.py:FUSO_PADRAO
+constante	GRUPO_GESTOR=8a74e458d581	gz_conciliacao/api/gzc_api.py:GRUPO_GESTOR | gz_conciliacao/models/account_reconcile_model.py:GRUPO_GESTOR | gz_conciliacao/services/aplicador.py:GRUPO_GESTOR | gz_conciliacao/services/regras.py:GRUPO_GESTOR
+constante	GRUPO_OPERADOR=7af59d7a2023	gz_conciliacao/api/gzc_api.py:GRUPO_OPERADOR | gz_conciliacao/services/aplicador.py:GRUPO_OPERADOR | gz_conciliacao/services/importador.py:GRUPO_OPERADOR | gz_conciliacao/services/regras.py:GRUPO_OPERADOR
+constante	GZ_TETO_CRON=9f9af029585b	gz_automation/models/gz_regua.py:GZ_TETO_CRON | whatsapp_mkt/models/wl_campaign.py:GZ_TETO_CRON | whatsapp_mkt/models/wl_sequence.py:GZ_TETO_CRON
+constante	GZ_TETO_CRON=e3cbba8883fe	gz_clinica_whatsapp/models/gz_whatsapp_message.py:GZ_TETO_CRON | gz_financeiro_br/models/account_recurring_invoice.py:GZ_TETO_CRON
+constante	GZ_TETO_CRON=f83a383c0fa8	gz_addons/models/hr_employee.py:GZ_TETO_CRON | gz_automation/models/cobranca_account_move.py:GZ_TETO_CRON | gz_automation/models/cobranca_res_partner.py:GZ_TETO_CRON | gz_automation/models/gz_alerta_escalonamento.py:GZ_TETO_CRON | gz_rh_clts_pjs/models/gz_repasse.py:GZ_TETO_CRON
+constante	HISTORICO_MAX=e1822db470e6	gz_clinica_adesao/models/pagina_parados_crm.py:HISTORICO_MAX | gz_portal_recepcao/models/consultas.py:HISTORICO_MAX
+constante	INTERVALO_MINIMO_DIAS=c1dfd96eea8c	gz_portal_recepcao/models/o4b_papel.py:INTERVALO_MINIMO_DIAS | gz_portal_recepcao/models/relatorio_semanal.py:INTERVALO_MINIMO_DIAS
+constante	LIMITES_REGISTRADOS_POR_HORA=b1d5781111d8	gz_contratos_clinica/models/termo_link.py:LIMITES_REGISTRADOS_POR_HORA | gz_portal_recepcao/controllers/area.py:LIMITES_REGISTRADOS_POR_HORA
+constante	LIMITE_CPF_DIA=c1dfd96eea8c	gz_clinica_adesao/controllers/main.py:LIMITE_CPF_DIA | gz_clinica_adesao/models/codigo_canais.py:LIMITE_CPF_DIA
+constante	LIMITE_HISTORICO=e1822db470e6	gz_clinica/controllers/api_v1.py:LIMITE_HISTORICO | gz_clinica/controllers/app_api.py:LIMITE_HISTORICO
+constante	LOTE_CRON=9f9af029585b	gz_conciliacao/models/account_bank_statement_line.py:LOTE_CRON | gz_conciliacao/services/sugestoes.py:LOTE_CRON
+constante	MARCA_EXPURGO=897fa0754c36	gz_clinica/models/contato_troca.py:MARCA_EXPURGO | gz_clinica_adesao/models/copia_termo.py:MARCA_EXPURGO
+constante	MAX_DEPENDENTES=b1d5781111d8	gz_clinica_adesao/controllers/main.py:MAX_DEPENDENTES | gz_clinica_adesao/models/edicao.py:MAX_DEPENDENTES
+constante	MAX_TEXT_LEN=6124cb94c33d	gz_mcp/controllers/telegram_adapter.py:MAX_TEXT_LEN | gz_mcp/controllers/whatsapp_adapter.py:MAX_TEXT_LEN
+constante	MESES=db1d796c6981	gz_fechamento/models/gz_fechamento_mes.py:MESES | gz_fechamento/models/gz_prestacao_contas.py:MESES
+constante	MESES=ed8f242560c3	gz_financeiro_br/models/gz_caminho_visao.py:MESES | gz_portal_recepcao/models/dia.py:MESES
+constante	MESES~diferentes	gz_clinica/models/painel_indicadores.py:MESES | gz_fechamento/models/gz_fechamento_mes.py:MESES | gz_fechamento/models/gz_prestacao_contas.py:MESES | gz_financeiro_br/models/fluxo_direto_report.py:MESES | gz_financeiro_br/models/gz_caminho_visao.py:MESES | gz_financeiro_br/models/gz_matriz_sinistralidade.py:MESES | gz_portal_recepcao/models/dia.py:MESES
+constante	MINIMO_OCORRENCIAS=77de68daecd8	gz_mcp/models/gz_analitica_memoria.py:MINIMO_OCORRENCIAS | gz_mcp/models/gz_conciliacao_memoria.py:MINIMO_OCORRENCIAS | gz_mcp/models/gz_conta_memoria.py:MINIMO_OCORRENCIAS
+constante	MODELO_VINCULO=2e6ef8a8ab3a	gz_clinica/models/familia_trava.py:MODELO_VINCULO | gz_clinica/models/prontuario_inviolavel.py:MODELO_VINCULO
+constante	MODOS_DIFERENCA=4db7eb968424	gz_conciliacao/motor/tipos.py:MODOS_DIFERENCA | gz_conciliacao/services/aplicador.py:MODOS_DIFERENCA
+constante	MOTIVO_MINIMO=b1d5781111d8	gz_clinica_adesao/models/assistentes.py:MOTIVO_MINIMO | gz_emissao_rapida/models/gz_emissao_cancelamento.py:MOTIVO_MINIMO | gz_portal_recepcao/models/acoes.py:MOTIVO_MINIMO
+constante	PAGINA_MAXIMA=409e9519c662	gz_contratos_clinica/controllers/termos_publico.py:PAGINA_MAXIMA | gz_portal_recepcao/models/consultas.py:PAGINA_MAXIMA
+constante	PARAM_MIGRACAO=13f3c3725325	gz_conciliacao/tools/sombra.py:PARAM_MIGRACAO | gz_conciliacao_financeiro_br/hooks.py:PARAM_MIGRACAO
+constante	PARAM_MODO_ENVIO=37d6ef1f5f9c	gz_emissao_rapida/models/gz_emissao_envio.py:PARAM_MODO_ENVIO | whatsapp_mkt/models/wl_provider.py:PARAM_MODO_ENVIO
+constante	POR_PAGINA=e1822db470e6	gz_contratos_clinica/controllers/termos_publico.py:POR_PAGINA | gz_portal_recepcao/models/consultas.py:POR_PAGINA
+constante	RESULTADOS_EFETIVOS~diferentes	gz_conciliacao/services/aplicador.py:RESULTADOS_EFETIVOS | gz_conciliacao/services/auditoria.py:RESULTADOS_EFETIVOS
+constante	ROTULOS~diferentes	gz_addons/models/res_partner_duplicados.py:ROTULOS | gz_clinica/models/alteracao_contrato.py:ROTULOS | gz_clinica/models/gz_papeis.py:ROTULOS | gz_clinica/models/identidade_associado.py:ROTULOS
+constante	SECOES~diferentes	gz_portal/controllers/portal.py:SECOES | gz_portal/models/res_users.py:SECOES
+constante	SEMANA_DIAS=902ba3cda188	gz_portal_recepcao/models/dia.py:SEMANA_DIAS | gz_portal_recepcao/models/o4b_papel.py:SEMANA_DIAS | gz_portal_recepcao/models/relatorio_semanal.py:SEMANA_DIAS
+constante	SEM_REFERER=cbbba87d5749	gz_clinica_adesao/controllers/main.py:SEM_REFERER | gz_sign/controllers/main.py:SEM_REFERER
+constante	TENTATIVAS_MAX=ac3478d69a3c	gz_clinica/models/aceite_contrato.py:TENTATIVAS_MAX | gz_clinica/models/contato_troca.py:TENTATIVAS_MAX
+constante	TEXTO_MUDOU_CONTRATO=f671d15bdbc9	gz_clinica/models/alteracao_contrato.py:TEXTO_MUDOU_CONTRATO | gz_portal_recepcao/models/editar.py:TEXTO_MUDOU_CONTRATO
+constante	TEXTO_SO_GESTOR~diferentes	gz_clinica/models/vinculo_transferencia.py:TEXTO_SO_GESTOR | gz_clinica/models/vinculo_troca_convenio.py:TEXTO_SO_GESTOR
+constante	TIPOS_DOCUMENTO~diferentes	gz_clinica_adesao/models/cadastro.py:TIPOS_DOCUMENTO | gz_portal_recepcao/models/contrato_dependentes.py:TIPOS_DOCUMENTO
+constante	TIPOS_LIQUIDEZ=d9e00aac9175	gz_conciliacao/services/aplicador.py:TIPOS_LIQUIDEZ | gz_conciliacao/services/contexto.py:TIPOS_LIQUIDEZ | gz_conciliacao/tools/exportar_corpus_real.py:TIPOS_LIQUIDEZ
+constante	TIPOS_TITULO=21acf28762a8	gz_conciliacao/services/candidatos.py:TIPOS_TITULO | gz_conciliacao/services/contexto.py:TIPOS_TITULO
+constante	TOLERANCIA=d59267eca93c	gz_mcp/models/conciliacao_revisao.py:TOLERANCIA | gz_mcp/models/mcp_conferencia_fiscal.py:TOLERANCIA
+constante	TRIGGERS=01c36f8423c0	gz_conciliacao/motor/tipos.py:TRIGGERS | gz_conciliacao/services/regras.py:TRIGGERS
+constante	USER_AGENT~diferentes	gz_emissao_notas_focus/models/focus_nfe_client.py:USER_AGENT | payment_asaas_novo/models/asaas_client.py:USER_AGENT
+funcao	_check_paciente_da_consulta	gz_clinica/models/atestado.py:Atestado._check_paciente_da_consulta | gz_clinica/models/exame.py:Exame._check_paciente_da_consulta | gz_clinica/models/prescricao.py:Prescricao._check_paciente_da_consulta
+funcao	_compute_fechamento_id	gz_fechamento/models/gz_arquivo_mensal.py:GzArquivoMensal._compute_fechamento_id | gz_fechamento/models/gz_fechamento_mes.py:GzFechamentoMes._compute_arquivo_mensal_id
+funcao	_compute_previa	gz_clinica/wizard/mudar_titular_wizard.py:GzVinculoMudarTitularWizard._compute_previa | gz_clinica/wizard/troca_convenio_wizard.py:GzTrocaConvenioWizard._compute_previa
+funcao	_compute_texto	gz_clinica/wizard/confirmar_acao_wizard.py:GzClinicaVinculoConfirmarWizard._compute_texto | gz_clinica/wizard/desfazer_cancelamento_wizard.py:GzClinicaVinculoDesfazerCancelamentoWizard._compute_texto
+funcao	_compute_vencimento	gz_rh_clts_pjs/models/gz_aso.py:GzRhAso._compute_vencimento | gz_rh_clts_pjs/models/gz_vacina.py:GzRhVacina._compute_vencimento
+funcao	_cron_expirar	gz_clinica/models/consentimento_autorizacao.py:GzClinicaConsentimento._cron_expirar | gz_clinica/models/referral_resgate.py:GzClinicaResgate._cron_expirar
+funcao	_documento_br	gz_contratos/models/contrato.py:_documento_br | gz_sign/models/gz_sign_seguranca.py:gz_sign_documento_legivel
+funcao	_gz_canal_extra	gz_automation/models/cobranca_res_partner.py:ResPartner._gz_canal_extra | gz_mcp/controllers/base_adapter.py:BasePlatformAdapter.send_reply
+funcao	_gz_conferir_administrador	gz_clinica_whatsapp/models/res_config_settings.py:ResConfigSettings._gz_conferir_administrador | whatsapp_mkt/models/wl_config.py:ResConfigSettings._wl_conferir_gestor | whatsapp_mkt/models/wl_group.py:WlGroup._wl_conferir_acesso
+funcao	_gz_hoje_local	gz_clinica/models/convenio.py:GzClinicaConvenioCoparticipacao._gz_hoje_local | gz_mcp/models/ai_tool_core.py:AiTool._gz_company
+funcao	_gz_paciente_por_cpf	gz_clinica_adesao/models/adesao.py:GzClinicaAdesao._gz_paciente_arquivado_por_cpf | gz_clinica_adesao/models/adesao.py:GzClinicaAdesao._gz_paciente_por_cpf | gz_portal_recepcao/models/o4b_fluxos.py:GzRecepcaoVoltar._gz_cadastro_por_cpf
+funcao	_gz_padrao_item	gz_mcp/models/gz_analitica_memoria.py:GzAnaliticaMemoria._gz_padrao_item | gz_mcp/models/gz_conta_memoria.py:GzContaMemoria._gz_padrao_item
+funcao	_gz_parados_anotar	gz_contratos_clinica/models/termo_link.py:GzTermoLink._gz_parados_anotar | whatsapp_mkt/models/wl_consent.py:WlConsent._wl_apos_opt_out
+funcao	_gz_periodos_colidem	gz_clinica/models/convenio.py:GzClinicaConvenioCoparticipacao._gz_periodos_colidem | gz_clinica_repasse/models/repasse_regra.py:GzClinicaRepasseRegra._gz_periodos_colidem
+funcao	_gz_rotulo_local	gz_financeiro_br/models/gz_rotulos.py:_gz_rotulo_local | whatsapp_mkt/models/gz_rotulos.py:_gz_rotulo_local
+funcao	_normalizar_numero	gz_conciliacao/importacao/ofx.py:_normalizar_numero | gz_mcp/models/ofx_parser.py:_normalizar_numero
+funcao	_recarregar	gz_addons/wizards/gz_cnpj_confirmacao.py:GzCnpjConfirmacao._recarregar | gz_fechamento/wizards/gz_marcacao_analitica.py:GzMarcacaoAnalitica._recarregar | gz_financeiro_br/wizards/gz_conciliar_wizard.py:GzConciliarWizard._recarregar | gz_mcp/wizards/gz_nfe_import_wizard.py:GzNfeImportWizard._recarregar
+funcao	_tags_to_dict	gz_conciliacao/importacao/ofx.py:_tags_to_dict | gz_mcp/models/ofx_parser.py:_tags_to_dict
+funcao	action_aprender_do_historico	gz_mcp/models/gz_analitica_memoria.py:GzAnaliticaMemoria.action_aprender_do_historico | gz_mcp/models/gz_conta_memoria.py:GzContaMemoria.action_aprender_do_historico
+funcao	action_capturar_foto_camera	gz_clinica/models/hr_employee.py:HrEmployee.action_capturar_foto_camera | gz_clinica/models/paciente.py:ResPartner.action_capturar_foto_camera
+funcao	action_criar_plano_tratamento	gz_clinica/models/consulta_clinico.py:ConsultaClinico.action_criar_plano_tratamento | gz_clinica/models/odontograma.py:Odontograma.action_criar_plano
+funcao	action_gz_atualizar_contato	gz_clinica/models/contato_troca.py:ResPartnerContato.action_gz_atualizar_contato | gz_clinica/models/paciente_eventos.py:ResPartnerEventos.action_gz_registrar_falecimento
+funcao	action_view_whatsapp_messages	gz_clinica_whatsapp/models/consulta.py:Consulta.action_view_whatsapp_messages | gz_clinica_whatsapp/models/gz_whatsapp_rule.py:GzWhatsappRule.action_view_messages
+funcao	action_voltar_consulta	gz_clinica/models/plano_tratamento.py:PlanoTratamento.action_voltar_consulta | gz_clinica/models/relatorio_atendimento.py:GzClinicaRelatorioAtendimento.action_gz_abrir_consulta
+funcao	action_whatsapp_multi	gz_addons/models/account_move.py:AccountMove.action_whatsapp_multi | gz_addons/models/sale_order.py:SaleOrder.action_whatsapp_multi
+funcao	codigo	gz_clinica_adesao/controllers/main.py:GzAdesaoController.assinar_codigo | gz_clinica_adesao/controllers/main.py:GzAdesaoController.codigo | gz_clinica_adesao/controllers/pedido.py:GzAdesaoPedidoController.pedido_codigo
+funcao	cpf_valido	gz_clinica/models/contato.py:cpf_valido | gz_clinica_adesao/models/adesao.py:cpf_valido
+funcao	gz_rc_contrato_anexar_papel	gz_portal_recepcao/controllers/contrato.py:GzRecepcaoContratoCtl.gz_rc_contrato_anexar_papel | gz_portal_recepcao/controllers/o4b.py:GzRecepcaoO4bCtl.gz_rc_contrato_anexar_papel
+funcao	gz_rc_liberar_codigo	gz_portal_recepcao/controllers/acoes.py:GzRecepcaoAcoes.gz_rc_liberar_codigo | gz_portal_recepcao/controllers/contato.py:GzRecepcaoContatoCtl.gz_rc_numero_errado_desfazer
+funcao	gz_rc_saida_anexar	gz_portal_recepcao/controllers/o4b.py:GzRecepcaoO4bCtl.gz_rc_saida_anexar | gz_portal_recepcao/controllers/saida.py:GzRecepcaoSaidaCtl.gz_rc_saida_anexar
+funcao	gz_sair_para_ser_titular	gz_clinica/models/vinculo_mudar_titular.py:PacienteConvenioTitularUnico.gz_sair_para_ser_titular | gz_clinica/models/vinculo_titular_adulto.py:PacienteConvenioTitularAdulto.gz_sair_pelo_proprio
+funcao	so_digitos	gz_clinica/models/uc.py:so_digitos | gz_mcp/models/gz_titularidade.py:gz_digitos
+texto	01bf9739db4e	gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/meus_atendimentos_views.xml
+texto	0208ce26acf6	gz_conciliacao/services/importador.py | gz_conciliacao/services/importador.py
+texto	0342c74fa493	gz_clinica/views/consentimento_autorizacao_views.xml | gz_clinica/views/contato_troca_views.xml | gz_clinica/views/contatos_views.xml | gz_clinica/views/gestor_caixa_views.xml | gz_clinica/views/lista_espera_views.xml | gz_clinica/views/plano_comercial_views.xml | gz_clinica/views/solicitacao_views.xml | gz_clinica/views/uc_views.xml
+texto	03abaf7b67e7	gz_portal_recepcao/views/log_views.xml | gz_portal_recepcao/views/r4_views.xml | gz_portal_recepcao/views/r4_views.xml
+texto	040ae51b9564	gz_clinica_adesao/models/cadastro.py | gz_clinica_adesao/models/edicao.py
+texto	04bd04b5ba92	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/controllers/pedido.py
+texto	0507a97f7d01	gz_mcp/models/mcp_fiscal.py | gz_mcp/models/mcp_fiscal.py
+texto	0596cbd4fcc2	gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py
+texto	0657575b63ae	gz_portal_recepcao/report/auditoria_envios.xml | gz_portal_recepcao/report/relatorio_inclusao.xml | gz_portal_recepcao/views/telas_relatorios.xml
+texto	06863d6583c4	gz_portal_recepcao/views/telas_r4.xml | gz_portal_recepcao/views/telas_r4.xml
+texto	06f2ad92de6f	gz_mcp/models/account_move_conta_lote.py | gz_mcp/views/gz_conta_lote_views.xml
+texto	074ce3f6c26a	gz_mcp/models/mcp_fiscal.py | gz_mcp/models/mcp_lote.py | gz_mcp/models/mcp_move_ciclo.py | gz_mcp/models/mcp_rotinas.py
+texto	07d13e014384	gz_conciliacao/services/aplicador.py | gz_conciliacao/services/aplicador.py
+texto	082d414b9458	gz_clinica/models/vinculo_contrato.py | gz_portal_recepcao/models/saida.py
+texto	09057400ccc0	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	09f081ab0aba	gz_rh_clts_pjs/models/gz_pj_valor.py | gz_rh_clts_pjs/views/gz_pj_valor_views.xml
+texto	0a14dd95a85e	gz_sign/models/gz_sign_signer.py | gz_sign/models/gz_sign_signer.py
+texto	0aca228cdd4e	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	0c5b4f2db43b	gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py
+texto	0d6e2f35958d	gz_clinica/views/atestado_views.xml | gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/meus_atendimentos_views.xml
+texto	0e2203b9c903	whatsapp_mkt/models/wl_recipient_list.py | whatsapp_mkt/wizards/wl_group_fetch_wizard_views.xml
+texto	0e42b0112681	gz_conciliacao/services/regras.py | gz_conciliacao/services/regras.py
+texto	0f1622bb987c	gz_contratos_clinica/models/termos.py | gz_contratos_clinica/models/termos.py | gz_portal_recepcao/models/saida.py
+texto	0fc4d7f1c07b	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/models/edicao.py
+texto	11173745adb7	gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/edicao.py
+texto	12783cfbdcce	gz_mcp/models/ai_tool_core.py | gz_mcp/models/mcp_orm.py
+texto	12e59d70477c	gz_mcp/models/mcp_fiscal.py | gz_mcp/models/mcp_fiscal.py
+texto	1342c544e5ad	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/models/account_move_send.py
+texto	139810198f96	gz_portal_recepcao/data/saida.xml | gz_portal_recepcao/data/saida.xml
+texto	13a97c772552	gz_portal_recepcao/wizard/dar_acesso_views.xml | gz_portal_recepcao/wizard/dar_acesso_views.xml
+texto	15be6c3150a4	gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/meus_atendimentos_views.xml
+texto	165155f66f78	gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py
+texto	16b94621edbb	gz_contratos_clinica/models/arquivo_email.py | gz_contratos_clinica/views/termos_publico_templates.xml | gz_portal_recepcao/report/relatorio_inclusao.xml | gz_portal_recepcao/views/telas_relatorios.xml
+texto	16bde2771f5b	gz_clinica/models/alteracao_contrato.py | gz_clinica_adesao/models/cadastro.py
+texto	17741991602c	gz_clinica/views/portal_templates.xml | gz_clinica/views/portal_templates.xml
+texto	1922687f3198	gz_portal_recepcao/views/porta_unica.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	1974c062cc02	gz_clinica/views/relatorios_extra_views.xml | gz_clinica/views/relatorios_extra_views.xml
+texto	1976e6936377	gz_clinica/views/unidades_lado_a_lado_views.xml | gz_clinica/views/unidades_lado_a_lado_views.xml
+texto	1a6657da95ba	gz_clinica/models/alteracao_contrato.py | gz_clinica_adesao/models/adesao.py
+texto	1bc2a3e74597	gz_sign/controllers/main.py | gz_sign/controllers/main.py
+texto	1ce0243365a8	gz_clinica_adesao/models/conferencia.py | gz_clinica_adesao/models/conferencia.py
+texto	1ce72d45c4ec	gz_clinica_adesao/models/rotinas.py | gz_clinica_adesao/models/rotinas.py
+texto	1d408ddb2eab	gz_clinica_adesao/models/edicao.py | gz_portal_recepcao/models/acoes_r3.py | gz_portal_recepcao/models/acoes_r3.py | gz_portal_recepcao/models/correcao.py
+texto	1eeca684542e	gz_portal_recepcao/models/porta_unica.py | gz_portal_recepcao/models/saida.py | gz_portal_recepcao/models/saida.py
+texto	2082e5d256af	gz_clinica/models/vinculo_multa_aberta.py | gz_clinica_adesao/models/cadastro.py
+texto	2129eee35a4f	gz_clinica_repasse/views/repasse_linha_views.xml | gz_clinica_repasse/views/repasse_linha_views.xml
+texto	21a43ea5f5c7	gz_conciliacao/api/gzc_api.py | gz_conciliacao/services/aplicador.py
+texto	220b1c3994c2	gz_clinica/views/relatorios_extra_views.xml | gz_clinica/views/relatorios_extra_views.xml
+texto	22f6f2e38b2c	gz_clinica_adesao/models/tela_final.py | gz_clinica_adesao/models/tela_final.py
+texto	22faa7074f83	gz_conciliacao/services/apresentacao.py | gz_conciliacao/services/apresentacao.py
+texto	238c7a19c60e	gz_financeiro_br/wizards/gz_conciliar_wizard.py | gz_financeiro_br/wizards/gz_conciliar_wizard.py
+texto	247e7ee6f7bf	gz_sign/controllers/main.py | gz_sign/models/gz_sign_autenticacao_previa.py
+texto	27193545445b	gz_financeiro_br/models/gz_caminho_visao.py | gz_financeiro_br/models/gz_caminho_visao.py
+texto	279977852d55	gz_conciliacao/services/aplicador.py | gz_conciliacao/services/auditoria.py
+texto	290cecffbc91	gz_financeiro_br/models/gz_indicadores.py | gz_financeiro_br/models/gz_relatorio_gerencial.py
+texto	29f153da1219	gz_portal_recepcao/models/acoes.py | gz_portal_recepcao/models/acoes_r3.py
+texto	2a367d5571f2	gz_portal_recepcao/models/lembrete_cooperativa.py | gz_portal_recepcao/models/saida.py
+texto	2b0f4d6929af	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	2c4c0ba0ad01	gz_contratos_clinica/models/contato_ponte.py | gz_contratos_clinica/models/contato_ponte.py
+texto	2c71579691a4	gz_clinica_adesao/data/mail_template_codigo.xml | gz_sign/data/gz_sign_mail_template.xml
+texto	2c99a95fffff	gz_portal_recepcao/views/telas_r3.xml | gz_portal_recepcao/views/telas_r3.xml
+texto	2d8033b3d9e7	gz_clinica/models/aceite_contrato.py | gz_clinica/views/plano_comercial_views.xml | gz_clinica/wizard/aceite_wizard.py
+texto	2e72866c15aa	gz_clinica/models/vinculo_excecoes.py | gz_clinica/models/vinculo_excecoes.py
+texto	2f485ca8d0b3	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	2f6eec0afa90	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	30973b486a22	gz_sign/models/gz_sign_signer.py | gz_sign/models/gz_sign_signer.py
+texto	309c85adc32a	gz_contratos_clinica/data/termos_data.xml | gz_contratos_clinica/data/termos_data.xml | gz_contratos_clinica/data/termos_data.xml | gz_portal_recepcao/data/saida.xml
+texto	3188d2f798cb	whatsapp_mkt/models/wl_config.py | whatsapp_mkt/models/wl_config.py
+texto	31ad4287e674	gz_clinica_adesao/models/captura_balcao.py | gz_portal_recepcao/models/acoes.py
+texto	320ad4d488e9	gz_portal_recepcao/views/porta_unica.xml | gz_portal_recepcao/views/telas_familia.xml
+texto	32a7dcb0a2ed	gz_clinica_adesao/models/cadastro.py | gz_clinica_adesao/models/cadastro.py
+texto	349ccf720ab5	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/models/adesao.py
+texto	34e2270cd368	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r3.xml
+texto	352e8793396d	gz_clinica_adesao/models/rotinas.py | gz_clinica_adesao/models/rotinas.py | gz_clinica_adesao/models/rotinas.py | gz_contratos_clinica/views/termos_publico_templates.xml
+texto	354e21bc6204	gz_contratos_clinica/views/termos_publico_templates.xml | gz_contratos_clinica/views/termos_publico_templates.xml
+texto	35b89c129799	gz_clinica/models/aditivo.py | gz_contratos_clinica/models/aditivo.py | gz_contratos_clinica/models/aditivo.py
+texto	3774ce324b95	gz_clinica_adesao/models/mensagens.py | gz_clinica_adesao/models/mensagens.py
+texto	37b8705990e0	gz_clinica/models/consulta_faturamento.py | gz_clinica_cobranca_balcao/models/emissao_registro.py
+texto	37e0a5f05ddc	gz_portal_recepcao/models/lembrete_cooperativa.py | gz_portal_recepcao/models/saida.py
+texto	386b9fb66ca7	gz_clinica_adesao/models/funil_curto.py | gz_clinica_adesao/models/funil_curto.py
+texto	394272282624	gz_contratos_clinica/data/termos_data.xml | gz_contratos_clinica/data/termos_data.xml | gz_contratos_clinica/data/termos_data.xml
+texto	399b764f551e	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	3a449cad1897	gz_emissao_notas_focus/models/focus_nfe_client.py | gz_emissao_notas_focus/models/focus_nfe_client.py | gz_emissao_notas_focus/models/focus_nfe_client.py
+texto	3ad3fa555a36	gz_conciliacao/services/auditoria.py | gz_conciliacao/services/automaticas.py
+texto	3bd7984d62c4	gz_clinica/views/consulta_views.xml | gz_clinica/views/meus_atendimentos_views.xml
+texto	3c26d062e882	gz_addons/models/account_move.py | gz_addons/models/sale_order.py
+texto	3cbaad1ff43f	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	3cf85c3e3238	gz_financeiro_br/wizards/gz_transferencia_views.xml | gz_financeiro_br/wizards/gz_transferencia_views.xml
+texto	3d090881ef02	gz_mcp/models/gz_nfe_recebida.py | gz_mcp/models/gz_nfe_recebida.py
+texto	400a0857bdcd	gz_clinica_adesao/views/funil_views.xml | gz_clinica_adesao/views/funil_views.xml
+texto	4042efd3761b	gz_portal_recepcao/models/porta_unica.py | gz_portal_recepcao/models/porta_unica.py
+texto	408660e1fb5c	gz_financeiro_br/data/gz_balanco_patrimonial.xml | gz_financeiro_br/data/gz_balanco_patrimonial.xml
+texto	419fb54459dd	gz_clinica_adesao/views/funil_views.xml | gz_clinica_adesao/views/funil_views.xml | gz_clinica_adesao/views/funil_views.xml
+texto	425033bd3be0	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	4479ff339521	gz_clinica/wizard/contato_wizard.py | gz_portal_recepcao/models/contato.py
+texto	4505d2c8bd48	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py | gz_clinica/controllers/app_api.py | gz_clinica/models/paciente_acesso.py
+texto	467fa7eab82d	gz_clinica_caixa/models/caixa.py | gz_financeiro_br/wizards/gz_transferencia.py | gz_mcp/models/mcp_transferencia.py | gz_mcp/models/mcp_transferencia.py
+texto	473ec128ac45	gz_rh_clts_pjs/wizards/gz_ponto_config_views.xml | gz_rh_clts_pjs/wizards/gz_ponto_config_views.xml
+texto	480e8b388c8a	gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/triagem_views.xml
+texto	489504ef7c88	gz_clinica/views/relatorios_extra_views.xml | gz_clinica/views/relatorios_extra_views.xml
+texto	4abd9be1beea	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	4c35c0819b30	gz_clinica/models/portal_autonomia.py | gz_portal_recepcao/models/portal_exclusao.py
+texto	4c50bf0d7b63	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/models/account_move_send.py
+texto	4d2b7d3b36c0	gz_clinica_adesao/controllers/pedido.py | gz_clinica_adesao/models/edicao.py | gz_clinica_adesao/models/edicao.py
+texto	4e6b786f8c16	gz_clinica_cobranca_balcao/models/emissao_registro.py | gz_emissao_rapida/models/gz_emissao_registro.py
+texto	4f59e35280fd	gz_financeiro_br/models/gz_caminho_visao.py | gz_financeiro_br/models/gz_caminho_visao.py
+texto	5222d3a7b4c8	gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py
+texto	529558046b43	gz_clinica_adesao/models/codigo_canais.py | gz_clinica_adesao/models/codigo_canais.py
+texto	538cb28d2866	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	548ce36da859	gz_clinica/data/exame_painel_data.xml | gz_clinica/views/exame_painel_views.xml
+texto	54a585d01098	gz_financeiro_br/models/account_recurring_invoice.py | gz_rh_clts_pjs/wizards/gz_pj_valor_wizards.py
+texto	55b55d1ab43b	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/models/cadastro.py
+texto	566608369122	gz_clinica_adesao/models/conferencia.py | gz_clinica_adesao/models/edicao.py
+texto	56fdc656d3a2	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py | gz_clinica_recepcao/controllers/api.py
+texto	578dde65a26e	gz_addons/models/res_partner_cnpj.py | gz_addons/models/res_partner_cnpj.py
+texto	579a19055b15	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	57d79bf5b148	gz_portal_recepcao/views/telas_r4.xml | gz_portal_recepcao/views/telas_r4.xml
+texto	59cccfd59e63	gz_clinica/controllers/app_api.py | gz_clinica/controllers/app_api.py | gz_mcp/models/mcp_catalogo.py
+texto	59df8df0e0d3	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/models/adesao.py
+texto	5a00a3b88513	gz_clinica/models/vinculo_transferencia.py | gz_clinica/models/vinculo_transferencia.py
+texto	5a68d8def57b	gz_portal_recepcao/models/editar.py | gz_portal_recepcao/models/editar.py
+texto	5a6f6228806b	gz_portal_recepcao/views/telas.xml | gz_portal_recepcao/views/telas.xml
+texto	5abd85845b18	gz_clinica/controllers/portal_paciente.py | gz_clinica/models/portal_autonomia.py
+texto	5b026dddba07	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	5bed61eccdbc	gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py
+texto	5c0ab028daed	gz_rh_clts_pjs/views/gz_pj_valor_views.xml | gz_rh_clts_pjs/views/gz_pj_valor_views.xml
+texto	5ce256240642	gz_financeiro_br/data/gz_balanco_patrimonial.xml | gz_financeiro_br/data/gz_balanco_patrimonial.xml
+texto	5d6072d3fedc	payment_asaas_novo/models/payment_asaas_subscription.py | payment_asaas_novo/wizard/payment_asaas_subscription_card_wizard_views.xml
+texto	60b81a2cc8b7	gz_clinica/views/exame_views.xml | gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/meus_atendimentos_views.xml
+texto	624400b718dc	gz_mcp/models/mcp_emissao.py | gz_mcp/models/mcp_fiscal.py | gz_mcp/models/mcp_titulos.py
+texto	62bf853baaa8	gz_clinica_adesao/models/termo_papel.py | gz_clinica_adesao/models/termo_papel.py
+texto	62df2e279e20	gz_mcp/models/mcp_extrato_fluxo.py | gz_mcp/models/mcp_extrato_lancar.py
+texto	651059e499a5	gz_clinica/views/relatorios_extra_views.xml | gz_clinica/views/relatorios_extra_views.xml
+texto	65ae315fc9af	gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py | gz_clinica_adesao/models/registro_gestor.py
+texto	68aca68acea0	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r3.xml
+texto	6a73cc189bfe	gz_portal/views/portal_templates.xml | gz_portal/views/portal_templates.xml
+texto	6b47bf77ba54	gz_clinica_adesao/models/pagina_assinados.py | gz_clinica_adesao/models/pagina_parados_crm.py
+texto	6b6667aff927	gz_clinica_adesao/models/assistentes.py | gz_portal_recepcao/models/acoes.py
+texto	6cfd141c0522	gz_portal_recepcao/models/portal_exclusao.py | gz_portal_recepcao/models/saida.py
+texto	6dc65b41ef52	gz_conciliacao/report/gzc_relatorio_conciliacao.xml | gz_conciliacao/views/gzc_relatorio_views.xml
+texto	6ffac8548a64	gz_conciliacao_financeiro_br/models/gz_painel.py | gz_financeiro_br/models/gz_pendencias.py
+texto	7076979ddde2	gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py
+texto	712ef3b4affb	gz_portal_recepcao/views/telas.xml | gz_portal_recepcao/views/telas.xml
+texto	737d715e68ca	gz_clinica/models/prescricao.py | gz_clinica/models/prescricao.py
+texto	73a878252305	gz_clinica_recepcao/controllers/api.py | gz_clinica_recepcao/controllers/api.py
+texto	763a3a8a1bc3	gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/meus_atendimentos_views.xml | gz_clinica/views/prescricao_views.xml
+texto	76bab69acb38	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	77c48b99123c	gz_clinica_adesao/controllers/pedido.py | gz_clinica_adesao/models/funil_curto.py
+texto	7896cfa57321	gz_portal_recepcao/models/porta_unica.py | gz_portal_recepcao/models/porta_unica.py
+texto	7933f536f4d7	gz_contratos_clinica/models/termos.py | gz_contratos_clinica/models/termos_desfazer.py
+texto	79b0f15e7153	gz_clinica/models/consentimento_autorizacao.py | gz_clinica/views/consulta_views.xml
+texto	7a9188222459	gz_addons/models/res_partner_cnpj.py | gz_addons/wizards/gz_cnpj_confirmacao.py
+texto	7b8f4f9bcaf9	gz_clinica/views/relatorios_extra_views.xml | gz_clinica/views/relatorios_extra_views.xml
+texto	7dab446b05c7	gz_rh_clts_pjs/views/gz_holerite_views.xml | gz_rh_clts_pjs/views/gz_holerite_views.xml
+texto	7deae65f52d7	gz_clinica_adesao/models/mensagens.py | gz_clinica_whatsapp/models/aceite_whatsapp.py
+texto	7eafcab8a25d	gz_conciliacao_financeiro_br/models/gz_painel.py | gz_financeiro_br/models/gz_pendencias.py
+texto	7f70dd8bcb00	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	810f6b554e65	gz_conciliacao/services/aplicador.py | gz_conciliacao/services/auditoria.py
+texto	81178ea4f65a	gz_rh_clts_pjs/models/gz_ferias.py | gz_rh_clts_pjs/models/gz_ocorrencia.py | gz_sign/models/gz_sign_cofre.py
+texto	81b1a6391084	gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py
+texto	823da578cc1e	gz_sign/views/gz_sign_templates.xml | gz_sign/views/gz_sign_templates.xml
+texto	8424e678d22d	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/controllers/main.py
+texto	8454c0b74a53	gz_portal_recepcao/models/lembrete_cooperativa.py | gz_portal_recepcao/models/saida.py
+texto	84be9c36170e	gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py
+texto	8584292d19a6	gz_clinica/models/portal_autonomia.py | gz_clinica/models/portal_autonomia.py
+texto	85e515dffe0c	gz_portal_recepcao/models/correcao.py | gz_portal_recepcao/models/correcao.py
+texto	8603580f3ce7	gz_mcp/views/gz_conciliacao_memoria_views.xml | gz_mcp/views/gz_conta_memoria_views.xml
+texto	8612c79321eb	gz_portal_recepcao/views/telas_saida.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	867d0a699ad4	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	88e740385c43	gz_conciliacao/services/importador.py | gz_conciliacao/services/importador.py
+texto	88eea4531e76	gz_sign/views/gz_sign_cofre_views.xml | gz_sign/views/gz_sign_templates.xml
+texto	89ae0d256db8	gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/cadastro.py
+texto	8a23f9d009b5	gz_portal_recepcao/views/layout.xml | gz_portal_recepcao/views/layout.xml
+texto	8abcdce3215d	gz_clinica/models/vinculo_multa_aberta.py | gz_clinica/views/vinculo_excecao_views.xml | gz_clinica_adesao/views/adesao_views.xml
+texto	8b30b5ad2b70	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	8bf56ca64571	gz_portal_recepcao/views/telas_fr8.xml | gz_portal_recepcao/views/telas_r3.xml | gz_portal_recepcao/views/telas_r4.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	8c5be6bd2c38	gz_contratos_clinica/views/termo_link_views.xml | gz_contratos_clinica/views/termo_link_views.xml | gz_contratos_clinica/views/termo_link_views.xml
+texto	8d178a5bdc94	gz_clinica_adesao/controllers/main.py | gz_clinica_adesao/models/cadastro.py
+texto	8d26636b1789	gz_portal_recepcao/views/porta_unica.xml | gz_portal_recepcao/views/porta_unica.xml
+texto	8e2e2feacb05	gz_tracking_crm/models/res_config_settings.py | gz_tracking_crm/views/crm_regra_views.xml | gz_tracking_crm/views/crm_regra_views.xml
+texto	8fa18416ca66	gz_portal_recepcao/models/saida.py | gz_portal_recepcao/models/termo_papel.py
+texto	90678e683456	gz_portal_recepcao/models/porta_unica.py | gz_portal_recepcao/models/porta_unica.py
+texto	91c73e7218e9	gz_portal_recepcao/report/relatorio_inclusao.xml | gz_portal_recepcao/views/telas_relatorios.xml
+texto	921af487fc1b	gz_addons/wizards/portal_share.py | gz_addons/wizards/whatsapp_send_message.py
+texto	921d7567b956	gz_portal_recepcao/views/telas_r4.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	92af714fdaa7	gz_portal_recepcao/data/saida.xml | gz_portal_recepcao/data/saida.xml
+texto	933c41fa6946	gz_clinica_repasse/models/consulta_procedimento.py | gz_clinica_repasse/models/repasse_linha.py
+texto	94167998b6af	gz_clinica_adesao/models/crm_funil.py | gz_clinica_adesao/models/pagina_parados.py
+texto	96223563e688	gz_clinica_adesao/models/mensagens.py | gz_clinica_adesao/models/mensagens.py
+texto	964bd2ae323c	gz_emissao_rapida/models/gz_emissao_cancelamento.py | gz_emissao_rapida/models/gz_emissao_cancelamento.py | gz_emissao_rapida/wizard/gz_emissao_cancelar_wizard.py
+texto	96feb0ee43f6	gz_clinica/wizard/contato_wizard.py | gz_portal_recepcao/models/contato.py
+texto	977b550594a8	gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py
+texto	97e5e859d735	gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/edicao.py
+texto	993d27d6e9b7	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	99b68cd7182c	gz_portal_recepcao/views/telas.xml | gz_portal_recepcao/views/telas.xml
+texto	9a1d923bb2ae	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	9b1750547436	gz_contratos_clinica/views/termos_publico_templates.xml | gz_contratos_clinica/views/termos_publico_templates.xml
+texto	9b4bde3c52ca	gz_clinica/models/paciente_acesso.py | gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/cadastro.py | gz_clinica_adesao/models/edicao.py
+texto	9c56ae3ddad3	gz_contratos_clinica/data/termo_aditivo_data.xml | gz_contratos_clinica/data/termo_aditivo_data.xml
+texto	9c6a95ef51cc	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r3.xml
+texto	9ce6b2736cc8	gz_mcp/models/mcp_banco.py | gz_mcp/models/mcp_extrato_lancar.py
+texto	9dc73f0f144c	gz_fechamento/models/gz_prestacao_contas.py | gz_fechamento/wizards/gz_marcacao_analitica_views.xml | gz_fechamento/wizards/gz_marcacao_analitica_views.xml
+texto	9e907e7b062f	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/models/account_move.py
+texto	9fd146e0583c	gz_clinica_adesao/models/mensagens.py | gz_clinica_adesao/models/mensagens.py
+texto	a081a35e8262	gz_sign/models/gz_sign_seguranca.py | gz_sign/models/gz_sign_seguranca.py
+texto	a10b25376378	gz_clinica_recepcao/controllers/api.py | gz_clinica_recepcao/controllers/api.py
+texto	a1423543636c	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r3.xml | gz_portal_recepcao/views/telas_r3.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	a1a7816cf82f	gz_contratos_clinica/views/termos_publico_templates.xml | gz_contratos_clinica/views/termos_publico_templates.xml
+texto	a23dedfddc0b	gz_portal_recepcao/models/adesao_campos.py | gz_portal_recepcao/models/adesao_campos.py
+texto	a357d575abe0	gz_mcp/views/ai_bot_channel_views.xml | gz_mcp/views/ai_bot_channel_views.xml | gz_mcp/views/ai_bot_channel_views.xml | gz_mcp/views/ai_bot_channel_views.xml
+texto	a42c8bf9640c	gz_mcp/models/mcp_banco.py | gz_mcp/models/mcp_banco.py | gz_mcp/models/mcp_extrato_lancar.py
+texto	a6a077689410	gz_clinica_caixa/report/caixa_report.xml | gz_clinica_caixa/report/caixa_report.xml
+texto	a8fe2ffec5b2	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/wizard/fiscal_cancel_wizard.py
+texto	a99af0139854	gz_mcp/models/account_move_nfe.py | gz_mcp/models/account_move_nfe.py | gz_mcp/models/gz_esteira_fornecedor.py | gz_mcp/models/mcp_gestao.py
+texto	a9c98dc6d7e1	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/app_api.py
+texto	abe632824f80	gz_portal_recepcao/data/saida.xml | gz_portal_recepcao/data/saida.xml
+texto	ad66af01e1a3	gz_contratos_clinica/models/aditivo.py | gz_contratos_clinica/models/aditivo.py
+texto	ad818dd24b19	gz_clinica/report/receita_medica_report.xml | gz_clinica/report/receita_medica_report.xml
+texto	ad9f2cfebe61	gz_clinica_adesao/models/pagina_assinados.py | gz_clinica_adesao/models/pagina_parados.py
+texto	b005dc2a1c14	gz_mcp/models/mcp_lote.py | gz_mcp/models/mcp_move_ciclo.py | gz_mcp/models/mcp_rotinas.py
+texto	b10269f554c0	gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py | gz_clinica/models/paciente_eventos.py | gz_clinica_adesao/models/registro_gestor.py
+texto	b125a8f4ab6f	gz_portal_recepcao/models/desistencia.py | gz_portal_recepcao/views/telas_r4.xml
+texto	b172d7c10d1a	gz_clinica/views/plano_comercial_views.xml | gz_clinica/views/plano_comercial_views.xml
+texto	b2ba72c75415	gz_clinica/views/relatorios_views.xml | gz_clinica/views/relatorios_views.xml
+texto	b6c3dbc8f071	gz_clinica_adesao/data/mail_templates_aviso.xml | gz_clinica_adesao/data/mail_templates_aviso.xml | gz_clinica_adesao/data/mail_templates_aviso.xml
+texto	b76dbd8aaf19	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	b7aa1c9ac5b0	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r3.xml
+texto	bad98b6562f1	gz_clinica/views/orcamento_relatorio_views.xml | gz_clinica/views/orcamento_relatorio_views.xml
+texto	bb2cc6dbf606	gz_portal_recepcao/report/auditoria_envios.xml | gz_portal_recepcao/views/telas_relatorios.xml
+texto	bc4d47a5b234	gz_clinica/models/portal_autonomia.py | gz_clinica/models/portal_autonomia.py
+texto	bc8d6c570a84	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r2.xml
+texto	bd69b2411ba0	gz_clinica/models/exame_catalogo.py | gz_clinica/models/uc.py
+texto	be2472ba5410	gz_clinica_adesao/views/adesao_views.xml | gz_clinica_adesao/views/registro_gestor_views.xml
+texto	be53c415e9fa	gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/edicao.py
+texto	beddcb8be502	gz_clinica/views/exame_catalogo_views.xml | gz_clinica/views/uc_views.xml
+texto	bfed2136ac70	payment_asaas_novo/views/payment_asaas_charge_views.xml | payment_asaas_novo/views/payment_asaas_subscription_views.xml
+texto	c0d578215fb7	gz_contratos_clinica/models/termos_desfazer.py | gz_portal_recepcao/models/saida.py
+texto	c29105818623	gz_portal_recepcao/models/editar.py | gz_portal_recepcao/models/editar.py
+texto	c3d64a4567e6	gz_sign/models/gz_sign_seguranca.py | gz_sign/models/gz_sign_seguranca.py
+texto	c3dcb5997b43	gz_clinica_adesao/models/captura_balcao.py | gz_portal_recepcao/models/fr12.py
+texto	c3f74d77a204	gz_portal_recepcao/models/portal_exclusao.py | gz_portal_recepcao/models/saida.py
+texto	c400acb6d12d	gz_mcp/models/account_move_nfe.py | gz_mcp/models/account_move_nfe.py
+texto	c689de845c18	gz_clinica/models/alteracao_contrato.py | gz_portal_recepcao/models/editar.py
+texto	c743641381f7	gz_clinica_adesao/models/assistentes.py | gz_clinica_adesao/models/conferencia.py | gz_clinica_adesao/models/conferencia.py
+texto	c7515fd10b09	gz_emissao_rapida/views/gz_emissao_recibo.xml | gz_emissao_rapida/views/gz_emissao_templates.xml
+texto	c8d99c2f55fa	gz_clinica/models/referral_pontos.py | gz_clinica/models/voucher_desconto.py
+texto	ca73adaeb71f	gz_clinica_whatsapp/models/gz_whatsapp_rule.py | whatsapp_mkt/wizards/wl_crm_send_wizard.py
+texto	cb7b3bd699ce	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	cbe7e43bec23	gz_clinica_adesao/controllers/pedido.py | gz_clinica_adesao/models/edicao.py | gz_clinica_adesao/models/edicao.py
+texto	cc0dc46b3c30	gz_conciliacao/api/gzc_api.py | gz_conciliacao/services/aplicador.py | gz_conciliacao/services/auditoria.py
+texto	cdd7004af198	gz_clinica/views/vinculo_uc_titular_views.xml | gz_clinica/views/vinculo_uc_titular_views.xml | gz_clinica/views/vinculo_uc_titular_views.xml
+texto	ce815302b258	gz_clinica/models/vinculo_troca_convenio.py | gz_clinica/views/vinculo_troca_convenio_views.xml
+texto	d0c91059c596	gz_contratos/views/contrato_views.xml | gz_sign/views/gz_sign_cofre_views.xml | gz_sign/views/gz_sign_request_views.xml
+texto	d120196253aa	gz_clinica/views/consulta_views.xml | gz_clinica/views/triagem_views.xml
+texto	d1d2fd2a9a99	gz_clinica_adesao/views/convenio_views.xml | gz_clinica_adesao/views/convenio_views.xml
+texto	d296b3a8a797	gz_emissao_notas_focus/models/account_move.py | gz_emissao_notas_focus/models/account_move_send.py
+texto	d2c3bcf265d6	gz_clinica_adesao/data/mail_template_resumo.xml | gz_clinica_adesao/data/rotinas_dados.xml
+texto	d2fe0e4dde5e	gz_clinica/models/contato_troca.py | gz_clinica/models/contato_troca.py
+texto	d311009ddcbd	gz_clinica_adesao/models/edicao.py | gz_portal_recepcao/models/contrato_dependentes.py
+texto	d3ffd99b1bb5	whatsapp_mkt/wizards/wl_broadcast_wizard.py | whatsapp_mkt/wizards/wl_broadcast_wizard.py | whatsapp_mkt/wizards/wl_crm_send_wizard.py
+texto	d629dc4b80a3	gz_clinica_adesao/controllers/main.py | gz_sign/controllers/main.py
+texto	d6df67ff4d85	payment_asaas_novo/models/payment_asaas_subscription.py | payment_asaas_novo/models/payment_asaas_subscription.py | payment_asaas_novo/models/payment_asaas_subscription.py
+texto	d8ecdbe4f50a	gz_clinica/views/tipo_consulta_views.xml | gz_clinica/views/tipo_consulta_views.xml | gz_clinica/views/tipo_consulta_views.xml
+texto	d95777ca0555	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_r3.xml
+texto	d95b4493143f	gz_clinica/controllers/api_v1.py | gz_clinica/controllers/api_v1.py
+texto	d9f331942c4e	gz_sign/controllers/main.py | gz_sign/controllers/main.py
+texto	db4f2ea66293	gz_contratos_clinica_mcp/models/mcp_termos.py | gz_contratos_clinica_mcp/models/mcp_termos.py
+texto	dc57c4cbfcf8	gz_sign/models/gz_sign_signer.py | gz_sign/models/gz_sign_signer.py
+texto	dcc130184e94	gz_clinica/models/painel_indicadores.py | gz_clinica/models/painel_indicadores.py
+texto	de0c4b267022	gz_portal_recepcao/views/telas.xml | gz_portal_recepcao/views/telas.xml
+texto	e026a5d7b9c5	gz_contratos_clinica/data/termo_aditivo_data.xml | gz_contratos_clinica/data/termos_data.xml | gz_contratos_clinica/data/termos_data.xml
+texto	e1429533d802	gz_contratos_clinica/models/termos.py | gz_contratos_clinica/models/termos_desfazer.py
+texto	e3ff46dc29db	gz_contratos/models/contrato.py | gz_contratos/models/contrato.py
+texto	e44ec326a354	gz_conciliacao/models/account_reconcile_model.py | gz_conciliacao/models/account_reconcile_model.py | gz_conciliacao/services/aplicador.py
+texto	e5d2b3b6529b	whatsapp_mkt/views/wl_config_views.xml | whatsapp_mkt/views/wl_config_views.xml
+texto	e6939bd5a930	gz_portal_recepcao/models/fr13.py | gz_portal_recepcao/models/fr13.py
+texto	e6a1b75797a6	gz_portal_recepcao/views/r4_views.xml | gz_portal_recepcao/views/r4_views.xml
+texto	e76948376027	gz_financeiro_br/wizards/gz_adiar_linha.py | gz_financeiro_br/wizards/gz_adiar_linha.py
+texto	e93dc139ca1b	gz_clinica_caixa/models/caixa.py | gz_clinica_caixa/models/caixa.py
+texto	e95bcf7dfe90	gz_clinica_adesao/models/contato_adesao.py | gz_clinica_adesao/models/contato_adesao.py
+texto	ea6018a9fab2	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	ea9e41417187	gz_portal_recepcao/views/telas.xml | gz_portal_recepcao/views/telas.xml
+texto	ebc8aad3d4ff	gz_fechamento/models/gz_prestacao_contas.py | gz_fechamento/wizards/gz_marcacao_analitica.py
+texto	ed98c1fef690	gz_portal_recepcao/models/fr8.py | gz_portal_recepcao/models/fr8.py
+texto	eef0cf22ebc8	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	ef064cb807a7	gz_portal_recepcao/views/telas_r2.xml | gz_portal_recepcao/views/telas_saida.xml
+texto	f0af3ec75cf8	gz_rh_clts_pjs/report/gz_report_ponto.xml | gz_rh_clts_pjs/views/gz_ponto_views.xml
+texto	f1815b1a2064	gz_clinica/models/vinculo_confirmacao.py | gz_clinica/models/vinculo_confirmacao.py
+texto	f20186d3f200	gz_conciliacao/services/automaticas.py | gz_conciliacao/services/automaticas.py
+texto	f21a6f6b6db3	gz_portal_recepcao/models/acoes_r3.py | gz_portal_recepcao/views/telas_r3.xml
+texto	f367a93c4010	gz_portal_recepcao/models/porta_unica.py | gz_portal_recepcao/models/porta_unica.py
+texto	f3816c03b517	gz_mcp/models/gz_mcp_plano.py | gz_mcp/models/gz_mcp_plano.py
+texto	f41f86af9026	gz_sign/views/gz_sign_templates.xml | gz_sign/views/gz_sign_templates.xml
+texto	f51d1629276a	gz_clinica_adesao/models/adesao.py | gz_clinica_adesao/models/cadastro.py | gz_clinica_adesao/models/edicao.py | gz_sign/models/gz_sign_seguranca.py
+texto	f5c6b0203d1f	gz_mcp/models/mcp_acerto.py | gz_mcp/models/mcp_lancamento.py | gz_mcp/models/mcp_titulos.py
+texto	f75ad382d844	gz_clinica/views/vinculo_mudar_titular_views.xml | gz_clinica/views/vinculo_mudar_titular_views.xml
+texto	f807a3aa572e	gz_portal_recepcao/views/telas.xml | gz_portal_recepcao/views/telas.xml
+texto	f9966a10c5ba	gz_conciliacao/api/gzc_api.py | gz_conciliacao/api/gzc_api.py
+texto	fa7c9ed199b3	gz_clinica/data/procedimento_data.xml | gz_clinica/data/procedimento_data.xml
+texto	fa8cc8eb82a1	gz_clinica/models/vinculo_confirmacao.py | gz_clinica/models/vinculo_confirmacao.py
+texto	fae0246712f1	gz_clinica_repasse/views/repasse_linha_views.xml | gz_clinica_repasse/views/repasse_linha_views.xml
+texto	fca48f9f6d72	gz_clinica_adesao/models/contato_adesao.py | gz_portal_recepcao/models/contato.py

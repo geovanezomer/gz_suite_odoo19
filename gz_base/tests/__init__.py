@@ -10,3 +10,4 @@ from . import test_b3_catracas
 from . import test_b3_bibliotecas
 from . import test_b3_despacho
 from . import test_b3_tokens
+from . import test_arq_duplicacao

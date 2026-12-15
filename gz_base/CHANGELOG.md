@@ -4,6 +4,19 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.2.7.0 — 2026-12-15 (obra ARQ, item 7: verificador de duplicação)
+
+MINOR. Acréscimo no `lint.py`; sem migração, sem tela, sem dependência nova (só `ast`/`difflib`).
+- `lint.py --duplicacao`: lista os grupos de duplicação da suíte (só módulos da raiz, sem `tests/`):
+  funções idênticas ou parecidas (≥ 0,85, corpo ≥ 8 linhas, normalizadas pelo AST: sem docstring,
+  nome nem variáveis locais; fora `super()` e o mesmo método no mesmo modelo), constantes de mesmo
+  nome com valor igual ou "VALORES DIFERENTES", coleções/seleções repetidas e textos de tela
+  (`_()`, `self.env._()` e XML) ≥ 25 caracteres. Diz quando o grupo atravessa módulos.
+- `lint.py --linha-de-base [arquivo]`: compara com `gz_base/duplicacao_base.txt` e SAI 1 só com
+  duplicação NOVA (grupo novo, ou grupo velho que ganhou mais uma cópia); `--gravar-linha-de-base`
+  regrava a base quando a dívida baixa.
+- Teste `gz_arq_dup` (`tests/test_arq_duplicacao.py`), com a catraca `test_suite_sem_duplicacao_nova`.
+
 ## 19.0.2.6.0 — 2026-11-12 (pacote 0811r: B2 "O que falta configurar" + B3 engenharia)
 
 **B2** — MINOR. Sem migração (modelo transitório novo; campos calculados não armazenados).
