@@ -20,3 +20,5 @@ from . import termos_desfazer
 from . import ato_termo
 # S9 (obra ARQ F3): a cláusula da multa própria do dependente, pela versão do termo.
 from . import multa_dependente
+# E3 do motor de família (obra ARQ F3, etapa 2): o efeito do termo assinado passa pelo motor.
+from . import motor_termo

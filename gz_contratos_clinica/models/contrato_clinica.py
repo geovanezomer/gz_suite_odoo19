@@ -425,16 +425,20 @@ class GzContratoClinica(models.Model):
         return _(" (em papel)") if self.sudo().assinatura_meio == "papel" else ""
 
     def _gz_efeito_inclusao(self):
-        # BUG-06/C12: o titular ganhou falecimento (informado ou confirmado) depois de o termo
-        # nascer? Então o termo assinado não vale como inclusão: o efeito fica "falhou" com a
-        # frase ("Transferir titularidade") e a atividade vai ao responsável
+        # E3 (obra ARQ F3): o termo de inclusão assinado passa pelo motor de família (`incluir`,
+        # `motor_termo.py`). BUG-06/C12 mora lá: o titular ganhou falecimento (informado ou
+        # confirmado) depois de o termo nascer? O motor recusa, o efeito fica "falhou" com a frase
+        # ("Transferir titularidade") e a atividade vai ao responsável
         # (`gz_contratos._gz_aplicar_efeito`). Reexecutável depois do "Não é falecimento".
-        titular = self.sudo().vinculo_id
-        titular._gz_recusar_inclusao_se_titular_falecido(titular.paciente_id)
+        self._gz_motor_efeito_do_termo()
         self._gz_registrar_no_convenio(
             _("Termo de inclusão %s assinado pelo titular%s.") % (self.name, self._gz_em_papel()))
 
     def _gz_efeito_exclusao(self):
+        # E3 (obra ARQ F3): a saída que o termo pede (o titular tira, o próprio dependente sai ou
+        # vira titular) é feita pelo motor de família (`motor_termo.py`); o termo de exclusão
+        # automático (gerado DEPOIS da saída) só registra.
+        self._gz_motor_efeito_do_termo()
         # Obra 0512 (Q49): com a saída assinada pelo PRÓPRIO dependente adulto (o balcão, "Sair do
         # convênio (assinado por ele)"), o registro diz quem assinou de fato — o contratante do
         # termo (`_gz_termo_assinante`), e não "o titular".

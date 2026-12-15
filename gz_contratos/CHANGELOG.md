@@ -8,6 +8,14 @@ Primeira entrada deste arquivo. O histórico anterior a esta versão não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.1.13.1 — 2026-12-15 (obra ARQ, F3 etapa 2: ODO-2)
+
+PATCH (correção).
+
+- `_gz_aplicar_efeito`: o erro de CONCORRÊNCIA no efeito (família ocupada, gravação de outro)
+  sobe para o Odoo repetir a requisição, em vez de virar "efeito falhou" (a regra única
+  `gz_sign.isolamento.gz_sign_concorrencia`).
+
 ## 19.0.1.13.0 — 2026-12-05 (obra 0512, correção 1 da revisão independente)
 
 MINOR. Sem migração.

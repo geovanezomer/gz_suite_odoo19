@@ -8,6 +8,24 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.36.0 — 2026-12-15 (obra ARQ, F3 etapa 2: E3, a ponte dos termos)
+
+MINOR (acréscimo; colunas novas nascem vazias, sem migração).
+
+- `models/motor_termo.py`: o efeito do termo assinado passa pelo motor de família — o adaptador
+  único `gz.contrato._gz_motor_efeito_do_termo` chama `efetivar(acao, vínculo, Ator.termo(termo),
+  dados, SEM_PREVIA, chave="termo:<termo>:<vínculo>")`; a recusa vira "falhou" com a tarefa
+  (REV-2); o termo reaplicado faz o efeito uma vez. Chamado por `_gz_efeito_exclusao` e
+  `_gz_efeito_inclusao` (`contrato_clinica.py`; a conferência BUG-06 mudou-se para o motor).
+- Campos `gz_motor_acao`/`gz_motor_motivo` no termo (só o sistema grava); despachos
+  `_gz_motor_acao_do_termo`/`_gz_motor_motivo_do_termo` (os termos em voo respondem pela ponte
+  que os gerou).
+- O motor com os termos: `_gz_motor_termo_autoriza` (só o termo assinado e sem efeito, só a
+  família dele) e `_gz_motor_gerar_termo` para sair pelo próprio e virar titular (o termo de
+  exclusão em nome do dependente); `_gz_pedir_saida_por_termo` (ARQ-Q57) quando a Gestão de
+  Contratos não está instalada.
+- Testes: `test_f3_e3_ponte.py` (tag `gz_f3_e3`).
+
 ## 19.0.2.35.0 — 2026-12-15 (obra ARQ, F3: S9, a cláusula da multa do dependente)
 
 MINOR (campo novo; sem migração).

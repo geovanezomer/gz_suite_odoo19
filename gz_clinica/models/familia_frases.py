@@ -53,6 +53,10 @@ RECUSAS = {
     "confirmacao_faltando": "Marque: %(pergunta)s",
     "sem_modulo_termos": ("Isto se faz com o termo assinado, e o módulo dos termos não está "
                           "instalado. Fale com o administrador."),
+    # E3: a inclusão nasce do PEDIDO de inclusão (que gera o termo e vai à aprovação da recepção)
+    "incluir_pelo_pedido": ("A inclusão de dependente se faz pelo pedido de inclusão (\"Editar "
+                            "contrato\" na Gestão de Contratos, ou o link do site): ele gera o termo "
+                            "para o titular assinar e vai à aprovação da recepção."),
     "saida_barrada": TEXTO_EXCLUSAO_GESTOR,
     "limite_dependentes": ("O plano %(plano)s permite até %(max)s dependente(s) por família: com "
                            "esta mudança ficariam %(n)s."),

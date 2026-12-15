@@ -4,6 +4,24 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.15.0 — 2026-12-15 (obra ARQ, F3 etapa 2: decisões do dono e a ponte dos termos)
+
+MINOR (acréscimo; sem migração de dados).
+
+- Decisão 2 do dono (15/12): a multa PRÓPRIA de dependente em aberto trava só a INCLUSÃO no
+  contrato atual (S2g); a de contrato ENCERRADO não trava a readesão — segue a D5 e vai ao gestor
+  ("a conferir", com a tarefa). Regra única: `_gz_multas_de_dependente_em_aberto` (atual ×
+  anteriores), lida por `_gz_multa_de_dependente_em_aberto` (S2g) e por `gz_multas_em_aberto`
+  (D5) (`models/vinculo_multa_aberta.py`).
+- E3 no motor (`familia_motor.py`): o termo ASSINADO (`Ator.termo`) faz a saída em `excluir`
+  (o caminho de sempre do vínculo, sem segundo termo), `virar_titular` sem termo automático a
+  mais, e `incluir` confere que o termo de inclusão ainda vale (o titular sem falecimento,
+  BUG-06/C12) — a entrada continua na aprovação. O termo de inclusão vale também com o titular
+  aguardando a aprovação (`_motor_linha_vale`).
+- A inclusão pedida ao motor sem o pedido de inclusão recusa com `incluir_pelo_pedido` (não mais
+  "o módulo dos termos não está instalado").
+- Testes: `test_f3_sabatina.TestF3DecisoesDono` (decisões 1, 2 e 4).
+
 ## 19.0.85.14.0 — 2026-12-15 (obra ARQ, F3: o motor de família, E1–E2 + sabatina)
 
 MINOR (acréscimo; sem migração de dados: colunas e tabela novas nascem vazias).

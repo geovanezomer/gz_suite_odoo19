@@ -2,6 +2,16 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.41.3 — 2026-12-15 (obra ARQ, F3 etapa 2: E3)
+
+PATCH (sem mudança na tela).
+
+- O efeito dos termos de exclusão da área (o titular tira, Q49 "assinado por ele", Q56 "virar
+  titular") é feito pelo motor de família, pela ponte dos termos (`gz_contratos_clinica`): saiu a
+  gravação própria de `editar_r4._gz_efeito_exclusao` e de `porta_unica._gz_efeito_exclusao`;
+  ficam o lembrete da cooperativa e o resultado que a área mostra. As marcas da área dizem ao
+  motor a ação (`_gz_motor_acao_do_termo`, também para os termos em voo).
+
 ## 19.0.6.41.2 — 2026-12-15 (obra ARQ, F3)
 
 PATCH (sem efeito externo).

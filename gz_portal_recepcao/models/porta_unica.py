@@ -754,40 +754,37 @@ class GzContratoViraTitular(models.Model):
             self._gz_rc_exigir_adulto_pelo_proprio()
         return resultado
 
-    def _gz_efeito_exclusao(self):
+    def _gz_motor_acao_do_termo(self):
+        """E3 (obra ARQ F3): a saída assinada pelo PRÓPRIO dependente (Q49) e a saída para virar
+        titular (Q56) — inclusive os termos em voo — são, no motor de família, `sair_proprio` e
+        `virar_titular`."""
         termo = self.sudo()
-        if termo.gz_rc_pelo_proprio and termo.gz_rc_exclusao_motivo:
-            termo._gz_rc_conferir_exclusao()
-            saem = termo._gz_rc_saem()
-            motivo = _("Termo de exclusão %s assinado pelo próprio dependente.") % termo.name
-            for dependente in saem:
-                # a regra e o aviso ao titular são do núcleo (Q49): não reimplementados aqui
-                dependente.gz_sair_pelo_proprio(motivo=motivo)
-            resultado = super()._gz_efeito_exclusao()
-            termo._gz_rc_avisar_cooperativa_exclusao(saem)
-            if termo.gz_rc_saida == "exclusao":
-                saiu = saem.filtered(lambda v: not v.ativo)
-                termo.write({"gz_rc_saida_resultado": _(
-                    "Saída a pedido próprio, assinada pelo dependente: %s. O titular foi "
-                    "avisado.") % (", ".join(p.name for p in saiu.paciente_id if p.name) or "-")})
-            return resultado
-        if not (termo.gz_rc_para_ser_titular and termo.gz_rc_exclusao_motivo):
+        if not termo.gz_motor_acao and termo.efeito == "exclusao" \
+                and termo.gz_rc_exclusao_motivo:
+            if termo.gz_rc_pelo_proprio:
+                return "sair_proprio"
+            if termo.gz_rc_para_ser_titular:
+                return "virar_titular"
+        return super()._gz_motor_acao_do_termo()
+
+    def _gz_efeito_exclusao(self):
+        """A saída (a regra do núcleo, Q49/Q56: adulto, Q60, o aviso ao titular) é feita pelo
+        MOTOR, pela ponte dos termos; o lembrete da cooperativa, pela extensão do termo da área
+        (`editar_r4`). Aqui, só o resultado que a área mostra."""
+        termo = self.sudo()
+        proprio = bool(termo.gz_rc_pelo_proprio and termo.gz_rc_exclusao_motivo)
+        if not (proprio or (termo.gz_rc_para_ser_titular and termo.gz_rc_exclusao_motivo)):
             return super()._gz_efeito_exclusao()
-        termo._gz_rc_conferir_exclusao()
         saem = termo._gz_rc_saem()
-        motivo = _("Termo de exclusão %s assinado pelo próprio dependente.") % termo.name
-        for dependente in saem:
-            dependente.with_context(gz_termos_desligados=MARCA).gz_sair_para_ser_titular(
-                motivo=motivo)
-        # o resto do efeito de sempre (a nota do termo); quem saiu já não está ativo, então a
-        # saída comum não roda de novo — o lembrete da cooperativa e o resultado vão aqui
         resultado = super()._gz_efeito_exclusao()
-        termo._gz_rc_avisar_cooperativa_exclusao(saem)
         if termo.gz_rc_saida == "exclusao":
-            saiu = saem.filtered(lambda v: not v.ativo)
+            nomes = ", ".join(p.name for p in saem.filtered(
+                lambda v: not v.ativo).paciente_id if p.name) or "-"
             termo.write({"gz_rc_saida_resultado": _(
-                "Dependente(s) excluído(s) para virar titular: %s. Abra o Contrato novo.") % (
-                ", ".join(p.name for p in saiu.paciente_id if p.name) or "-")})
+                "Saída a pedido próprio, assinada pelo dependente: %s. O titular foi avisado.")
+                % nomes if proprio else _(
+                "Dependente(s) excluído(s) para virar titular: %s. Abra o Contrato novo.")
+                % nomes})
         return resultado
 
 

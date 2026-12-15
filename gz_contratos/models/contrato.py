@@ -25,6 +25,8 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from odoo.addons.gz_sign.isolamento import gz_sign_concorrencia
+
 from .papel_pdf import termo_com_papel
 
 _logger = logging.getLogger(__name__)
@@ -895,6 +897,11 @@ class GzContrato(models.Model):
                 contrato.message_post(body=_("Efeito executado: %s.") % rotulos.get(
                     contrato.efeito, contrato.efeito))
             except Exception as erro:  # noqa: BLE001 — assinado continua
+                # ODO-2 (obra ARQ F3, E3): a CONCORRÊNCIA (a família ocupada, a gravação de outro
+                # que chegou antes) não é falha do efeito: sobe, e o Odoo repete a requisição
+                # inteira com a fotografia nova (a regra única do `gz_sign`)
+                if gz_sign_concorrencia(erro):
+                    raise
                 _logger.exception("GZ Contratos: efeito falhou em %s",
                                   contrato.name)
                 contrato._gz_interno().write({

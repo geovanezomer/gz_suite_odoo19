@@ -2,7 +2,7 @@
     "name": "GZ Contratos",
     "summary": "Modelos de contrato versionados, partes, testemunhas e envio "
                "para assinatura eletrônica — com efeito ao concluir",
-    "version": "19.0.1.13.0",
+    "version": "19.0.1.13.1",
     "category": "Productivity",
     "author": "GZ Consultoria",
     "license": "LGPL-3",

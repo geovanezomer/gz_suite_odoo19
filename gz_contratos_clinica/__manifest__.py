@@ -2,7 +2,7 @@
     "name": "GZ Contratos — Clínica",
     "summary": "Termos automáticos da clínica: adesão, inclusão, exclusão e "
                "cancelamento enviados ao titular para assinar",
-    "version": "19.0.2.35.0",
+    "version": "19.0.2.36.0",
     "category": "Productivity",
     "author": "GZ Consultoria",
     "license": "LGPL-3",

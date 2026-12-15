@@ -168,7 +168,7 @@ class GzClinicaFamilia(models.AbstractModel):
         if nao:
             return dict(previa, pode=False, recusa=nao)
         v = vinculo.sudo()
-        if acao != "carregar" and not CATALOGO[acao]["linha"](v):
+        if acao != "carregar" and not self._motor_linha_vale(acao, v, ator):
             codigo = "nao_se_aplica_%s" % acao
             recusa = frases.recusa(codigo) if codigo in frases.RECUSAS else frases.recusa(
                 "nao_se_aplica", acao=CATALOGO[acao]["rotulo"])
@@ -360,6 +360,8 @@ class GzClinicaFamilia(models.AbstractModel):
         despacho no núcleo (Q57: a saída do dependente, `_gz_pedir_saida_por_termo`)."""
         if acao == "excluir":
             return vinculo.gz_tirar_dependente(dados.get("motivo"))
+        if acao == "incluir":
+            raise UserError(frases.recusa("incluir_pelo_pedido")["texto"])
         raise UserError(frases.recusa("sem_modulo_termos")["texto"])
 
     @gz_despacho
@@ -367,6 +369,16 @@ class GzClinicaFamilia(models.AbstractModel):
         """Depois do efeito, na mesma transação (§1.3 passo 7): as pontes só gravam ou
         enfileiram — nada externo (WhatsApp, cobrança) antes do commit."""
         return None
+
+    @staticmethod
+    def _motor_linha_vale(acao, v, ator):
+        """A ação vale para esta linha (o CATÁLOGO)? E3: o termo de inclusão ASSINADO vale também
+        para o titular que ainda aguarda a aprovação (a adesão da família nova, com o termo de
+        inclusão à parte): a entrada de todos é na aprovação."""
+        if CATALOGO[acao]["linha"](v):
+            return True
+        return acao == "incluir" and ator.tipo == "termo" \
+            and v.tipo_titularidade == "titular" and v.aguardando_aprovacao
 
     def _motor_etapa(self, acao, ator, dados):
         """Até onde ESTE ator leva agora (§2.0)."""
@@ -586,6 +598,13 @@ class GzClinicaFamilia(models.AbstractModel):
             v.with_context(gz_motivo=texto, gz_sem_troca=MARCA,
                            gz_termos_desligados=MARCA).write({"ativo": False})
             return {"vinculo_ids": v.ids}
+        if ator.tipo in ("termo", "sistema"):
+            # E3: o termo de exclusão ASSINADO pelo titular faz a saída (o caminho de sempre do
+            # vínculo: o evento "exclusao", a quarentena e as trocas contam dali), sem um segundo
+            # termo de exclusão (este é o termo)
+            v.with_context(gz_motivo=dados.get("motivo") or None,
+                           gz_termos_desligados=MARCA).write({"ativo": False})
+            return {"vinculo_ids": v.ids}
         termo = self._gz_motor_gerar_termo("excluir", vinculo, dados)
         return {"termo_ids": termo.ids if termo else [], "vinculo_ids": v.ids,
                 "proximo_passo": "Imprima o termo para %s assinar (ou envie o link)."
@@ -630,7 +649,9 @@ class GzClinicaFamilia(models.AbstractModel):
 
     def _acao_virar_titular_efeito(self, vinculo, ator, dados, previa):
         if ator.tipo in ("termo", "sistema"):
-            return {"vinculo_ids": vinculo.gz_sair_para_ser_titular(dados.get("motivo")).ids}
+            # o termo de saída assinado pelo dependente é ESTE: nenhum termo automático a mais
+            return {"vinculo_ids": vinculo.with_context(
+                gz_termos_desligados=MARCA).gz_sair_para_ser_titular(dados.get("motivo")).ids}
         termo = self._gz_motor_gerar_termo("virar_titular", vinculo, dados)
         return {"termo_ids": termo.ids if termo else []}
 
@@ -662,6 +683,8 @@ class GzClinicaFamilia(models.AbstractModel):
 
     # ── incluir (a pessoa nova ou a que saiu: linha nova, termo antes, aprovação) ──
     def _acao_incluir_previa(self, v, ator, dados, dia):
+        if ator.tipo == "termo":
+            return self._incluir_assinado_previa(v, dados)
         pessoas = dados.get("pessoas") if isinstance(dados.get("pessoas"), list) else []
         if not pessoas or not all(isinstance(p, dict) and p.get("nome") for p in pessoas):
             return {"recusa": frases.recusa_da_regra("Confira os dados de quem entra no contrato.")}
@@ -695,7 +718,28 @@ class GzClinicaFamilia(models.AbstractModel):
                 mensalidade["depois"]),
         }
 
+    def _incluir_assinado_previa(self, v, dados):
+        """E3: o termo de INCLUSÃO assinado pelo titular. A entrada de quem o termo traz vale na
+        APROVAÇÃO da recepção (a conferência do pedido); o termo assinado só confere que ainda vale:
+        o titular não ganhou falecimento depois de o termo nascer (BUG-06/C12, a regra única
+        `_gz_recusar_inclusao_se_titular_falecido`). `dados["vinculo_ids"]`: quem o termo traz."""
+        try:
+            v._gz_recusar_inclusao_se_titular_falecido(v.paciente_id)
+        except UserError as erro:
+            return {"recusa": frases.recusa_da_regra(erro.args[0])}
+        Vinc = self.env["gz.clinica.paciente.convenio"].sudo()
+        entram = Vinc.browse([i for i in dados.get("vinculo_ids") or () if isinstance(i, int)])
+        entram = entram.exists().filtered(lambda d: d.titular_id == v.paciente_id)
+        aguardam = entram.filtered("aguardando_aprovacao")
+        return {"efetivo_em": "quando a recepção aprovar" if aguardam else "agora",
+                "quem_entra": [self._motor_pessoa(d, "dependente") for d in entram],
+                "quem_assina": [{"id": v.paciente_id.id, "nome": v.paciente_id.name or "",
+                                 "papel": "titular", "como": "assinado"}]}
+
     def _acao_incluir_efeito(self, vinculo, ator, dados, previa):
+        if ator.tipo == "termo":
+            # a entrada é na aprovação (`aprovar`); o termo assinado é a prova dela
+            return {"vinculo_ids": [p["vinculo_id"] for p in previa["quem_entra"]]}
         if ator.tipo == "sistema":
             Vinc = self.env["gz.clinica.paciente.convenio"].with_context(
                 gz_termos_desligados=MARCA).sudo()

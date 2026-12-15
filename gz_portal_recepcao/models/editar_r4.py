@@ -25,7 +25,6 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 
 _logger = logging.getLogger(__name__)
 
@@ -88,18 +87,29 @@ class GzContratoEditarR4(models.Model):
         if self.gz_rc_exclusao_motivo:
             self._gz_rc_conferir_exclusao()
 
+    # ── E3 (obra ARQ F3): o termo da área diz ao motor de família o que faz ─────
+    def _gz_motor_acao_do_termo(self):
+        """O termo de exclusão da área (com o motivo da saída) tira os dependentes dele: "excluir"
+        no motor (a ação de sempre deste termo, inclusive dos termos em voo)."""
+        acao = super()._gz_motor_acao_do_termo()
+        termo = self.sudo()
+        if acao or termo.efeito != "exclusao" or not termo.gz_rc_exclusao_motivo:
+            return acao
+        return "excluir"
+
+    def _gz_motor_motivo_do_termo(self):
+        return super()._gz_motor_motivo_do_termo() or self.sudo().gz_rc_exclusao_motivo or ""
+
     def _gz_efeito_exclusao(self):
+        """A saída é feita pelo MOTOR (a ponte dos termos, `gz_contratos_clinica/motor_termo.py`:
+        a conferência — ainda desta família, Q60 — e o caminho de sempre do vínculo, sem um
+        segundo termo). Aqui fica só o que é da área: o lembrete "avise a cooperativa"."""
+        saem = self._gz_rc_saem() if self.gz_rc_exclusao_motivo \
+            else self.env["gz.clinica.paciente.convenio"]
+        resultado = super()._gz_efeito_exclusao()
         if self.gz_rc_exclusao_motivo:
-            self._gz_rc_conferir_exclusao()
-            saem = self._gz_rc_saem()
-            motivo = _("Termo de exclusão %(t)s assinado pelo titular (%(m)s)") % {
-                "t": self.name, "m": self.gz_rc_exclusao_motivo}
-            # A saída pelo caminho de sempre do vínculo (o evento "exclusao", a quarentena e as
-            # trocas contam dali), sem um segundo termo de exclusão (este é o termo).
-            saem.sudo().with_context(gz_motivo=motivo, gz_termos_desligados=MARCA).write(
-                {"ativo": False})
-            self._gz_rc_avisar_cooperativa_exclusao(saem)
-        return super()._gz_efeito_exclusao()
+            self._gz_rc_avisar_cooperativa_exclusao(saem.filtered(lambda v: not v.ativo))
+        return resultado
 
     def _gz_rc_avisar_cooperativa_exclusao(self, saem):
         """R4c (decisão do dono): a comunicação com a cooperativa é MANUAL, da recepcionista —
