@@ -129,14 +129,6 @@ class AccountMove(models.Model):
             lambda n: n.delay > self.gz_followup_level_id.delay)
         return acima[0] if acima else self.env["followup.line"]
 
-    def _gz_dias_de_atraso(self):
-        """Dias de atraso desta fatura, ou zero se em dia."""
-        self.ensure_one()
-        vencimento = self.invoice_date_due or self.date
-        if not vencimento:
-            return 0
-        return max(0, (fields.Date.context_today(self) - vencimento).days)
-
     @api.model
     def _gz_cron_expirar_suspensoes(self):
         """Desmarca as suspensões cujo prazo venceu.

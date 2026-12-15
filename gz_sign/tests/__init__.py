@@ -52,3 +52,4 @@ from . import test_lote_c_1111
 from . import test_2011_carimbo_freetsa
 # Obra 2811, frente D2: constantes e modo desenvolvedor nas Definições da Assinatura.
 from . import test_2811_s_d2
+from . import test_limpeza_log_0612

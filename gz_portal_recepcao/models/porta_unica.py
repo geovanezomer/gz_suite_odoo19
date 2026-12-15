@@ -775,8 +775,3 @@ class GzRecepcaoEditarRecorte(models.AbstractModel):
                 "partes": {parte: "dentro" if parte in abertas else "fora"
                            for parte in ("familia", "incluir", "dados")},
                 "ficha_url": "%s/familia/%d" % (AREA, vinculo.id)}
-
-
-def proibidos_em(texto):
-    """Os termos proibidos (glossário) que aparecem em `texto`."""
-    return [termo for termo in PROIBIDOS if termo in (texto or "")]

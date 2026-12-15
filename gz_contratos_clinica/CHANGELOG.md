@@ -8,6 +8,16 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.39.1 — 2026-12-15 (obra ARQ, integração arq_integ1: F3 + limpeza 1)
+
+PATCH. Sem migração. Integra o ramo `arq_limpeza1` (cece261) sobre a F3 (`arq_f3_motor`, d3457f8).
+O trabalho da limpeza foi numerado 19.0.2.34.1 no ramo dela, número que a F2 também usou e que nunca
+foi publicado; aqui ele entra uma vez só, nesta versão, acima de 19.0.2.39.0 (F3) e de 19.0.2.34.1 (limpeza 1).
+
+- Limpeza: remove `gz.termo.link.log._gz_downloads_na_hora` sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Nenhuma regra da F3 muda: as funções removidas não têm chamador também no código da F3
+  (conferido por nome, palavra inteira, depois do merge).
+
 ## 19.0.2.39.0 — 2026-12-15 (obra ARQ, F3 etapa 3b, C3)
 
 MINOR (sem migração: o campo novo nasce vazio; o `gz_motor_troca` do ramo, nunca publicado, sai).

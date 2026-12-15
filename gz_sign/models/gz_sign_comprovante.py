@@ -22,7 +22,6 @@ import io
 import logging
 
 from odoo import api, fields, models
-from odoo.tools import html2plaintext
 
 from ..isolamento import gz_sign_isolado
 
@@ -39,11 +38,6 @@ def _cnpj(vat):
         return "%s.%s.%s/%s-%s" % (digitos[:2], digitos[2:5], digitos[5:8],
                                    digitos[8:12], digitos[12:])
     return vat or ""
-
-
-def _linhas_texto(html, maximo=3):
-    texto = html2plaintext(html or "").strip()
-    return [l.strip() for l in texto.splitlines() if l.strip()][:maximo]
 
 
 class ResCompanyTimbrado(models.Model):
@@ -109,20 +103,6 @@ class GzSignRequestComprovante(models.Model):
             return HexColor(valor or padrao)
         except (ValueError, TypeError):
             return HexColor(padrao)
-
-    def _gz_dados_empresa(self, empresa):
-        """Três linhas de identificação, quando a empresa não tem texto."""
-        cidade = " / ".join(filter(None, [empresa.city,
-                                          empresa.state_id.code]))
-        endereco = " · ".join(filter(None, [
-            ", ".join(filter(None, [empresa.street, empresa.street2])),
-            cidade, empresa.zip and "CEP %s" % empresa.zip]))
-        contatos = " · ".join(filter(None, [empresa.phone, empresa.email,
-                                            empresa.website]))
-        return [l for l in [
-            " · ".join(filter(None, [empresa.name, empresa.vat and
-                                     "CNPJ %s" % _cnpj(empresa.vat)])),
-            endereco, contatos] if l]
 
     def _gz_moldura(self, c, largura, altura, pagina):
         """Desenha a moldura da página. Devolve (topo, base) do conteúdo."""

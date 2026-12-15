@@ -512,12 +512,6 @@ class FocusNFeClient:
                 _inteiro(cabecalhos.get("X-Total-Count")),
                 _inteiro(cabecalhos.get("X-Max-Version")))
 
-    def consultar_nfe_recebida(self, chave, completa=True):
-        """Dados estruturados de uma NF-e recebida, em JSON."""
-        params = {"completa": 1} if completa else None
-        return self._request("GET", f"/nfes_recebidas/{chave}.json",
-                             params=params)
-
     def baixar_xml_nfe_recebida(self, chave):
         """XML completo da NF-e recebida.
 

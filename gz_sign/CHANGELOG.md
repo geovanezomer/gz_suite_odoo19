@@ -4,6 +4,13 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.6.25.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove as funções `_linhas_texto` e `gz_sign_mascarar_documento`, `gz.sign.request._gz_dados_empresa`, o import `html2plaintext`, que ficou órfão sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `account.move.action_gz_sign_ver_origem` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.6.25.0 — 2026-11-28 (obra 2811 "simplificar sem perder"; pacote 0811z10)
 
 MINOR.

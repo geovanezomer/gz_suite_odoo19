@@ -20,3 +20,4 @@ from . import test_layout_convsul
 # `gz_profissionais_nomes` com `compute_sudo`, o one2many cru só para o RH.
 from . import test_fj1_profissional_sem_rh
 from . import test_pendencias_pj
+from . import test_limpeza_log_0612

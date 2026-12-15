@@ -5,7 +5,10 @@ Fixo x variavel nao existe em plano de contas, nao existe em NF-e e nao
 existe na LC 214. E decisao gerencial: alguem classifica uma vez por conta
 e o sistema automatiza dali em diante.
 """
+import logging
 from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 # Chave -> (rotulo, secao). A ordem aqui e a ordem de exibicao na DFC.
 LINHAS_DFC = [
@@ -65,6 +68,7 @@ class AccountAccount(models.Model):
         Nao inventa fixo x variavel: essas contas ficam em branco de
         proposito, para aparecerem na lista do que falta decidir.
         """
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "gz_aplicar_classificacao_padrao", self.env.uid)
         dominio = [] if sobrescrever else [("gz_linha_dfc", "=", False)]
         contas = self.search(dominio)
         total = 0

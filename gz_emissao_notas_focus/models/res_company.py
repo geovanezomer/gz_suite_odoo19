@@ -377,21 +377,6 @@ class ResCompany(models.Model):
         self.ensure_one()
         return self._get_fiscal_api_client()
 
-    def _get_fiscal_prestador_data(self):
-        """Retorna dict do prestador para a API Focus NFe."""
-        self.ensure_one()
-        data = {
-            "cnpj": _only_digits(self.vat),
-        }
-        # Alguns municípios (aderentes ao Sistema Nacional de NFS-e)
-        # rejeitam a nota se a IM for enviada sem estar cadastrada no
-        # CNC do ambiente nacional. Toggle configurável por empresa.
-        if self.l10n_br_fiscal_send_inscricao_municipal:
-            data["inscricao_municipal"] = self.l10n_br_inscricao_municipal or ""
-        if self.l10n_br_city_ibge_code:
-            data["codigo_municipio"] = self.l10n_br_city_ibge_code
-        return data
-
     # ------------------------------------------------------------------
     # Toggle: personalização da aba "Outras Informações"
     # ------------------------------------------------------------------

@@ -464,33 +464,6 @@ class GzNfeImportWizard(models.TransientModel):
         return ('<div class="alert alert-warning mb-0" role="alert">'
                 '<ul class="mb-0 ps-3">%s</ul></div>' % itens)
 
-    def _gz_linhas_tem_conta_propria(self, nfe):
-        """Algum item da nota já traz conta pelo produto cadastrado?
-
-        Se o produto do XML casa com um cadastrado que tem conta de
-        despesa própria, a linha nasce classificada e o campo do wizard
-        é dispensável. Exigir a conta aí seria pedir trabalho para
-        sobrescrever o que já estava certo.
-
-        Conservador de propósito: na dúvida devolve False e o wizard
-        pede a conta. Pedir uma vez a mais é barato; deixar passar uma
-        linha sem conta derruba a gravação com a mensagem críptica que
-        esta verificação existe para evitar.
-        """
-        self.ensure_one()
-        Produto = self.env['product.product'].sudo()
-        for linha in (nfe.get('itens') or []):
-            codigo = (linha.get('codigo') or '').strip()
-            if not codigo:
-                continue
-            produto = Produto.search(
-                [('default_code', '=', codigo)], limit=1)
-            if produto and (
-                    produto.property_account_expense_id
-                    or produto.categ_id.property_account_expense_categ_id):
-                return True
-        return False
-
     def _gz_nota_sem_ciencia(self):
         """A nota de origem está sem manifestação?
 

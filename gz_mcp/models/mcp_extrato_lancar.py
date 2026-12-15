@@ -342,23 +342,6 @@ class AiToolExtratoLancar(models.Model):
                 "Nada foi gravado."))
         return linha.move_id
 
-    def _gz_diario_do_lancamento_extrato(self, linha):
-        """Diário da contrapartida.
-
-        O de tipo 'general' da empresa, não o do banco: a contrapartida
-        é um lançamento de ajuste, e misturá-la ao diário bancário
-        embaralharia a apuração daquele diário.
-        """
-        diario = self.env["account.journal"].search([
-            ("type", "=", "general"),
-            ("company_id", "=", linha.company_id.id)], limit=1)
-        if not diario:
-            raise UserError(_(
-                "A empresa %s não tem diário do tipo 'Diversos', "
-                "necessário para o lançamento de contrapartida."
-            ) % linha.company_id.name)
-        return diario
-
     def _gz_aprender_conta(self, linha, rateio):
         """Registra a classificação para sugerir da próxima vez.
 

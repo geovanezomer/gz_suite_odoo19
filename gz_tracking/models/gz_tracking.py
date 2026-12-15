@@ -75,12 +75,6 @@ def site_da_requisicao():
     return getattr(request, "website", None) if request else None
 
 
-def nome_ga4(nome):
-    if nome in GA4:
-        return GA4[nome]
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", nome).lower()
-
-
 class GzTracking(models.AbstractModel):
     _name = "gz.tracking"
     _description = "Rastreamento: emissão de eventos"

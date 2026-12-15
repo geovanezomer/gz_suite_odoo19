@@ -131,3 +131,4 @@ from . import test_transferencia_mensagem
 from . import test_fw1_restrito
 # FIX-2 (0811p A2): ferramenta do MCP só pela porta do MCP.
 from . import test_seguranca_rpc
+from . import test_limpeza_log_0612

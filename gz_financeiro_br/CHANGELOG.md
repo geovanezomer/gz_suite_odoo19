@@ -4,6 +4,12 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.43.1.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Só log: `account.account.gz_aplicar_classificacao_padrao` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.43.1.0 — 2026-11-12 (pacote 0811r, B2: "O que falta configurar" na tela)
 
 MINOR. Sem migração. Depende do `gz_base` (já vinha pelo gz_emissao_notas_focus).

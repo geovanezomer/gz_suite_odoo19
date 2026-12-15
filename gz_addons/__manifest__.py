@@ -5,7 +5,7 @@
     "summary": "Links de conversa no WhatsApp em faturas/pedidos, "
                "personalização da marca e personalizações configuráveis da "
                "página de eventos.",
-    "version": "19.0.22.4.0",
+    "version": "19.0.22.4.1",
     "category": "Productivity",
     "license": "AGPL-3",
     "author": "GZ Consultoria",

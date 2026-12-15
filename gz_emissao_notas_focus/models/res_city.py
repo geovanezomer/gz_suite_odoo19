@@ -108,6 +108,7 @@ class ResCity(models.Model):
     @api.model
     def gz_action_carregar_ibge(self):
         """Botão: executa a carga e informa o resultado."""
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "gz_action_carregar_ibge", self.env.uid)
         resultado = self.gz_carregar_ibge()
         faltando = resultado["sem_correspondencia"]
         mensagem = _(

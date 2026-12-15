@@ -4,6 +4,13 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.11.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove `res.company._get_fiscal_prestador_data`, `consultar_nfe_recebida` (cliente Focus) sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `res.city.gz_action_carregar_ibge` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.18.11.0 — 2026-11-12 (pacote 0811r: B1 Definições + B2 "O que falta configurar")
 
 **B2** — MINOR. Sem migração. Depende agora do `gz_base` (só `base`, auto_install, já instalado).

@@ -1,6 +1,6 @@
 {
     'name': 'Whats MKT',
-    'version': '19.0.7.16.0',
+    'version': '19.0.7.16.1',
     'summary': 'Disparador de mensagens em massa via WhatsApp (Evolution API ou Meta Cloud API)',
     'author': 'Geovane Zomer',
     'category': 'Marketing',

@@ -8,6 +8,12 @@ Primeira entrada deste arquivo. O histórico anterior a esta versão não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.1.3.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove a função `nome_ga4` sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+
 ## 19.0.1.3.0 — 2026-10-16 (upgrade do autoatendimento: nenhum rastreador em página com token)
 
 MINOR. Sem migração. Achados A18 e A18b do conselho do autoatendimento.

@@ -180,12 +180,6 @@ class WlGroup(models.Model):
         resp.raise_for_status()
         return resp.json()
 
-    def _evo_get(self, path):
-        url  = self._evolution_url(path)
-        resp = requests.get(url, headers=self._evolution_headers(), timeout=15)
-        resp.raise_for_status()
-        return resp.json()
-
     # ── Ações de grupo ─────────────────────────────────────────────────────
     def _wl_conferir_acesso(self):
         """Botões que falam com a Evolution usam a chave lida em ``sudo``:

@@ -200,13 +200,6 @@ class GzClinicaAdesaoRotinas(models.Model):
         quando = [envio.enviado_em or envio.proxima_em or envio.create_date for envio in envios]
         return max(quando) if quando else False
 
-    def _gz_por_tempo_recente(self, agora):
-        """Uma mensagem por tempo saiu há menos de `INTERVALO_MINIMO_HORAS` (ou ainda espera a
-        janela): a próxima aguarda — anti-spam do parecer do funil."""
-        self.ensure_one()
-        ultima = self._gz_quando_saiu(POR_TEMPO)
-        return bool(ultima) and ultima > agora - timedelta(hours=INTERVALO_MINIMO_HORAS)
-
     def _gz_lembrete_previsto(self, momento, agora):
         """Quando o lembrete `momento` deste pedido é devido, SEM gravar nada (FP1, gancho H5):
         (quando, False) — `quando` <= `agora` quer dizer "devido agora" — ou (False, motivo) quando

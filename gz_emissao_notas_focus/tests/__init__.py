@@ -36,3 +36,4 @@ from . import test_nfse_ao_receber
 # FIX-1 (pacote 0811p): ref e DPS reservadas fora da fatura sobrevivem ao timeout da Focus.
 from . import test_reserva_fiscal
 from . import test_pendencias_fiscais
+from . import test_limpeza_log_0612

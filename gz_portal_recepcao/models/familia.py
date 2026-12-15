@@ -566,63 +566,6 @@ class GzRecepcaoFamilia(models.AbstractModel):
         }
 
     # ── Transferir titularidade: a recepção prepara (O2B; C5, D7) ───────
-    @api.model
-    def _gz_janela_transferir(self, unidade, titular):
-        """O que a janela "Transferir titularidade" mostra: os dependentes ativos que podem
-        assumir, os motivos da recepção (óbito e separação: o "outro" é só do gestor, no Odoo) e o
-        que vai acontecer (S6, as frases fixas — as do caso escolhido o gestor lê ao concluir)."""
-        titular = titular.sudo()
-        dependentes = self._gz_pessoas(titular).filtered(
-            lambda v: v != titular and v.ativo and v.tipo_titularidade == "dependente")
-        nome = nome_seguro(titular.paciente_id.name or "")
-        return {
-            "titular": nome,
-            "dependentes": [{"id": v.id, "nome": nome_seguro(v.paciente_id.name or "")}
-                            for v in dependentes],
-            "motivos": [{"codigo": "obito", "titulo": "Óbito do titular",
-                         "ajuda": "Anexe a certidão de óbito. O titular sai do convênio."},
-                        {"codigo": "separacao", "titulo": "Separação",
-                         "ajuda": "Anexe a declaração de separação."}],
-            "o_que_acontece": [
-                "%s deixa de ser titular" % nome,
-                "quem você escolher assina antes (o termo assinado vai anexado)",
-                "a conta de luz passa para o nome dele",
-                "as trocas continuam contando (não zeram)",
-                "o gestor confere os documentos e conclui; até lá, nada muda no contrato"],
-        }
-
-    @api.model
-    def _gz_transferir_preparar(self, ator, titular, novo_id, motivo, antigo_fica, frase,
-                                prova=b"", termo=b"", codigo=None):
-        """Grava o pedido "a conferir" pelo núcleo (`gz.clinica.transferencia._gz_preparar`: a
-        mesma conferência da conclusão; o gestor recebe a tarefa). Os arquivos passam pela
-        conferência de sempre e vão ao núcleo em base64."""
-        def anexo(bruto, rotulo):
-            if not bruto:
-                return False
-            try:
-                arquivo, _tipo = arquivos_pedido.conferir_arquivo(bruto, True, DOCS_MAX_BYTES)
-            except arquivos_pedido.ArquivoRecusado as recusa:
-                raise UserError(self.env["gz.clinica.adesao"]._gz_frase_arquivo_recusado(
-                    recusa.motivo, rotulo, True)) from None
-            return base64.b64encode(arquivo)
-
-        def fazer():
-            novo = self._gz_pessoa(titular, novo_id) if isinstance(novo_id, int) \
-                else self.env["gz.clinica.paciente.convenio"]
-            if not novo or novo == titular:
-                raise UserError(self.env._("Escolha quem passa a ser o titular."))
-            if motivo not in ("obito", "separacao"):
-                raise UserError(self.env._("Escolha o motivo: óbito ou separação. Outro motivo, "
-                                           "só o gestor."))
-            pedido = self.env["gz.clinica.transferencia"]._gz_preparar(
-                titular, novo, antigo_fica if antigo_fica in ("sai", "dependente") else "",
-                motivo, frase if isinstance(frase, str) else "",
-                anexo(prova, "a certidão ou a declaração"), "documento",
-                anexo(termo, "o termo assinado"), "termo_novo_titular")
-            return {"pedido": pedido}
-        return self._gz_ato(ator, titular, None, "transferencia", codigo, fazer)
-
     # ── Completar CPF (Q5; BUG-09) ─────────────────────────────────────
     @api.model
     def _gz_janela_cpf(self, unidade, titular, vinculo):

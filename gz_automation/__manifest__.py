@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "GZ | Automações",
-    "version": "19.0.4.16.0",
+    "version": "19.0.4.16.1",
     "category": "Productivity",
     "summary": "Régua de cobrança, automação de CRM e alertas internos, "
                "por e-mail e WhatsApp",

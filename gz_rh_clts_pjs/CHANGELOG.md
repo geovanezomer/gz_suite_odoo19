@@ -8,6 +8,13 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.36.11.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.36.14.1 — 2026-12-15 (obra ARQ, limpeza 1)
+
+PATCH. Sem migração, sem efeito externo observável.
+
+- Limpeza: remove `gz.repasse._gz_descricao_linha` sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `gz.repasse.action_gz_reconferir`, `gz.rh.conta.config.gz_conta_do_tipo_contrato` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+
 ## 19.0.36.14.0 — 2026-12-05 (obra 0512, frente INTEGRAÇÃO)
 
 MINOR. Sem migração.

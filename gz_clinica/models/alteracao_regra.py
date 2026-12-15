@@ -239,7 +239,3 @@ def classificar(antes, mudancas, historico=None):
 
 def precisa_assinar(atos):
     return any(ato.get("assina") for ato in atos or ())
-
-
-def atos_sem_termo(atos):
-    return [ato for ato in atos or () if not ato.get("assina")]

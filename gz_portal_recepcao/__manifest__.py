@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Gestão de Contratos (recepção)",
-    "version": "19.0.6.44.0",
+    "version": "19.0.6.44.1",
     "category": "Healthcare",
     "summary": "A área da recepção para os contratos de adesão do convênio, fora do painel do "
                "Odoo: usuário portal nomeado, uma unidade por vez, listas, busca, conferência e "

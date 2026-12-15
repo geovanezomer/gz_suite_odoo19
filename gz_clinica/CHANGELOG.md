@@ -4,6 +4,17 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.18.1 — 2026-12-15 (obra ARQ, integração arq_integ1: F3 + limpeza 1)
+
+PATCH. Sem migração. Integra o ramo `arq_limpeza1` (cece261) sobre a F3 (`arq_f3_motor`, d3457f8).
+O trabalho da limpeza foi numerado 19.0.85.13.1 no ramo dela, número que a F2 também usou e que nunca
+foi publicado; aqui ele entra uma vez só, nesta versão, acima de 19.0.85.18.0 (F3) e de 19.0.85.13.1 (limpeza 1).
+
+- Limpeza: remove a função `atos_sem_termo` (alteracao_regra.py) sem chamador (conferido no código da suíte, no fonte do Odoo, nos terceiros e nos despachos por nome; e no banco de produção em 06/12).
+- Só log: `res.partner.action_agendar_consulta_paciente`, `gz.clinica.consulta.action_gz_ver_remarcacoes` passa a registrar `warning` ("método marcado para remoção chamado") a cada chamada, para a janela de 30 dias; nada mais muda. Teste `test_limpeza_log_0612`.
+- Nenhuma regra da F3 muda: as funções removidas não têm chamador também no código da F3
+  (conferido por nome, palavra inteira, depois do merge).
+
 ## 19.0.85.18.0 — 2026-12-15 (obra ARQ, F3 etapa 3b, C3: a reauditoria)
 
 MINOR (sem migração).

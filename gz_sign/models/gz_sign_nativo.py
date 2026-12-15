@@ -135,6 +135,7 @@ class AccountMove(models.Model):
 
     def action_gz_sign_ver_origem(self):
         """Abre a trilha da cotação que originou esta fatura."""
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name, "action_gz_sign_ver_origem", self.env.uid)
         self.ensure_one()
         pedidos = self.line_ids.sale_line_ids.order_id
         if not pedidos:

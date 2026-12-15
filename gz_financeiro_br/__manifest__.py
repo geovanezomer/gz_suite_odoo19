@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'GZ Financeiro BR',
-    'version': '19.0.43.1.0',
+    'version': '19.0.43.1.1',
     'category': 'Accounting/Localizations',
     'summary': 'Menus e views do financeiro no vocabulário brasileiro',
     'description': """
