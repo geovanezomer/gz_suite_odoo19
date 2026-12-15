@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'GZ Bank Reconciliation',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Accounting/Accounting',
     'summary': 'Bank reconciliation workspace for Odoo 19 Community',
     'description': """

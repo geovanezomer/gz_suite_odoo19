@@ -449,15 +449,22 @@ def corrigir(env, linha, alteracoes, motivo, chave, texto=None, canal='ui'):
 
 
 def _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chave, canal,
-                   resultado, desfeita=None, parceiro_liq=None, lote=None):
+                   resultado, desfeita=None, parceiro_liq=None, lote=None, completar=False):
     """Book ``alteracoes`` on the nature lines and record the decision (correction or undo of a
     correction). Runs inside the caller's savepoint. ``parceiro_liq``: the bank leg's partner
-    to restore (undo); by default it follows the nature partner (:func:`_parceiro_liquidez`)."""
+    to restore (undo); by default it follows the nature partner (:func:`_parceiro_liquidez`).
+
+    ``completar``: this is the Redo or the Undo of a Complete (:func:`completar`). Like the
+    Complete itself it writes in place only and never touches the bank leg's partner (unless
+    ``parceiro_liq`` restores it); the Redo keeps the ``completar`` mark, so whoever completed
+    never becomes the author of the line (owner's decision of 15/12; CONC12 N1, N2)."""
     mudancas = _normalizar(env, linha, alteracoes, natureza)
     avisos = _avisos_produto(env, linha, mudancas)
     codigo, porque = caminho(env, linha, versao_autora(versao))
+    if completar:
+        codigo, porque = 'no_lugar', []
     antes = snapshot(linha)
-    if parceiro_liq is None:
+    if parceiro_liq is None and not completar:
         parceiro_liq = _parceiro_liquidez(linha, mudancas, natureza)
     elif parceiro_liq == linha._seek_for_lines()[0][:1].partner_id:
         parceiro_liq = None   # already there
@@ -484,7 +491,8 @@ def _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chav
         rateio_json={'caminho': codigo, 'porque': porque,
                      'antes': antes['linhas'], 'depois': depois['linhas'],
                      'parceiro_liquidez_antes': antes['parceiro_liquidez'],
-                     'parceiro_liquidez_depois': depois['parceiro_liquidez']},
+                     'parceiro_liquidez_depois': depois['parceiro_liquidez'],
+                     **({'completar': True} if completar and resultado == 'corrigida' else {})},
         valor=linha.amount,
         move_ids=[Command.set([linha.move_id.id])],
         resultado=resultado,
@@ -660,7 +668,8 @@ def voltar_versao(env, linha, correcao, justificativa, chave, canal, lote=None):
     if difere:
         return _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chave,
                               canal, resultado='desfeita', desfeita=correcao,
-                              parceiro_liq=parceiro_liq, lote=lote)
+                              parceiro_liq=parceiro_liq, lote=lote,
+                              completar=e_completar(correcao))
     return auditoria.registrar_decisao(
         env, statement_line_id=linha.id, company_id=linha.company_id.id,
         journal_id=linha.journal_id.id, acao=correcao.acao,
@@ -699,7 +708,8 @@ def refazer(env, desfazimento, chave):
             versao, natureza = _pode_corrigir(env, linha)
             decisao = _gravar_versao(env, linha, versao, natureza, _alteracoes_para(linha, alvo),
                                      env._("Redo: %(motivo)s", motivo=original.justificativa or
-                                           ''), chave, 'ui', resultado='corrigida')
+                                           ''), chave, 'ui', resultado='corrigida',
+                                     completar=e_completar(original))
         return {'ok': True, 'repetida': False, 'decisao_id': decisao.id,
                 'mensagem': env._("Redone.")}
     resultado = aplicador.aplicar(env, linha, decisao_de(original), chave, canal='ui',

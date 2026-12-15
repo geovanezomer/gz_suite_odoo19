@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'GZ Bank Reconciliation - MCP bridge',
-    'version': '19.0.1.0.4',
+    'version': '19.0.1.0.5',
     'category': 'Accounting/Accounting',
     'summary': 'MCP reconciliation tools of gz_mcp answered by gz_conciliacao (gzc.api)',
     'description': """

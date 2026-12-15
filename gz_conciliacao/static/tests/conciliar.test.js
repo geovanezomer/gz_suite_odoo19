@@ -657,6 +657,31 @@ test("CONC12 (owner 15/12): a Manager dismisses a Complete line with a reason", 
     expect(dispensar.args[0]).toEqual([102]);
     expect(dispensar.args[1]).toBe("999999: rendimento sem parceiro");
     expect(typeof dispensar.args[2]).toBe("string");
+    expect("#o_gzc_dispensa_motivo").toHaveCount(0); // recorded: the form closes
+});
+
+test("CONC12 N3: a refused dismissal keeps the form open with the reason typed", async () => {
+    onRpc("has_group", () => true); // Manager
+    const estado = mockFeitas({
+        dispensar_completar: () => ({
+            feitas: [],
+            puladas: [{ id: 102, motivo: "This line is not reconciled." }],
+        }),
+    });
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    await click(".o_gzc_dispensar");
+    await animationFrame();
+    await click("#o_gzc_dispensa_motivo");
+    await edit("999999: rendimento sem parceiro");
+    await animationFrame();
+    await click(".o_gzc_dispensar_confirmar");
+    await animationFrame();
+    expect(chamadas(estado, "dispensar_completar")).toHaveLength(1);
+    expect("#o_gzc_dispensa_motivo").toHaveCount(1);
+    expect("#o_gzc_dispensa_motivo").toHaveValue("999999: rendimento sem parceiro");
 });
 
 test("CONC12 (owner 15/12): an Operator has no dismiss button", async () => {

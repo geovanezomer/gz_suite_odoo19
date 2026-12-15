@@ -10,13 +10,15 @@ version), Redo, the timeline and the authorship rule on the branch's day.
 Every test here fails on ``main`` (the code before CONC12): see CONC12_relatorio.md.
 """
 
+from unittest.mock import patch
+
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError
 from freezegun import freeze_time
 
 from odoo.tests import tagged
 
-from odoo.addons.gz_conciliacao.services import aplicador, versoes
+from odoo.addons.gz_conciliacao.services import aplicador, aprendizado, versoes
 
 from .test_aplicador import AplicadorCommon
 
@@ -663,3 +665,67 @@ class TestConc12DecisoesDono(Conc12Common):
                          "a dismissal is not a version")
         aplicador.desfazer(self.env, linha, 'errei', self.chave())
         self.assertFalse(linha.gzc_completar_dispensa, "undone: the dismissal no longer holds")
+
+
+@tagged('post_install', '-at_install')
+class TestConc12Rodada2(Conc12Common):
+    """CONC12 round 2 (reaudit N1, N2, N4): every test fails on c023d75 (N4: if the guard it
+    protects is removed)."""
+
+    # --- N1: Redo of a Complete keeps the mark: the operator does not become the author ----
+    def test_n1_refazer_completar_nao_torna_o_operador_autor(self):
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.lancar(linha, self.conta_sem, env=self.env(user=self.operador))
+        api2 = self.api(self.operador2)
+        res = api2.completar_lote([linha.id], self.chave(), partner_id=self.fornecedor.id)
+        self.assertEqual(res['feitas'], [linha.id])
+        desfeito = api2.desfazer([linha.id], 'parceiro', self.chave())
+        self.assertEqual(desfeito['feitas'], [linha.id])
+        self.assertFalse(self.natureza(linha).partner_id)
+        refeito = api2.refazer(desfeito['decisao_ids'][0], self.chave())
+        self.assertTrue(refeito['ok'])
+        self.assertEqual(self.natureza(linha).partner_id, self.fornecedor)
+        vigente = versoes.versao_vigente(self.env, linha)
+        self.assertTrue(versoes.e_completar(vigente), "the redone version is still a Complete")
+        self.assertEqual(versoes.versao_autora(vigente).create_uid, self.operador,
+                         "the author stays who booked the line")
+        nat = self.natureza(linha)
+        with self.assertRaisesRegex(AccessError, r'gzc_c12_op .*did it on'):
+            versoes.corrigir(self.env(user=self.operador2), linha.with_user(self.operador2),
+                             [{'aml_id': nat.id, 'account_id': self.conta_aluguel.id}],
+                             'conta', self.chave())
+        self.assertEqual(self.natureza(linha).account_id, self.conta_sem)
+
+    # --- N2: undoing a Complete of a legacy booking writes in place -------------------------
+    def test_n2_desfazer_completar_legado_grava_no_lugar(self):
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.conciliar_linha(linha, self.conta_sem)   # reconciled outside this screen
+        self.api().completar_lote([linha.id], self.chave(), partner_id=self.fornecedor.id)
+        antes = self.natureza(linha)
+        self.assertEqual(antes.partner_id, self.fornecedor)
+        res = self.api().desfazer([linha.id], 'parceiro', self.chave())
+        self.assertEqual(res['feitas'], [linha.id])
+        desfeita = self.env['gzc.decisao'].browse(res['decisao_ids'][0])
+        self.assertEqual(desfeita.resultado, 'desfeita')
+        self.assertEqual(desfeita.rateio_json.get('caminho'), 'no_lugar',
+                         "undoing a Complete only gives the blanks back, in place")
+        depois = self.natureza(linha)
+        self.assertEqual(depois.ids, antes.ids, "the lines were not rebuilt (no undo + redo)")
+        self.assertFalse(depois.partner_id)
+        self.assertTrue(linha.is_reconciled)
+
+    # --- N4: learning only when account, product or partner changes (BUG-12) ----------------
+    def test_bug12_aprendizado_so_quando_muda_conta_produto_ou_parceiro(self):
+        linha = self.criar_linha(valor=-80.0, texto='CELESC')
+        self.lancar(linha, self.conta_energia, partner_id=self.fornecedor.id)
+        nat = self.natureza(linha)
+        with patch.object(aprendizado, 'registrar', wraps=aprendizado.registrar) as registrar:
+            versoes.corrigir(self.env, linha, [{'aml_id': nat.id, 'name': 'CELESC 11/2026'}],
+                             'conta', self.chave())
+            self.assertEqual(self.natureza(linha).name, 'CELESC 11/2026')
+            self.assertFalse(registrar.called, "a label fix teaches nothing")
+            versoes.corrigir(self.env, linha, [{'aml_id': nat.id,
+                                                'account_id': self.conta_aluguel.id}],
+                             'conta', self.chave())
+            self.assertEqual([c.args[2] for c in registrar.call_args_list],
+                             ['desfez', 'aplicou'], "an account fix unlearns and learns")

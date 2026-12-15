@@ -44,7 +44,10 @@ export class PainelFeita extends Component {
 
     async confirmarDispensa() {
         const linha = this.model.linhaAtual;
-        if (linha && (await this.model.dispensarCompletar([linha.id], this.dispensa.motivo))) {
+        const res = linha && (await this.model.dispensarCompletar([linha.id], this.dispensa.motivo));
+        // Closes only when the dismissal was recorded; a refusal (``puladas``) keeps the form
+        // open with the reason typed (CONC12 N3).
+        if ((res?.feitas || []).length) {
             this.dispensa.aberta = false;
             this.dispensa.motivo = "";
         }

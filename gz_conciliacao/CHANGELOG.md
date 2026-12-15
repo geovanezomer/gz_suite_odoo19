@@ -4,6 +4,24 @@ Formato conforme `VERSIONAMENTO.md` (`_deploy/VERSIONAMENTO.md`): `19.0.MAJOR.MI
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.1.2.1 — 2026-12-15 (CONC12 rodada 2: reauditoria)
+
+PATCH: correções sem mudança de contrato.
+
+- **N1 (P2)** Refazer de um Completar mantém a marca `completar` na versão gravada
+  (`versoes._gravar_versao(completar=)`, passado por `refazer`): quem completou não vira autor da linha
+  ao desfazer e refazer (decisão do dono: Completar não torna o operador autor).
+- **N2 (P3)** Desfazer um Completar grava no lugar, também em lançamento legado (`voltar_versao` passa
+  `completar=e_completar(correcao)`): não dispara mais o desfazer + refazer da conciliação legada; só
+  devolve os brancos. O Refazer/Desfazer de Completar também não recalcula o parceiro da perna do banco.
+- **N3 (P4)** O formulário "Dispensar" (`painel_feita.js`) só fecha quando a dispensa foi gravada
+  (`res.feitas`); a recusa mostra o aviso e mantém o formulário aberto com o motivo digitado.
+- **N4 (P4)** Testes novos: BUG-12 (aprendizado só quando muda conta, produto ou parceiro) e, no
+  `gz_conciliacao_mcp`, `desconciliar_linhas` em linha corrigida (desfazer total).
+- Migração da cópia da linha (rodada 1) renomeada de `19.0.1.2.0` para `19.0.1.2.1`: o padrão do
+  `gz_addons` exige que a pasta da maior migração case com o manifesto no mesmo MINOR. É idempotente
+  (só preenche decisão sem `linha_data`), então roda certo em base que nunca passou pela 1.2.0.
+
 ## 19.0.1.2.0 — 2026-12-15 (CONC12 rodada 1: correções da revisão independente)
 
 MINOR: correções e acréscimos. Nenhum contrato da `gzc.api` muda (parâmetro novo `total` opcional e

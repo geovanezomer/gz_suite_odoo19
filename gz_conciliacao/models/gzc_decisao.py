@@ -83,7 +83,7 @@ class GzcDecisao(models.Model):
     gravado_json = fields.Json(string='What was booked', readonly=True)
     # CONC12 (owner's decision 15/12): a copy of the bank line, so that the trail still says
     # which line it was after a Manager undoes the import that created it (``valor`` is the
-    # amount). Filled on create; the 19.0.1.2.0 migration fills the older decisions.
+    # amount). Filled on create; the 19.0.1.2.1 migration fills the older decisions.
     linha_data = fields.Date(string='Bank line date', readonly=True)
     linha_historico = fields.Char(string='Bank line description', readonly=True)
     # Indexed by the partial index ``_company_revisar_idx`` below.
