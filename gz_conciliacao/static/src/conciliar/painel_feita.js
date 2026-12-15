@@ -16,6 +16,38 @@ export class PainelFeita extends Component {
 
     setup() {
         this.model = useState(this.props.model);
+        this.dispensa = useState({ aberta: false, motivo: "" });
+    }
+
+    /** Complete queue: a Manager may dismiss the line with a reason (owner's decision 15/12). */
+    get podeDispensar() {
+        return this.naFilaCompletar && this.model.isGestor;
+    }
+
+    get textos() {
+        return {
+            dispensar: _t("Dismiss with a reason"),
+            motivo: _t("Why does this line stay without product or partner?"),
+            exemplo: _t("e.g. 999999, investment income without an identifiable partner"),
+            confirmar: _t("Dismiss"),
+            cancelar: _t("Cancel"),
+        };
+    }
+
+    abrirDispensa() {
+        this.dispensa.aberta = true;
+    }
+
+    fecharDispensa() {
+        this.dispensa.aberta = false;
+    }
+
+    async confirmarDispensa() {
+        const linha = this.model.linhaAtual;
+        if (linha && (await this.model.dispensarCompletar([linha.id], this.dispensa.motivo))) {
+            this.dispensa.aberta = false;
+            this.dispensa.motivo = "";
+        }
     }
 
     get feita() {

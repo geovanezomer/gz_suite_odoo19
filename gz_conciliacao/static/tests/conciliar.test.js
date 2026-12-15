@@ -531,7 +531,8 @@ function feitaDetalhe(ajustes = {}) {
         versao: "manual",
         versoes: [{ id: 1, resultado: "manual", rotulo: "Manual", usuario: "Ana", quando_txt: "15/12/2026 09:00",
                     motivo: "", desfeita: false, vigente: true, canal: "ui", canal_rotulo: "Screen", gravado: [] }],
-        pode_corrigir: true, pode_desfazer: true, exige_texto: false, caminho: "no_lugar",
+        pode_corrigir: true, pode_desfazer: true, exige_texto: false, exige_texto_desfazer: false,
+        caminho: "no_lugar",
         desfazer_volta_versao: false, falta: [501],
         motivos: [
             { codigo: "conta", rotulo: "Wrong account or product" },
@@ -587,7 +588,7 @@ test("T10(2) + CONC12: Done tab — Enter asks the one-tap reason, then undoes",
 });
 
 test("CONC12: Undo of someone else's work needs the free text", async () => {
-    const estado = mockFeitas({}, { exige_texto: true, quem: "Bia" });
+    const estado = mockFeitas({}, { exige_texto: true, exige_texto_desfazer: true, quem: "Bia" });
     await abrirTela();
     await click(".o_gzc_aba_feitas");
     await animationFrame();
@@ -635,6 +636,37 @@ test("CONC12: Correct — the preview says the path, then saves with the reason"
     expect(corrigir.args[0]).toBe(102);
     expect(corrigir.args[1]).toEqual([{ aml_id: 501, name: "CELESC — energia 11/2026" }]);
     expect(corrigir.args[2]).toBe("conta");
+});
+
+test("CONC12 (owner 15/12): a Manager dismisses a Complete line with a reason", async () => {
+    onRpc("has_group", () => true); // Manager
+    const estado = mockFeitas({ dispensar_completar: () => ({ feitas: [102], puladas: [] }) });
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    await click(".o_gzc_dispensar");
+    await animationFrame();
+    expect(".o_gzc_dispensar_confirmar").not.toBeEnabled();
+    await click("#o_gzc_dispensa_motivo");
+    await edit("999999: rendimento sem parceiro");
+    await animationFrame();
+    await click(".o_gzc_dispensar_confirmar");
+    await animationFrame();
+    const [dispensar] = chamadas(estado, "dispensar_completar");
+    expect(dispensar.args[0]).toEqual([102]);
+    expect(dispensar.args[1]).toBe("999999: rendimento sem parceiro");
+    expect(typeof dispensar.args[2]).toBe("string");
+});
+
+test("CONC12 (owner 15/12): an Operator has no dismiss button", async () => {
+    mockFeitas();
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    expect(".o_gzc_completar").toHaveCount(1);
+    expect(".o_gzc_dispensar").toHaveCount(0);
 });
 
 test("§4.3 flow 8: Done tab — batch undo (Manager) with a confirmation", async () => {

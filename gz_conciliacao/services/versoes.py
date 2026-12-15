@@ -160,6 +160,26 @@ def versao_vigente(env, linha):
     return aplicador._ultima_decisao_efetiva(env, linha)
 
 
+def e_completar(decisao):
+    """``decisao`` is a fill of the Complete queue (not a correction of its own)."""
+    return bool(decisao) and decisao.resultado == 'corrigida' \
+        and bool((decisao.rateio_json or {}).get('completar'))
+
+
+def versao_autora(versao):
+    """The version that says WHO booked the line and HOW (screen or legacy): ``versao`` itself,
+    or — when it is a Complete — the version it completed, going back past every Complete.
+
+    Owner's decision of 15/12 (SEG-1): Complete only fills blanks; it never makes the person
+    who completed the author of the line (Correct needs the author of the day or a Manager)
+    nor turns a legacy booking into one of this screen (Correct in place)."""
+    vistas = set()
+    while e_completar(versao) and versao.id not in vistas:
+        vistas.add(versao.id)
+        versao = versao.decisao_anterior_id
+    return versao
+
+
 def linha_do_tempo(env, linha):
     """Every decision of the line, oldest first, the undone ones flagged (struck on screen)."""
     Decisao = env['gzc.decisao']
@@ -213,15 +233,20 @@ def caminho(env, linha, versao):
 # Normalisation of the changes
 # =============================================================================
 
+class NadaMudou(UserError):
+    """The requested values are the ones the lines already carry (nothing to write)."""
+
+
 def _normalizar(env, linha, alteracoes, natureza):
-    """``{aml: {campo: valor}}`` with only real changes; refuses anything not allowed."""
+    """``{aml: {campo: valor}}`` with only real changes; refuses anything not allowed (the
+    applier's validators: ``aplicador.validar_*``). Raises :class:`NadaMudou` when every value
+    is already there."""
     if not isinstance(alteracoes, (list, tuple)) or not alteracoes:
         raise UserError(env._("Choose what to correct: account, product, partner, analytic or "
                               "label of a line."))
     company = linha.company_id
-    journal = linha.journal_id
     AML = env['account.move.line']
-    tecnicas = svc_contas.contas_tecnicas(env, company)
+    passagem = svc_contas.contas_de_passagem(env, company, linha.journal_id)
     saida = {}
     for item in alteracoes:
         if not isinstance(item, dict) or set(item) - (set(CAMPOS) | {'aml_id'}):
@@ -232,43 +257,26 @@ def _normalizar(env, linha, alteracoes, natureza):
                 "Only the lines that say what the money was (account, product, partner) can be "
                 "corrected here. To change a matched item, an amount or the date, undo the "
                 "reconciliation and do it again."))
+        # Only a value that CHANGES is validated: what the line already carries stays.
         vals = {}
-        if item.get('account_id') not in (None, False, ''):
-            conta = env['account.account'].browse(
-                aplicador._int_ou_none(env, item['account_id'], 'account_id')).exists()
-            if not conta or not conta.active or not conta.filtered_domain(
-                    env['account.account']._check_company_domain(company)):
-                raise UserError(env._("The account no longer exists or is not of %(company)s. "
-                                      "Choose another account.", company=company.display_name))
-            if conta in (tecnicas | journal.default_account_id | journal.suspense_account_id) \
-                    or conta.account_type in svc_contas.TIPOS_PASSAGEM \
-                    or conta.account_type == 'off_balance':
+        conta_id = aplicador._int_ou_none(env, item.get('account_id') or None, 'account_id')
+        if conta_id and conta_id != aml.account_id.id:
+            conta = aplicador.validar_conta(env, env['account.account'].browse(conta_id), linha,
+                                            env._("correction"))
+            if not svc_contas.conta_de_natureza(conta, passagem):
                 raise UserError(env._(
                     "%(conta)s is a bank, transfer, receivable or payable account: a correction "
                     "cannot move the line there. Undo the reconciliation and match or transfer "
                     "it instead.", conta=conta.display_name))
-            if conta != aml.account_id:
-                vals['account_id'] = conta
+            vals['account_id'] = conta
         if 'product_id' in item:
-            produto = env['product.product']
-            if item['product_id']:
-                produto = produto.browse(
-                    aplicador._int_ou_none(env, item['product_id'], 'product_id')).exists()
-                if not produto or (produto.company_id and produto.company_id != company):
-                    raise UserError(env._("The product is not available in %(company)s. Choose "
-                                          "another product.", company=company.display_name))
-            if produto != aml.product_id:
-                vals['product_id'] = produto
+            produto_id = aplicador._int_ou_none(env, item['product_id'] or None, 'product_id')
+            if (produto_id or False) != (aml.product_id.id or False):
+                vals['product_id'] = aplicador.validar_produto(env, company, produto_id)
         if 'partner_id' in item:
-            parceiro = env['res.partner']
-            if item['partner_id']:
-                parceiro = parceiro.browse(
-                    aplicador._int_ou_none(env, item['partner_id'], 'partner_id')).exists()
-                if not parceiro:
-                    raise UserError(env._("The selected partner no longer exists. Choose "
-                                          "another one."))
-            if parceiro != aml.partner_id:
-                vals['partner_id'] = parceiro
+            parceiro_id = aplicador._int_ou_none(env, item['partner_id'] or None, 'partner_id')
+            if (parceiro_id or False) != (aml.partner_id.id or False):
+                vals['partner_id'] = aplicador.validar_parceiro(env, company, parceiro_id)
         if 'analytic_distribution' in item:
             analitico = item['analytic_distribution'] or {}
             if not isinstance(analitico, dict):
@@ -277,6 +285,7 @@ def _normalizar(env, linha, alteracoes, natureza):
             analitico = {str(k): aplicador._float(env, v, 'analytic_distribution')
                          for k, v in analitico.items()}
             if analitico != dict(aml.analytic_distribution or {}):
+                aplicador.validar_analitica(env, company, analitico)
                 vals['analytic_distribution'] = analitico
         if 'name' in item:
             nome = (item['name'] or '').strip()
@@ -287,7 +296,7 @@ def _normalizar(env, linha, alteracoes, natureza):
         if vals:
             saida.setdefault(aml, {}).update(vals)
     if not saida:
-        raise UserError(env._("Nothing changed: the line already has these values."))
+        raise NadaMudou(env._("Nothing changed: the line already has these values."))
     return saida
 
 
@@ -303,12 +312,24 @@ def _avisos_produto(env, linha, mudancas):
     return avisos
 
 
+#: Fields the core recomputes from account/partner/product on write (Odoo 19
+#: ``account.move.line._compute_tax_ids`` depends on ``product_id`` and returns no tax on an
+#: ``entry``; ``_compute_analytic_distribution`` on account/partner/product). Written with their
+#: current value so that a correction changes only what it shows (CONC12 BUG-2, BUG-9).
+PROTEGIDOS = (('tax_ids', ('product_id',)),
+              ('analytic_distribution', ('account_id', 'partner_id', 'product_id')))
+
+
 def _comandos(mudancas):
     comandos = []
     for aml, vals in mudancas.items():
         valores = {}
         for campo, valor in vals.items():
             valores[campo] = valor.id or False if hasattr(valor, '_name') else valor
+        for campo, gatilhos in PROTEGIDOS:
+            if campo not in valores and any(g in valores for g in gatilhos):
+                valores[campo] = [Command.set(aml.tax_ids.ids)] if campo == 'tax_ids' \
+                    else dict(aml.analytic_distribution or {})
         comandos.append(Command.update(aml.id, valores))
     return comandos
 
@@ -360,10 +381,11 @@ def previa(env, linha, alteracoes):
                  'bloqueios': bloqueios, 'exige_texto': False, 'motivos': motivos(env)}
     try:
         versao, natureza = _pode_corrigir(env, linha)
-        resultado['exige_texto'] = not propria_do_dia(env, versao)
-        if not propria_do_dia(env, versao) and not aplicador._e_gestor(env):
-            exigir_autoria(env, linha, versao, True, env._("correct"))
-        codigo, porque = caminho(env, linha, versao)
+        autora = versao_autora(versao)
+        resultado['exige_texto'] = not propria_do_dia(env, autora)
+        if not propria_do_dia(env, autora) and not aplicador._e_gestor(env):
+            exigir_autoria(env, linha, autora, True, env._("correct"))
+        codigo, porque = caminho(env, linha, autora)
         resultado.update(caminho=codigo, porque=porque)
         mudancas = _normalizar(env, linha, alteracoes, natureza)
         avisos.extend(_avisos_produto(env, linha, mudancas))
@@ -401,8 +423,7 @@ def corrigir(env, linha, alteracoes, motivo, chave, texto=None, canal='ui'):
     :return: ``{ok, repetida, decisao_id, caminho, mensagem}``.
     """
     aplicador._exigir_grupo(env, aplicador.GRUPO_OPERADOR)
-    if not chave:
-        raise UserError(env._("This request has no key. Reload the screen and try again."))
+    chave = aplicador.exigir_chave(env, chave)
     linha = aplicador._linha_da_empresa(env, linha)
     env = linha.env
     aplicador._reservar_clique(env, linha, chave)
@@ -419,7 +440,7 @@ def corrigir(env, linha, alteracoes, motivo, chave, texto=None, canal='ui'):
         aplicador._travar(env, linha)
         linha.invalidate_recordset()
         versao, natureza = _pode_corrigir(env, linha)
-        exigir_autoria(env, linha, versao, livre, env._("correct"))
+        exigir_autoria(env, linha, versao_autora(versao), livre, env._("correct"))
         decisao = _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chave,
                                  canal, resultado='corrigida')
     return {'ok': True, 'repetida': False, 'decisao_id': decisao.id,
@@ -428,14 +449,18 @@ def corrigir(env, linha, alteracoes, motivo, chave, texto=None, canal='ui'):
 
 
 def _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chave, canal,
-                   resultado, desfeita=None):
+                   resultado, desfeita=None, parceiro_liq=None, lote=None):
     """Book ``alteracoes`` on the nature lines and record the decision (correction or undo of a
-    correction). Runs inside the caller's savepoint."""
+    correction). Runs inside the caller's savepoint. ``parceiro_liq``: the bank leg's partner
+    to restore (undo); by default it follows the nature partner (:func:`_parceiro_liquidez`)."""
     mudancas = _normalizar(env, linha, alteracoes, natureza)
     avisos = _avisos_produto(env, linha, mudancas)
-    codigo, porque = caminho(env, linha, versao)
+    codigo, porque = caminho(env, linha, versao_autora(versao))
     antes = snapshot(linha)
-    parceiro_liq = _parceiro_liquidez(linha, mudancas, natureza)
+    if parceiro_liq is None:
+        parceiro_liq = _parceiro_liquidez(linha, mudancas, natureza)
+    elif parceiro_liq == linha._seek_for_lines()[0][:1].partner_id:
+        parceiro_liq = None   # already there
     if codigo == 'no_lugar':
         comandos = _comandos(mudancas)
         if parceiro_liq is not None:
@@ -471,10 +496,14 @@ def _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chav
         gravado_json=depois,
         revisar=bool(avisos),
         motivo_revisar=' '.join(avisos) or False,
+        lote_id=lote.id if lote else False,
     )
-    # Learning: the old booking was wrong (negative), the new one is right (positive).
-    aprendizado.registrar(env, decisao, 'desfez')
-    aprendizado.registrar(env, decisao, 'aplicou')
+    # Learning: the old booking was wrong (negative), the new one is right (positive) — only
+    # when what is learned changed (account, product, partner); a label or analytic fix does
+    # not make the pattern wrong (CONC12 BUG-12).
+    if any(set(vals) & {'account_id', 'product_id', 'partner_id'} for vals in mudancas.values()):
+        aprendizado.registrar(env, decisao, 'desfez')
+        aprendizado.registrar(env, decisao, 'aplicou')
     _nota_chatter(env, linha, antes, depois, justificativa, codigo, resultado)
     aplicador._liberar_reservas(env, [linha], env['account.move.line'])
     return decisao
@@ -590,19 +619,48 @@ def _alteracoes_para(linha, alvo_linhas):
     return alteracoes
 
 
+def _nao_restaura(env, erro):
+    """The refusal of an undo whose previous version can no longer be written."""
+    return UserError(env._(
+        "The previous version cannot be restored: %(erro)s Correct the line by hand or undo "
+        "the reconciliation.", erro=str(erro.args[0] if erro.args else erro)))
+
+
+def _parceiro_liquidez_antes(env, linha, correcao):
+    """Partner the bank leg had before ``correcao`` (restored as it was, never recalculated —
+    CONC12 BUG-7); ``None`` to leave it as it is (a Complete never touches the bank leg)."""
+    rateio = correcao.rateio_json or {}
+    if 'parceiro_liquidez_antes' not in rateio:
+        # Complete recorded before 19.0.1.2.0: it never touched the bank leg — keep it.
+        return linha._seek_for_lines()[0][:1].partner_id if rateio.get('completar') else None
+    try:
+        return aplicador.validar_parceiro(env, linha.company_id,
+                                          rateio['parceiro_liquidez_antes'] or False)
+    except UserError as erro:
+        raise _nao_restaura(env, erro) from None
+
+
 def voltar_versao(env, linha, correcao, justificativa, chave, canal, lote=None):
-    """Undo a correction: the line goes back to the version before it (still reconciled)."""
+    """Undo a correction: the line goes back to the version before it (still reconciled).
+
+    When that version can no longer be written (partner merged or deleted, account archived
+    or of another company...), the undo is REFUSED with the reason (CONC12 BUG-3): the trail
+    never says "back to the previous version" while the entry stays as it is."""
     versao, natureza = _pode_corrigir(env, linha)
     alvo = (correcao.rateio_json or {}).get('antes') or []
     alteracoes = _alteracoes_para(linha, alvo)
+    parceiro_liq = _parceiro_liquidez_antes(env, linha, correcao)
     try:
         _normalizar(env, linha, alteracoes, natureza)
         difere = True
-    except UserError:
+    except NadaMudou:
         difere = False   # the lines already are as before (changed back by hand)
+    except UserError as erro:
+        raise _nao_restaura(env, erro) from None
     if difere:
         return _gravar_versao(env, linha, versao, natureza, alteracoes, justificativa, chave,
-                              canal, resultado='desfeita', desfeita=correcao)
+                              canal, resultado='desfeita', desfeita=correcao,
+                              parceiro_liq=parceiro_liq, lote=lote)
     return auditoria.registrar_decisao(
         env, statement_line_id=linha.id, company_id=linha.company_id.id,
         journal_id=linha.journal_id.id, acao=correcao.acao,
@@ -732,7 +790,9 @@ def completar(env, linha, chave, product_id=None, partner_id=None):
             journal_id=linha.journal_id.id, acao=versao.acao if versao else 'nenhuma',
             aml_ids=[Command.set(versao.aml_ids.ids if versao else [])],
             rateio_json={'caminho': 'no_lugar', 'porque': [], 'antes': antes['linhas'],
-                         'depois': depois['linhas'], 'completar': True},
+                         'depois': depois['linhas'], 'completar': True,
+                         'parceiro_liquidez_antes': antes['parceiro_liquidez'],
+                         'parceiro_liquidez_depois': depois['parceiro_liquidez']},
             valor=linha.amount, move_ids=[Command.set([linha.move_id.id])],
             resultado='corrigida', canal='ui', chave=chave,
             decisao_anterior_id=versao.id or False, justificativa=justificativa,
@@ -740,6 +800,61 @@ def completar(env, linha, chave, product_id=None, partner_id=None):
         aprendizado.registrar(env, decisao, 'aplicou')
         _nota_chatter(env, linha, antes, depois, justificativa, 'no_lugar', 'corrigida')
     return {'ok': True, 'decisao_id': decisao.id, 'avisos': pulos}
+
+
+def dispensar(env, linha, motivo, chave):
+    """Dismiss ``linha`` from the Complete queue with a reason (owner's decision 15/12): e.g.
+    999999 or investment income without an identifiable partner. Manager only; nothing is
+    booked. Recorded in the trail (``gzc.decisao`` ``dispensada``) and on the entry's chatter;
+    the line leaves the queue and the month-end count until its reconciliation is undone."""
+    aplicador._exigir_grupo(env, aplicador.GRUPO_GESTOR)
+    chave = aplicador.exigir_chave(env, chave)
+    linha = aplicador._linha_da_empresa(env, linha)
+    env = linha.env
+    motivo = (motivo or '').strip()
+    if not motivo:
+        raise UserError(env._("Write why this line stays without product or partner: the "
+                              "reason is kept in the audit trail."))
+    if aplicador._decisao_da_chave(env, linha, chave):
+        return {'ok': True, 'repetida': True}
+    linha.invalidate_recordset(['is_reconciled'])
+    if not linha.is_reconciled:
+        raise UserError(env._("This line is not reconciled: it is not in the Complete queue."))
+    aplicador._travar(env, linha)
+    versao = versao_vigente(env, linha)
+    decisao = auditoria.registrar_decisao(
+        env, statement_line_id=linha.id, company_id=linha.company_id.id,
+        journal_id=linha.journal_id.id, acao=versao.acao if versao else 'nenhuma',
+        valor=linha.amount, move_ids=[Command.set([linha.move_id.id])],
+        resultado='dispensada', canal='ui', chave=chave, justificativa=motivo,
+        gravado_json=snapshot(linha))
+    linha.gzc_completar_dispensa = motivo[:256]
+    linha.move_id.message_post(
+        body=env._("Dismissed from the Complete queue by %(user)s: %(motivo)s",
+                   user=env.user.name, motivo=motivo),
+        message_type='comment', subtype_xmlid='mail.mt_note')
+    return {'ok': True, 'repetida': False, 'decisao_id': decisao.id}
+
+
+def _titulo_fechamento(env):
+    return env._("Reconciled bank lines without product or partner")
+
+
+def verificacao_fechamento_falhou(env, company):
+    """The month-end item when the check itself failed (owner's decision 15/12: FAIL-CLOSED
+    when the company enabled the policy — the month does not close on an unchecked queue)."""
+    return {
+        'codigo': 'conciliacao_completar',
+        'titulo': _titulo_fechamento(env),
+        'quantidade': 1,   # one open item: the check itself (the checklist counts quantity > 0)
+        'bloqueante': bool(company.gzc_completar_para_fechar),
+        'detalhe': env._(
+            "The Complete queue of the bank reconciliation could not be checked (see the server "
+            "log). With the policy 'close the month only with the Complete queue empty' "
+            "enabled, the month stays open until the check runs: try again or ask the "
+            "administrator to look at the log."),
+        'action': False,
+    }
 
 
 def verificacao_fechamento(env, company, inicio, fim):
@@ -750,7 +865,7 @@ def verificacao_fechamento(env, company, inicio, fim):
     dominio = svc_contas.dominio_natureza_incompleta(env, company) + [
         ('date', '>=', inicio), ('date', '<=', fim)]
     linhas = AML.search(dominio).statement_line_id
-    titulo = env._("Reconciled bank lines without product or partner")
+    titulo = _titulo_fechamento(env)
     detalhe = env._(
         "Postings of the bank statement whose nature line lacks the catalogue product or the "
         "partner (Complete tab of the Reconcile screen). The management report by product and "

@@ -421,3 +421,245 @@ class TestConc12Autoria(Conc12Common):
             res = aplicador.desfazer(self.env(user=self.operador), linha.with_user(self.operador),
                                      'conta', self.chave())
         self.assertEqual(res['feitas'], linha.ids, "same day in the branch")
+
+
+@tagged('post_install', '-at_install')
+class TestConc12Revisao(Conc12Common):
+    """Independent review of CONC12, round 1 (REVISAO_CONC12.md): every test fails on a4943c4."""
+
+    def _decisoes(self, linha):
+        return self.env['gzc.decisao'].search([('statement_line_id', '=', linha.id)])
+
+    # --- BUG-2: Complete never drops the taxes of the base line --------------------------
+    def test_bug2_completar_preserva_impostos(self):
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.lancar(linha, self.conta_sem)
+        nat = self.natureza(linha)
+        imposto = self.company_data['default_tax_purchase']
+        # A bank entry whose base line carries a tax (native rule or a hand edit).
+        self.env.cr.execute(
+            "INSERT INTO account_move_line_account_tax_rel (account_move_line_id, account_tax_id)"
+            " VALUES (%s, %s)", (nat.id, imposto.id))
+        nat.invalidate_recordset(['tax_ids'])
+        self.assertEqual(nat.tax_ids, imposto)
+        prod_misc = self.env['product.product'].sudo().with_company(self.empresas['A']).create(
+            {'name': '[DIV] Misc', 'property_account_expense_id': self.conta_sem.id})
+        res = self.api().completar_lote([linha.id], self.chave(), partner_id=self.fornecedor.id)
+        self.assertIn(linha.id, res['feitas'])
+        nat = self.natureza(linha)
+        self.assertEqual(nat.product_id, prod_misc)
+        self.assertEqual(nat.tax_ids, imposto, "the base keeps its tax")
+
+    # --- BUG-3: undo refuses when the previous version can no longer be written ----------
+    def test_bug3_desfazer_sem_versao_gravavel_recusa(self):
+        linha = self.criar_linha(valor=-80.0, texto='CELESC')
+        self.lancar(linha, self.conta_energia)
+        nat = self.natureza(linha)
+        versoes.corrigir(self.env, linha, [{'aml_id': nat.id, 'account_id': self.conta_aluguel.id,
+                                            'product_id': self.prod_aluguel.id}],
+                         'conta', self.chave())
+        self.conta_energia.sudo().active = False   # the account of version 1 was archived
+        antes = len(self._decisoes(linha))
+        res = self.api().desfazer([linha.id], 'conta', self.chave())
+        self.assertEqual(res['feitas'], [], "nothing undone")
+        self.assertIn('cannot be restored', res['recusadas'][0]['motivo'])
+        self.assertIn('archived', res['recusadas'][0]['motivo'])
+        self.assertEqual(self.natureza(linha).account_id, self.conta_aluguel)
+        self.assertEqual(len(self._decisoes(linha)), antes, "no 'undone' in the trail")
+        self.assertEqual(versoes.versao_vigente(self.env, linha).resultado, 'corrigida')
+
+    # --- BUG-5 (a): reset to draft + delete the entry keeps the trail --------------------
+    def test_bug5_apagar_lancamento_com_decisao_recusado(self):
+        linha = self.criar_linha(valor=-50.0, texto='ENERGIA')
+        self.lancar(linha, self.conta_energia)
+        aplicador.desfazer(self.env, linha, 'errei', self.chave())
+        move = linha.move_id.sudo()
+        move.button_draft()
+        with self.assertRaisesRegex(UserError, 'cannot be deleted.*reconciliation decision'):
+            move.unlink()
+        self.assertTrue(linha.exists())
+        self.assertTrue(all(d.statement_line_id == linha for d in self._decisoes(linha)))
+        sem = self.criar_linha(valor=-5.0)
+        sem.move_id.sudo().button_draft()
+        sem.move_id.sudo().unlink()   # no decision: deletion still allowed
+        self.assertFalse(sem.exists())
+
+    # --- Owner's decision 15/12 11:15: investment income takes the bank ------------------
+    def test_rendimento_leva_o_banco(self):
+        conta = self.env['account.account'].sudo().create({
+            'code': '4.99.20', 'name': 'Investment income', 'account_type': 'income_other',
+            'company_ids': [Command.set(self.empresas['A'].ids)]})
+        self.env['account.reconcile.model'].sudo().create({
+            'name': 'Rendimento', 'company_id': self.empresas['A'].id,
+            'gzc_chave': 'regra_br:rendimento', 'trigger': 'manual',
+            'match_label': 'match_regex', 'match_label_param': 'RENDIMENTO',
+            'line_ids': [Command.create({'account_id': conta.id, 'amount_type': 'percentage',
+                                         'amount_string': '100'})]})
+        linha = self.criar_linha(valor=4.2, texto='RENDIMENTO APLIC AUT')
+        self.lancar(linha, conta)
+        self.assertEqual(self.linhas_na_conta(linha, conta).partner_id, self.banco)
+
+    # --- BUG-7: undoing a Complete never clears the bank leg's partner -------------------
+    def test_bug7_desfazer_completar_mantem_parceiro_do_banco(self):
+        self.journal.sudo().gzc_parceiro_banco_id = False
+        linha = self.criar_linha(valor=-12.5, texto='TARIFA')
+        self.lancar(linha, self.contas['A']['tarifa'])
+        tarifa = self.linhas_na_conta(linha, self.contas['A']['tarifa'])
+        self.assertFalse(tarifa.partner_id)
+        liquidez = linha._seek_for_lines()[0]
+        linha.move_id.with_context(skip_readonly_check=True).write(
+            {'line_ids': [Command.update(liquidez.id, {'partner_id': self.banco.id})]})
+        self.journal.sudo().gzc_parceiro_banco_id = self.banco
+        self.api().completar_lote([linha.id], self.chave())
+        self.assertEqual(self.linhas_na_conta(linha, self.contas['A']['tarifa']).partner_id,
+                         self.banco)
+        res = self.api().desfazer([linha.id], 'parceiro', self.chave())
+        self.assertEqual(res['feitas'], [linha.id])
+        linha.invalidate_recordset()
+        self.assertFalse(self.linhas_na_conta(linha, self.contas['A']['tarifa']).partner_id,
+                         "the nature line is blank again")
+        self.assertEqual(linha._seek_for_lines()[0].partner_id, self.banco,
+                         "the bank leg keeps the partner it had")
+
+    # --- SEG-8: partner of another company refused in Correct and Complete ---------------
+    def test_seg8_parceiro_de_outra_empresa_recusado(self):
+        alheio = self.env['res.partner'].sudo().create(
+            {'name': 'Partner of B', 'company_id': self.empresas['B'].id})
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.lancar(linha, self.conta_sem)
+        res = self.api().completar_lote([linha.id], self.chave(), partner_id=alheio.id)
+        self.assertEqual(res['feitas'], [])
+        self.assertIn('another company', res['puladas'][0]['motivo'])
+        with self.assertRaisesRegex(UserError, 'another company'):
+            versoes.corrigir(self.env, linha, [{'aml_id': self.natureza(linha).id,
+                                                'partner_id': alheio.id}], 'parceiro',
+                             self.chave())
+        self.assertFalse(self.natureza(linha).partner_id)
+
+    # --- BUG-9: changing the partner does not pull an analytic model in silently --------
+    def test_bug9_corrigir_parceiro_nao_puxa_analitica_do_modelo(self):
+        plano = self.env['account.analytic.plan'].sudo().create({'name': 'Units'})
+        analitica = self.env['account.analytic.account'].sudo().create(
+            {'name': 'Unit X', 'plan_id': plano.id, 'company_id': self.empresas['A'].id})
+        self.env['account.analytic.distribution.model'].sudo().create({
+            'partner_id': self.fornecedor.id, 'company_id': self.empresas['A'].id,
+            'analytic_distribution': {str(analitica.id): 100}})
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.lancar(linha, self.conta_sem)
+        nat = self.natureza(linha)
+        self.assertFalse(nat.analytic_distribution)
+        previa = self.api().corrigir_previa(linha.id, [{'aml_id': nat.id,
+                                                        'partner_id': self.fornecedor.id}])
+        self.assertEqual(previa['caminho'], 'no_lugar')
+        versoes.corrigir(self.env, linha, [{'aml_id': nat.id, 'partner_id': self.fornecedor.id}],
+                         'parceiro', self.chave())
+        nat = self.natureza(linha)
+        self.assertEqual(nat.partner_id, self.fornecedor)
+        self.assertFalse(nat.analytic_distribution, "what the preview showed is what was saved")
+
+    # --- ENG-6: the preview and the Complete queue use ONE nature rule -------------------
+    def test_eng6_previa_e_fila_mesma_regra(self):
+        adiant = self.env['account.account'].sudo().create({
+            'code': '1.99.30', 'name': 'Advances to suppliers', 'account_type': 'asset_current',
+            'reconcile': True, 'company_ids': [Command.set(self.empresas['A'].ids)]})
+        dados = self.dados['A']
+        aberto = self.env['account.move'].sudo().with_company(self.empresas['A']).create({
+            'move_type': 'entry', 'journal_id': dados['default_journal_misc'].id,
+            'date': '2026-09-01',
+            'line_ids': [
+                Command.create({'account_id': adiant.id, 'balance': -60.0, 'name': 'Open'}),
+                Command.create({'account_id': dados['default_account_expense'].id,
+                                'balance': 60.0, 'name': 'Counterpart'})]})
+        aberto.action_post()
+        item = aberto.line_ids.filtered(lambda l: l.account_id == adiant)
+        linha = self.criar_linha(valor=-60.0, texto='ADIANTAMENTO')
+        previa = self.api().simular(linha.id, {'acao': 'casar', 'aml_ids': item.ids})
+        self.assertTrue(previa['ok'], previa['bloqueios'])
+        self.assertFalse([l for l in previa['linhas_lancamento'] if l['natureza']],
+                         "a matched line is not a nature line")
+        self.assertFalse([a for a in previa['avisos'] if 'Complete' in a])
+        self.aplicar(linha, {'acao': 'casar', 'aml_ids': item.ids})
+        fila = self.api().fila({'aba': 'completar'})
+        self.assertNotIn(linha.id, [l['id'] for l in fila['linhas']], "same answer as the queue")
+
+
+@tagged('post_install', '-at_install')
+class TestConc12DecisoesDono(Conc12Common):
+    """Owner's decisions of 15/12 (round 1): every test fails on a4943c4."""
+
+    # --- 1. SEG-1: Complete does not make whoever completed the author ------------------
+    def test_seg1_completar_nao_torna_o_operador_autor(self):
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.lancar(linha, self.conta_sem, env=self.env(user=self.operador))
+        res = self.api(self.operador2).completar_lote([linha.id], self.chave(),
+                                                      partner_id=self.fornecedor.id)
+        self.assertEqual(res['feitas'], [linha.id])
+        nat = self.natureza(linha)
+        with self.assertRaisesRegex(AccessError, r'gzc_c12_op .*did it on'):
+            versoes.corrigir(self.env(user=self.operador2), linha.with_user(self.operador2),
+                             [{'aml_id': nat.id, 'account_id': self.conta_aluguel.id}],
+                             'conta', self.chave())
+        self.assertEqual(self.natureza(linha).account_id, self.conta_sem)
+        # The author of the booking still corrects their own of the day with one tap.
+        versoes.corrigir(self.env(user=self.operador), linha.with_user(self.operador),
+                         [{'aml_id': nat.id, 'account_id': self.conta_aluguel.id}],
+                         'conta', self.chave())
+
+    def test_seg1_completar_legado_continua_pelo_ciclo(self):
+        linha = self.criar_linha(valor=-40.0, texto='DIVERSOS')
+        self.conciliar_linha(linha, self.conta_sem)   # reconciled outside this screen
+        self.api().completar_lote([linha.id], self.chave(), partner_id=self.fornecedor.id)
+        nat = self.natureza(linha)
+        previa = self.api().corrigir_previa(linha.id, [{'aml_id': nat.id, 'name': 'X'}])
+        self.assertEqual(previa['caminho'], 'ciclo')
+        self.assertTrue(previa['exige_texto'], "legacy: only a Manager, with a free text")
+
+    # --- 3. MCP desconciliar_linhas: total undo (owner of the rule: aplicador) ---------
+    def test_bug4_desfazer_total_de_linha_corrigida_volta_a_pendentes(self):
+        bill = self.init_invoice('in_invoice', partner=self.fornecedor, amounts=[100.0],
+                                 taxes=[], invoice_date='2026-09-01', post=True)
+        pagar = bill.line_ids.filtered(lambda l: l.account_id.account_type == 'liability_payable')
+        linha = self.criar_linha(valor=-101.0)
+        self.aplicar(linha, {'acao': 'casar', 'aml_ids': pagar.ids,
+                             'justificativa': 'tarifa do boleto',
+                             'diferenca': {'modo': 'baixar',
+                                           'account_id': self.contas['A']['tarifa'].id}})
+        dif = self.linhas_na_conta(linha, self.contas['A']['tarifa'])
+        versoes.corrigir(self.env, linha, [{'aml_id': dif.id, 'product_id': False,
+                                            'account_id': self.contas['A']['juros_pagos'].id}],
+                         'conta', self.chave())
+        res = self.api().desfazer([linha.id], 'MCP desconciliar_linhas', self.chave(),
+                                  total=True)
+        self.assertEqual(res['feitas'], [linha.id])
+        linha.invalidate_recordset()
+        bill.invalidate_recordset()
+        self.assertFalse(linha.is_reconciled, "back to Pending, not to the previous version")
+        self.assertEqual(linha.gzc_estado, 'pendente')
+        self.assertEqual(bill.payment_state, 'not_paid')
+        self.assertFalse(versoes.versao_vigente(self.env, linha))
+        self.assertFalse(self.linhas_na_conta(linha, self.contas['A']['juros_pagos']))
+
+    # --- 4. Dismiss from the Complete queue with a reason (Manager) ---------------------
+    def test_dispensar_completar_com_motivo(self):
+        linha = self.criar_linha(valor=4.2, texto='RENDIMENTO', data='2026-09-10')
+        self.lancar(linha, self.conta_sem)
+        A = self.empresas['A']
+        A.sudo().gzc_completar_para_fechar = True
+        inicio, fim = fields.Date.to_date('2026-09-01'), fields.Date.to_date('2026-09-30')
+        self.assertEqual(versoes.verificacao_fechamento(self.env, A, inicio, fim)['quantidade'], 1)
+        res = self.api(self.operador).dispensar_completar([linha.id], '999999', self.chave())
+        self.assertEqual(res['feitas'], [], "Manager only")
+        res = self.api().dispensar_completar([linha.id], ' ', self.chave())
+        self.assertEqual(res['feitas'], [], "a reason is required")
+        res = self.api().dispensar_completar([linha.id], '999999: rendimento sem parceiro',
+                                             self.chave())
+        self.assertEqual(res['feitas'], [linha.id])
+        self.assertNotIn(linha.id, [l['id'] for l in self.api().fila({'aba': 'completar'})['linhas']])
+        self.assertEqual(versoes.verificacao_fechamento(self.env, A, inicio, fim)['quantidade'], 0)
+        trilha = versoes.linha_do_tempo(self.env, linha)
+        self.assertEqual(trilha[-1]['resultado'], 'dispensada')
+        self.assertIn('999999', trilha[-1]['motivo'])
+        self.assertEqual(versoes.versao_vigente(self.env, linha).resultado, 'manual',
+                         "a dismissal is not a version")
+        aplicador.desfazer(self.env, linha, 'errei', self.chave())
+        self.assertFalse(linha.gzc_completar_dispensa, "undone: the dismissal no longer holds")

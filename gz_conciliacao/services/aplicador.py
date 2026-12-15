@@ -143,7 +143,7 @@ def aplicar(env, st_line, decisao, chave, canal='ui', sugestao=None, lote=None):
     return resultado
 
 
-def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None, texto=None):
+def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None, texto=None, total=False):
     """Undo the reconciliation of ``st_lines`` (decisao_admin §3.7 "Desfazer").
 
     Native ``action_undo_reconciliation`` per line, plus: intercompany pair
@@ -162,6 +162,10 @@ def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None, texto=None):
     or a free text; ``texto`` adds a free text. When the current version of the
     line is a correction, Undo goes back to the previous version (the line stays
     reconciled); otherwise the line goes back to "To reconcile".
+
+    ``total=True`` (owner's decision of 15/12, MCP ``desconciliar_linhas``): the line always
+    goes back to "To reconcile" — every version and the matching undone together, never a bill
+    reopened while the bank line stays in Done.
 
     :return: ``{feitas: [ids], repetidas: [ids], recusadas: [{id, motivo}],
         decisao_ids: [ids]}``.
@@ -200,7 +204,7 @@ def desfazer(env, st_lines, motivo, chave, canal='ui', lote=None, texto=None):
                 lote_linha = lotes[company.id]
             with lenv.cr.savepoint():
                 novas = _desfazer_linha(lenv, linha, motivo, chave, canal, lote_linha, gestor,
-                                        livre)
+                                        livre, total=total)
             feitas.extend(d.statement_line_id.id for d in novas)
             decisoes.extend(novas.ids)
         except UserError as erro:  # AccessError and LockError are UserErrors
@@ -413,6 +417,90 @@ def _float(env, valor, nome):
                               campo=nome)) from None
 
 
+def exigir_chave(env, chave):
+    """The idempotency key of a request from the screen/API, as text (refused when empty)."""
+    chave = (chave or '').strip() if isinstance(chave, str) else chave
+    if not chave:
+        raise UserError(env._("This request has no key. Reload the screen and try again."))
+    return str(chave)
+
+
+# =============================================================================
+# What a counterpart line may carry — ONE owner for Apply, Correct and Complete
+# =============================================================================
+
+def validar_conta(env, conta, linha, papel):
+    """A counterpart account of ``linha``: active, of its company, never a liquidity or suspense
+    account (D-9) nor off-balance. ``papel`` names the account in the refusal."""
+    Account = env['account.account']
+    if not conta.exists() or not conta.active:
+        raise UserError(env._(
+            "The %(papel)s account no longer exists or is archived. Choose another account.",
+            papel=papel))
+    if not conta.filtered_domain(Account._check_company_domain(linha.company_id)):
+        raise UserError(env._(
+            "The account %(conta)s does not belong to %(company)s. Choose an account of "
+            "this company.", conta=conta.display_name, company=linha.company_id.display_name))
+    journal = linha.journal_id
+    if conta in (journal.default_account_id | journal.suspense_account_id) \
+            or conta.account_type in TIPOS_LIQUIDEZ:
+        raise UserError(env._(
+            "%(conta)s is a bank, cash or suspense account and cannot be the counterpart of "
+            "a bank line: that would move the bank twice. To move money between bank "
+            "accounts, use Transfer.", conta=conta.display_name))
+    if conta.account_type == 'off_balance':
+        raise UserError(env._(
+            "%(conta)s is an off-balance account and cannot be used here. Choose another "
+            "account.", conta=conta.display_name))
+    return conta
+
+
+def validar_parceiro(env, company, partner_id):
+    """Partner chosen for a line of ``company`` (empty when none): it exists and is shared or of
+    ``company`` — ``account.move.line.partner_id`` has no ``check_company`` (CONC12 SEG-8)."""
+    if not partner_id:
+        return env['res.partner']
+    parceiro = env['res.partner'].browse(partner_id).exists()
+    if not parceiro:
+        raise UserError(env._("The selected partner no longer exists. Choose another one."))
+    if parceiro.sudo().company_id and parceiro.sudo().company_id != company:
+        raise UserError(env._(
+            "%(parceiro)s belongs to another company and cannot be used in %(company)s. Choose "
+            "another partner.", parceiro=parceiro.sudo().display_name,
+            company=company.display_name))
+    return parceiro
+
+
+def validar_produto(env, company, product_id):
+    """Product chosen for a line of ``company`` (empty when none): exists, shared or of it."""
+    produto = env['product.product']
+    if not product_id:
+        return produto
+    produto = produto.browse(product_id).exists()
+    if not produto or (produto.company_id and produto.company_id != company):
+        raise UserError(env._("The product is not available in %(company)s. Choose another "
+                              "product.", company=company.display_name))
+    return produto
+
+
+def validar_analitica(env, company, distribuicao):
+    """Analytic accounts of a distribution ``{"id[,id]": %}``: they exist and are shared or of
+    ``company`` (CONC12 SEG-8)."""
+    ids = set()
+    for chave in (distribuicao or {}):
+        for parte in str(chave).split(','):
+            if parte.strip():
+                ids.add(_int_ou_none(env, parte.strip(), 'analytic_distribution'))
+    if not ids:
+        return
+    contas = env['account.analytic.account'].sudo().browse(sorted(ids)).exists()
+    alheias = contas.filtered(lambda c: c.company_id and c.company_id != company)
+    if len(contas) != len(ids) or alheias:
+        raise UserError(env._(
+            "The analytic account no longer exists or belongs to another company than "
+            "%(company)s. Choose the analytic account again.", company=company.display_name))
+
+
 def _normalizar_decisao(env, decisao):
     if not isinstance(decisao, dict):
         raise UserError(env._("The reconciliation request is malformed. Reload the screen."))
@@ -571,36 +659,10 @@ class _Aplicacao:
                 'regra': regra or self.env['account.reconcile.model']}
 
     def _validar_conta(self, conta, linha, papel):
-        """A counterpart account may never be a liquidity or suspense account (D-9)."""
-        Account = self.env['account.account']
-        if not conta.exists() or not conta.active:
-            raise UserError(self._(
-                "The %(papel)s account no longer exists or is archived. Choose another account.",
-                papel=papel))
-        if not conta.filtered_domain(Account._check_company_domain(linha.company_id)):
-            raise UserError(self._(
-                "The account %(conta)s does not belong to %(company)s. Choose an account of "
-                "this company.", conta=conta.display_name, company=linha.company_id.display_name))
-        journal = linha.journal_id
-        if conta in (journal.default_account_id | journal.suspense_account_id) \
-                or conta.account_type in TIPOS_LIQUIDEZ:
-            raise UserError(self._(
-                "%(conta)s is a bank, cash or suspense account and cannot be the counterpart of "
-                "a bank line: that would move the bank twice. To move money between bank "
-                "accounts, use Transfer.", conta=conta.display_name))
-        if conta.account_type == 'off_balance':
-            raise UserError(self._(
-                "%(conta)s is an off-balance account and cannot be used here. Choose another "
-                "account.", conta=conta.display_name))
-        return conta
+        return validar_conta(self.env, conta, linha, papel)
 
     def _parceiro(self, partner_id):
-        if not partner_id:
-            return self.env['res.partner']
-        parceiro = self.env['res.partner'].browse(partner_id).exists()
-        if not parceiro:
-            raise UserError(self._("The selected partner no longer exists. Choose another one."))
-        return parceiro
+        return validar_parceiro(self.env, self.company, partner_id)
 
     def _linha_irma(self, linha_id, papel):
         linha = self.env['account.bank.statement.line'].browse(linha_id).exists()
@@ -989,13 +1051,9 @@ class _Aplicacao:
                     "Correct the amount of %(rotulo)s.", rotulo=item['rotulo'] or '-'))
             conta = self._validar_conta(self.env['account.account'].browse(item['account_id']),
                                         linha, self._("split"))
-            produto = self.env['product.product']
-            if item['product_id']:
-                produto = produto.browse(item['product_id']).exists()
-                if not produto or (produto.company_id and produto.company_id != self.company):
-                    raise UserError(self._(
-                        "The product of a split line is not available in %(company)s. Choose "
-                        "another product.", company=self.company.display_name))
+            validar_analitica(self.env, self.company, item['analytic_distribution'])
+            produto = validar_produto(self.env, self.company, item['product_id'])
+            if produto:
                 aviso = aviso_produto_conta(self.env, self.company, produto, conta, L < 0)
                 if aviso:
                     self.revisar.append(aviso)
@@ -1434,7 +1492,16 @@ def _liberar_reservas(env, linhas, amls):
 # Undo
 # =============================================================================
 
-def _desfazer_linha(env, linha, motivo, chave, canal, lote, gestor, livre=True):
+def _versao_raiz(original):
+    """The apply a chain of corrections started from (``original`` when it is not one)."""
+    vistas = set()
+    while original and original.resultado == 'corrigida' and original.id not in vistas:
+        vistas.add(original.id)
+        original = original.decisao_anterior_id
+    return original
+
+
+def _desfazer_linha(env, linha, motivo, chave, canal, lote, gestor, livre=True, total=False):
     """Undo one line (and its intercompany pair); returns the ``desfeita`` decisions."""
     from . import versoes
     _liquidez, _transitoria, outras = linha._seek_for_lines()
@@ -1444,8 +1511,14 @@ def _desfazer_linha(env, linha, motivo, chave, canal, lote, gestor, livre=True):
     original = _ultima_decisao_efetiva(env, linha)
     # CONC12 (finding 10): the day is the branch's, and the refusal says who and when.
     versoes.exigir_autoria(env, linha, original, livre, env._("undo"))
+    raiz = original
+    if total and original and original.resultado == 'corrigida':
+        # Undoing everything undoes the booking itself: its author (or a Manager) too.
+        raiz = _versao_raiz(original)
+        if raiz != original:
+            versoes.exigir_autoria(env, linha, raiz, livre, env._("undo"))
     _exigir_periodo_desfazer(env, linha)
-    if original and original.resultado == 'corrigida':
+    if not total and original and original.resultado == 'corrigida':
         # One button: undoing a correction goes back to the previous version.
         _travar(env, linha)
         linha.invalidate_recordset()
@@ -1476,10 +1549,12 @@ def _desfazer_linha(env, linha, motivo, chave, canal, lote, gestor, livre=True):
         if not alvo:
             continue
         aenv = alvo.env
-        anterior = original if alvo == linha else _ultima_decisao_efetiva(aenv, alvo)
+        anterior = raiz if alvo == linha else _ultima_decisao_efetiva(aenv, alvo)
         amls_antes = alvo.move_id.line_ids.matched_debit_ids.debit_move_id \
             | alvo.move_id.line_ids.matched_credit_ids.credit_move_id
         alvo.action_undo_reconciliation()
+        if alvo.gzc_completar_dispensa:
+            alvo.gzc_completar_dispensa = False   # back to pending: the dismissal no longer holds
         decisao = auditoria.registrar_decisao(
             aenv,
             statement_line_id=alvo.id,

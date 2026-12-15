@@ -4,6 +4,55 @@ Formato conforme `VERSIONAMENTO.md` (`_deploy/VERSIONAMENTO.md`): `19.0.MAJOR.MI
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.1.2.0 — 2026-12-15 (CONC12 rodada 1: correções da revisão independente)
+
+MINOR: correções e acréscimos. Nenhum contrato da `gzc.api` muda (parâmetro novo `total` opcional e
+método novo `dispensar_completar`). Migração `19.0.1.2.0`: cópia da linha nas decisões antigas.
+
+- **BUG-2** Completar não apaga mais os impostos da linha base: gravar produto/conta/parceiro regrava
+  `tax_ids` e a analítica atuais junto (`versoes.PROTEGIDOS` em `_comandos`), pois o Odoo 19 recalcula
+  `tax_ids` (vazio em `entry`) e a analítica (modelo de distribuição) — vale também para o Corrigir no
+  lugar (BUG-9: o que a prévia mostra é o que se grava).
+- **BUG-3** Desfazer de correção cuja versão anterior não pode mais ser gravada (conta arquivada ou de
+  outra empresa, parceiro apagado/mesclado ou de outra empresa) é RECUSADO com o motivo; só "nada mudou"
+  (`versoes.NadaMudou`) registra o desfazer sem gravar.
+- **BUG-5 (a)** Apagar o lançamento (`account.move`) de uma linha de extrato com decisão é recusado
+  (`models/account_move.py`): voltar a rascunho + apagar levava a linha junto pela cascata e deixava a
+  trilha órfã. Mesma regra e texto da linha (`_gzc_exigir_sem_decisao`).
+- **BUG-7** Desfazer um Corrigir/Completar restaura o parceiro da perna do banco gravado na versão
+  (`parceiro_liquidez_antes`), em vez de recalculá-lo; o Completar passa a gravar esse dado.
+- **SEG-8** Parceiro, produto e analítica de outra empresa recusados no Lançar, no Corrigir e no
+  Completar: um validador só por assunto em `aplicador` (`validar_conta`, `validar_parceiro`,
+  `validar_produto`, `validar_analitica`), chamado pelos três caminhos; `versoes._normalizar` deixou de
+  reescrever as checagens. Só o valor que MUDA é validado.
+- **BUG-12** Correção só de rótulo/analítica não gera aprendizado negativo/positivo.
+- **ENG-6** Regra "linha de natureza" com um dono: `contas.conta_de_natureza` + `contas_de_passagem`,
+  usados por `linhas_natureza`, pelo domínio da fila Completar e pela prévia do `simular` (que agora
+  também exclui a linha que vai ser casada com um título — antes avisava "vai para Completar" e a fila não
+  listava). Textos repetidos viraram dono único: `aplicador.exigir_chave`, `gzc.api._gzc_sumidas`.
+- **Decisão do dono (15/12 11:15)**: rendimento de aplicação (`regra_br:rendimento`) também recebe o banco
+  do diário como parceiro, pelo mesmo caminho de tarifa/IOF/juros (`preencher.REGRAS_ENCARGO`).
+- Testes: `tests/test_conc12.py::TestConc12Revisao` (8 testes, todos vermelhos em `a4943c4`).
+
+**Decisões do dono — 15/12** (mesma versão):
+- **SEG-1** Completar não torna quem completou o autor da linha: `versoes.versao_autora` pula as versões
+  de Completar; Corrigir (autoria, texto obrigatório e caminho) olha a versão de autoria; lançamento
+  legado completado continua indo pelo ciclo. Desfazer o próprio Completar do dia segue permitido.
+- **Importação errada**: o Gestor da conciliação desfaz a importação mesmo com linha conciliada e
+  desfeita; Operador é recusado (texto sem "procure o administrador"). As decisões guardam cópia da
+  linha — campos novos `gzc.decisao.linha_data`/`linha_historico` (+ `valor`), preenchidos no create;
+  a migração 19.0.1.2.0 preenche as antigas. A exceção da trava de apagar só vale com o token de
+  contexto do `importador.desfazer` (objeto Python, que nenhum RPC forja).
+- **Desfazer total** (`aplicador.desfazer(total=True)`, `gzc.api.desfazer(total=...)`): linha corrigida
+  volta a Pendentes com o casamento (usado pelo MCP `desconciliar_linhas`).
+- **Dispensar com motivo** na fila Completar (Gestor): `gzc.api.dispensar_completar`, `versoes.dispensar`;
+  decisão `resultado='dispensada'` na trilha + nota no chatter; campo `account.bank.statement.line.
+  gzc_completar_dispensa` tira a linha da fila e da trava do fechamento; desfazer a conciliação limpa.
+  Botão "Dispensar com motivo" no painel da linha feita (aba Completar).
+- **Trava do fechamento fail-closed**: `versoes.verificacao_fechamento_falhou` (usado pela ponte).
+- Testes: `TestConc12DecisoesDono` (5) + `test_importador.test_gestor_desfaz_importacao_com_linha_conciliada_e_desfeita`
+  + ponte `test_falha_na_checagem_bloqueia_com_a_politica`.
+
 ## 19.0.1.1.0 — 2026-12-15 (CONC12: entregas 1 e 2 da proposta de conciliação aceita em 15/12)
 
 MINOR: só acréscimos; nenhum contrato da `gzc.api` muda (parâmetros novos são opcionais). Sem migração:

@@ -1227,7 +1227,10 @@ export class ConciliarModel {
     }
 
     get exigeTextoFeita() {
-        return Boolean(this.detalhe?.feita?.exige_texto);
+        const feita = this.detalhe?.feita;
+        // SEG-1: Correct is judged by the author of the booking, Undo by the current version.
+        const desfazer = this.feita.modo === "desfazer" && feita?.exige_texto_desfazer !== undefined;
+        return Boolean(desfazer ? feita.exige_texto_desfazer : feita?.exige_texto);
     }
 
     get podeEnviarFeita() {
@@ -1378,6 +1381,36 @@ export class ConciliarModel {
             }
             if (this.focoId) {
                 this.carregarDetalhe(this.focoId);
+            }
+            this.carregar({ silencioso: true });
+            return res;
+        } catch (error) {
+            this._svc.notification.add(mensagemErro(error).mensagem, { type: "danger" });
+            return null;
+        } finally {
+            this.loteEmVoo = false;
+        }
+    }
+
+    /** Complete queue: dismiss lines with a reason (Manager; recorded in the trail). */
+    async dispensarCompletar(ids, motivo) {
+        if (this.loteEmVoo || !ids.length || !(motivo || "").trim()) {
+            return null;
+        }
+        const escopo = "lote:dispensar";
+        const chave = this._chavePara(escopo, { ids: [...ids].sort((a, b) => a - b), motivo });
+        this.loteEmVoo = true;
+        try {
+            const res = await this._svc.orm.call(API, "dispensar_completar", [ids, motivo, chave]);
+            this._liberarChave(escopo);
+            const puladas = res.puladas || [];
+            if (puladas.length) {
+                this._svc.notification.add(puladas.map((p) => p.motivo).join("\n"), { type: "warning" });
+            }
+            if ((res.feitas || []).length) {
+                this._svc.notification.add(_t("%s line(s) dismissed from Complete.", res.feitas.length), {
+                    type: "success",
+                });
             }
             this.carregar({ silencioso: true });
             return res;

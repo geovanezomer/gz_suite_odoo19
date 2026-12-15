@@ -534,8 +534,11 @@ class AiToolConciliacaoMcp(models.Model):
             .move_id.statement_line_id if plano else self.env[LINHA]
         desfeitas = []
         if linhas:
+            # Owner's decision 15/12: total undo — a corrected line goes back to Pending with
+            # its matching, never "previous version" while the gateway unmatches the bill.
             res = self._gzcm_api('update').desfazer(
-                linhas.ids, params.get('motivo') or 'MCP desconciliar_linhas', params['token'])
+                linhas.ids, params.get('motivo') or 'MCP desconciliar_linhas', params['token'],
+                total=True)
             if res['recusadas']:
                 raise UserError('\n'.join('%s: %s' % (r['id'], r['motivo'])
                                           for r in res['recusadas']))

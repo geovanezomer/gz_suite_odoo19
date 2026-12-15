@@ -112,6 +112,17 @@ def _opcoes(env, st_line, delta, conta, parceiro):
     return opcoes
 
 
+def _specs_casadas(pares):
+    """``{(plan index, spec index)}`` of the planned lines the applier will match with an item
+    (``_Aplicacao.pares``): they settle a document and are not nature lines."""
+    casadas = set()
+    for plano_idx, spec_idx, alvo in pares:
+        casadas.add((plano_idx, spec_idx))
+        if isinstance(alvo, tuple):
+            casadas.add(tuple(alvo))
+    return casadas
+
+
 def simular(env, st_line, decisao):
     """``{ok, linhas_lancamento, soma, diferenca, avisos, bloqueios}`` (§2.4).
 
@@ -150,7 +161,7 @@ def simular(env, st_line, decisao):
                 "The difference is above the company's limit: only a Manager can write it off. "
                 "You can leave it open on the item."))
 
-    plano = []
+    plano, casadas = [], set()
     try:
         with env.cr.savepoint(flush=False):
             try:
@@ -171,6 +182,7 @@ def simular(env, st_line, decisao):
                 else:
                     ap._planejar_intercompany()
                 plano = [(p['linha'], p['specs'], p['parceiro_liquidez']) for p in ap.planos]
+                casadas = _specs_casadas(ap.pares)
                 avisos.extend(ap.revisar)
             except UserError as erro:  # AccessError and LockError are UserErrors too
                 bloqueios.append(str(erro.args[0] if erro.args else erro))
@@ -182,20 +194,22 @@ def simular(env, st_line, decisao):
     # applier would write them (the common case already filled: product from the account, the
     # bank as partner of fees/IOF/interest). A nature line still without product or partner is
     # flagged ``falta``: it will go to the Complete queue.
-    tecnicas = None
-    for linha, specs, parceiro_liq in plano:
+    passagem = None
+    for indice_plano, (linha, specs, parceiro_liq) in enumerate(plano):
         liquidez = linha.journal_id.default_account_id
         valor = linha.amount
         parceiro_banco = parceiro_liq or linha.partner_id
         linhas.append({'conta': rotulo_conta(liquidez), 'parceiro': parceiro_banco.name or '',
                        'produto': '', 'debito': max(valor, 0.0), 'credito': max(-valor, 0.0),
                        'rotulo': linha.payment_ref or '', 'natureza': False, 'falta': []})
-        if tecnicas is None:
-            tecnicas = svc_contas.contas_tecnicas(env, company)
-        for spec in specs:
+        if passagem is None:
+            passagem = svc_contas.contas_de_passagem(env, company, linha.journal_id)
+        for indice_spec, spec in enumerate(specs):
             balance = spec['balance']
-            natureza = spec['conta'] not in tecnicas \
-                and spec['conta'].account_type not in svc_contas.TIPOS_PASSAGEM
+            # The same rule as the Complete queue (``contas.linhas_natureza``): a nature account
+            # and not matched with an item.
+            natureza = svc_contas.conta_de_natureza(spec['conta'], passagem) \
+                and (indice_plano, indice_spec) not in casadas
             faltando = [campo for campo, valor in (('produto', spec['produto']),
                                                 ('parceiro', spec['parceiro'])) if not valor] \
                 if natureza else []

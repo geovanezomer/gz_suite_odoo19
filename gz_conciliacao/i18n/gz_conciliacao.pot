@@ -1148,6 +1148,7 @@ msgstr ""
 #: code:addons/gz_conciliacao/static/src/conciliar/dialog_importar.xml:0
 #: code:addons/gz_conciliacao/static/src/conciliar/dialog_regra.xml:0
 #: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.xml:0
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
 msgid "Cancel"
 msgstr ""
 
@@ -5158,14 +5159,6 @@ msgstr ""
 
 #. module: gz_conciliacao
 #. odoo-python
-#: code:addons/gz_conciliacao/services/versoes.py:0
-msgid ""
-"The account no longer exists or is not of %(company)s. Choose another "
-"account."
-msgstr ""
-
-#. module: gz_conciliacao
-#. odoo-python
 #: code:addons/gz_conciliacao/services/regras.py:0
 msgid ""
 "The amount condition is not valid. Choose the condition and type the amounts"
@@ -5275,17 +5268,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/gz_conciliacao/services/versoes.py:0
 msgid "The bank line no longer exists. Reload the queue."
-msgstr ""
-
-#. module: gz_conciliacao
-#. odoo-python
-#: code:addons/gz_conciliacao/models/account_bank_statement_line.py:0
-msgid ""
-"The bank line of %(data)s (%(historico)s) cannot be deleted: it has %(n)s "
-"reconciliation decision(s) in the audit trail, the last one by %(user)s. "
-"Undo its reconciliation in the Reconcile screen and keep the line; if it is "
-"a duplicate, leave it reconciled against the duplicate entry or ask a system"
-" administrator."
 msgstr ""
 
 #. module: gz_conciliacao
@@ -5662,14 +5644,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/gz_conciliacao/services/versoes.py:0
 msgid "The product is not available in %(company)s. Choose another product."
-msgstr ""
-
-#. module: gz_conciliacao
-#. odoo-python
-#: code:addons/gz_conciliacao/services/aplicador.py:0
-msgid ""
-"The product of a split line is not available in %(company)s. Choose another "
-"product."
 msgstr ""
 
 #. module: gz_conciliacao
@@ -7428,4 +7402,136 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/gz_conciliacao/static/src/conciliar/painel_linha.xml:0
 msgid "· required: explain the difference"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/aplicador.py:0
+msgid ""
+"%(parceiro)s belongs to another company and cannot be used in %(company)s. "
+"Choose another partner."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/aplicador.py:0
+msgid ""
+"The analytic account no longer exists or belongs to another company than "
+"%(company)s. Choose the analytic account again."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The previous version cannot be restored: %(erro)s Correct the line by hand "
+"or undo the reconciliation."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "correction"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/importador.py:0
+msgid ""
+"%(n)s reconciliation decision(s) of this import's lines are in the audit "
+"trail. Only a Reconciliation Manager can undo this import; the trail keeps a"
+" copy of each line."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "Dismissed from the Complete queue by %(user)s: %(motivo)s"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"The Complete queue of the bank reconciliation could not be checked (see the "
+"server log). With the policy 'close the month only with the Complete queue "
+"empty' enabled, the month stays open until the check runs: try again or ask "
+"the administrator to look at the log."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/models/account_bank_statement_line.py:0
+msgid ""
+"The bank line of %(data)s (%(historico)s) cannot be deleted: it has %(n)s "
+"reconciliation decision(s) in the audit trail, the last one by %(user)s. "
+"Undo its reconciliation in the Reconcile screen and keep the line; if it is "
+"a duplicate, leave it reconciled against the duplicate entry. If the line "
+"came from an import into the wrong account, a Reconciliation Manager can "
+"undo that import."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid "This line is not reconciled: it is not in the Complete queue."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-python
+#: code:addons/gz_conciliacao/services/versoes.py:0
+msgid ""
+"Write why this line stays without product or partner: the reason is kept in "
+"the audit trail."
+msgstr ""
+
+#. module: gz_conciliacao
+#: model:ir.model,name:gz_conciliacao.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,field_description:gz_conciliacao.field_gzc_decisao__linha_data
+msgid "Bank line date"
+msgstr ""
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,field_description:gz_conciliacao.field_gzc_decisao__linha_historico
+msgid "Bank line description"
+msgstr ""
+
+#. module: gz_conciliacao
+#: model:ir.model.fields,field_description:gz_conciliacao.field_account_bank_statement_line__gzc_completar_dispensa
+#: model:ir.model.fields.selection,name:gz_conciliacao.selection__gzc_decisao__resultado__dispensada
+msgid "Dismissed from Complete"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/conciliar_model.js:0
+msgid "%s line(s) dismissed from Complete."
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Dismiss with a reason"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Why does this line stay without product or partner?"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "e.g. 999999, investment income without an identifiable partner"
+msgstr ""
+
+#. module: gz_conciliacao
+#. odoo-javascript
+#: code:addons/gz_conciliacao/static/src/conciliar/painel_feita.js:0
+msgid "Dismiss"
 msgstr ""

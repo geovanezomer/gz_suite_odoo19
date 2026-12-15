@@ -48,9 +48,25 @@
                         t-att-disabled="model.loteEmVoo" t-on-click="completar">
                     <i class="fa fa-magic me-1" aria-hidden="true"/>Complete automatically
                 </button>
+                <button t-if="podeDispensar and !dispensa.aberta" type="button" class="btn btn-sm btn-secondary o_gzc_dispensar"
+                        t-on-click="abrirDispensa" t-esc="textos.dispensar"/>
                 <button type="button" class="btn btn-sm btn-link px-0 o_gzc_abrir_lancamento" t-on-click="abrirLancamento">
                     <i class="fa fa-external-link me-1" aria-hidden="true"/>Open the journal entry (O)
                 </button>
+            </div>
+
+            <!-- Dismiss from Complete (Manager) -->
+            <div t-if="!estado.modo and dispensa.aberta" class="o_gzc_dispensar_form d-grid gap-2 border rounded p-2">
+                <label class="small fw-medium" for="o_gzc_dispensa_motivo" t-esc="textos.motivo"/>
+                <textarea id="o_gzc_dispensa_motivo" class="form-control form-control-sm" rows="2"
+                          t-att-placeholder="textos.exemplo" t-model="dispensa.motivo"/>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-primary o_gzc_dispensar_confirmar"
+                            t-att-disabled="model.loteEmVoo or !dispensa.motivo.trim()"
+                            t-on-click="confirmarDispensa" t-esc="textos.confirmar"/>
+                    <button type="button" class="btn btn-sm btn-link" t-on-click="fecharDispensa"
+                            t-esc="textos.cancelar"/>
+                </div>
             </div>
 
             <!-- Correct -->

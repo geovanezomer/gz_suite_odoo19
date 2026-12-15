@@ -191,11 +191,12 @@ class GzcApi(models.AbstractModel):
 
     @api.model
     def _gzc_chave(self, chave):
-        chave = (chave or '').strip() if isinstance(chave, str) else chave
-        if not chave:
-            raise UserError(self.env._(
-                "This request has no key. Reload the screen and try again."))
-        return str(chave)
+        return aplicador.exigir_chave(self.env, chave)
+
+    @api.model
+    def _gzc_sumidas(self, ids):
+        """``[{id, motivo}]`` for requested bank lines that no longer exist."""
+        return [{'id': i, 'motivo': self.env._("This bank line no longer exists.")} for i in ids]
 
     # ==================================================================== queue
     @api.model
@@ -551,10 +552,12 @@ class GzcApi(models.AbstractModel):
         canais = dict(env['gzc.decisao']._fields['canal']._description_selection(env))
         snap = versoes.snapshot(linha)
         natureza = svc_contas.linhas_natureza(linha.move_id)
-        propria = versoes.propria_do_dia(env, vigente)
+        autora = versoes.versao_autora(vigente)
+        propria = versoes.propria_do_dia(env, autora)          # Correct (SEG-1)
+        propria_desfazer = versoes.propria_do_dia(env, vigente)  # Undo of the current version
         gestor = self._gzc_gestor()
         try:
-            caminho = versoes.caminho(env, linha, vigente)[0]
+            caminho = versoes.caminho(env, linha, autora)[0]
         except UserError:
             caminho = False
         return {
@@ -568,8 +571,9 @@ class GzcApi(models.AbstractModel):
             'versoes': versoes.linha_do_tempo(env, linha),
             'pode_corrigir': bool(natureza) and caminho is not False and (propria or gestor)
             and not (vigente and vigente.acao in ('transferir', 'intercompany')),
-            'pode_desfazer': propria or gestor,
+            'pode_desfazer': propria_desfazer or gestor,
             'exige_texto': not propria,
+            'exige_texto_desfazer': not propria_desfazer,
             'caminho': caminho,
             'desfazer_volta_versao': bool(vigente and vigente.resultado == 'corrigida'),
             'motivos': versoes.motivos(env),
@@ -886,8 +890,7 @@ class GzcApi(models.AbstractModel):
         if lotes and all(existia for _lote, existia in lotes.values()):
             return self._gzc_repetido(lotes, ids)
 
-        feitas, puladas = [], [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                               for i in sumidas]
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
         por_id = {l.id: l for l in linhas}
         vistas = self._gzc_revalidar(linhas, chave)
         for linha_id in ids:
@@ -976,8 +979,7 @@ class GzcApi(models.AbstractModel):
             sugestoes.recalcular(self.env, linhas=pendentes)
             linhas.invalidate_recordset(['gzc_sugestao_id', 'gzc_sugestao_ids'])
 
-        feitas, puladas = [], [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                               for i in sumidas]
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
         por_id = {l.id: l for l in linhas}
         for linha_id in ids:
             linha = por_id.get(linha_id)
@@ -1059,19 +1061,20 @@ class GzcApi(models.AbstractModel):
 
     # ==================================================================== undo
     @api.model
-    def desfazer(self, linha_ids, motivo, chave, texto=None):
+    def desfazer(self, linha_ids, motivo, chave, texto=None, total=False):
         """Undo reconciliations (§2.4 ``desfazer``): Manager for >1 line and automatic ones.
 
         CONC12: ``motivo`` is a one-tap reason code (``versoes.MOTIVOS``) or a free text;
         ``texto`` the free text required when it is someone else's or another day's work. A
-        corrected line goes back to its previous version."""
+        corrected line goes back to its previous version — unless ``total`` (back to Pending,
+        every version together: ``aplicador.desfazer``)."""
         self._gzc_exigir()
         chave = self._gzc_chave(chave)
         linhas, sumidas = self._gzc_linhas(linha_ids)
-        resultado = aplicador.desfazer(self.env, linhas, motivo, chave, canal='ui', texto=texto)
+        resultado = aplicador.desfazer(self.env, linhas, motivo, chave, canal='ui', texto=texto,
+                                       total=bool(total))
         recusadas = list(resultado.get('recusadas') or [])
-        recusadas += [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                      for i in sumidas]
+        recusadas += self._gzc_sumidas(sumidas)
         feitas = list(resultado.get('feitas') or [])
         repetidas = list(resultado.get('repetidas') or [])
         return {'feitas': feitas + [i for i in repetidas if i not in feitas],
@@ -1120,8 +1123,7 @@ class GzcApi(models.AbstractModel):
         self._gzc_exigir()
         chave = self._gzc_chave(chave)
         linhas, sumidas = self._gzc_linhas(linha_ids)
-        feitas, puladas = [], [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                               for i in sumidas]
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
         for linha in linhas:
             linha = linha.with_company(linha.company_id)
             if aplicador._decisao_da_chave(linha.env, linha, chave):
@@ -1138,6 +1140,24 @@ class GzcApi(models.AbstractModel):
                     feitas.append(linha.id)
                 else:
                     puladas.append({'id': linha.id, 'motivo': res.get('motivo') or ''})
+            except UserError as erro:
+                puladas.append({'id': linha.id, 'motivo': str(erro.args[0] if erro.args else erro)})
+        return {'feitas': feitas, 'puladas': puladas}
+
+    @api.model
+    def dispensar_completar(self, linha_ids, motivo, chave):
+        """CONC12 (owner's decision 15/12): dismiss lines from the Complete queue with a reason
+        (Manager). One savepoint per line; ``{feitas, puladas}``."""
+        self._gzc_exigir()
+        chave = self._gzc_chave(chave)
+        linhas, sumidas = self._gzc_linhas(linha_ids)
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
+        for linha in linhas:
+            linha = linha.with_company(linha.company_id)
+            try:
+                with linha.env.cr.savepoint():
+                    versoes.dispensar(linha.env, linha, motivo, chave)
+                feitas.append(linha.id)
             except UserError as erro:
                 puladas.append({'id': linha.id, 'motivo': str(erro.args[0] if erro.args else erro)})
         return {'feitas': feitas, 'puladas': puladas}
@@ -1172,7 +1192,7 @@ class GzcApi(models.AbstractModel):
             return {'feitas': feitas, 'puladas': [], 'repetida': True}
 
         feitas = []
-        puladas = [{'id': i, 'motivo': self.env._("This bank line no longer exists.")} for i in sumidas]
+        puladas = self._gzc_sumidas(sumidas)
         for linha in linhas:
             linha = linha.with_company(linha.company_id)
             if linha.is_reconciled or linha.gzc_estado == 'conciliada':
