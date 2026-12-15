@@ -12,7 +12,7 @@
                 <div class="alert alert-info" role="alert">
                     Uma pessoa é dependente de um titular só. Ao confirmar, ela sai desta família
                     e entra na do novo titular no mesmo ato, com as regras do plano de lá. A saída
-                    não gasta substituição desta família. Fica registrado nos dois lados.
+                    não gasta troca desta família. Fica registrado nos dois lados.
                 </div>
                 <group>
                     <field name="vinculo_id"/>
@@ -20,6 +20,8 @@
                     <field name="titular_atual_id"/>
                     <field name="novo_id" options="{'no_create': True}"/>
                     <field name="motivo"/>
+                    <field name="gz_versao" invisible="1" force_save="1"/>
+                    <field name="gz_chave" invisible="1" force_save="1"/>
                 </group>
                 <div class="alert alert-warning" role="status" invisible="not previa_texto">
                     <field name="previa_texto" nolabel="1"/>

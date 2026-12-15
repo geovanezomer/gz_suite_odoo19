@@ -9,8 +9,14 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
+#: obra ARQ F3: a ação da janela → o pedido ao motor de família ("volta", o "Incluir de novo", não
+#: passa pelo motor: o desenho o tira — quem saiu entra por "Incluir dependente", decisão 5)
+ACAO_DO_MOTOR = {"saida": ("excluir", {}), "obito": ("cancelar", {"falecimento": True})}
+
+
 class GzClinicaVinculoConfirmarWizard(models.TransientModel):
     _name = "gz.clinica.vinculo.confirmar.wizard"
+    _inherit = ["gz.clinica.familia.janela"]
     _description = "Convênio: o que vai acontecer (confirmar)"
 
     vinculo_id = fields.Many2one("gz.clinica.paciente.convenio", "Vínculo", required=True,
@@ -23,30 +29,45 @@ class GzClinicaVinculoConfirmarWizard(models.TransientModel):
     motivo = fields.Char(
         "Motivo", help="Fica no histórico do vínculo (o evento de saída ou de cancelamento).")
 
+    @api.model
+    def _gz_motor_dependencias(self):
+        return ["vinculo_id", "acao"]
+
+    def _gz_motor_pedido(self):
+        acao, dados = ACAO_DO_MOTOR.get(self.acao, (None, None))
+        if not (acao and self.vinculo_id):
+            return None, None, None
+        return acao, self.vinculo_id, dict(dados, motivo=self.motivo or "")
+
     @api.depends("vinculo_id", "acao")
     def _compute_texto(self):
         for wiz in self:
             wiz.texto = wiz.erro = False
             if not wiz.vinculo_id or not wiz.acao:
                 continue
-            previa = wiz.vinculo_id.gz_previa_confirmacao(wiz.acao)
-            wiz.texto = "\n".join("• %s" % linha for linha in previa["linhas"]) or False
-            wiz.erro = previa["erro"] or False
+            previa = wiz._gz_motor_previa()
+            if previa is not None:      # o motor de família (obra ARQ F3)
+                linhas = previa["frases"] if previa["pode"] else []
+                erro = (previa["recusa"] or {}).get("texto") or ""
+            else:
+                legado = wiz.vinculo_id.gz_previa_confirmacao(wiz.acao)
+                linhas, erro = legado["linhas"], legado["erro"]
+            wiz.texto = "\n".join("• %s" % linha for linha in linhas) or False
+            wiz.erro = erro or False
 
     def action_sim(self):
-        """"Sim, prosseguir": o caminho de sempre do modelo (papel e regras conferidos lá)."""
+        """"Sim, prosseguir": o motor de família (Tirar do contrato, Cancelar por falecimento) com
+        a versão que a janela mostrou; "Incluir de novo", o caminho de sempre do modelo."""
         self.ensure_one()
-        vinculo = self.vinculo_id
-        if self.acao == "saida":
-            # Q57: abre o termo de exclusão gerado (imprimir / enviar ao titular)
-            termo = vinculo.gz_tirar_dependente(self.motivo)
-            if termo:
+        if self.acao in ACAO_DO_MOTOR:
+            resultado = self._gz_motor_efetivar()
+            if self.acao == "saida" and resultado["termo_ids"]:
+                # Q57: abre o termo de exclusão gerado (imprimir / enviar ao titular)
+                termo = self.env["gz.contrato"].browse(resultado["termo_ids"][0])
                 return {"type": "ir.actions.act_window", "res_model": termo._name,
                         "res_id": termo.id, "view_mode": "form", "target": "current"}
         elif self.acao == "volta":
-            vinculo.gz_incluir_de_novo()
-        elif self.acao == "obito":
-            vinculo.gz_cancelar_por_obito(self.motivo)
+            self.vinculo_id.gz_incluir_de_novo()
         else:
             raise UserError(_("Ação desconhecida."))
         return {"type": "ir.actions.act_window_close"}

@@ -496,6 +496,9 @@
         <field name="arch" type="xml">
             <form string="O que vai acontecer">
                 <field name="acao" invisible="1"/>
+                <!-- obra ARQ F3: a versão e a chave da prévia do motor (o "Sim" as devolve) -->
+                <field name="gz_versao" invisible="1" force_save="1"/>
+                <field name="gz_chave" invisible="1" force_save="1"/>
                 <div class="alert alert-warning" role="alert" invisible="erro">
                     Confira antes de prosseguir: fica no histórico e dá trabalho para refazer.
                 </div>
