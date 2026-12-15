@@ -95,7 +95,7 @@
                                     <input type="hidden" name="versao" t-att-value="previa['versao']"/>
                                     <input type="hidden" name="isentar" t-att-value="previa['isentar']"/>
                                     <input t-foreach="previa['deps']" t-as="i" type="hidden" name="dep" t-att-value="i"/>
-                                    <p class="gz-sub">Sai do contrato: <b t-out="', '.join(d['nome'] for d in achado['dependentes'] if d['id'] in previa['deps'])"/>.</p>
+                                    <p class="gz-sub">Quem sai: <b t-out="', '.join(d['nome'] for d in achado['dependentes'] if d['id'] in previa['deps'])"/>.</p>
                                     <div class="gz-aviso gz-aviso-info gz-saida-previa" role="note" data-gz-previa="1">
                                         <t t-call="gz_portal_recepcao.icone"><t t-set="nome" t-value="'info'"/></t>
                                         <div class="gz-pilha-curta">
