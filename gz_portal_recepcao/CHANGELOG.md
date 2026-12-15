@@ -2,6 +2,11 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.43.1 — 2026-12-15 (obra ARQ, F3 etapa 3, C2: correção)
+
+PATCH. A herança S2e na aprovação saiu do `action_aprovar` (público) para `_gz_rc_herdar_da_troca`
+(privado): a varredura RPC (`test_r1_rpc_portal`) não aceita `sudo` em método público.
+
 ## 19.0.6.43.0 — 2026-12-15 (obra ARQ, F3 etapa 3, C2)
 
 MINOR. A chave do motor do balcão no formato da prévia (BUG-1); a revisão do "Editar contrato"

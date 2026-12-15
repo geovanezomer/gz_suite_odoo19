@@ -1195,6 +1195,12 @@ class GzClinicaAdesaoAditivo(models.Model):
                 raise UserError(_("Este pedido é um aditivo: ele vale quando o titular o assina e "
                                   "se encerra sozinho. Não há nada a aprovar."))
         resultado = super().action_aprovar()
+        self._gz_rc_herdar_da_troca()
+        return resultado
+
+    def _gz_rc_herdar_da_troca(self):
+        """S2e: na aprovação, quem entrou numa troca no mesmo pedido herda a permanência de quem
+        saiu (a regra do núcleo). Privado: o `sudo` não fica num método público (RPC)."""
         for rec in self.sudo():
             troca = rec._gz_rc_exclusoes().filtered(
                 lambda c: c.gz_motor_troca and c.estado == "assinado")
@@ -1204,4 +1210,3 @@ class GzClinicaAdesaoAditivo(models.Model):
             entram = rec.vinculo_ids.filtered(
                 lambda v: v.ativo and v.tipo_titularidade == "dependente")
             entram._gz_herdar_permanencia_da_troca(saiu)
-        return resultado
