@@ -11,16 +11,17 @@
   transfere e com a família ativa.
   Vermelho no 87edc77: o campo `gz_pode_concluir_transferencia` e a ação não existem.
 """
-from datetime import date
+from datetime import date, time
 
 from dateutil.relativedelta import relativedelta
-from freezegun import freeze_time
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
-from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
+from odoo.addons.gz_base.tests.relogio import relogio
+from odoo.addons.gz_clinica.tests import fabrica as fabrica_familia
+from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_conferencia import _Cenario
 
@@ -48,12 +49,9 @@ class TestO512RegistroGestor(GzClinicaTestCase, _Cenario):
                                               autor=self.recep_a, **kw)
 
     def _dependente(self, nome, anos=30):
-        Vinculo = self.env["gz.clinica.paciente.convenio"].sudo().with_context(
-            gz_termos_desligados=marca_do_servidor())
-        return Vinculo._gz_incluir_dependentes(
-            self.vinc_a, [{"nome": nome, "sexo": "F",
-                           "data_nascimento": fields.Date.today() - relativedelta(years=anos)}],
-            origem="autoatendimento", ativo=True)
+        return fabrica_familia.incluir(self.vinc_a, [{
+            "nome": nome, "sexo": "F",
+            "data_nascimento": fields.Date.today() - relativedelta(years=anos)}])
 
     # ── C1 · Q50 ─────────────────────────────────────────────────────
     def test_c1_motivo_na_lista_com_ajuda_e_exemplo(self):
@@ -74,7 +72,7 @@ class TestO512RegistroGestor(GzClinicaTestCase, _Cenario):
 
     def test_c1_um_dia_util_na_tarefa_na_mensagem_e_no_resumo(self):
         # sexta-feira 13/11/2026, 09:00 em Brasília: 1 dia útil → segunda 16/11; 2 → terça 17/11
-        with freeze_time("2026-11-13 12:00:00"):
+        with relogio(date(2026, 11, 13), time(9, 0), env=self.env, empresa=self.emp_a):
             Registro = self.env[GESTOR]
             self.assertEqual(Registro._gz_responder_ate(self.emp_a, "saida_engano"),
                              date(2026, 11, 16))

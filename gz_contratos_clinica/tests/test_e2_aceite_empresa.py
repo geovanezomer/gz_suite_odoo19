@@ -18,7 +18,7 @@ from odoo.tests.common import JsonRpcException
 
 from odoo.addons.gz_sign.tests.test_e1_selo_por_empresa import (
     CasoCincoEmpresas, gz_pdf_teste, gz_pyhanko_no_servidor)
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_contratos_clinica", "gz_up_fe1")

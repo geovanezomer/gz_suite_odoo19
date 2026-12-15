@@ -29,7 +29,7 @@ from .test_r1_tours import UTIL
 from .test_r2_tours import _TelasR2
 from . import test_r3_tours as r3t
 from .test_r4_tours import _TelasR4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 RELATORIO = AREA + "/relatorio?periodo=30"
 

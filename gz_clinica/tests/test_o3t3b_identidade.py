@@ -18,19 +18,9 @@ from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
 
 from .comum import GzClinicaTestCase
+from .fabrica import cpf as _cpf
 
 PARAM = "gz_clinica.identidade_exige_termo"
-
-
-def _cpf(nove):
-    """CPF válido (com os dígitos verificadores) a partir de 9 dígitos, formatado."""
-    numeros = [int(c) for c in nove]
-    for peso in (10, 11):
-        soma = sum(n * (peso - i) for i, n in enumerate(numeros))
-        resto = (soma * 10) % 11
-        numeros.append(0 if resto == 10 else resto)
-    s = "".join(map(str, numeros))
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 @tagged("post_install", "-at_install", "gz_o3t3b")

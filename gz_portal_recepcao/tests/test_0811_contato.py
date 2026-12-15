@@ -28,7 +28,7 @@ from ..controllers import area as area_ctl
 from .comum import AREA, arvore, valor
 from .comum_r3 import CPF_DIGITOS
 from .comum_r4 import _R4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 CELULAR_NOVO = "(48) 99917-4950"
 

@@ -29,7 +29,7 @@ from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 from .test_adesao import CPF_TITULAR
 from .test_f1_filiacao import MAE, PAI, _com_filiacao, _ficha_do_dependente, _sem_filiacao
 from .test_jornada import NAVEGADOR, _Jornada
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 RECUSA_BALCAO = r"Para incluir %s como dependente, preencha \"Nome da mãe\" e \"Nome do pai\""
 AJUDA_ADESAO = ("Ligado: o autoatendimento e o balcão só incluem dependente com o nome da mãe e o "

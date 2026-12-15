@@ -24,7 +24,7 @@ from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.gz_clinica.tests.test_fi1_remessa_reabrir_evolucao import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
 from .comum import AREA, valor

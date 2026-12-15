@@ -13,10 +13,10 @@ Vermelhos contra o main 64d70ca: os dois testes. Rodar: --test-tags gz_o2d
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from odoo.addons.gz_clinica.tests.test_portal_agendar import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 
 from .comum_r4 import _R4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_o2d", "gz_portal_recepcao")

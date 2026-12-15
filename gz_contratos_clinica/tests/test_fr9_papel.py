@@ -22,7 +22,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from .test_pagina_multiunidade import NAVEGADOR, _Cenario
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 CORTE = "gz_termos.arquivo_email_corte"
 

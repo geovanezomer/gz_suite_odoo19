@@ -31,21 +31,12 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
 from .comum import GzClinicaTestCase
+from .fabrica import cpf as _cpf
 
 UC = "777.091-30"
 PDF = base64.b64encode(b"%PDF-1.4\n% termo assinado pelo novo titular\n")
 CERTIDAO = base64.b64encode(b"%PDF-1.4\n% certidao de obito\n")
 SO_GESTOR = "Transferir a titularidade é do gestor"
-
-
-def _cpf(nove):
-    numeros = [int(c) for c in nove]
-    for peso in (10, 11):
-        soma = sum(n * (peso - i) for i, n in enumerate(numeros))
-        resto = (soma * 10) % 11
-        numeros.append(0 if resto == 10 else resto)
-    s = "".join(map(str, numeros))
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 class _Transferencia(GzClinicaTestCase):

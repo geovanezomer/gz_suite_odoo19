@@ -13,8 +13,9 @@ from odoo.tests import tagged
 
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
-from .test_conferencia import _Cenario, _cpf
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .test_conferencia import _Cenario
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_o2a", "gz_o2a_pedido")

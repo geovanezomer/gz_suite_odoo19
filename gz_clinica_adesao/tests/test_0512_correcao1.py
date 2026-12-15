@@ -13,10 +13,10 @@ Rodar: --test-tags gz_0512_corr1
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from odoo.addons.gz_clinica.tests import fabrica as fabrica_familia
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 
-from .test_conferencia import _Cenario, _cpf
+from .test_conferencia import _Cenario
 
 
 @tagged("post_install", "-at_install", "gz_0512_corr1")
@@ -41,9 +41,8 @@ class TestCanaisComAMesmaRegra(GzClinicaTestCase, _Cenario):
         self.assertEqual(com_termo.estado, "concluida")
 
     def test_q58_solicitacao_de_convenio_nao_cria_titular_ativo(self):
-        pessoa = self.env["res.partner"].create({
-            "name": "Rui Portal Corr1", "is_paciente": True, "vat": _cpf("712349981"),
-            "data_nascimento": NASCIMENTO_ADULTO})
+        pessoa = fabrica_familia.pessoa(self.env, "Rui Portal Corr1",
+                                        vat=fabrica_familia.cpf("712349981"))
         solicitacao = self.env["gz.clinica.solicitacao.cadastro"].sudo().create({
             "paciente_id": pessoa.id, "solicitante_id": pessoa.id, "tipo": "convenio",
             "convenio_id": self.coop_a.id, "numero_identificacao": "UC-PORTAL-CORR1",

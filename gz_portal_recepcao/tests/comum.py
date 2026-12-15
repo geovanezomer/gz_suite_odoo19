@@ -22,8 +22,9 @@ from PIL import Image
 from odoo import fields
 from odoo.tests import new_test_user
 
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _Cenario, _cpf
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _Cenario
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 GRUPO = "gz_portal_recepcao.group_recepcao_contratos"
 AREA = "/recepcao/contratos"

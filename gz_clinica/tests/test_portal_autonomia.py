@@ -34,7 +34,7 @@ from odoo.tests import tagged
 from odoo.tools.misc import file_path
 
 from .comum import GzClinicaTestCase
-from .test_portal_agendar import _cpf
+from .fabrica import cpf as _cpf
 
 
 @tagged("post_install", "-at_install", "gz_portal_autonomia")

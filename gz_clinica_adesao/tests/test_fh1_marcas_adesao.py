@@ -21,7 +21,7 @@ from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from .test_c1_identidade import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf_digitos as _cpf
 from .test_c2_reauditoria import _Assinatura
 from .test_jornada import LOG_PDF, _Jornada, _digitos
 

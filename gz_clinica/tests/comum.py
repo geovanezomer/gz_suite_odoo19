@@ -14,7 +14,11 @@ import types
 
 import pytz
 
-from odoo.tests import TransactionCase, freeze_time
+from odoo.tests import TransactionCase
+
+from odoo.addons.gz_base.tests.relogio import RelogioDaUnidade
+
+from . import fabrica
 
 
 def docs_da_transferencia(motivo_tipo="obito"):
@@ -88,63 +92,8 @@ def contexto_do_cliente(fuso, hoje, uid=1):
     return {"uid": uid, "datetime": modulo, "context_today": lambda: hoje}
 
 
-#: Fuso em que a suíte mede "hoje" (o mesmo `FUSO_PADRAO` de `gz_base/hoje.py`).
-FUSO_DOS_TESTES = "America/Sao_Paulo"
-
-
-#: A partir desta hora (de Brasília) o dia UTC já é o de amanhã — ou está a menos de meia hora de
-#: ser (a margem cobre a classe que leva minutos). Às 21:00 de Brasília são 00:00 UTC.
-HORA_DA_VIRADA = _dt.time(20, 30)
-
-
-def inicio_do_relogio(agora_utc=None):
-    """O instante (UTC ingênuo) em que o relógio de uma classe de teste começa (F5.1, ODO-6).
-
-    O "hoje" do código é o dia da unidade (`gz_base.hoje.hoje`, `res.company._gz_hoje`); muitos
-    testes comparam com o dia UTC (`fields.Date.today()`, `context_today` de quem não tem fuso).
-    Entre 21h e 24h de Brasília os dois diferem — era a quebra dos testes que rodavam à noite.
-
-    * Fora da janela: o próprio agora. O relógio do teste é o de sempre, e o do PostgreSQL
-      (`now()` no SQL, `create_date`, `cr.now()`), que nenhum `freeze_time` alcança, continua
-      batendo com ele. Por isso não se congela "ao meio-dia": de madrugada, às 3h, o Python
-      estaria 9 horas à frente do banco, e à noite 11 horas atrás — e há testes que gravam
-      `now() - interval '5 hours'` no SQL e rodam a rotina no Python.
-    * Na janela (20h30–24h de Brasília): pula para 00:01 de amanhã em Brasília (03:01 UTC), onde
-      os dois dias voltam a ser o mesmo. O Python fica no máximo 3h30 À FRENTE do banco (o que o
-      banco grava parece "de antes", o sentido natural)."""
-    agora_utc = agora_utc or _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None)
-    zona = pytz.timezone(FUSO_DOS_TESTES)
-    local = pytz.utc.localize(agora_utc).astimezone(zona)
-    if local.time() < HORA_DA_VIRADA:
-        return agora_utc
-    amanha = zona.localize(_dt.datetime.combine(local.date() + _dt.timedelta(days=1),
-                                                _dt.time(0, 1)))
-    return amanha.astimezone(pytz.utc).replace(tzinfo=None)
-
-
-def relogio_da_base(agora_utc=None):
-    """O `freeze_time` (do Odoo 19, `odoo/tests/common.py`) da classe: começa em
-    `inicio_do_relogio()` e ANDA (`tick=True`), para o que mede intervalo (código que expira,
-    limite por minuto) continuar valendo."""
-    relogio = freeze_time(inicio_do_relogio(agora_utc), tick=True)
-    relogio.gz_da_base = True
-    return relogio
-
-
-class RelogioDaUnidade:
-    """Mixin do relógio da base (F5.1): o "hoje" do teste é o "hoje" da unidade a qualquer hora.
-
-    Para as classes de teste que não herdam `GzClinicaTestCase` (um `TransactionCase` ou um
-    `HttpCase` de chamadas RPC de outro módulo): `class TestX(RelogioDaUnidade, TransactionCase)`
-    — o mixin vem ANTES, para montar o `freeze_time` antes do `setUpClass` do Odoo, que o liga.
-    Não serve a teste de navegador (tour/HOOT): o relógio do navegador é outro."""
-
-    @classmethod
-    def setUpClass(cls):
-        # Montado agora, e não na importação: a suíte leva horas e pode cruzar as 21h.
-        if cls.freeze_time is None or getattr(cls.freeze_time, "gz_da_base", False):
-            cls.freeze_time = relogio_da_base()
-        super().setUpClass()
+# O relógio da base (F5.1) mora no `gz_base` desde a F2 da obra ARQ (o relógio não é regra da
+# clínica): `odoo.addons.gz_base.tests.relogio` (`RelogioDaUnidade`, `relogio`, `inicio_do_relogio`).
 
 
 class GzClinicaTestCase(RelogioDaUnidade, TransactionCase):
@@ -198,16 +147,9 @@ class GzClinicaTestCase(RelogioDaUnidade, TransactionCase):
         cls._gz_profissional_criado = emp
         return emp
 
-    #: Obra 0512 (Q47): o paciente de teste nasce ADULTO — só adulto (com a data de nascimento) vira
-    #: titular, e o cenário comum dos testes põe o paciente como titular. Quem testa a idade passa
-    #: `data_nascimento` (inclusive `False`).
-    IDADE_PADRAO_DO_PACIENTE = 40
-
     @classmethod
     def _gz_paciente(cls, nome="Paciente de Teste", **extra):
-        if "data_nascimento" not in extra:
-            extra["data_nascimento"] = _dt.date(
-                _dt.date.today().year - cls.IDADE_PADRAO_DO_PACIENTE, 1, 1)
-        return cls.env["res.partner"].create(dict({
-            "name": nome, "is_paciente": True,
-        }, **extra))
+        """O paciente de teste, pela fábrica (`fabrica.pessoa`, F2): nasce ADULTO (Q47 — só adulto
+        vira titular, e o cenário comum põe o paciente como titular). Quem testa a idade passa
+        `data_nascimento` (inclusive `False`)."""
+        return fabrica.pessoa(cls.env, nome, **extra)

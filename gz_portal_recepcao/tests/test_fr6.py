@@ -33,14 +33,14 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica.tests.comum import contato_de_teste
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import _M2
 
 from .comum import AREA, CenarioRecepcao, senha
 from .test_r1_tours import UTIL
 from . import test_r2_contrato_dependentes as r2
 from .test_r2_contrato_dependentes import CELULAR_DA_PESSOA, NOVO  # noqa: I001
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 PACOTE = REL + "/pacote"

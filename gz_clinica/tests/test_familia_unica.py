@@ -32,20 +32,10 @@ from odoo.tests import tagged
 from odoo.tools import SQL, mute_logger
 
 from .comum import GzClinicaTestCase
+from .fabrica import cpf as _cpf
 
 #: Nome da constraint no banco: `<tabela>_<atributo sem o "_">`.
 RESTRICAO = "gz_clinica_paciente_convenio_titular_so_de_dependente"
-
-
-def _cpf(numero):
-    """CPF válido a partir de 9 dígitos (fixtures de família COM CPF)."""
-    digitos = [int(c) for c in "%09d" % numero]
-    for _volta in range(2):
-        peso = len(digitos) + 1
-        resto = sum(d * (peso - i) for i, d in enumerate(digitos)) % 11
-        digitos.append(0 if resto < 2 else 11 - resto)
-    texto = "".join(str(d) for d in digitos)
-    return "%s.%s.%s-%s" % (texto[:3], texto[3:6], texto[6:9], texto[9:])
 
 
 @tagged("post_install", "-at_install", "gz_upgrade", "gz_up_t5")

@@ -43,10 +43,11 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_contratos_clinica.tests.test_termos import _ligar_termos
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor, contato_de_teste
-from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
-from .test_c1_identidade import _cpf
+from .test_adesao import CPF_TITULAR, ENVIO, _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
+from odoo.addons.gz_clinica.tests.fabrica import cpf_digitos as _cpf
 from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR, _foto, _Pagina
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 #: navegador de verdade: o robô de pré-visualização (python-requests) recebe a página neutra
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "

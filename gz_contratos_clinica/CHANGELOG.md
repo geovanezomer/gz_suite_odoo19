@@ -8,6 +8,19 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.2.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.2.34.1 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
+
+PATCH (só testes; sem migração).
+
+- `tests/fabrica.py`: o termo "como o `gz_sign` deixa" (`termo(vinculo, evento, …)`: o `gz.contrato`, o
+  pedido de assinatura concluído, o PDF final e o hash) e `familia(…, termo_assinado=True)`. Substitui
+  as cópias de `test_termos_publico`, `test_pagina_multiunidade`, `test_pagina_abas` (aqui) e do
+  `gz_clinica_adesao`.
+- `tests/adulto.py` saiu: `NASCIMENTO_ADULTO` é da fábrica do `gz_clinica` (55 importações repontadas
+  na suíte).
+- `test_0512_integ` e `test_0512_responsavel` montam pela fábrica.
+- Testes: `test_f2_fabrica.py` (etiqueta `gz_f2_fabrica`).
+
 ## 19.0.2.34.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a, Q65)
 
 MINOR. Sem migração.

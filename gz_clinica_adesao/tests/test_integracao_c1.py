@@ -39,8 +39,8 @@ from ..models import pagina_parados as modulo_parados
 from ..models.mensagens import MOMENTOS
 from .test_adesao import CPF_TITULAR, ENVIO
 from .test_cadastro_titular import CPF_NOVO, _foto, _Pagina
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .fabrica import simular_termo_assinado
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 MIGRACAO = (pathlib.Path(__file__).parents[1] / "migrations" / "19.0.5.10.0"
             / "post-40-c1-mensagens.py")

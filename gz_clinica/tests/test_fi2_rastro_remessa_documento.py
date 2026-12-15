@@ -32,7 +32,8 @@ from odoo.tests.common import JsonRpcException
 from ..models.gz_rastro import registrar_na_ficha
 from .comum import GzClinicaTestCase, marca_do_servidor
 from .test_ff3_marcas_filiacao import _Familia
-from .test_fi1_remessa_reabrir_evolucao import _ConsultaFI1, _cpf, _digitos
+from .test_fi1_remessa_reabrir_evolucao import _ConsultaFI1, _digitos
+from .fabrica import cpf as _cpf
 
 MODELOS = ("gz.clinica.prescricao", "gz.clinica.exame", "gz.clinica.atestado")
 

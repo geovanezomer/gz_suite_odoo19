@@ -21,7 +21,7 @@ from odoo.addons.gz_contratos_clinica.controllers import termos_publico
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor, contato_de_teste
 
 from .test_adesao import ENVIO, _Base
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; SM-A146M) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Mobile Safari/537.36")

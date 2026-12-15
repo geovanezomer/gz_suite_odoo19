@@ -30,20 +30,10 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
 from .comum import GzClinicaTestCase
+from .fabrica import cpf as _cpf
 
 PDF = base64.b64encode(b"%PDF-1.4\n% termo de adesao da cooperativa nova assinado\n")
 SO_GESTOR = "Trocar de cooperativa ou convênio é do gestor"
-
-
-def _cpf(numero):
-    """CPF válido (fictício) a partir de 9 dígitos."""
-    digitos = [int(c) for c in "%09d" % (numero % 10 ** 9)]
-    for _volta in range(2):
-        peso = len(digitos) + 1
-        resto = sum(d * (peso - i) for i, d in enumerate(digitos)) % 11
-        digitos.append(0 if resto < 2 else 11 - resto)
-    texto = "".join(str(d) for d in digitos)
-    return "%s.%s.%s-%s" % (texto[:3], texto[3:6], texto[6:9], texto[9:])
 
 
 class _Troca(GzClinicaTestCase):

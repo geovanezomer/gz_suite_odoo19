@@ -15,11 +15,11 @@ from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
 from .comum import AREA, ATO, CSRF, FORM_CANCELAMENTO_LIGAR, CenarioRecepcao, arvore, campos
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 #: os carimbos do "parado" (os de `_gz_parado_movimentacao` + o devolvido da área)
 CARIMBOS_ESPERANDO = ("identificada_em", "primeiro_envio_em", "enviada_em", "alterada_em",

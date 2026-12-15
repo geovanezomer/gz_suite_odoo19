@@ -49,7 +49,8 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_contratos_clinica.tests.test_termos import _ligar_termos
 
-from .test_adesao import ENVIO, _Base, cpf_de_teste
+from .test_adesao import ENVIO, _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
 from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR, FUSO, _foto
 from .test_m2_funil_curto import SILENCIO, _M2
 

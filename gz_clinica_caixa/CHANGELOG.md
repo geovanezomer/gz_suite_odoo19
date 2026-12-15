@@ -8,6 +8,12 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.1.2.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.1.6.2 — 2026-12-15 (obra ARQ, F2: o relógio único dos testes)
+
+PATCH (só testes; sem migração).
+
+- `RelogioDaUnidade` vem do dono, `gz_base/tests/relogio.py` (antes, pelo `gz_clinica/tests/comum.py`).
+
 ## 19.0.1.6.1 — 2026-12-05 (obra 0512, frente INTEGRAÇÃO)
 
 PATCH (só teste; nenhum efeito no sistema). Sem migração.

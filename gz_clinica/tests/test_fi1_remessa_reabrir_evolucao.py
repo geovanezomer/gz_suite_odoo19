@@ -34,20 +34,10 @@ from odoo.tests.common import JsonRpcException
 
 from .comum import GzClinicaTestCase, marca_do_servidor
 from .test_ff3_marcas_filiacao import _Familia
+from .fabrica import cpf as _cpf
 
 BOTAO = "action_gz_reabrir_com_registro"
 ROTULO = "Reabrir com justificativa"
-
-
-def _cpf(nove):
-    """CPF válido (com os dígitos verificadores) a partir de 9 dígitos, formatado."""
-    numeros = [int(c) for c in nove]
-    for peso in (10, 11):
-        soma = sum(n * (peso - i) for i, n in enumerate(numeros))
-        resto = (soma * 10) % 11
-        numeros.append(0 if resto == 10 else resto)
-    s = "".join(map(str, numeros))
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 def _digitos(cpf):

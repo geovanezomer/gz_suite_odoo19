@@ -22,6 +22,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.tools import mute_logger
 
 from .comum import GzClinicaTestCase, docs_da_transferencia, marca_do_servidor
+from .fabrica import cpf as _cpf
 
 UC = "996.091-30"
 UC_ZERO = "0996.091-30"
@@ -29,17 +30,6 @@ CHAVE = "99609130"
 PASTA_MIGRACAO = pathlib.Path(__file__).parents[1] / "migrations" / "19.0.85.6.0"
 INDICE = "gz_clinica_paciente_convenio_gz_um_titular_por_uc"
 NEUTRA = "Esta UC já tem um titular ativo neste convênio"
-
-
-def _cpf(nove):
-    """CPF válido (com os dígitos verificadores) a partir de 9 dígitos, formatado."""
-    numeros = [int(c) for c in nove]
-    for peso in (10, 11):
-        soma = sum(n * (peso - i) for i, n in enumerate(numeros))
-        resto = (soma * 10) % 11
-        numeros.append(0 if resto == 10 else resto)
-    s = "".join(map(str, numeros))
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 def _migracao(nome):

@@ -10,10 +10,10 @@ from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 
 from .comum import AREA, CenarioRecepcao
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 SEM_CONVENIO = "Esta unidade não tem convênio cadastrado. Fale com o gestor."

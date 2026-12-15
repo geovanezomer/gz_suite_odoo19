@@ -25,7 +25,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.tools.pdf import PdfFileWriter
 
 from .test_cadastro_titular import DADOS_TITULAR, NAVEGADOR, _foto, _Pagina
-from .termo_assinado import simular_termo_assinado
+from .fabrica import simular_termo_assinado
 
 FRASE_HEIC = "O formato da foto do iPhone não abriu aqui; tire a foto pela câmera desta página."
 

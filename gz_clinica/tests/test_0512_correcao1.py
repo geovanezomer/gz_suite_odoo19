@@ -17,8 +17,10 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
 
+from . import fabrica
 from .test_ff3_marcas_filiacao import _Familia
-from .test_fi1_remessa_reabrir_evolucao import _cpf, _digitos
+from .test_fi1_remessa_reabrir_evolucao import _digitos
+from .fabrica import cpf as _cpf
 
 
 @tagged("post_install", "-at_install", "gz_0512_corr1")
@@ -30,10 +32,9 @@ class TestRemessaChegaARecepcao(_Familia):
         Empresa = cls.env["res.company"]
         cls.unidade_a = Empresa.create({"name": "Unidade A (corr1)"})
         cls.unidade_b = Empresa.create({"name": "Unidade B (corr1)"})
-        cls.coop_a, cls.coop_b = (cls.env["res.partner"].create({
-            "name": "Cooperativa %s (corr1)" % nome, "is_company": True, "is_convenio": True,
-            "is_cooperativa": True, "valor_mensalidade": 36.0, "valor_dependente": 18.0,
-            "convenio_company_id": unidade.id})
+        cls.coop_a, cls.coop_b = (fabrica.convenio(
+            cls.env, "Cooperativa %s (corr1)" % nome, 36.0, 18.0, is_cooperativa=True,
+            convenio_company_id=unidade.id)
             for nome, unidade in (("A", cls.unidade_a), ("B", cls.unidade_b)))
 
         def recepcao(login, unidade):
@@ -50,9 +51,7 @@ class TestRemessaChegaARecepcao(_Familia):
         type(self).n += 1
         uc = "7001%04d" % self.n
         titular = self._pessoa("Titular Corr1 %02d" % self.n, vat=_cpf("3334445%02d" % self.n))
-        v_tit = self.Vinculo.create({
-            "paciente_id": titular.id, "convenio_id": coop.id, "numero_identificacao": uc,
-            "data_adesao": self.hoje})
+        v_tit = fabrica.titular(self.env, coop, titular, uc=uc, data_adesao=self.hoje)
         return uc, v_tit
 
     def _remessa(self, coop, uc, v_tit, competencia=None):

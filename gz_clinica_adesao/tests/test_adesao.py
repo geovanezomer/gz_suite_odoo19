@@ -18,10 +18,12 @@ from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import freeze_time
 
+from odoo.addons.gz_clinica.tests import fabrica as fabrica_familia
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, contato_de_teste
 from ..models.adesao import cpf_valido
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .fabrica import simular_termo_assinado
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import cpf_digitos as _cpf_t5
 
 ENVIO = "odoo.addons.whatsapp_mkt.models.wl_provider.send_text_safe"
 CPF_TITULAR = "529.982.247-25"
@@ -36,19 +38,6 @@ def _digitos(texto):
     return re.sub(r"\D", "", texto or "")
 
 
-def cpf_de_teste(nome):
-    """FN1 (2110b): o site exige o CPF do dependente. Para os testes que mandam dependentes pela
-    página sem se importar com o CPF: um CPF VÁLIDO e estável para o nome (o mesmo nome dá o mesmo
-    CPF, como uma pessoa de verdade), começando por 9 para não bater nos CPFs fixos dos testes."""
-    import hashlib
-    base = "9" + str(int(hashlib.sha256(" ".join((nome or "").lower().split()).encode())
-                         .hexdigest(), 16))[:8]
-    for tamanho in (9, 10):
-        soma = sum(int(base[i]) * (tamanho + 1 - i) for i in range(tamanho))
-        base += str((soma * 10) % 11 % 10)
-    return "%s.%s.%s-%s" % (base[:3], base[3:6], base[6:9], base[9:])
-
-
 class _Base:
     @classmethod
     def _cenario(cls, env, dependentes_max=5, cpf=CPF_TITULAR, sufixo=""):
@@ -56,26 +45,18 @@ class _Base:
         cidade = env["gz.clinica.cidade"].create({"name": "Cidade Autoatendimento" + sufixo})
         unidade = env["res.company"].create({"name": "Unidade Autoatendimento" + sufixo,
                                              "phone": "(48) 3434-0000"})
-        coop = env["res.partner"].create({
-            "name": "Cooperativa Autoatendimento" + sufixo, "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 36.0, "valor_dependente": 18.0,
-            "gz_adesao_ativo": True, "gz_adesao_cidade_id": cidade.id,
-            "gz_adesao_nome": "Coop Auto" + sufixo,
-            "gz_adesao_slug": "coop-auto" + sufixo.lower().replace(" ", "-"),
-            "convenio_company_id": unidade.id})
-        env["gz.clinica.plano.comercial"].create({
-            "name": "Plano Autoatendimento" + sufixo, "convenio_id": coop.id,
-            "vigencia_inicio": "2020-01-01", "permanencia_meses": 12,
-            "dependentes_max": dependentes_max, "trocas_max": 5,
-            "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0})
-        titular = env["res.partner"].create({
-            "name": "Marina Souza Lima" + sufixo, "is_paciente": True,
-            "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
-            "phone": "+55 48 99988-7766"})
-        vinculo = env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": titular.id, "convenio_id": coop.id,
-            "numero_identificacao": "UC-AUTO" + sufixo.replace(" ", ""),
-            "data_adesao": hoje - relativedelta(months=3)})
+        coop = fabrica_familia.convenio(
+            env, "Cooperativa Autoatendimento" + sufixo, 36.0, 18.0, gz_adesao_ativo=True,
+            gz_adesao_cidade_id=cidade.id, gz_adesao_nome="Coop Auto" + sufixo,
+            gz_adesao_slug="coop-auto" + sufixo.lower().replace(" ", "-"),
+            convenio_company_id=unidade.id)
+        fabrica_familia.plano(env, coop, "Plano Autoatendimento" + sufixo, permanencia_meses=12,
+                              dependentes_max=dependentes_max, trocas_max=5)
+        titular = fabrica_familia.pessoa(env, "Marina Souza Lima" + sufixo, vat=cpf,
+                                         phone="+55 48 99988-7766")
+        vinculo = fabrica_familia.titular(env, coop, titular,
+                                          uc="UC-AUTO" + sufixo.replace(" ", ""),
+                                          data_adesao=hoje - relativedelta(months=3))
         return titular, vinculo
 
 
@@ -701,16 +682,6 @@ class TestCasoMisto(GzClinicaTestCase, _Base):
         self.assertTrue(adesao.prazo_em)
         adesao._gz_termo_assinado()
         self.assertEqual(len(adesao.activity_ids), antes, "a assinatura atualiza, não duplica")
-
-
-def _cpf_t5(numero):
-    """CPF válido a partir de 9 dígitos (fixtures de família COM CPF)."""
-    digitos = [int(c) for c in "%09d" % numero]
-    for _volta in range(2):
-        peso = len(digitos) + 1
-        resto = sum(d * (peso - i) for i, d in enumerate(digitos)) % 11
-        digitos.append(0 if resto < 2 else 11 - resto)
-    return "".join(str(d) for d in digitos)
 
 
 @tagged("post_install", "-at_install", "gz_upgrade", "gz_up_t5")

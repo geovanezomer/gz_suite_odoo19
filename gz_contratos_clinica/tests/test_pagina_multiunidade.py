@@ -13,8 +13,6 @@ nem coluna, a recusa não contava no teto, não havia a migração). O acesso é
 (HttpCase) com TRÊS unidades: duas no link e uma fora dele. Passa sem o autoatendimento (a aba dos
 parados é testada em `gz_clinica_adesao/tests/test_parados_multiunidade.py`).
 """
-import base64
-import hashlib
 import importlib.util
 import os
 import re
@@ -27,7 +25,9 @@ from odoo.modules.module import get_module_path
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests import fabrica
+
+from . import fabrica as fabrica_termo
 
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; SM-A146M) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Mobile Safari/537.36")
@@ -56,10 +56,7 @@ class _Cenario:
         conv_todas = convenio("Convênio em todas (PAR2)")
 
         def vinculo(nome, conv, uc):
-            paciente = Parceiro.create({"name": nome, "is_paciente": True,
-                                        "data_nascimento": NASCIMENTO_ADULTO})
-            return env["gz.clinica.paciente.convenio"].create({
-                "paciente_id": paciente.id, "convenio_id": conv.id, "numero_identificacao": uc})
+            return fabrica.titular(env, conv, nome=nome, uc=uc)
 
         agora = fields.Datetime.now()
         v_a = vinculo("Alice Unidade A", conv_a, "UC-PAR2-A")
@@ -77,22 +74,9 @@ class _Cenario:
 
     @classmethod
     def _termo(cls, env, vinculo, empresa, quando, evento="adesao"):
-        contrato = env["gz.contrato"].create({
-            "tipo_id": env.ref("gz_contratos_clinica.tipo_termo_%s" % evento).id,
-            "company_id": empresa.id, "vinculo_id": vinculo.id})
-        final = b"%PDF-1.4\n% PAR2 " + secrets.token_hex(12).encode() + b"\n%%EOF\n"
-        pedido = env["gz.sign.request"].create({
-            "documento": base64.b64encode(b"%PDF-1.4 original"), "documento_nome": "termo.pdf",
-            "company_id": empresa.id, "res_model": "gz.contrato", "res_id": contrato.id,
-            "state": "assinado", "documento_assinado": base64.b64encode(final),
-            "documento_assinado_nome": "assinado_%s.pdf" % contrato.id,
-            "documento_assinado_hash": hashlib.sha256(final).hexdigest(),
-            "codigo_verificacao": secrets.token_urlsafe(9)})
-        contrato.with_context(gz_contrato_interno=True).write({
-            "estado": "assinado", "request_id": pedido.id, "data_assinatura": quando,
-            "efeito_estado": "executado"})
-        cls.pdfs[contrato.id] = final
-        return contrato
+        return fabrica_termo.termo(vinculo.with_env(env), evento, empresa, quando=quando,
+                                   efeito="executado", original=b"%PDF-1.4 original",
+                                   final=fabrica_termo.pdf_final("PAR2"), pdfs=cls.pdfs)
 
 
 @tagged("post_install", "-at_install", "gz_adesao_up", "gz_up_par2")

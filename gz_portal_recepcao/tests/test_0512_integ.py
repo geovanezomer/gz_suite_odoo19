@@ -19,13 +19,12 @@ import io
 import re
 import secrets
 
-from dateutil.relativedelta import relativedelta
-
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
+from odoo.addons.gz_clinica.tests import fabrica
 from odoo.addons.gz_clinica_adesao.models.registro_gestor import data_escrita
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
@@ -70,7 +69,7 @@ class _Integ(_Porta):
 
     def _fazer_menor(self, vinculo, anos=10):
         vinculo.paciente_id.sudo().write({
-            "data_nascimento": self.unidade._gz_hoje() - relativedelta(years=anos)})
+            "data_nascimento": fabrica.nascimento_na_borda(self.unidade._gz_hoje(), anos)})
 
 
 # ═══════════════════════════════════════════════════════════════════════════

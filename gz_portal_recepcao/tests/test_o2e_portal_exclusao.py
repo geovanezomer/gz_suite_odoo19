@@ -20,14 +20,14 @@ from urllib.parse import parse_qs, urlparse
 from odoo import Command
 from odoo.tools import mute_logger
 
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 from odoo.tests import HttpCase, tagged
 
 from .comum import AREA, ATO, CSRF, jpeg, codigo_da_folha
 from .comum_r3 import CPF_DIGITOS
 from .comum_r4 import _R4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 SAIDA = AREA + "/saida"
 MEUS = "/my/dependentes"

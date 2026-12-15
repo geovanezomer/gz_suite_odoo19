@@ -4,6 +4,22 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.2.7.0 — 2026-12-15 (obra ARQ, F2: o relógio único dos testes)
+
+MINOR (só testes; nada muda em produção, sem migração).
+
+- `tests/relogio.py` (módulo auxiliar, fora do `tests/__init__`): o jeito ÚNICO de fixar o "hoje" da
+  unidade nos testes. `relogio(dia, hora, env=, empresa=, tick=)` é o `freeze_time` do Odoo no
+  instante em que a unidade (o fuso dela, `gz_base.hoje.fuso`) marca `dia` às `hora` — gerenciador de
+  contexto, decorador de método e de classe. O relógio da classe (`RelogioDaUnidade`,
+  `inicio_do_relogio`, `relogio_da_base`, `HORA_DA_VIRADA`; F5.1 da obra 2811) veio do
+  `gz_clinica/tests/comum.py` para cá: o relógio não é regra da clínica (o `gz_clinica_caixa` o
+  importava pelo `gz_clinica`). Sem gancho no código de produção: `hoje()` lê `fields.Datetime.now()`,
+  que o `freeze_time` trava.
+- Testes: `test_f2_relogio.py` (etiqueta `gz_f2_relogio`): a borda das 23h30 da unidade, o fuso de cada
+  unidade, o uso como decorador e o `tick`; o teste da regra `inicio_do_relogio` veio do `gz_clinica`
+  com as mesmas asserções.
+
 ## 19.0.2.6.0 — 2026-11-12 (pacote 0811r: B2 "O que falta configurar" + B3 engenharia)
 
 **B2** — MINOR. Sem migração (modelo transitório novo; campos calculados não armazenados).

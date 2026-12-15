@@ -18,12 +18,9 @@ from odoo.tests import freeze_time, tagged
 
 from odoo.addons.gz_base.hoje import hoje as hoje_da_unidade
 
-from .comum import GzClinicaTestCase
+from odoo.addons.gz_base.tests.relogio import HORA_DA_VIRADA
 
-try:
-    from .comum import HORA_DA_VIRADA, inicio_do_relogio
-except ImportError:     # a base anterior à obra 2811 (só na prova do vermelho)
-    HORA_DA_VIRADA = inicio_do_relogio = None
+from .comum import GzClinicaTestCase
 
 
 @tagged("post_install", "-at_install", "gz_s_e", "gz_clinica")
@@ -46,28 +43,6 @@ class TestSeBaseDosTestes(GzClinicaTestCase):
         local = fields.Datetime.context_timestamp(
             self.env["res.partner"].with_context(tz="America/Sao_Paulo"), fields.Datetime.now())
         self.assertLess(local.time(), HORA_DA_VIRADA, local)
-
-    def test_inicio_do_relogio_a_qualquer_hora(self):
-        """A regra, com a hora fixada (o caso das 23h30 de Brasília sem depender do relógio)."""
-        casos = {
-            # agora UTC              -> início UTC        (hora de Brasília)
-            "2026-11-28 13:00:00": "2026-11-28 13:00:00",  # 10h: o próprio agora
-            "2026-11-28 06:00:00": "2026-11-28 06:00:00",  # 3h da madrugada: o próprio agora
-            "2026-11-28 23:20:00": "2026-11-28 23:20:00",  # 20h20: ainda o agora
-            "2026-11-28 23:45:00": "2026-11-29 03:01:00",  # 20h45: pula para 00:01 de amanhã
-            "2026-11-29 02:30:00": "2026-11-29 03:01:00",  # 23h30: pula para 00:01 de amanhã
-            "2026-12-31 02:59:00": "2026-12-31 03:01:00",  # 23h59 de 30/12
-        }
-        for agora, esperado in casos.items():
-            with self.subTest(agora=agora):
-                inicio = inicio_do_relogio(fields.Datetime.to_datetime(agora))
-                self.assertEqual(inicio, fields.Datetime.to_datetime(esperado))
-                with freeze_time(inicio):
-                    self.assertEqual(fields.Date.today(), hoje_da_unidade(self.env),
-                                     "às %s UTC os dois dias diferem" % agora)
-        # e o defeito que a regra corrige: às 23h30 de Brasília, sem ela, os dias diferem
-        with freeze_time("2026-11-29 02:30:00"):
-            self.assertNotEqual(fields.Date.today(), hoje_da_unidade(self.env))
 
     def test_relogio_anda(self):
         """`tick=True`: o que mede intervalo (código que expira) continua valendo."""

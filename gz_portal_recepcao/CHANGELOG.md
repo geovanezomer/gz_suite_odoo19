@@ -2,6 +2,15 @@
 
 Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 
+## 19.0.6.41.1 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
+
+PATCH (só testes; sem migração).
+
+- Os testes importam `NASCIMENTO_ADULTO` e o gerador de CPF da fábrica do `gz_clinica` (antes:
+  `gz_contratos_clinica/tests/adulto.py` e o `_cpf` de `test_conferencia`/`test_portal_agendar`).
+- `test_0512_correcao1` (Q53, remessa da outra unidade) e `test_0512_integ` (`_fazer_menor`) montam
+  pela fábrica; o `_cpf_b` saiu.
+
 ## 19.0.6.41.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a — RA-1, Q65, RA-10)
 
 MINOR. Sem migração (template novo `saida_do_proprio_cpf`, criado no `-u`).

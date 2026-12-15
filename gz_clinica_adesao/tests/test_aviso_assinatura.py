@@ -25,7 +25,7 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from ..models.adesao import so_digitos
 from .test_conferencia import PNG, _Cenario
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 NAVEGADOR = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 "
                            "(KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36"}

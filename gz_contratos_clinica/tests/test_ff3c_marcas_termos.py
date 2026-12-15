@@ -25,7 +25,7 @@ from odoo.addons.gz_clinica.tests.comum import docs_da_transferencia
 
 from .test_ff3_marcas_termos import MAE, PAI, _CenarioTermosFF3
 from .test_termos import _ligar_termos
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 #: as marcas que calavam o termo, forjadas pelo cliente junto com o botão
 FORJADAS_TERMOS = ({"import_file": True}, {"gz_termos_desligados": True},

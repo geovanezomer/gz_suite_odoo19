@@ -20,7 +20,7 @@ from odoo.tools import mute_logger
 
 from .comum import AREA
 from .comum_r4 import UC_ATUAL, UC_NOVA, _R4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_fr4", "gz_portal_recepcao")

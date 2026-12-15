@@ -29,6 +29,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import new_test_user, tagged
 
+from . import fabrica
 from .comum import GzClinicaTestCase, docs_da_transferencia, marca_do_servidor
 from ..models.paciente_filiacao import filiacao_limpa, tem_controle
 
@@ -48,14 +49,10 @@ class _Familia(GzClinicaTestCase):
         cls.hoje = fields.Date.context_today(cls.env["res.partner"])
         cls.Vinculo = cls.env["gz.clinica.paciente.convenio"]
         cls.Evento = cls.env["gz.clinica.vinculo.evento"]
-        cls.convenio = cls.env["res.partner"].create({
-            "name": "Convênio Marcas (ff3)", "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 36.0, "valor_dependente": 18.0})
-        cls.plano = cls.env["gz.clinica.plano.comercial"].create({
-            "name": "Família 12 meses (ff3)", "convenio_id": cls.convenio.id,
-            "vigencia_inicio": "2020-01-01", "permanencia_meses": 12,
-            "multa_modelo": "proporcional", "multa_percentual": 100.0,
-            "trocas_max": 20, "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0})
+        cls.convenio = fabrica.convenio(cls.env, "Convênio Marcas (ff3)", 36.0, 18.0)
+        cls.plano = fabrica.plano(cls.env, cls.convenio, "Família 12 meses (ff3)",
+                                  permanencia_meses=12, multa_modelo="proporcional",
+                                  multa_percentual=100.0, trocas_max=20)
         cls.recepcao = new_test_user(cls.env, login="ff3_recepcao",
                                      groups="base.group_user,gz_clinica.group_recepcao")
         # O gestor da clínica gere os contatos (a nota no cadastro que a saída arquiva).
@@ -66,10 +63,8 @@ class _Familia(GzClinicaTestCase):
     def setUp(self):
         super().setUp()
         self.titular = self._gz_paciente("Titular Marcas FF3", vat="529.982.247-25")
-        self.v_tit = self.Vinculo.create({
-            "paciente_id": self.titular.id, "convenio_id": self.convenio.id,
-            "numero_identificacao": "UC-FF3",
-            "data_adesao": self.hoje - relativedelta(months=3)})
+        self.v_tit = fabrica.titular(self.env, self.convenio, self.titular, uc="UC-FF3",
+                                     data_adesao=self.hoje - relativedelta(months=3))
         # A multa exige aceite registrado (23/09/2026): como a recepção faz.
         self.v_tit.gz_registrar_aceite("presencial", "termo de teste FF3")
 
@@ -84,8 +79,8 @@ class _Familia(GzClinicaTestCase):
 
     def _dep(self, nome, com_nomes=True, **extra):
         """Dependente incluído pelo sistema (o dado de antes, com inclusão no histórico)."""
-        return self.Vinculo.create(self._linha(
-            paciente_id=self._pessoa(nome, com_nomes=com_nomes).id, **extra))
+        return fabrica.dependente(self.env, self.v_tit, self._pessoa(nome, com_nomes=com_nomes),
+                                  **extra)
 
     def _legado(self, pessoa, titular=False, ativo=True):
         """Vínculo de ANTES do histórico (sem evento nenhum), como a base de produção tem: o

@@ -33,11 +33,12 @@ from odoo.tests.common import JsonRpcException
 
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 from ..models.adesao import so_digitos
-from .test_conferencia import PNG, _cpf
+from .test_conferencia import PNG
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from .test_isolamento import _CenarioIsolamento
 from .test_varredura_conferencia import NEGADOS_MCP, NEGADOS_WL, PERMITIDOS, legiveis
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .fabrica import simular_termo_assinado
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 ENVIAR_TERMO = ("odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo."
                 "_gz_termo_enviar_agora")

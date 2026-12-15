@@ -22,7 +22,8 @@ from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tests.common import freeze_time
 from odoo.tools import mute_logger
 
-from .test_adesao import _Base, cpf_de_teste
+from .test_adesao import _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
 from .test_jornada import _Jornada, _pessoa
 from .test_m2_funil_curto import SILENCIO, _M2Tour
 

@@ -26,17 +26,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 
 from .comum import GzClinicaTestCase
-
-
-def _cpf(numero):
-    """CPF válido (fictício) a partir de 9 dígitos — a família dos testes tem CPF."""
-    digitos = [int(c) for c in "%09d" % (numero % 10 ** 9)]
-    for _volta in range(2):
-        peso = len(digitos) + 1
-        resto = sum(d * (peso - i) for i, d in enumerate(digitos)) % 11
-        digitos.append(0 if resto < 2 else 11 - resto)
-    texto = "".join(str(d) for d in digitos)
-    return "%s.%s.%s-%s" % (texto[:3], texto[3:6], texto[6:9], texto[9:])
+from .fabrica import cpf as _cpf
 
 
 class _FamiliaO5a(GzClinicaTestCase):

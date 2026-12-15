@@ -33,20 +33,11 @@ from odoo.fields import Command
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
+from . import fabrica
 from .comum import contexto_do_cliente
+from .fabrica import cpf as _cpf
 
 FUSO = "America/Sao_Paulo"
-
-
-def _cpf(numero):
-    """CPF válido a partir de 9 dígitos (fixture de família COM CPF)."""
-    digitos = [int(c) for c in "%09d" % numero]
-    for _volta in range(2):
-        peso = len(digitos) + 1
-        resto = sum(d * (peso - i) for i, d in enumerate(digitos)) % 11
-        digitos.append(0 if resto < 2 else 11 - resto)
-    texto = "".join(str(d) for d in digitos)
-    return "%s.%s.%s-%s" % (texto[:3], texto[3:6], texto[6:9], texto[9:])
 
 
 class _Base(TransactionCase):
@@ -83,36 +74,18 @@ class TestPortalSoOProprio(_Base):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        Partner = cls.env["res.partner"]
-        Vinculo = cls.env["gz.clinica.paciente.convenio"]
-        cls.coop = Partner.create({
-            "name": "Coop Portal (INT1)", "is_company": True,
-            "is_convenio": True, "is_cooperativa": True,
-            "valor_mensalidade": 36.0, "valor_dependente": 18.0})
-        cls.titular_a = Partner.create({
-            "name": "Ana Titular (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
-            "vat": _cpf(741000001)})
-        cls.filho_a = Partner.create({
-            "name": "Artur Filho (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
-            "vat": _cpf(741000002)})
-        cls.paciente_b = Partner.create({
-            "name": "Bruno Outro (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
-            "vat": _cpf(741000003)})
+        cls.coop = fabrica.convenio(cls.env, "Coop Portal (INT1)", 36.0, 18.0,
+                                    is_cooperativa=True)
+        cls.titular_a = fabrica.pessoa(cls.env, "Ana Titular (INT1)", vat=_cpf(741000001))
+        cls.filho_a = fabrica.pessoa(cls.env, "Artur Filho (INT1)", vat=_cpf(741000002))
+        cls.paciente_b = fabrica.pessoa(cls.env, "Bruno Outro (INT1)", vat=_cpf(741000003))
         cls.uc_a = cls.env["gz.clinica.uc"].create(
             {"numero": "7.410.001-01", "cooperativa_id": cls.coop.id})
         cls.uc_b = cls.env["gz.clinica.uc"].create(
             {"numero": "7.410.003-03", "cooperativa_id": cls.coop.id})
-        Vinculo.create({
-            "paciente_id": cls.titular_a.id, "convenio_id": cls.coop.id,
-            "numero_identificacao": "UC-INT1-A", "uc_id": cls.uc_a.id})
-        Vinculo.create({
-            "paciente_id": cls.filho_a.id, "convenio_id": cls.coop.id,
-            "tipo_titularidade": "dependente",
-            "titular_id": cls.titular_a.id,
-            "numero_identificacao": "UC-INT1-A", "uc_id": cls.uc_a.id})
-        Vinculo.create({
-            "paciente_id": cls.paciente_b.id, "convenio_id": cls.coop.id,
-            "numero_identificacao": "UC-INT1-B", "uc_id": cls.uc_b.id})
+        v_a = fabrica.titular(cls.env, cls.coop, cls.titular_a, uc="UC-INT1-A", uc_id=cls.uc_a.id)
+        fabrica.dependente(cls.env, v_a, cls.filho_a, uc_id=cls.uc_a.id)
+        fabrica.titular(cls.env, cls.coop, cls.paciente_b, uc="UC-INT1-B", uc_id=cls.uc_b.id)
 
         portal = cls.env.ref("base.group_portal")
         cls.portal_a, cls.portal_filho, cls.portal_b = (
@@ -237,17 +210,14 @@ class TestSemaforoBeneficio(_Base):
             "is_convenio": True})
 
     def _vinculo(self, paciente, convenio, validade):
-        return self.env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": paciente.id, "convenio_id": convenio.id,
-            "numero_identificacao": "INT1-%s" % convenio.id,
-            "data_validade": validade})
+        return fabrica.titular(self.env, convenio, paciente, uc="INT1-%s" % convenio.id,
+                               data_validade=validade)
 
     @freeze_time("2026-05-01 01:00:00")
     def test_ultimo_dia_da_validade_as_22h30_locais_ainda_vale(self):
         """22h30 de 30/04 em Brasília = 01h30 de 01/05 em UTC. Pela data
         UTC, a carteirinha que vence em 30/04 já estava vencida."""
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente 22h30 (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente 22h30 (INT1)")
         self._vinculo(paciente, self.conv_x, date(2026, 4, 30))
         consulta = self._consulta(paciente, datetime(2026, 5, 1, 1, 30))
         self.assertEqual(consulta._gz_data_local(), date(2026, 4, 30))
@@ -258,8 +228,7 @@ class TestSemaforoBeneficio(_Base):
     def test_julga_a_carteirinha_da_consulta(self):
         """Dois vínculos: o semáforo julga a carteirinha da consulta (a que
         dá o preço), não o vínculo de validade mais longa."""
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente 2 carteirinhas (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente 2 carteirinhas (INT1)")
         quando = fields.Datetime.now().replace(microsecond=0) \
             + timedelta(days=2)
         dia_local = pytz.UTC.localize(quando).astimezone(
@@ -294,13 +263,9 @@ class TestListaEsperaConvenio(_Base):
         coop = self.env["res.partner"].create({
             "name": "Coop Espera (INT1)", "is_company": True,
             "is_convenio": True})
-        paciente = self.env["res.partner"].create(
-            {"name": "Associado na espera (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
-        self.env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": paciente.id, "convenio_id": coop.id,
-            "numero_identificacao": "ESP-INT1"})
-        outro = self.env["res.partner"].create(
-            {"name": "Desistente (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Associado na espera (INT1)")
+        fabrica.titular(self.env, coop, paciente, uc="ESP-INT1")
+        outro = fabrica.pessoa(self.env, "Desistente (INT1)")
         vaga = self._consulta(outro, fields.Datetime.now() + timedelta(days=2))
         vaga.gz_cancelar("paciente_desmarcou")
         espera = self.env["gz.clinica.lista.espera"].create(
@@ -323,21 +288,12 @@ class TestLimiteDependentesPelaPrimitiva(_Base):
         `titular_id = X` e `paciente_id ≠ X`). O limite do plano contava à
         mão (`titular_id = X`) e incluía o vínculo legado em que a pessoa
         aponta a si mesma: a família de 2 vagas recusava o 2º filho."""
-        coop = self.env["res.partner"].create({
-            "name": "Coop Limite (INT1)", "is_company": True,
-            "is_convenio": True, "valor_mensalidade": 36.0,
-            "valor_dependente": 18.0})
-        self.env["gz.clinica.plano.comercial"].create({
-            "name": "Família até 2 (INT1)", "convenio_id": coop.id,
-            "vigencia_inicio": "2020-01-01", "permanencia_meses": 12,
-            "dependentes_max": 2, "trocas_max": 1,
-            "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 180})
+        coop = fabrica.convenio(self.env, "Coop Limite (INT1)", 36.0, 18.0)
+        fabrica.plano(self.env, coop, "Família até 2 (INT1)", permanencia_meses=12,
+                      dependentes_max=2, trocas_max=1, quarentena_reinclusao_dias=180)
         Vinculo = self.env["gz.clinica.paciente.convenio"]
-        pai = self.env["res.partner"].create({
-            "name": "Pai Limite (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01",
-            "vat": _cpf(742000001)})
-        Vinculo.create({"paciente_id": pai.id, "convenio_id": coop.id,
-                        "numero_identificacao": "UC-LIM"})
+        pai = fabrica.pessoa(self.env, "Pai Limite (INT1)", vat=_cpf(742000001))
+        v_pai = fabrica.titular(self.env, coop, pai, uc="UC-LIM")
         # O legado só existe no banco: o ORM recusa a pessoa duas vezes
         # no mesmo convênio. A constraint T5 o aceita (é dependente).
         self.env.flush_all()
@@ -349,13 +305,8 @@ class TestLimiteDependentesPelaPrimitiva(_Base):
         """, (pai.id, coop.id, pai.id))
         self.env.invalidate_all()
         for i in (2, 3):
-            filho = self.env["res.partner"].create({
-                "name": "Filho %s Limite (INT1)" % i, "is_paciente": True, "data_nascimento": "1985-01-01",
-                "vat": _cpf(742000000 + i)})
-            Vinculo.create({
-                "paciente_id": filho.id, "convenio_id": coop.id,
-                "tipo_titularidade": "dependente", "titular_id": pai.id,
-                "numero_identificacao": "UC-LIM"})
+            filho = fabrica.pessoa(self.env, "Filho %s Limite (INT1)" % i, vat=_cpf(742000000 + i))
+            fabrica.dependente(self.env, v_pai, filho)
         self.assertEqual(len(Vinculo._gz_vinculos_familia(pai)), 2)
 
 
@@ -370,8 +321,7 @@ class TestAgendamentosDoPacienteHoje(_Base):
         """23h de 09/03 em Brasília (02h de 10/03 UTC): a consulta das
         23h30 locais é de HOJE para a filial. Com o "hoje" do usuário em
         UTC (10/03), o domínio começava em 10/03 e a perdia."""
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente da noite (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente da noite (INT1)")
         noite = self._consulta(paciente, datetime(2026, 3, 10, 2, 30))
         dominio = paciente.with_context(tz="UTC")._gz_dominio_agendamentos()
         self.assertEqual(self.Consulta.search(dominio), noite)
@@ -394,8 +344,7 @@ class TestFonteUnicaFusoECanal(_Base):
         self.env["gz.clinica.profissional.disponibilidade"].create({
             "profissional_id": self.prof.id, "dia_semana": "0",
             "hora_inicio": 8.0, "hora_fim": 10.0})
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente retorno (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente retorno (INT1)")
         consulta = self._consulta(
             paciente, datetime(2026, 3, 2, 13), estado="finalizada",
             gz_retorno_previsto=date(2031, 4, 7))
@@ -422,8 +371,7 @@ class TestFonteUnicaFusoECanal(_Base):
     def test_canal_do_cancelamento_e_a_regra_do_agendamento(self):
         """A14: o canal deduzido no cancelamento vem de `_default_gz_canal`
         (uma porta nova acrescentada lá vale nos dois)."""
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente canal (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente canal (INT1)")
         consulta = self._consulta(
             paciente, fields.Datetime.now() + timedelta(days=3))
         Classe = type(self.Consulta)
@@ -485,8 +433,7 @@ class TestAcoesDeHojeEmUtc(_Base):
         """22h de 12/03 em Brasília: a consulta das 22h30 locais (01h30 de
         13/03 em UTC) é de hoje. O domínio antigo terminava às 23h59 UTC
         de 12/03 e a escondia."""
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente 22h30 (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente 22h30 (INT1)")
         noite = self._consulta(paciente, datetime(2031, 3, 13, 1, 30))
         acao = self.env.ref("gz_clinica.action_meus_atendimentos_medico")
         dominio = safe_eval(acao.domain, contexto_do_cliente(
@@ -527,8 +474,7 @@ class TestDuracaoGradeIgualConsulta(_Base):
         inicio = fields.Datetime.to_datetime(vagas[0]["inicio"])
         fim = fields.Datetime.to_datetime(vagas[0]["fim"])
         self.assertEqual(fim - inicio, timedelta(minutes=60))
-        paciente = self.env["res.partner"].create(
-            {"name": "Paciente grade (INT1)", "is_paciente": True, "data_nascimento": "1985-01-01"})
+        paciente = fabrica.pessoa(self.env, "Paciente grade (INT1)")
         consulta = self.Consulta.sudo().create({
             "paciente_id": paciente.id, "profissional_id": prof.id,
             "data_hora": inicio, "company_id": self.empresa.id})

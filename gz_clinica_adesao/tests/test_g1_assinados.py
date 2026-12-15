@@ -23,9 +23,7 @@ Vermelhos: todos falham em `f1` (o campo, os ganchos e a referência `t<id>` nã
 marcado "Guarda" (o download e a lista de sempre).
 """
 import base64
-import hashlib
 import re
-import secrets
 from datetime import timedelta
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
@@ -39,7 +37,8 @@ from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from .test_adesao import ENVIO, _Base
 from .test_pagina_parados import NAVEGADOR, _AuxParados
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests import fabrica
+from odoo.addons.gz_contratos_clinica.tests import fabrica as fabrica_termo
 
 CPF_A = "529.982.247-25"
 CPF_B = "111.444.777-35"
@@ -117,31 +116,14 @@ class _CenarioG1(_AuxParados):
 
     @classmethod
     def _vinculo(cls, nome, telefone, uc, base=None):
-        paciente = cls.env["res.partner"].create({"name": nome, "is_paciente": True,
-                                                  "data_nascimento": NASCIMENTO_ADULTO,
-                                                  "phone": telefone})
-        return cls.env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": paciente.id, "convenio_id": (base or cls.vinculo).convenio_id.id,
-            "numero_identificacao": uc})
+        paciente = fabrica.pessoa(cls.env, nome, phone=telefone)
+        return fabrica.titular(cls.env, (base or cls.vinculo).convenio_id, paciente, uc=uc)
 
     @classmethod
     def _assinado(cls, vinculo, empresa, quando, efeito="adesao"):
-        env = cls.env
-        contrato = env["gz.contrato"].create({
-            "tipo_id": env.ref("gz_contratos_clinica.tipo_termo_%s" % efeito).id,
-            "company_id": empresa.id, "vinculo_id": vinculo.id})
-        final = b"%PDF-1.4\n% G1 " + secrets.token_hex(12).encode() + b"\n%%EOF\n"
-        pedido = env["gz.sign.request"].create({
-            "documento": base64.b64encode(b"%PDF-1.4 original"), "documento_nome": "termo.pdf",
-            "company_id": empresa.id, "res_model": "gz.contrato", "res_id": contrato.id,
-            "state": "assinado", "documento_assinado": base64.b64encode(final),
-            "documento_assinado_nome": "assinado_%s.pdf" % contrato.id,
-            "documento_assinado_hash": hashlib.sha256(final).hexdigest(),
-            "codigo_verificacao": secrets.token_urlsafe(9)})
-        contrato.with_context(gz_contrato_interno=True).write({
-            "estado": "assinado", "request_id": pedido.id, "data_assinatura": quando,
-            "efeito_estado": "executado"})
-        return contrato
+        return fabrica_termo.termo(vinculo, efeito, empresa, quando=quando, efeito="executado",
+                                   original=b"%PDF-1.4 original",
+                                   final=fabrica_termo.pdf_final("G1"))
 
     # ── auxiliares ──────────────────────────────────────────────────────
     def _entrar_link(self, empresas, nome="Kamila — recepção G1"):

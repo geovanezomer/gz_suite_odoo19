@@ -31,7 +31,7 @@ from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
 from .comum import GzClinicaTestCase
-from .test_portal_agendar import _cpf
+from .fabrica import cpf as _cpf
 
 TEXTO_CONTATO = "Para trocar o celular ou o e-mail, vá à recepção da"
 TEXTO_IDENTIDADE = "Para corrigir o nome ou o CPF, vá à recepção da"

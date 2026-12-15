@@ -17,7 +17,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 
 from .test_pagina_multiunidade import _Cenario
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 GLOBAL = "gz_termos.arquivo_email"
 CORTE = "gz_termos.arquivo_email_corte"

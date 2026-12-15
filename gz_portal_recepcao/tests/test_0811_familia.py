@@ -26,7 +26,7 @@ from odoo import fields
 from odoo.tests import HttpCase, tagged
 from odoo.tools import mute_logger
 
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
 from .comum import AREA, arvore, jpeg, valor

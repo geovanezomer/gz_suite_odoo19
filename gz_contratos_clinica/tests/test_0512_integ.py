@@ -13,6 +13,7 @@ Rodar: --test-tags gz_0512_integ
 """
 from odoo.tests import tagged
 
+from odoo.addons.gz_clinica.tests import fabrica
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_termos import _ligar_termos
@@ -26,19 +27,13 @@ class TestQ48TermoSemIdadeMaxima(GzClinicaTestCase):
         super().setUpClass()
         _ligar_termos(cls.env)
         cls.env["res.company"].search([]).write({"gz_filiacao_obrigatoria": False})
-        cls.convenio = cls.env["res.partner"].create({
-            "name": "Convênio Q48 Termo", "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 30.0, "valor_dependente": 10.0})
-        cls.env["gz.clinica.plano.comercial"].create({
-            "name": "Plano Q48", "convenio_id": cls.convenio.id, "vigencia_inicio": "2020-01-01",
-            "dependentes_max": 4, "trocas_max": 2, "trocas_periodo_meses": 12})
+        cls.convenio = fabrica.convenio(cls.env, "Convênio Q48 Termo", 30.0, 10.0)
+        fabrica.plano(cls.env, cls.convenio, "Plano Q48", dependentes_max=4, trocas_max=2)
 
     def test_o_termo_de_adesao_nasce_e_o_anexo_nao_fala_de_idade(self):
         titular = self._gz_paciente("Titular Q48 Termo", vat="529.982.247-25",
                                     email="q48@termo.test")
-        vinculo = self.env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": titular.id, "convenio_id": self.convenio.id,
-            "numero_identificacao": "Q48-UC"})
+        vinculo = fabrica.titular(self.env, self.convenio, titular, uc="Q48-UC")
         termo = self.env["gz.contrato"].search([("vinculo_id", "=", vinculo.id),
                                                 ("efeito", "=", "adesao")])
         self.assertEqual(len(termo), 1, "o termo de adesão nasce")

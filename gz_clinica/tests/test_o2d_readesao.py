@@ -25,7 +25,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
 from .comum import GzClinicaTestCase
-from .test_portal_agendar import _cpf
+from .fabrica import cpf as _cpf
 
 
 

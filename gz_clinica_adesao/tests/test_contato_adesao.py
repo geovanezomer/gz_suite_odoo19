@@ -25,14 +25,15 @@ from odoo.addons.gz_clinica.tests.comum import (
     GzClinicaTestCase, contato_de_teste, marca_do_servidor)
 from odoo.addons.gz_sign import log_tokens
 
-from .test_adesao import ENVIO, _Base, cpf_de_teste
+from .test_adesao import ENVIO, _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
 from .test_c2_reauditoria import _Assinatura
 from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR
 from .test_jornada import NAVEGADOR as CHROME, _Jornada
 from ..models.cadastro import CANAL_EQUIPE
 from ..models.edicao import GzClinicaAdesaoEdicao
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .fabrica import simular_termo_assinado
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 NOVO = "48988776655"
 ANTIGO = "48999887766"          # o celular do cadastro de `_cenario` (+55 48 99988-7766)

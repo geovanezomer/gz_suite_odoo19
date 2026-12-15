@@ -26,8 +26,9 @@ from odoo.tests.common import JsonRpcException
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
 from odoo.addons.gz_clinica.tests.test_isolamento_acesso import (
     LIDOS_POR_TODO_INTERNO, modelos_do_gz_clinica)
-from .test_conferencia import _Cenario, _cpf
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .test_conferencia import _Cenario
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 PDF = b"%PDF-1.4\n% termo de adesao AC5\n%%EOF\n"
 

@@ -20,10 +20,11 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf, so_digitos
+from odoo.addons.gz_clinica_adesao.tests.test_conferencia import so_digitos
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 
 from .comum import AREA, CenarioRecepcao
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_2611a", "gz_portal_recepcao")

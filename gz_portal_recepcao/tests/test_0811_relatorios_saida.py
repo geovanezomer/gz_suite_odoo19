@@ -24,7 +24,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.models.gz_marcas import MARCA
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 from odoo.addons.gz_contratos.tests.test_v5_papel_completo import imagens_da, paginas_do, termo_pdf
 
@@ -32,7 +32,7 @@ from .comum import AREA, ATO, CSRF, GRUPO, jpeg, valor, codigo_da_folha
 from .comum_r3 import CPF_DIGITOS
 from .comum_r4 import _R4
 from .test_0811_relatorios import CenarioRelatorios, _cpf_formatado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 REL = AREA + "/relatorio"
 SAIDA = AREA + "/saida"

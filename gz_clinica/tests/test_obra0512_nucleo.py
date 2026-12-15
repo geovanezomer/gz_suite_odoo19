@@ -24,16 +24,18 @@ guarda de `test_s_d1_obra2811.py`.
 Rodar: --test-tags gz_0512_nucleo
 """
 import importlib.util
-from datetime import date, datetime
+from datetime import date, time
 from pathlib import Path
 
 from dateutil.relativedelta import relativedelta
 
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import freeze_time, new_test_user, tagged
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.gz_base.hoje import hoje as hoje_da_unidade
+from odoo.addons.gz_base.tests.relogio import relogio
 
+from . import fabrica
 from .comum import GzClinicaTestCase, docs_da_transferencia, marca_do_servidor
 
 MODULO = Path(__file__).resolve().parent.parent
@@ -61,13 +63,9 @@ class _Base0512(GzClinicaTestCase):
         cls.hoje = hoje_da_unidade(cls.env, cls.env.company)
         cls.Vinculo = cls.env["gz.clinica.paciente.convenio"]
         cls.Evento = cls.env["gz.clinica.vinculo.evento"]
-        cls.convenio = cls.env["res.partner"].create({
-            "name": "Cooperativa 0512", "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 30.0, "valor_dependente": 15.0})
-        cls.plano = cls.env["gz.clinica.plano.comercial"].create({
-            "name": "Família 0512", "convenio_id": cls.convenio.id,
-            "vigencia_inicio": "2020-01-01", "trocas_max": 0, "trocas_periodo_meses": 12,
-            "quarentena_reinclusao_dias": 0, "dependentes_max": 6})
+        cls.convenio = fabrica.convenio(cls.env, "Cooperativa 0512")
+        cls.plano = fabrica.plano(cls.env, cls.convenio, "Família 0512", trocas_max=0,
+                                  dependentes_max=6)
         cls.recepcao = new_test_user(cls.env, login="n0512_recepcao",
                                      groups="base.group_user,gz_clinica.group_recepcao")
         cls.gestor = new_test_user(cls.env, login="n0512_gestor",
@@ -75,25 +73,18 @@ class _Base0512(GzClinicaTestCase):
         cls.n = 0
 
     def _anos(self, anos, dias=0):
-        return self.hoje - relativedelta(years=anos) + relativedelta(days=dias)
+        return fabrica.nascimento_na_borda(self.hoje, anos, dias)
 
     def _uc(self):
         type(self).n += 1
         return "UC-0512-%03d" % self.n
 
     def _titular(self, nome="Titular 0512", **extra):
-        pessoa = self._gz_paciente(nome)
-        return self.Vinculo.create(dict({
-            "paciente_id": pessoa.id, "convenio_id": self.convenio.id,
-            "numero_identificacao": self._uc()}, **extra))
+        return fabrica.titular(self.env, self.convenio, nome=nome, uc=self._uc(), **extra)
 
     def _dep(self, v_tit, nome, nascimento=None):
         extra = {} if nascimento is None else {"data_nascimento": nascimento}
-        pessoa = self._gz_paciente(nome, **extra)
-        return self.Vinculo.create({
-            "paciente_id": pessoa.id, "convenio_id": self.convenio.id,
-            "tipo_titularidade": "dependente", "titular_id": v_tit.paciente_id.id,
-            "numero_identificacao": v_tit.numero_identificacao})
+        return fabrica.dependente(self.env, v_tit, fabrica.pessoa(self.env, nome, **extra))
 
 
 # ═════════════════════════════════════════════════════════════════════════════════════════
@@ -119,10 +110,10 @@ class TestN1TitularAdulto(_Base0512):
         empresa = self.env["res.company"].create({"name": "Unidade 0512 (fuso)"})
         empresa.partner_id.tz = "America/Sao_Paulo"
         pessoa = self._gz_paciente("Aniversariante 0512", data_nascimento=date(2008, 6, 15))
-        with freeze_time(datetime(2026, 6, 15, 1, 30)):
+        with relogio(date(2026, 6, 14), time(22, 30), env=self.env, empresa=empresa):
             with self.assertRaisesRegex(UserError, "tem 17 anos"):
                 self.Vinculo._gz_exigir_titular_adulto(pessoa, empresa)
-        with freeze_time(datetime(2026, 6, 15, 12, 0)):
+        with relogio(date(2026, 6, 15), time(9, 0), env=self.env, empresa=empresa):
             self.Vinculo._gz_exigir_titular_adulto(pessoa, empresa)
 
     # ── create / write do vínculo ────────────────────────────────────────────────────────

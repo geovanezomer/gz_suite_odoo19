@@ -66,3 +66,5 @@ from . import test_2811_s_d2
 from . import test_0512_responsavel
 # Obra 0512 (integração): o termo nasce sem a idade máxima do plano (Q48, P0).
 from . import test_0512_integ
+# Obra ARQ, F2 (15/12/2026): a fábrica única dos dados de teste do termo (`fabrica.py`).
+from . import test_f2_fabrica

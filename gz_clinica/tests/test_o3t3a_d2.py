@@ -19,7 +19,7 @@ from odoo.addons.gz_clinica.models import alteracao_regra
 from odoo.addons.gz_clinica.models.alteracao_contrato import TEXTO_MUDOU_CONTRATO
 
 from .comum import GzClinicaTestCase, marca_do_servidor
-from .test_portal_agendar import _cpf
+from .fabrica import cpf as _cpf
 
 
 @tagged("post_install", "-at_install", "gz_o3t3a")

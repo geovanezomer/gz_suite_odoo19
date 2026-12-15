@@ -21,7 +21,7 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 from ..models.adesao import so_digitos
 from .test_c1_conferencia import ENVIAR_TERMO, _CenarioTres
-from .termo_assinado import simular_termo_assinado
+from .fabrica import simular_termo_assinado
 
 CONTEUDO = b"%PDF-1.4 termo do contrato anterior - o1b site"
 

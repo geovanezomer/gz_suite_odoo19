@@ -19,7 +19,7 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_adesao import ENVIO, _Base
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 TERMO = "odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo._gz_termo_enviar_agora"
 CPF_EXISTENTE = "111.444.777-35"

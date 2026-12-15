@@ -21,20 +21,11 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import Form, freeze_time, new_test_user, tagged
 
+from . import fabrica
 from .comum import GzClinicaTestCase
+from .fabrica import cpf as _cpf
 
 PASTA_MIGRACAO = pathlib.Path(__file__).parents[1] / "migrations" / "19.0.85.7.0"
-
-
-def _cpf(nove):
-    """CPF válido (com os dígitos verificadores) a partir de 9 dígitos, formatado."""
-    numeros = [int(c) for c in nove]
-    for peso in (10, 11):
-        soma = sum(n * (peso - i) for i, n in enumerate(numeros))
-        resto = (soma * 10) % 11
-        numeros.append(0 if resto == 10 else resto)
-    s = "".join(map(str, numeros))
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 def _migracao(nome):
@@ -55,24 +46,15 @@ class _Pais(GzClinicaTestCase):
         super().setUpClass()
         cls.env["res.company"].search([]).write({"gz_filiacao_obrigatoria": False})
         cls.hoje = fields.Date.context_today(cls.env["res.partner"])
-        Partner = cls.env["res.partner"]
-        cls.conv_a = Partner.create({"name": "Convênio A O2C", "is_company": True,
-                                     "is_convenio": True, "valor_mensalidade": 30.0,
-                                     "valor_dependente": 15.0})
-        cls.conv_b = Partner.create({"name": "Convênio B O2C", "is_company": True,
-                                     "is_convenio": True, "valor_mensalidade": 40.0,
-                                     "valor_dependente": 20.0})
-        Plano = cls.env["gz.clinica.plano.comercial"]
-        cls.plano_a = Plano.create({
-            "name": "Plano A O2C", "convenio_id": cls.conv_a.id, "vigencia_inicio": "2020-01-01",
-            "trocas_max": 0, "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0,
-            "dependentes_max": 5, "taxa_inclusao_dependente": 10.0,
-            "prazo_ids": [(0, 0, {"descricao": "Todos", "dias": 90, "aplica_todos": True})]})
-        cls.plano_b = Plano.create({
-            "name": "Plano B O2C", "convenio_id": cls.conv_b.id, "vigencia_inicio": "2020-01-01",
-            "trocas_max": 2, "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0,
-            "dependentes_max": 5, "taxa_inclusao_dependente": 25.0,
-            "prazo_ids": [(0, 0, {"descricao": "Todos", "dias": 90, "aplica_todos": True})]})
+        cls.conv_a = fabrica.convenio(cls.env, "Convênio A O2C", 30.0, 15.0)
+        cls.conv_b = fabrica.convenio(cls.env, "Convênio B O2C", 40.0, 20.0)
+        prazo = [(0, 0, {"descricao": "Todos", "dias": 90, "aplica_todos": True})]
+        cls.plano_a = fabrica.plano(cls.env, cls.conv_a, "Plano A O2C", trocas_max=0,
+                                    dependentes_max=5, taxa_inclusao_dependente=10.0,
+                                    prazo_ids=prazo)
+        cls.plano_b = fabrica.plano(cls.env, cls.conv_b, "Plano B O2C", trocas_max=2,
+                                    dependentes_max=5, taxa_inclusao_dependente=25.0,
+                                    prazo_ids=prazo)
         produto = cls.env["product.product"].create({"name": "Consulta O2C", "type": "service"})
         cls.procedimento = cls.env["gz.clinica.procedimento"].create({
             "name": "Consulta O2C", "tipo": "medico", "valor": 100.0,
@@ -87,26 +69,22 @@ class _Pais(GzClinicaTestCase):
         super().setUp()
         self.mae = self._gz_paciente("Marina Mãe O2C", vat=_cpf("411222333"))
         self.pai = self._gz_paciente("Paulo Pai O2C", vat=_cpf("411222334"))
-        self.v_mae = self.Vinculo.create({
-            "paciente_id": self.mae.id, "convenio_id": self.conv_a.id,
-            "numero_identificacao": "O2C-A", "data_adesao": self.hoje - relativedelta(months=8)})
-        self.v_pai = self.Vinculo.create({
-            "paciente_id": self.pai.id, "convenio_id": self.conv_b.id,
-            "numero_identificacao": "O2C-B", "data_adesao": self.hoje - relativedelta(months=8)})
+        oito_meses = self.hoje - relativedelta(months=8)
+        self.v_mae = fabrica.titular(self.env, self.conv_a, self.mae, uc="O2C-A",
+                                     data_adesao=oito_meses)
+        self.v_pai = fabrica.titular(self.env, self.conv_b, self.pai, uc="O2C-B",
+                                     data_adesao=oito_meses)
         self.filha = self._gz_paciente(
             "Laura Filha O2C", vat=_cpf("411222335"),
             data_nascimento=self.hoje - relativedelta(years=24))
-        self.v_filha = self.Vinculo.create({
-            "paciente_id": self.filha.id, "convenio_id": self.conv_a.id,
-            "titular_id": self.mae.id, "tipo_titularidade": "dependente",
-            "numero_identificacao": "O2C-A",
-            "data_adesao": self.hoje - relativedelta(months=6)})
+        self.v_filha = self._dependente(self.filha, self.v_mae,
+                                        data_adesao=self.hoje - relativedelta(months=6))
 
     def _dependente(self, pessoa, titular_v, **extra):
-        return self.Vinculo.create(dict({
-            "paciente_id": pessoa.id, "convenio_id": titular_v.convenio_id.id,
-            "titular_id": titular_v.paciente_id.id, "tipo_titularidade": "dependente",
-            "numero_identificacao": titular_v.numero_identificacao}, **extra))
+        return fabrica.dependente(self.env, titular_v, pessoa, **extra)
+
+    def _titular(self, pessoa, convenio, uc, **extra):
+        return fabrica.titular(self.env, convenio, pessoa, uc=uc, **extra)
 
     def _sem_troca_na_familia_da_mae(self):
         """A família da mãe (trocas_max 0) inclui alguém depois da saída: se a saída tivesse
@@ -148,17 +126,14 @@ class TestO2cTitularUnico(_Pais):
                 "numero_identificacao": "O2C-B"})
 
     def test_mesmo_titular_em_dois_convenios_continua_valendo(self):
-        v_mae_b = self.Vinculo.create({"paciente_id": self.mae.id, "convenio_id": self.conv_b.id,
-                                       "numero_identificacao": "O2C-B2"})
+        v_mae_b = self._titular(self.mae, self.conv_b, "O2C-B2")
         segundo = self._dependente(self.filha, v_mae_b)
         self.assertTrue(segundo.ativo, "a mesma família em dois convênios é um titular só")
 
     def test_dependente_numa_e_titular_noutra_vale_como_no_20(self):
         """A regra exata do 20: só "dependente de dois titulares" é barrado. A pessoa dependente
         na A pode ser TITULAR do próprio contrato noutro convênio."""
-        proprio = self.Vinculo.create({"paciente_id": self.filha.id,
-                                       "convenio_id": self.conv_b.id,
-                                       "numero_identificacao": "O2C-PROPRIO"})
+        proprio = self._titular(self.filha, self.conv_b, "O2C-PROPRIO")
         self.assertTrue(proprio.ativo and self.v_filha.ativo)
 
 
@@ -211,12 +186,10 @@ class TestO2cMudarTitular(_Pais):
 
     def test_legado_em_duas_familias_sai_das_duas(self):
         """O caso antigo de dois titulares: depois do ato, a pessoa é dependente de um só."""
-        v_mae_b = self.Vinculo.create({"paciente_id": self.mae.id, "convenio_id": self.conv_b.id,
-                                       "numero_identificacao": "O2C-B3"})
+        v_mae_b = self._titular(self.mae, self.conv_b, "O2C-B3")
         no_b = self._dependente(self.filha, v_mae_b)
         terceiro = self._gz_paciente("Tio Titular O2C", vat=_cpf("411222336"))
-        v_tio = self.Vinculo.create({"paciente_id": terceiro.id, "convenio_id": self.conv_a.id,
-                                     "numero_identificacao": "O2C-A2"})
+        v_tio = self._titular(terceiro, self.conv_a, "O2C-A2")
         self.Vinculo.with_user(self.recepcao).browse(self.v_filha.id).gz_mudar_titular(v_tio)
         self.assertFalse(self.v_filha.ativo or no_b.ativo, "os dois vínculos com a mãe encerram")
         self.assertEqual(self.filha.gz_titular_familia_id, terceiro)
@@ -237,14 +210,10 @@ class TestO2cMudarTitular(_Pais):
 
     def test_familia_nova_que_recusa_nao_muda_nada(self):
         """O limite do plano de lá recusa: a pessoa continua onde estava (um ato só)."""
-        plano =self.env["gz.clinica.plano.comercial"].create({
-            "name": "Plano B1 O2C", "convenio_id": self.conv_b.id,
-            "vigencia_inicio": "2020-01-01", "dependentes_max": 1, "trocas_max": 1,
-            "trocas_periodo_meses": 12})
-        v_tia = self.Vinculo.create({
-            "paciente_id": self._gz_paciente("Tia O2C", vat=_cpf("411222338")).id,
-            "convenio_id": self.conv_b.id, "numero_identificacao": "O2C-B4",
-            "plano_id": plano.id})
+        plano = fabrica.plano(self.env, self.conv_b, "Plano B1 O2C", dependentes_max=1,
+                              trocas_max=1)
+        v_tia = self._titular(self._gz_paciente("Tia O2C", vat=_cpf("411222338")), self.conv_b,
+                              "O2C-B4", plano_id=plano.id)
         self._dependente(self._gz_paciente("Sobrinho O2C", vat=_cpf("411222340")), v_tia)
         with self.assertRaisesRegex(UserError, "permite até 1"):
             with self.env.cr.savepoint():
@@ -270,14 +239,10 @@ class TestO2cMudarTitular(_Pais):
         self.assertEqual(self.filha.gz_titular_familia_id, self.pai)
 
     def test_s8_janela_mostra_a_recusa_antes(self):
-        plano = self.env["gz.clinica.plano.comercial"].create({
-            "name": "Plano Cheio O2C", "convenio_id": self.conv_b.id,
-            "vigencia_inicio": "2020-01-01", "dependentes_max": 1, "trocas_max": 1,
-            "trocas_periodo_meses": 12})
-        v_tia = self.Vinculo.create({
-            "paciente_id": self._gz_paciente("Tia Cheia O2C", vat=_cpf("411222341")).id,
-            "convenio_id": self.conv_b.id, "numero_identificacao": "O2C-B5",
-            "plano_id": plano.id})
+        plano = fabrica.plano(self.env, self.conv_b, "Plano Cheio O2C", dependentes_max=1,
+                              trocas_max=1)
+        v_tia = self._titular(self._gz_paciente("Tia Cheia O2C", vat=_cpf("411222341")),
+                              self.conv_b, "O2C-B5", plano_id=plano.id)
         self._dependente(self._gz_paciente("Sobrinha O2C", vat=_cpf("411222342")), v_tia)
         previa = self.v_filha.gz_mudar_titular_previa(v_tia)
         self.assertIn("permite até 1", previa["erro"])
@@ -338,12 +303,10 @@ class TestO2cLegado(_Pais):
         self.v_filha.write({"titular_id": self.mae.id})
         # uma TERCEIRA família continua recusada
         tio = self._gz_paciente("Tio O2C", vat=_cpf("411222343"))
-        v_tio = self.Vinculo.create({"paciente_id": tio.id, "convenio_id": self.conv_b.id,
-                                     "numero_identificacao": "O2C-B6"})
+        v_tio = self._titular(tio, self.conv_b, "O2C-B6")
         conv_c = self.env["res.partner"].create({
             "name": "Convênio C O2C", "is_company": True, "is_convenio": True})
-        v_tio_c = self.Vinculo.create({"paciente_id": tio.id, "convenio_id": conv_c.id,
-                                       "numero_identificacao": "O2C-C"})
+        v_tio_c = self._titular(tio, conv_c, "O2C-C")
         with self.assertRaises(ValidationError):
             self._dependente(self.filha, v_tio_c)
         self.assertTrue(v_tio.ativo)
@@ -373,9 +336,7 @@ class TestO2cViraTitular(_Pais):
 
     def test_d4c_contrato_novo_ate_30_dias_herda_o_prazo(self):
         self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
-        proprio = self.Vinculo.create({"paciente_id": self.filha.id,
-                                       "convenio_id": self.conv_a.id,
-                                       "numero_identificacao": "O2C-FILHA"})
+        proprio = self._titular(self.filha, self.conv_a, "O2C-FILHA")
         inicio = self.hoje - relativedelta(months=6)
         self.assertEqual(proprio.gz_prazo_desde, inicio, "o prazo não recomeça")
         self.assertEqual(proprio.gz_desconto_liberado_em(self.procedimento),
@@ -384,9 +345,7 @@ class TestO2cViraTitular(_Pais):
     def test_d4c_contrato_novo_depois_de_30_dias_recomeca(self):
         with freeze_time(fields.Datetime.now() - timedelta(days=40)):
             self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
-        proprio = self.Vinculo.create({"paciente_id": self.filha.id,
-                                       "convenio_id": self.conv_a.id,
-                                       "numero_identificacao": "O2C-FILHA2"})
+        proprio = self._titular(self.filha, self.conv_a, "O2C-FILHA2")
         self.assertFalse(proprio.gz_prazo_desde)
         self.assertEqual(proprio.gz_desconto_liberado_em(self.procedimento),
                          proprio.data_adesao + timedelta(days=90), "recomeça da adesão")
@@ -394,9 +353,8 @@ class TestO2cViraTitular(_Pais):
     def test_d4c_aprovacao_do_contrato_novo_tambem_herda(self):
         """O "Contrato novo" do site/balcão nasce desligado (aguardando) e a aprovação liga."""
         self.v_filha.with_user(self.recepcao).gz_sair_para_ser_titular()
-        pedido = self.Vinculo.sudo().create({
-            "paciente_id": self.filha.id, "convenio_id": self.conv_a.id,
-            "numero_identificacao": "O2C-FILHA3", "ativo": False, "aguardando_aprovacao": True})
+        pedido = fabrica.titular(self.env(su=True), self.conv_a, self.filha, uc="O2C-FILHA3",
+                                 ativo=False, aguardando_aprovacao=True)
         pedido.write({"ativo": True})    # a aprovação (caminho do servidor, `sudo`)
         self.assertEqual(pedido.gz_prazo_desde, self.hoje - relativedelta(months=6))
 

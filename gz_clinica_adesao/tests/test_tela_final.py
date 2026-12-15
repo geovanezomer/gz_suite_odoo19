@@ -21,7 +21,8 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.tests import HttpCase, TransactionCase, tagged
 
-from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
+from .test_adesao import CPF_TITULAR, ENVIO, _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
 
 ENVIAR_TERMO = ("odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo."
                 "_gz_termo_enviar_agora")

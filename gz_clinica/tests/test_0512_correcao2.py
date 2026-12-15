@@ -28,9 +28,11 @@ from dateutil.relativedelta import relativedelta
 from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
 
+from . import fabrica
 from .comum import marca_do_servidor
 from .test_ff3_marcas_filiacao import _Familia
-from .test_fi1_remessa_reabrir_evolucao import _cpf, _digitos
+from .test_fi1_remessa_reabrir_evolucao import _digitos
+from .fabrica import cpf as _cpf
 
 NOME_REGISTRO = "gz_clinica.familia.gravacao_fora"
 
@@ -172,10 +174,8 @@ class TestResolvidaDaRemessa(_Familia):
     def setUpClass(cls):
         super().setUpClass()
         cls.unidade = cls.env["res.company"].create({"name": "Unidade Corr2"})
-        cls.coop = cls.env["res.partner"].create({
-            "name": "Cooperativa Corr2", "is_company": True, "is_convenio": True,
-            "is_cooperativa": True, "valor_mensalidade": 36.0, "valor_dependente": 18.0,
-            "convenio_company_id": cls.unidade.id})
+        cls.coop = fabrica.convenio(cls.env, "Cooperativa Corr2", 36.0, 18.0, is_cooperativa=True,
+                                    convenio_company_id=cls.unidade.id)
         cls.recep = new_test_user(cls.env, login="corr2_recep", company_id=cls.unidade.id,
                                   company_ids=[(6, 0, cls.unidade.ids)],
                                   groups="base.group_user,gz_clinica.group_recepcao")
@@ -186,9 +186,8 @@ class TestResolvidaDaRemessa(_Familia):
         super().setUp()
         self.uc = "70020001"
         pessoa = self._pessoa("Titular Remessa Corr2", vat=_cpf("444555666"))
-        self.v_coop = self.Vinculo.create({
-            "paciente_id": pessoa.id, "convenio_id": self.coop.id,
-            "numero_identificacao": self.uc, "data_adesao": self.hoje})
+        self.v_coop = fabrica.titular(self.env, self.coop, pessoa, uc=self.uc,
+                                      data_adesao=self.hoje)
         self.competencia = self.hoje.strftime("%Y-%m")
         self.remessa = self.env["gz.clinica.convenio.remessa"].create({
             "cooperativa_id": self.coop.id, "competencia": self.competencia})
@@ -253,9 +252,9 @@ class TestResolvidaDaRemessa(_Familia):
 class TestPreviaFalecimentoSoMenores(_Familia):
 
     def test_so_menores_fala_em_cancelar(self):
-        self.Vinculo.create(self._linha(paciente_id=self._pessoa(
+        fabrica.dependente(self.env, self.v_tit, self._pessoa(
             "Filho Menor Corr2", com_nomes=True,
-            data_nascimento=self.hoje - relativedelta(years=8)).id))
+            data_nascimento=self.hoje - relativedelta(years=8)))
         linhas = " ".join(self.titular.gz_previa_falecimento())
         self.assertNotIn("transferir a titularidade", linhas)
         self.assertIn("não tem adulto para assumir", linhas)

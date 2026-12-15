@@ -22,8 +22,9 @@ from odoo.tests.common import freeze_time
 
 from odoo.addons.gz_clinica.tests.comum import (
     GzClinicaTestCase, contato_de_teste, marca_do_servidor)
-from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .test_adesao import CPF_TITULAR, ENVIO, _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 ENVIAR_TERMO = ("odoo.addons.gz_contratos_clinica.models.termos.GzContratoTermo."
                 "_gz_termo_enviar_agora")

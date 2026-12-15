@@ -34,10 +34,12 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor, contato_de_teste
 
-from .test_adesao import CPF_TITULAR, ENVIO, cpf_de_teste
+from .test_adesao import CPF_TITULAR, ENVIO
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
 from .test_cadastro_titular import CPF_NOVO, DADOS_TITULAR, _foto, _Pagina
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .fabrica import simular_termo_assinado
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import cpf_digitos as _cpf
 
 MIGRACAO = (pathlib.Path(__file__).parents[1] / "migrations" / "19.0.5.10.0"
             / "post-20-c1-identidade.py")
@@ -49,15 +51,6 @@ SEM_WHATSAPP = {"status": "failed", "error": (
 FORA_DO_AR = {"status": "failed", "error": (
     'Evolution API recusou o envio (500): {"status": 500, "error": "Internal Server Error"}')}
 LOG_ADESAO = "odoo.addons.gz_clinica_adesao.models.adesao"
-
-
-def _cpf(base9):
-    """Um CPF válido a partir de 9 dígitos (os do auditor: `aud_func/cenario.py`)."""
-    d = [int(c) for c in "%09d" % base9]
-    for tamanho in (9, 10):
-        soma = sum(d[i] * (tamanho + 1 - i) for i in range(tamanho))
-        d.append((soma * 10) % 11 % 10)
-    return "".join(map(str, d))
 
 
 def _digitos(texto):

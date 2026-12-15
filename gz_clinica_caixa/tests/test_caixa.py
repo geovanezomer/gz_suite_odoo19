@@ -6,7 +6,7 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.gz_clinica.tests.comum import RelogioDaUnidade
+from odoo.addons.gz_base.tests.relogio import RelogioDaUnidade
 
 
 @tagged("post_install", "-at_install", "gz_caixa")

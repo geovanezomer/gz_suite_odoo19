@@ -28,7 +28,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 
 from .comum import AREA, ATO, CSRF, arvore, jpeg
 from .comum_r3 import CPF_DIGITOS

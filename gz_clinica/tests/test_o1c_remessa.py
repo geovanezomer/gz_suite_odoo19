@@ -16,7 +16,8 @@ from dateutil.relativedelta import relativedelta
 from odoo.tests import tagged
 
 from .test_ff3_marcas_filiacao import _Familia
-from .test_fi1_remessa_reabrir_evolucao import _cpf, _digitos
+from .test_fi1_remessa_reabrir_evolucao import _digitos
+from .fabrica import cpf as _cpf
 
 WIZARD = "gz.clinica.remessa.desativar.wizard"
 

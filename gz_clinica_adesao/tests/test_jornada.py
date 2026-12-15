@@ -38,8 +38,9 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_contratos_clinica.tests.test_termos import _ligar_termos
 from ..models.mensagens import RODAPE_PROCESSO
-from .test_adesao import CPF_TITULAR, ENVIO, _Base, cpf_de_teste
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .test_adesao import CPF_TITULAR, ENVIO, _Base
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 FUSO = "America/Sao_Paulo"
 #: o celular do titular do cenário (`_Base._cenario`), só dígitos

@@ -23,6 +23,8 @@ import re
 
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.gz_clinica.tests import fabrica
+
 from .comum import AREA, arvore
 from .comum_r3 import DAVI_CPF
 from .test_0512_integ import _Integ, _texto_pdf
@@ -179,12 +181,9 @@ class TestSaidaAssinadaPeloDependente(_Integ, HttpCase):
     def test_q53_mudar_de_titular_termo_sempre_com_envio_desligado(self):
         self.env["ir.config_parameter"].sudo().set_param("gz_termos.inclusao_auto", "False")
         self.assertFalse(self.lia.sudo()._gz_termo_automatico("inclusao"), "premissa")
-        bruno = self.env["res.partner"].sudo().create({
-            "name": "Bruno Novo Titular", "is_paciente": True, "vat": BRUNO_CPF,
-            "phone": "48999660001", "data_nascimento": "1980-01-01"})
-        novo = self.env["gz.clinica.paciente.convenio"].sudo().create({
-            "paciente_id": bruno.id, "convenio_id": self.coop.id,
-            "numero_identificacao": "55554444"})
+        sistema = self.env(su=True)
+        bruno = fabrica.pessoa(sistema, "Bruno Novo Titular", vat=BRUNO_CPF, phone="48999660001")
+        novo = fabrica.titular(sistema, self.coop, bruno, uc="55554444")
         self.env["gz.contrato"].sudo()._cron_gz_termos_enviar()
         caminho = AREA + "/familia/%d/mudar_titular/%d" % (self.vinculo.id, self.lia.id)
         previa = _texto(self._postar(caminho, {"cpf": BRUNO_CPF, "etapa": "previa"}).text)
@@ -225,16 +224,11 @@ class TestDivergenciaDaRemessaNoBalcao(_Integ, HttpCase):
 
     def _outra_unidade(self):
         unidade_b = self.env["res.company"].sudo().create({"name": "Unidade B (corr1 balcão)"})
-        coop_b = self.env["res.partner"].sudo().create({
-            "name": "Cooperativa B (corr1)", "is_company": True, "is_convenio": True,
-            "is_cooperativa": True, "valor_mensalidade": 36.0, "valor_dependente": 18.0,
-            "convenio_company_id": unidade_b.id})
-        titular_b = self.env["res.partner"].sudo().create({
-            "name": "Titular B Corr1", "is_paciente": True, "vat": _cpf_b(),
-            "data_nascimento": "1980-01-01"})
-        vinculo_b = self.env["gz.clinica.paciente.convenio"].sudo().create({
-            "paciente_id": titular_b.id, "convenio_id": coop_b.id,
-            "numero_identificacao": "88887777"})
+        sistema = self.env(su=True)
+        coop_b = fabrica.convenio(sistema, "Cooperativa B (corr1)", 36.0, 18.0,
+                                  is_cooperativa=True, convenio_company_id=unidade_b.id)
+        titular_b = fabrica.pessoa(sistema, "Titular B Corr1", vat=fabrica.cpf("731488092"))
+        vinculo_b = fabrica.titular(sistema, coop_b, titular_b, uc="88887777")
         return unidade_b, coop_b, vinculo_b
 
     def _item(self, linha):
@@ -276,11 +270,6 @@ class TestDivergenciaDaRemessaNoBalcao(_Integ, HttpCase):
         self.assertTrue(self.env["gz.recepcao.log"].sudo().search_count(
             [("ato", "=", "resolveu_divergencia")]))
         self.assertTrue(self.vinculo.ativo, "ninguém é desativado")
-
-
-def _cpf_b():
-    from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
-    return _cpf("731488092")
 
 
 @tagged("post_install", "-at_install", "gz_0512_corr1", "gz_portal_recepcao")

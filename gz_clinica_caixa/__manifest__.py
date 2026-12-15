@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Caixa da Recepção",
-    "version": "19.0.1.6.1",
+    "version": "19.0.1.6.2",
     "category": "Healthcare",
     "summary": "Um livro caixa para a recepção: entradas, saídas e saldo, com "
                "abertura e fechamento do dia, foto do comprovante e prestação de "

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Clínica — Gestão de Clínica Médica e Odontológica",
-    "version": "19.0.85.13.0",
+    "version": "19.0.85.13.1",
     "category": "Healthcare",
     "summary": "Recepção, triagem, consultório, odontologia — 100% PT-BR",
     "description": """

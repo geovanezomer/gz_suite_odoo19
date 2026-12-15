@@ -18,9 +18,6 @@ genérico), achado 4 ("uma empresa só" contornável pelo grupo ou pela empresa)
 sem conseguir cancelar o termo só ia para o log).
 """
 import ast
-import base64
-import hashlib
-import secrets
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -34,22 +31,16 @@ from odoo.tests.common import JsonRpcException
 
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
 from ..models.adesao import so_digitos
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests import fabrica as fabrica_familia
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO, cpf as _cpf
+from odoo.addons.gz_contratos_clinica.tests import fabrica as fabrica_termo
+
+from . import fabrica
+from .fabrica import simular_termo_assinado
 
 ENVIO = "odoo.addons.whatsapp_mkt.models.wl_provider.send_text_safe"
 PNG = ("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJ"
        "RU5ErkJggg==")
-
-
-def _cpf(base):
-    """CPF válido (com os dígitos verificadores) a partir de 9 dígitos."""
-    d = [int(c) for c in base]
-    for tamanho in (9, 10):
-        soma = sum(d[i] * (tamanho + 1 - i) for i in range(tamanho))
-        d.append((soma * 10) % 11 % 10)
-    s = "".join(str(n) for n in d)
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 class _Cenario:
@@ -81,24 +72,16 @@ class _Cenario:
     def _convenio(cls, empresa, letra, fone, cpf, hoje):
         env = cls.env
         cidade = env["gz.clinica.cidade"].create({"name": "Cidade Conferência %s" % letra})
-        coop = env["res.partner"].create({
-            "name": "Cooperativa Conferência %s" % letra, "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 36.0, "valor_dependente": 18.0, "gz_adesao_ativo": True,
-            "gz_adesao_cidade_id": cidade.id, "gz_adesao_nome": "Coop Conferência %s" % letra,
-            "gz_adesao_slug": "coop-conferencia-%s" % letra.lower(),
-            "convenio_company_id": empresa.id})
-        env["gz.clinica.plano.comercial"].create({
-            "name": "Plano Conferência %s" % letra, "convenio_id": coop.id,
-            "vigencia_inicio": "2020-01-01", "permanencia_meses": 12, "dependentes_max": 5,
-            "trocas_max": 5, "trocas_periodo_meses": 12, "quarentena_reinclusao_dias": 0})
-        titular = env["res.partner"].create({
-            "name": "Marina Conferência %s Lima" % letra, "is_paciente": True,
-            "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf,
-            "phone": fone})
-        vinculo = env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": titular.id, "convenio_id": coop.id,
-            "numero_identificacao": "UC-AD2G-%s" % letra,
-            "data_adesao": hoje - relativedelta(months=3)})
+        coop = fabrica_familia.convenio(
+            env, "Cooperativa Conferência %s" % letra, 36.0, 18.0, gz_adesao_ativo=True,
+            gz_adesao_cidade_id=cidade.id, gz_adesao_nome="Coop Conferência %s" % letra,
+            gz_adesao_slug="coop-conferencia-%s" % letra.lower(), convenio_company_id=empresa.id)
+        fabrica_familia.plano(env, coop, "Plano Conferência %s" % letra, permanencia_meses=12,
+                              dependentes_max=5, trocas_max=5)
+        titular = fabrica_familia.pessoa(env, "Marina Conferência %s Lima" % letra, vat=cpf,
+                                         phone=fone)
+        vinculo = fabrica_familia.titular(env, coop, titular, uc="UC-AD2G-%s" % letra,
+                                          data_adesao=hoje - relativedelta(months=3))
         return coop, titular, vinculo
 
     @classmethod
@@ -106,70 +89,21 @@ class _Cenario:
         pessoas = []
         for nome in nomes:
             cls._seq += 1
-            pessoas.append({
-                "nome": nome, "data_nascimento": fields.Date.today() - relativedelta(years=8),
-                "sexo": "F", "cpf": _cpf("7123499%02d" % cls._seq)})
+            pessoas.append(fabrica.pessoa_do_pedido(nome, _cpf("7123499%02d" % cls._seq)))
         return pessoas
 
     @classmethod
     def _pedido(cls, titular, vinculo, empresa, nomes=(), termo="padrao", estado="pendente"):
-        """O pedido como o envio deixa: os dependentes AGUARDANDO aprovação (inativos), pela
-        primitiva da inclusão; o termo (quando há) já assinado — montado ANTES do pedido, para os
-        ganchos da assinatura não mexerem nele. Correção 1 da obra 0512 (Q59): o pedido NA
-        CONFERÊNCIA ("pendente") vem, por padrão, com o termo assinado (a aprovação o exige em todo
-        canal); nos outros estados, sem termo; `termo=None` monta sem termo."""
-        if termo == "padrao":
-            termo = "assinado" if estado == "pendente" else None
-        env = cls.env
-        pessoas = cls._pessoas(nomes)
-        Vinculo = env["gz.clinica.paciente.convenio"].sudo().with_context(gz_termos_desligados=marca_do_servidor())
-        vinculos = Vinculo._gz_incluir_dependentes(vinculo, pessoas, origem="autoatendimento",
-                                                   ativo=False) if pessoas else Vinculo.browse()
-        contratos = env["gz.contrato"]
-        if termo:
-            contratos = cls._termo(vinculo, empresa, vinculos, estado=termo)
-        agora = fields.Datetime.now()
-        pedido = env["gz.clinica.adesao"].sudo().create({
-            "titular_id": titular.id, "titular_vinculo_id": vinculo.id,
-            "convenio_id": vinculo.convenio_id.id, "company_id": empresa.id,
-            "cpf": so_digitos(titular.vat), "celular": so_digitos(titular.phone)[-11:],
-            "estado": "identificada", "identificada_em": agora})
-        env["gz.clinica.adesao.dependente"].sudo().create([{
-            "adesao_id": pedido.id, "nome": p["nome"], "cpf": so_digitos(p["cpf"]),
-            "data_nascimento": p["data_nascimento"], "sexo": "F", "parentesco": "filho",
-            "situacao": "aguardando", "partner_id": v.paciente_id.id, "vinculo_id": v.id}
-            for p, v in zip(pessoas, vinculos)])
-        pedido.write({"vinculo_ids": [(6, 0, vinculos.ids)], "estado": estado,
-                      "enviada_em": agora, "aceite_em": agora,
-                      "contrato_id": contratos[:1].id or False,
-                      "termo_ids": [(6, 0, contratos.ids)]})
-        return pedido
+        """O pedido como o envio deixa, pela fábrica (`fabrica.pedido`): os dependentes AGUARDANDO
+        aprovação; o termo assinado na conferência (Q59); `termo=None` monta sem termo."""
+        return fabrica.pedido(vinculo, empresa, cls._pessoas(nomes), termo=termo, estado=estado,
+                              pdfs=cls.pdfs, titular=titular)
 
     @classmethod
     def _termo(cls, vinculo, empresa, dependentes, estado="assinado"):
-        """Termo de inclusão como o `gz_sign` deixa: pedido de assinatura com o PDF final."""
-        env = cls.env(context=dict(cls.env.context, gz_termos_desligados=marca_do_servidor(),
-                                   tracking_disable=True))
-        contrato = env["gz.contrato"].create({
-            "tipo_id": env.ref("gz_contratos_clinica.tipo_termo_inclusao").id,
-            "company_id": empresa.id, "vinculo_id": vinculo.id,
-            "dependente_vinculo_ids": [(6, 0, dependentes.ids)]})
-        final = b"%PDF-1.4\n% termo assinado " + secrets.token_hex(16).encode() + b"\n%%EOF\n"
-        original = b"%PDF-1.4\n% termo para assinar " + secrets.token_hex(8).encode() + b"\n%%EOF\n"
-        assinado = estado == "assinado"
-        pedido = env["gz.sign.request"].create({
-            "documento": base64.b64encode(original), "documento_nome": "termo.pdf",
-            "company_id": empresa.id, "res_model": "gz.contrato", "res_id": contrato.id,
-            "state": "assinado" if assinado else "enviado",
-            "documento_assinado": base64.b64encode(final) if assinado else False,
-            "documento_assinado_nome": "assinado_%s.pdf" % contrato.id if assinado else False,
-            "documento_assinado_hash": hashlib.sha256(final).hexdigest() if assinado else False,
-            "codigo_verificacao": secrets.token_urlsafe(9)})
-        contrato.with_context(gz_contrato_interno=True).write({
-            "estado": estado, "request_id": pedido.id,
-            "data_assinatura": fields.Datetime.now() if assinado else False})
-        cls.pdfs[contrato.id] = final if assinado else original
-        return contrato
+        """Termo de inclusão como o `gz_sign` deixa (a fábrica do termo)."""
+        return fabrica_termo.termo(vinculo, "inclusao", empresa=empresa, dependentes=dependentes,
+                                   estado=estado, pdfs=cls.pdfs, sistema=True)
 
     def _simular_whatsapp(self):
         self.enviados = []

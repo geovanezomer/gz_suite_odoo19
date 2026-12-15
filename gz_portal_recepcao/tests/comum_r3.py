@@ -13,7 +13,7 @@ from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
 from odoo.addons.gz_clinica_adesao.tests.test_cadastro_titular import DADOS_TITULAR
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO, _M2
 
 from .comum import AREA, FORM_CONFIRMAR, NAVEGADOR, arvore, campos, formulario, jpeg, senha, valor

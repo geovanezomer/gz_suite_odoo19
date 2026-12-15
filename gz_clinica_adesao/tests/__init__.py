@@ -149,3 +149,5 @@ from . import test_0512_adesao
 from . import test_0512_correcao1
 # Correção 2 da obra 0512: o pedido aprovado aponta o "Tirar do contrato" (RA-6).
 from . import test_0512_correcao2
+# Obra ARQ, F2 (15/12/2026): a fábrica única dos dados de teste da família (`fabrica.py`).
+from . import test_f2_fabrica

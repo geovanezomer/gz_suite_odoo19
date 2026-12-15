@@ -12,7 +12,6 @@ Fixtures: duas empresas novas (A e B), convênio de cada uma (`convenio_company_
 "válido em todas"; termos assinados montados direto (sem gerar PDF real), com o PDF final e o
 SHA-256 dele — os mesmos campos que o `gz_sign` grava ao concluir.
 """
-import base64
 import hashlib
 import re
 import secrets
@@ -25,7 +24,9 @@ from odoo.tests import HttpCase, new_test_user, tagged
 
 from odoo.addons.gz_base.models.gz_token import gz_hash_token
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests import fabrica
+
+from . import fabrica as fabrica_termo
 
 NAVEGADOR = ("Mozilla/5.0 (Linux; Android 14; SM-A146M) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Mobile Safari/537.36")
@@ -84,8 +85,7 @@ class TestTermosPublico(HttpCase):
             "is_convenio": True})
 
         def paciente(nome, cpf):
-            return Parceiro.create({"name": nome, "is_paciente": True,
-                                    "data_nascimento": NASCIMENTO_ADULTO, "vat": cpf})
+            return fabrica.pessoa(env, nome, vat=cpf)
 
         cls.maria = paciente("Maria Souza Termos", CPF_MARIA)
         cls.pedro = paciente("Pedro Souza Termos", CPF_PEDRO)
@@ -93,20 +93,11 @@ class TestTermosPublico(HttpCase):
         cls.joao = paciente("João Lima Termos", CPF_JOAO)
         cls.carla = paciente("Carla Dias Termos", CPF_CARLA)
 
-        Vinculo = env["gz.clinica.paciente.convenio"]
-        cls.v_maria = Vinculo.create({
-            "paciente_id": cls.maria.id, "convenio_id": cls.conv_a.id,
-            "numero_identificacao": "UC-AD1P-A"})
-        cls.v_pedro, cls.v_ana = Vinculo.create([{
-            "paciente_id": p.id, "convenio_id": cls.conv_a.id,
-            "tipo_titularidade": "dependente", "titular_id": cls.maria.id,
-            "numero_identificacao": "UC-AD1P-A"} for p in (cls.pedro, cls.ana)])
-        cls.v_joao = Vinculo.create({
-            "paciente_id": cls.joao.id, "convenio_id": cls.conv_b.id,
-            "numero_identificacao": "UC-AD1P-B"})
-        cls.v_carla = Vinculo.create({
-            "paciente_id": cls.carla.id, "convenio_id": cls.conv_todas.id,
-            "numero_identificacao": "UC-AD1P-T"})
+        cls.v_maria = fabrica.titular(env, cls.conv_a, cls.maria, uc="UC-AD1P-A")
+        cls.v_pedro, cls.v_ana = (fabrica.dependente(env, cls.v_maria, p)
+                                  for p in (cls.pedro, cls.ana))
+        cls.v_joao = fabrica.titular(env, cls.conv_b, cls.joao, uc="UC-AD1P-B")
+        cls.v_carla = fabrica.titular(env, cls.conv_todas, cls.carla, uc="UC-AD1P-T")
 
         agora = fields.Datetime.now()
         # Adesão da Maria (unidade A), já aprovada (efeito executado).
@@ -123,27 +114,12 @@ class TestTermosPublico(HttpCase):
     @classmethod
     def _termo(cls, evento, vinculo, empresa, deps=None, quando=None, estado="assinado",
                efeito="pendente", com_hash=True, tipo=None):
-        """Termo assinado como o `gz_sign` deixa: pedido concluído, PDF final e SHA-256 dele."""
-        env = cls.env
-        tipo = tipo or env.ref("gz_contratos_clinica.tipo_termo_%s" % evento)
-        contrato = env["gz.contrato"].create({
-            "tipo_id": tipo.id, "company_id": empresa.id, "vinculo_id": vinculo.id,
-            "dependente_vinculo_ids": [(6, 0, deps.ids)] if deps else False})
-        final = b"%PDF-1.4\n% termo assinado " + secrets.token_hex(16).encode() + b"\n%%EOF\n"
-        pedido = env["gz.sign.request"].create({
-            "documento": base64.b64encode(b"%PDF-1.4 original"), "documento_nome": "termo.pdf",
-            "company_id": empresa.id, "res_model": "gz.contrato", "res_id": contrato.id,
-            "state": "assinado" if estado == "assinado" else "enviado",
-            "documento_assinado": base64.b64encode(final) if com_hash else False,
-            "documento_assinado_nome": "assinado_%s.pdf" % contrato.id,
-            "documento_assinado_hash": hashlib.sha256(final).hexdigest() if com_hash else False,
-            "codigo_verificacao": secrets.token_urlsafe(9)})
-        contrato.with_context(gz_contrato_interno=True).write({
-            "estado": estado, "request_id": pedido.id,
-            "data_assinatura": quando or fields.Datetime.now(),
-            "efeito_estado": efeito})
-        cls.pdfs[contrato.id] = final
-        return contrato
+        """Termo como o `gz_sign` deixa (a fábrica do termo): pedido concluído, PDF final e SHA-256
+        dele; fora do assinado, com o PDF e a data mesmo assim (o filtro é pelo estado)."""
+        return fabrica_termo.termo(vinculo, evento, empresa, deps, estado=estado,
+                                   quando=quando or fields.Datetime.now(), efeito=efeito,
+                                   com_pdf=com_hash, tipo=tipo, original=b"%PDF-1.4 original",
+                                   pdfs=cls.pdfs)
 
     def setUp(self):
         super().setUp()

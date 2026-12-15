@@ -11,10 +11,11 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
+
+from odoo.addons.gz_clinica.tests import fabrica
 
 CPF = "529.982.247-25"
 
@@ -51,20 +52,13 @@ class TestO512ResponsavelDoTermo(TransactionCase):
             "modelo_id": modelo.id, "corpo": "<p>Contratante {{ contratante.nome }}.</p>"})
         versao.action_publicar()
         cls.tipo.modelo_id = modelo
-        cls.coop = cls.env["res.partner"].create({
-            "name": "Cooperativa 0512 Q46", "is_company": True, "is_convenio": True,
-            "valor_mensalidade": 36.0, "valor_dependente": 18.0,
-            "convenio_company_id": cls.unidade.id})
-        cls.env["gz.clinica.plano.comercial"].create({
-            "name": "Plano 0512 Q46", "convenio_id": cls.coop.id, "vigencia_inicio": "2020-01-01",
-            "permanencia_meses": 12, "dependentes_max": 5, "trocas_max": 5,
-            "trocas_periodo_meses": 12})
-        titular = cls.env["res.partner"].create({
-            "name": "Titular 0512 Q46", "is_paciente": True, "vat": "390.533.447-05",
-            "email": "titular.q46@example.com", "data_nascimento": NASCIMENTO_ADULTO})
-        cls.vinculo = cls.env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": titular.id, "convenio_id": cls.coop.id,
-            "numero_identificacao": "UC-0512-Q46"})
+        cls.coop = fabrica.convenio(cls.env, "Cooperativa 0512 Q46", 36.0, 18.0,
+                                    convenio_company_id=cls.unidade.id)
+        fabrica.plano(cls.env, cls.coop, "Plano 0512 Q46", permanencia_meses=12,
+                      dependentes_max=5, trocas_max=5)
+        titular = fabrica.pessoa(cls.env, "Titular 0512 Q46", vat="390.533.447-05",
+                                 email="titular.q46@example.com")
+        cls.vinculo = fabrica.titular(cls.env, cls.coop, titular, uc="UC-0512-Q46")
 
     def _termo(self, vinculo=None):
         """O termo criado por um usuário INTERNO e ativo (a recepção): no código antigo, ele

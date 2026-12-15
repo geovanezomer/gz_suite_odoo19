@@ -18,7 +18,7 @@ from odoo.tests import tagged
 from odoo.tools.misc import file_path
 
 from .comum import GzClinicaTestCase
-from .test_portal_agendar import _cpf
+from .fabrica import cpf as _cpf
 
 POST_O2E = "gz_clinica/migrations/19.0.85.7.0/post-o2e.py"
 FRASE_ANTIGA = "aqui no portal ou diretamente com a sua distribuidora"

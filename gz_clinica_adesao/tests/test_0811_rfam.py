@@ -28,7 +28,8 @@ from odoo.addons.gz_clinica.models.contato import chave_celular
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, contato_de_teste, \
     marca_do_servidor
 
-from .test_conferencia import _Cenario, _cpf
+from .test_conferencia import _Cenario
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 
 GESTOR = "gz.clinica.registro.gestor"
 

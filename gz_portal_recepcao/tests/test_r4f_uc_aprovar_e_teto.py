@@ -17,7 +17,7 @@ from odoo.tests import HttpCase, tagged
 
 from ..models.contrato_dependentes import CONTRATOS_POR_HORA
 from .comum_r4 import UC_NOVA, _R4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 ALUGUEL = "Esta UC já tem um titular ativo. Se a pessoa anterior se mudou"
 

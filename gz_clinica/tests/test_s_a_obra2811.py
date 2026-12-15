@@ -34,6 +34,7 @@ from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
 
 from .comum import GzClinicaTestCase
+from .fabrica import cpf as _cpf
 
 TIPO_GESTOR = "gz_clinica.mail_activity_type_gestao_contratos"
 MODULO = Path(__file__).resolve().parent.parent
@@ -48,16 +49,6 @@ def _migracao(nome):
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     return modulo
-
-
-def _cpf(nove):
-    numeros = [int(c) for c in nove]
-    for peso in (10, 11):
-        soma = sum(n * (peso - i) for i, n in enumerate(numeros))
-        resto = (soma * 10) % 11
-        numeros.append(0 if resto == 10 else resto)
-    s = "".join(map(str, numeros))
-    return "%s.%s.%s-%s" % (s[:3], s[3:6], s[6:9], s[9:])
 
 
 class _Base(GzClinicaTestCase):

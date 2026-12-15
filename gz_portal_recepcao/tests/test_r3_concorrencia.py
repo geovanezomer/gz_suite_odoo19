@@ -28,7 +28,8 @@ from odoo.tests.common import get_db_name
 from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica.tests.comum import contato_de_teste
-from odoo.addons.gz_clinica_adesao.tests.test_adesao import ENVIO, cpf_de_teste
+from odoo.addons.gz_clinica_adesao.tests.test_adesao import ENVIO
+from odoo.addons.gz_clinica.tests.fabrica import cpf_do_nome as cpf_de_teste
 from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _Cenario
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 

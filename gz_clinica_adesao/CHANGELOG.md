@@ -8,6 +8,19 @@ Primeira entrada deste arquivo. O histórico anterior à 19.0.5.7.0 não é
 reconstituído: é a mesma política dos outros módulos (`VERSIONAMENTO.md`
 §4).
 
+## 19.0.5.50.2 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
+
+PATCH (só testes; sem migração).
+
+- `tests/fabrica.py`: a fábrica do pedido — `pedido` (o `_Cenario._pedido` de `test_conferencia`,
+  que passa a chamá-la), `pessoa_do_pedido`, `termo_do_pedido`/`simular_termo_assinado` (eram o
+  `tests/termo_assinado.py`, que saiu) e `pedido_aprovado` (pelo `action_aprovar`). O termo vem da
+  fábrica do `gz_contratos_clinica`; a família, da do `gz_clinica`.
+- `test_adesao._Base._cenario`, `test_g1_assinados` (termo e vínculo), `test_0512_adesao` (inclusão e
+  relógio), `test_0512_correcao1` montam pela fábrica; `cpf_de_teste`, `_cpf_t5` e o `_cpf` de
+  `test_c1_identidade`/`test_conferencia` são os da fábrica do `gz_clinica`.
+- Testes: `test_f2_fabrica.py` (etiqueta `gz_f2_fabrica`).
+
 ## 19.0.5.50.1 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a)
 
 PATCH. Sem migração.

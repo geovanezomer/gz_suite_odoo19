@@ -18,9 +18,10 @@ from odoo.tests import tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
 
 from ..models.adesao import so_digitos
-from .test_conferencia import PNG, _Cenario, _cpf
-from .termo_assinado import simular_termo_assinado
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from .test_conferencia import PNG, _Cenario
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
+from .fabrica import simular_termo_assinado
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 #: as marcas de fluxo (e as do núcleo), forjadas pela secretária junto com o "Aprovar"
 FORJADAS = ({"gz_transferencia": True}, {"gz_cancelamento_registrado": True},

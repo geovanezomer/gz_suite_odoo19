@@ -24,7 +24,7 @@ from odoo.addons.gz_clinica.models.alteracao_contrato import (
     TEXTO_MUDOU_CONTRATO, TEXTO_NADA_MUDOU)
 
 from .comum import GzClinicaTestCase
-from .test_portal_agendar import _cpf
+from .fabrica import cpf as _cpf
 
 
 @tagged("post_install", "-at_install", "gz_o3a")

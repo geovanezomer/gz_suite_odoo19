@@ -30,7 +30,7 @@ from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO
 
 from .comum import AREA, ATO, CSRF
 from .comum_r3 import CELULAR, _R3
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 @tagged("post_install", "-at_install", "gz_up_fr3", "gz_portal_recepcao")

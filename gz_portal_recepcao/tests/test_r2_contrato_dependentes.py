@@ -15,11 +15,11 @@ from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.gz_clinica_adesao.tests.test_cadastro_titular import DADOS_TITULAR
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from odoo.addons.gz_clinica_adesao.tests.test_m2_funil_curto import SILENCIO, _M2
 
 from .comum import AREA, ATO, CSRF, NAVEGADOR, jpeg, senha, valor
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 NOVO = AREA + "/contrato/novo"
 CPF = "390.533.447-05"

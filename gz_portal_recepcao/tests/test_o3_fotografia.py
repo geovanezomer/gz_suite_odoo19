@@ -35,12 +35,12 @@ from datetime import timedelta
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from odoo.addons.gz_clinica_adesao.tests.test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 
 from odoo.addons.gz_portal_recepcao.models.editar import CAMPOS_TITULAR_FORM
 from .comum_r3 import CPF
 from .comum_r4 import UC_NOVA, _R4
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 _logger = logging.getLogger(__name__)
 

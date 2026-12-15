@@ -31,12 +31,12 @@ from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tests.common import freeze_time
 
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase, marca_do_servidor
-from .test_adesao import CPF_TITULAR, _Base, cpf_de_teste
+from .test_adesao import CPF_TITULAR, _Base
 from .test_cadastro_titular import DADOS_TITULAR
-from .test_conferencia import _cpf
+from odoo.addons.gz_clinica.tests.fabrica import cpf as _cpf
 from .test_fk3_captura_balcao import _CenarioCaptura, _b64, _jpeg
 from .test_jornada import _Jornada, _pessoa
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 FUSO = "America/Sao_Paulo"
 NOITE_LOCAL = "2026-10-22 01:30:00"      # 22h30 de 21/10 em São Paulo

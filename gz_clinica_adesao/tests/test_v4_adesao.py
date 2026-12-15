@@ -21,7 +21,7 @@ from odoo.tests import new_test_user, tagged
 from odoo.addons.gz_clinica.tests.comum import GzClinicaTestCase
 
 from .test_contato_adesao import ANTIGO, NOVO, _Contato
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests.fabrica import NASCIMENTO_ADULTO
 
 
 def _digitos(texto):

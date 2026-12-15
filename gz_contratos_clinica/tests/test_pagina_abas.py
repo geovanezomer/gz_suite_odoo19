@@ -6,18 +6,17 @@ pelo ponto de extensão `gz.termo.link._gz_parados_disponivel` e irmãos. Sem o 
 (o gancho base diz "não"), a página fica como era: sem abas, a lista dos termos assinados, e as
 rotas novas respondem a página neutra (404), igual a qualquer "não".
 """
-import base64
-import hashlib
 import re
 import secrets
 from unittest.mock import patch
 
-from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.gz_sign import log_tokens
 from odoo.addons.gz_clinica.tests.comum import marca_do_servidor
-from odoo.addons.gz_contratos_clinica.tests.adulto import NASCIMENTO_ADULTO
+from odoo.addons.gz_clinica.tests import fabrica
+
+from . import fabrica as fabrica_termo
 
 NAVEGADOR = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
              "Chrome/126.0 Safari/537.36")
@@ -38,25 +37,10 @@ class TestPaginaAbas(HttpCase):
         conv = env["res.partner"].create({
             "name": "Cooperativa Abas PAR1", "is_company": True, "is_convenio": True,
             "convenio_company_id": cls.empresa.id})
-        paciente = env["res.partner"].create({"name": "Rita Abas Termos", "is_paciente": True,
-                                              "data_nascimento": NASCIMENTO_ADULTO})
-        vinculo = env["gz.clinica.paciente.convenio"].create({
-            "paciente_id": paciente.id, "convenio_id": conv.id,
-            "numero_identificacao": "UC-PAR1-ABAS"})
-        cls.termo = env["gz.contrato"].create({
-            "tipo_id": env.ref("gz_contratos_clinica.tipo_termo_adesao").id,
-            "company_id": cls.empresa.id, "vinculo_id": vinculo.id})
-        final = b"%PDF-1.4\n% PAR1 " + secrets.token_hex(8).encode() + b"\n%%EOF\n"
-        pedido = env["gz.sign.request"].create({
-            "documento": base64.b64encode(b"%PDF-1.4 original"), "documento_nome": "termo.pdf",
-            "company_id": cls.empresa.id, "res_model": "gz.contrato", "res_id": cls.termo.id,
-            "state": "assinado", "documento_assinado": base64.b64encode(final),
-            "documento_assinado_nome": "assinado.pdf",
-            "documento_assinado_hash": hashlib.sha256(final).hexdigest(),
-            "codigo_verificacao": secrets.token_urlsafe(9)})
-        cls.termo.with_context(gz_contrato_interno=True).write({
-            "estado": "assinado", "request_id": pedido.id,
-            "data_assinatura": fields.Datetime.now(), "efeito_estado": "executado"})
+        vinculo = fabrica.titular(env, conv, nome="Rita Abas Termos", uc="UC-PAR1-ABAS")
+        cls.termo = fabrica_termo.termo(vinculo, "adesao", cls.empresa, efeito="executado",
+                                        original=b"%PDF-1.4 original",
+                                        final=fabrica_termo.pdf_final("PAR1"))
 
     def setUp(self):
         super().setUp()

@@ -4,6 +4,24 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.85.13.1 — 2026-12-15 (obra ARQ, F2: a fábrica única dos dados de teste)
+
+PATCH (só testes; sem migração).
+
+- `tests/fabrica.py` (módulo auxiliar): a fábrica da família — `pessoa` (adulta por padrão,
+  `IDADE_ADULTA`; a idade mínima é a `IDADE_ADULTO` da produção, importada), `convenio`, `plano`
+  (vigência 2020 e só as regras pedidas), `titular`, `dependente`, `familia(n_dependentes=…,
+  titular_idade=…, plano={…}, empresa=…)`, `incluir` (a primitiva da inclusão, como o servidor),
+  `cpf`/`cpf_digitos`/`cpf_do_nome`, `nascimento`/`nascimento_na_borda`/`NASCIMENTO_ADULTO`. Todo
+  `create` de vínculo da fábrica passa por `fabrica.vinculo` — o ponto que a E1 do motor troca.
+- `GzClinicaTestCase._gz_paciente` chama `fabrica.pessoa`; o relógio da classe mudou para
+  `gz_base/tests/relogio.py` (o `comum.py` o importa).
+- Saíram 15 cópias do gerador de CPF (`_cpf` em `test_o1a…`, `test_o2c…`, `test_portal_agendar` etc.)
+  e os importadores apontam a fábrica. Os cenários `_Familia` (ff3), `_Base0512` (núcleo 0512), `_Pais`
+  (o2c), as famílias de `test_integracao_onda1` (as 14 datas fixas "1985-01-01") e as correções 1 e 2
+  da 0512 montam pela fábrica — mesmas asserções. O teste de borda das 23h30 do núcleo usa o relógio.
+- Testes: `test_f2_fabrica.py` (etiqueta `gz_f2_fabrica`).
+
 ## 19.0.85.13.0 — 2026-12-05 (obra 0512, correção 2: reauditoria 0512a — Q63, Q64, RA-3, RA-5, RA-7, RA-9)
 
 MINOR. Sem migração (nenhum campo novo; a trava é código).
