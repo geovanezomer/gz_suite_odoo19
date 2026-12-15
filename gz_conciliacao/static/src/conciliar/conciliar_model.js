@@ -1207,6 +1207,8 @@ export class ConciliarModel {
 
     fecharFeita() {
         this.feita = { ...feitaVazia(), linhaId: this.focoId };
+        // The form's buttons leave the page: give the keyboard back to the queue (Enter, U, O).
+        this.focoPedido++;
     }
 
     escolherMotivo(codigo) {
