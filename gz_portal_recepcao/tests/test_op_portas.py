@@ -244,7 +244,8 @@ class TestOpPortas(_Portas, HttpCase):
                 "motivo": "pedido_titular", "dep": str(self.davi.id)})
         self.assertEqual(resposta.status_code, 200, resposta.text[-600:])
         self.assertIn("Davi Pereira Dias", resposta.text)
-        self.assertIn('name="etapa" value="salvar"', resposta.text)
+        # REAUD-1 (C3): o passo seguinte do "Tirar dependente" é a prévia do motor
+        self.assertIn('name="etapa" value="previa"', resposta.text)
         # as listas dos termos da unidade foram junto para o "Alterar…" (o template é o mesmo)
         View = self.env["ir.ui.view"].sudo()
         self.assertIn("gz_portal_recepcao.saida_listas",

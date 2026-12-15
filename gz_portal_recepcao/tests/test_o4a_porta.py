@@ -674,7 +674,16 @@ class TestO4aCliques(_Porta, HttpCase):
                                  allow_redirects=False)
 
     def _termo_da_saida(self, html, extra=None):
-        """Na tela da FR14: "Salvar e gerar PDF" → imprimir → escolher o arquivo → Anexar."""
+        """Na tela da FR14: ("Ver o que vai acontecer", REAUD-1/C3: a prévia do motor no "Tirar
+        dependente") → "Salvar e gerar PDF" → imprimir → escolher o arquivo → Anexar."""
+        previa = arvore(html).xpath('//form[.//button[@name="etapa"][@value="previa"]]')
+        if previa and not arvore(html).xpath('//button[@name="etapa"][@value="salvar"]'):
+            self._clique()   # "Ver o que vai acontecer"
+            with mute_logger(*SILENCIO):
+                resposta = self.url_open(previa[0].get("action"),
+                                         data=dict(campos(previa[0]), etapa="previa"))
+            self.assertEqual(resposta.status_code, 200, _erros(resposta.text))
+            html = resposta.text
         form = arvore(html).xpath('//form[.//button[@name="etapa"][@value="salvar"]]')[0]
         dados = dict(campos(form), etapa="salvar", **(extra or {}))
         self._clique()   # "Salvar e gerar PDF"
