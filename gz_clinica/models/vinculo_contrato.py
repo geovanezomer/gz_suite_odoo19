@@ -690,6 +690,9 @@ class PacienteConvenioContrato(models.Model):
             return _("%s — desistência em até 7 dias da adesão: sem multa (CDC art. 49)") % motivo
         return motivo
 
+    # API em Python (assistentes, remessa, ponte dos termos), não RPC (INTA4): era o
+    # `@api.private` do `aceite_contrato.py`, que agora estende `_gz_multa_da_familia`
+    @api.private
     def gz_calcular_multa(self, data=None):
         """(valor, meses_restantes) da saída antecipada da família.
 
