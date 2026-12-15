@@ -186,7 +186,8 @@ class TestVContratos(_R4, HttpCase):
         pagina = arvore(resposta.text)
         self.assertFalse(pagina.xpath('//*[@data-gz-dependente-pediu]'))
         # BF-01: o 1º submit do passo 2 não é o "Voltar"
-        form = pagina.xpath('//form[.//input[@name="etapa"] or .//button[@name="etapa"][@value="salvar"]]')[-1]
+        # REAUD-1 (C3): no "Tirar dependente", o passo 2 começa por "Ver o que vai acontecer"
+        form = pagina.xpath('//form[.//input[@name="etapa"] or .//button[@name="etapa"][@value="salvar"] or .//button[@name="etapa"][@value="previa"]]')[-1]
         primeiro = form.xpath('.//button[not(@type) or @type="submit"]')[0]
         self.assertNotEqual(primeiro.get("value"), "voltar")
 
