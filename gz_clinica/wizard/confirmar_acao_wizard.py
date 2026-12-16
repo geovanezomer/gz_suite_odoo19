@@ -37,8 +37,11 @@ class GzClinicaVinculoConfirmarWizard(models.TransientModel):
         "Isentar a multa (gestor)",
         help="O gestor isenta a multa de quem sai. O motivo é obrigatório e vai ao termo e ao "
              "histórico.")
-    isentar_motivo = fields.Char("Motivo da isenção")
-    gz_pode_isentar_multa = fields.Boolean(compute="_compute_gz_pode_isentar_multa")
+    isentar_motivo = fields.Char(
+        "Motivo da isenção", help="Obrigatório para isentar: vai ao termo e ao histórico.")
+    gz_pode_isentar_multa = fields.Boolean(
+        compute="_compute_gz_pode_isentar_multa",
+        help="Quem abriu a janela pode isentar a multa (a regra do motor de família).")
 
     @api.model
     def _gz_motor_dependencias(self):

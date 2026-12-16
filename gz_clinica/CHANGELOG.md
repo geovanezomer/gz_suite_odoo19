@@ -23,6 +23,7 @@ MINOR (sem migração: os campos novos da janela são de assistente).
   (`account.move._gz_pedir_cancelamento_nfse`, checagem opcional, sem dependência). Nada é
   cancelado automaticamente.
 - Testes: `test_f3_c3c.py` (etiqueta `gz_f3_c3c`).
+- Os campos novos da janela têm ajuda (o "?"; catraca `TestPadraoAuditoria2209`).
 
 ## 19.0.85.18.1 — 2026-12-15 (obra ARQ, integração arq_integ1: F3 + limpeza 1)
 
