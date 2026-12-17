@@ -4,6 +4,25 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.15.0 — 2026-12-17 (RT27 E3: valores fiscais com CBS/IBS e payload enxuto)
+
+MINOR (sem migração). Muda o payload: saem os campos de VALOR de IBS/CBS.
+
+- `account.tax.gz_nfse_tributo` ganha `cbs`, `ibs_uf`, `ibs_mun` (nenhum imposto os usa até o
+  botão do grupo B).
+- `_gz_valores_fiscais` soma CBS/IBS (pernas positivas) e devolve `cbs_ibs` e `total_nf`
+  (= líquido + CBS + IBS); a base do IBS/CBS é a da linha de CBS quando ela existe (2027) e
+  `serviço − ISS − PIS/COFINS próprios` sem ela (NT 009, 2026). A trava "não fecha" de
+  `_gz_bloco_pis_cofins_retencoes` compara `total_nf` com o total da fatura (FOCUS-3): sem ela,
+  toda nota de 2027 com CBS seria recusada. Sem CBS/IBS na fatura o resultado é o de antes.
+- `_gz_bloco_ibs_cbs` manda só `ibs_cbs_situacao_tributaria` e `ibs_cbs_classificacao_tributaria`
+  (FOCUS-2: a NFS-e Nacional não transmite base/alíquota/valor; a Sefin calcula) e deixa de
+  depender da vigência; a vigência sai das pendências do bloco. Previsão para conferência:
+  `_gz_ibs_cbs_previsto()` (base do dono, competência, `gz_calcular`).
+- Testes: `test_rt27_e3_valores` (T15–T17), `test_rt27_t40_regressao` (payload de 2026 campo a
+  campo contra o capturado em 19.0.18.12.0); `test_ibs_cbs` passa a conferir a previsão em vez
+  do valor no payload (contrato mudado por decisão do plano, FOCUS-2).
+
 ## 19.0.18.14.0 — 2026-12-17 (RT27 E2: competência, F1)
 
 MINOR (sem migração: o campo é do core e já existe; faturas antigas sem valor caem na data da

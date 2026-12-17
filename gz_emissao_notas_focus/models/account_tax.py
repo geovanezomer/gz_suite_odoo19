@@ -17,6 +17,11 @@ TRIBUTOS_NFSE = [
     ("csll_ret", "CSLL retida pelo tomador"),
     ("irrf_ret", "IRRF retido pelo tomador"),
     ("cp_ret", "INSS (contribuição previdenciária) retido"),
+    # Reforma 2027 (RT27 E3): CBS e IBS "por fora" do serviço — entram no total da nota
+    # (vTotNF), não na base nem nas retenções.
+    ("cbs", "CBS"),
+    ("ibs_uf", "IBS estadual"),
+    ("ibs_mun", "IBS municipal"),
     ("nenhum", "Não vai para a NFS-e"),
 ]
 

@@ -74,6 +74,7 @@ class AiToolConferenciaFiscal(models.Model):
                     "mensagem": _("Nenhuma nota no período.")}
 
         sem_classificacao, divergentes, suspeitas, ok = [], [], [], 0
+        notas = []
 
         for m in moves:
             classificacao = m._gz_classificacao_da_nota()
@@ -84,13 +85,21 @@ class AiToolConferenciaFiscal(models.Model):
                 })
                 continue
 
-            base = sum(
-                l.price_subtotal for l in m.invoice_line_ids
-                if l.display_type == "product")
-            # A competência é do dono (`account.move._gz_competencia`, RT27 E2/F1): aqui não
-            # se recalcula a data.
-            recalc = classificacao.gz_calcular(
-                base, data=m._gz_competencia(), company=m.company_id)
+            # Adaptador (RT27 E3, F2): a base, a competência e a previsão são do dono
+            # (`gz_emissao_notas_focus`). Antes a base era o `price_subtotal`, que com o ISS em
+            # duas pernas é o serviço BRUTO (29.494,19 na FAT/00005 em vez de 28.609,36).
+            valores = m._gz_valores_fiscais()
+            recalc = m._gz_ibs_cbs_previsto()
+            notas.append({
+                "move_id": m.id, "fatura": m.name,
+                "competencia": str(m._gz_competencia()),
+                "valor_servico": float(valores["valor_servico"]),
+                "base_ibs_cbs": float(valores["base_ibs_cbs"]),
+                "cbs_lancada": float(valores["soma"]["cbs"]),
+                "ibs_lancado": float(valores["soma"]["ibs_uf"] + valores["soma"]["ibs_mun"]),
+                "cbs_previsto": float(recalc.get("cbs_valor") or 0) if recalc else None,
+                "ibs_previsto": float(recalc.get("ibs_valor_total") or 0) if recalc else None,
+            })
             if not recalc:
                 continue
 
@@ -134,6 +143,7 @@ class AiToolConferenciaFiscal(models.Model):
             "sem_classificacao": sem_classificacao,
             "classificacao_suspeita": suspeitas,
             "divergentes": divergentes,
+            "notas": notas[:50],
             "problemas": problemas,
             "resumo": (
                 _("%s nota(s) conferida(s), nenhuma divergência.")

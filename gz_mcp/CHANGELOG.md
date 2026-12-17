@@ -4,6 +4,13 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.54.4.3 — 2026-12-17 (RT27 E3: F2)
+
+PATCH. `nota_conferir_tributos` deixa de recalcular a base pelo `price_subtotal` (o serviço
+bruto, com o ISS em duas pernas) e chama os donos `_gz_valores_fiscais()` e
+`_gz_ibs_cbs_previsto()`; devolve `notas` (competência, serviço, base, CBS/IBS lançados e
+previstos). Teste `test_rt27_conferir_tributos` (T14).
+
 ## 19.0.54.4.2 — 2026-12-17 (RT27 E2: competência, F1)
 
 PATCH. `nota_conferir_tributos` deixa de calcular a competência (`invoice_date or date or

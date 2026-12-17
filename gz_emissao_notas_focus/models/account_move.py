@@ -778,7 +778,7 @@ class AccountMove(models.Model):
                 raise UserError(self._gz_mensagem_ibs_cbs(pendencias))
         elif self._gz_pendencias_ibs_cbs(so_essenciais=True):
             # Facultativo (o Simples em 2026): sem o ESSENCIAL — o cClassTrib
-            # e a alíquota vigente — o bloco não sai. NBS e indicador só são
+            # (a vigência deixou de ser, RT27 E3) — o bloco não sai. NBS e indicador só são
             # exigidos no obrigatório (a bateria de 02/10/2026 pegou a versão
             # que descartava o bloco do Simples por falta deles).
             bloco_ibs_cbs = {}
@@ -981,8 +981,8 @@ class AccountMove(models.Model):
 
     def _gz_pendencias_ibs_cbs(self, so_essenciais=False):
         """O que falta para o bloco de IBS/CBS. ESSENCIAL (sem isto o bloco
-        não sai, obrigatório ou não): o envio ligado, a classificação e a
-        alíquota vigente. Só no OBRIGATÓRIO: o NBS e o indicador."""
+        não sai, obrigatório ou não): o envio ligado e a classificação (e o tpOper
+        nos itens que o exigem). Só no OBRIGATÓRIO: o NBS e o indicador."""
         self.ensure_one()
         faltam = []
         perfil = self.l10n_br_fiscal_profile_id
@@ -992,10 +992,9 @@ class AccountMove(models.Model):
         if not self._gz_classificacao_da_nota():
             faltam.append(_("a classificação tributária (cClassTrib e CST) no perfil \"%s\" "
                             "ou na empresa") % nome_perfil)
-        elif self._gz_classificacao_da_nota().gz_aliquotas(
-                self._gz_competencia(), self.company_id) is None:
-            faltam.append(_("a vigência de alíquotas de IBS/CBS para %s")
-                          % self._gz_competencia().strftime("%d/%m/%Y"))
+        # A vigência de alíquotas NÃO é pendência do payload (RT27 E3): a DPS só leva CST,
+        # cClassTrib e indicadores — a Sefin calcula os valores. A falta de vigência só bloqueia
+        # no regime 2027 (grupo B, validação 6).
         # O tpOper é ESSENCIAL para os itens que o exigem: sem ele, o bloco
         # sai e a prefeitura recusa a nota inteira.
         if (self._gz_exige_tipo_operacao(self.l10n_br_service_code)
@@ -1286,47 +1285,42 @@ class AccountMove(models.Model):
         return bloco
 
     def _gz_bloco_ibs_cbs(self):
-        """Grupo IBS/CBS da reforma tributária.
+        """Grupo IBS/CBS da DPS: só a situação tributária (CST) e a classificação (cClassTrib).
 
-        **Nomes conferidos na documentação da Focus**, não supostos: o
-        payload de exemplo deles usa `ibs_cbs_situacao_tributaria`,
-        `ibs_cbs_classificacao_tributaria`, `cbs_aliquota`, `cbs_valor`,
-        `ibs_uf_aliquota` e `ibs_uf_valor` — e a própria Focus orienta
-        que "seu ERP deve calcular as alíquotas". Ela não apura por nós.
+        **Sem valores (RT27 E3, FOCUS-2).** A NFS-e Nacional não transmite base, alíquota nem
+        valor de IBS/CBS: a Sefin calcula (a DPS da NFS-e 14 da GPR só trouxe CST 200 /
+        cClassTrib 200029 / cIndOp 030101, e o XML autorizado trouxe os valores calculados por
+        ela). Os nomes `cbs_valor`, `ibs_uf_valor`… dos exemplos da Focus são de NF-e/CT-e; aqui
+        a Focus os descartava. A previsão dos valores, para conferência, é
+        `_gz_ibs_cbs_previsto`.
 
-        **A classificação decide o valor.** Não é detalhe cadastral:
-        `200029` (serviços de saúde humana) tem 60% de redução, e usar
-        `000001` no lugar informa imposto 2,5 vezes maior. A nota é
-        autorizada assim mesmo — o erro não gera rejeição, só um número
-        errado no documento do cliente.
+        **Sem depender da vigência.** Antes o bloco inteiro — CST inclusive — sumia quando não
+        havia vigência de alíquotas na competência.
 
-        **Simples Nacional.** A obrigatoriedade chega em 01/01/2027
-        (Ato Conjunto RFB/CGIBS nº 4/2026, Art. 1º § 1º). Até lá o envio
-        é facultativo, e a empresa pode desligá-lo em
-        `gz_enviar_ibs_cbs`. Mas manter ligado é o que permite ao
-        cliente PJ se creditar do imposto da etapa anterior — quem não
-        informa perde espaço no B2B.
+        **A classificação decide o valor** que a Sefin vai calcular: `200029` (saúde humana)
+        tem 60% de redução, e `000001` no lugar informa imposto 2,5 vezes maior, sem rejeição.
         """
         self.ensure_one()
-        company = self.company_id
-        if not getattr(company, "gz_enviar_ibs_cbs", True):
+        if not self.company_id.gz_enviar_ibs_cbs:
             return {}
-        if "gz.classificacao.tributaria" not in self.env:
-            return {}
-
         classificacao = self._gz_classificacao_da_nota()
         if not classificacao:
             return {}
+        return {
+            "ibs_cbs_situacao_tributaria": classificacao._gz_cst(),
+            "ibs_cbs_classificacao_tributaria": classificacao.codigo,
+        }
 
-        # Base explícita (02/10/2026): serviço − ISS − PIS/COFINS próprios,
-        # e não o price_subtotal — que só coincide quando todos esses
-        # impostos estão "incluídos no preço".
-        base = self._gz_valores_fiscais()["base_ibs_cbs"]
-        # A data da COMPETÊNCIA, não a de hoje. Nota de dezembro emitida
-        # em janeiro precisa da alíquota de dezembro — e as alíquotas da
-        # reforma mudam a cada virada de fase.
-        return classificacao.gz_calcular(
-            base, data=self._gz_competencia(), company=company)
+    def _gz_ibs_cbs_previsto(self):
+        """O IBS/CBS que a Sefin deve calcular para esta nota — previsão para conferência (MCP),
+        nunca enviada. A base vem de `_gz_valores_fiscais` (o dono) e as alíquotas da vigência
+        na COMPETÊNCIA (`gz_calcular`). ``{}`` sem classificação ou sem vigência."""
+        self.ensure_one()
+        classificacao = self._gz_classificacao_da_nota()
+        if not classificacao:
+            return {}
+        return classificacao.gz_calcular(self._gz_valores_fiscais()["base_ibs_cbs"],
+                                         data=self._gz_competencia(), company=self.company_id)
 
     def _gz_classificacao_da_nota(self):
         """Do mais específico para o mais geral.
@@ -1410,9 +1404,10 @@ class AccountMove(models.Model):
         * os impostos, SÓ das pernas de repartição com fator POSITIVO: a
           perna negativa é lançamento contábil, não um segundo imposto;
         * retenções = os impostos de retenção, pelo valor absoluto;
-        * base do IBS/CBS = serviço − ISS − PIS e COFINS próprios (o que não
-          integra a base na transição; a confirmar com o contador);
-        * líquido = serviço − retenções federais − ISS retido.
+        * base do IBS/CBS = serviço − ISS − PIS e COFINS próprios até 2026 (NT 009 §2.3);
+          com CBS lançada na fatura (2027), a base da linha de CBS (= serviço − ISS);
+        * líquido = serviço − retenções federais − ISS retido;
+        * total da nota (``total_nf``) = líquido + CBS + IBS — o que fecha com o total da fatura.
         """
         self.ensure_one()
         produtos = self.invoice_line_ids.filtered(lambda l: l.display_type == "product")
@@ -1420,8 +1415,9 @@ class AccountMove(models.Model):
         valor_servico = moeda.round(sum(
             l.price_unit * l.quantity * (1 - (l.discount or 0.0) / 100.0) for l in produtos))
         soma = dict.fromkeys(("iss", "pis", "cofins", "pis_ret", "cofins_ret", "csll_ret",
-                              "irrf_ret", "cp_ret"), 0.0)
+                              "irrf_ret", "cp_ret", "cbs", "ibs_uf", "ibs_mun"), 0.0)
         aliquota = {}
+        base_cbs = None
         for linha in self.line_ids.filtered("tax_line_id"):
             if (linha.tax_repartition_line_id.factor_percent or 0.0) <= 0:
                 continue                    # a perna de dedução não é imposto da nota
@@ -1430,15 +1426,30 @@ class AccountMove(models.Model):
             if tributo in soma:
                 soma[tributo] += abs(linha.amount_currency or linha.balance)
                 aliquota.setdefault(tributo, abs(imposto.amount))
+                if tributo == "cbs" and base_cbs is None:
+                    base_cbs = abs(linha.tax_base_amount)
+        soma = {k: round(v, 2) for k, v in soma.items()}
         retencoes = sum(soma[k] for k in ("pis_ret", "cofins_ret", "csll_ret", "irrf_ret", "cp_ret"))
         iss_retido = soma["iss"] if self.l10n_br_iss_retained else 0.0
+        liquido = round(valor_servico - retencoes - iss_retido, 2)
+        cbs_ibs = round(soma["cbs"] + soma["ibs_uf"] + soma["ibs_mun"], 2)
+        if base_cbs is None:
+            # Sem CBS lançada (2026, Simples): NT 009 §2.3 — serviço − ISS − PIS/COFINS próprios.
+            base = round(valor_servico - soma["iss"] - soma["pis"] - soma["cofins"], 2)
+        else:
+            # CBS lançada (2027): a base é a do motor de impostos (= serviço − ISS).
+            base = round(base_cbs, 2)
         return {
             "valor_servico": valor_servico,
-            "soma": {k: round(v, 2) for k, v in soma.items()},
+            "soma": soma,
             "aliquota": aliquota,
-            "base_ibs_cbs": round(valor_servico - soma["iss"] - soma["pis"] - soma["cofins"], 2),
+            "base_ibs_cbs": base,
             "retencoes_federais": round(retencoes, 2),
-            "liquido": round(valor_servico - retencoes - iss_retido, 2),
+            "liquido": liquido,
+            # O que o tomador paga: líquido + CBS/IBS por fora (vTotNF em 2027). Sem CBS/IBS na
+            # fatura, é o próprio líquido — idêntico a 2026 (FOCUS-3).
+            "cbs_ibs": cbs_ibs,
+            "total_nf": round(liquido + cbs_ibs, 2),
         }
 
     #: tpRetPisCofins da NFS-e Nacional (documentação de campos da Focus):
@@ -1489,13 +1500,16 @@ class AccountMove(models.Model):
         # O líquido da nota TEM de bater com o total da fatura: se não bate,
         # algum imposto está sem o campo técnico, ou mal mapeado. Parar aqui
         # é melhor que autorizar uma nota que diverge do título.
-        if v["retencoes_federais"] and abs(v["liquido"] - self.amount_total) > 0.015:
+        # 2027 (RT27 E3, FOCUS-3): a fatura soma também a CBS/IBS por fora, e a conta passa a
+        # ser `total_nf` (= líquido + CBS + IBS); sem CBS/IBS é o próprio líquido.
+        if ((v["retencoes_federais"] or v["cbs_ibs"])
+                and abs(v["total_nf"] - self.amount_total) > 0.015):
             raise UserError(_(
-                "A NFS-e não fecha com a fatura: serviço %(s).2f − retenções %(r).2f = "
-                "%(l).2f, mas a fatura soma %(t).2f. Confira o \"Tributo na NFS-e\" dos "
-                "impostos da linha (Contabilidade → Configuração → Impostos).") % {
-                "s": v["valor_servico"], "r": v["retencoes_federais"], "l": v["liquido"],
-                "t": self.amount_total})
+                "A NFS-e não fecha com a fatura: serviço %(s).2f − retenções %(r).2f + CBS/IBS "
+                "%(c).2f = %(n).2f, mas a fatura soma %(t).2f. Confira o \"Tributo na NFS-e\" "
+                "dos impostos da linha (Contabilidade → Configuração → Impostos).") % {
+                "s": v["valor_servico"], "r": v["retencoes_federais"], "c": v["cbs_ibs"],
+                "n": v["total_nf"], "t": self.amount_total})
         return bloco
 
     #: Ordem importa: `csll` antes de `ir`, porque "CSLL" nao contem

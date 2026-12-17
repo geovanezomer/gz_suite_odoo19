@@ -200,8 +200,9 @@ class TestIbsCbs(TransactionCase):
             "nome": "Teste 2025", "data_inicio": "2025-01-01",
             "data_fim": "2025-12-31", "ibs_uf": 2.0, "cbs": 8.0})
         fatura = self._fatura(invoice_date="2025-06-15")
-        payload = fatura._prepare_nfse_payload()
-        self.assertEqual(payload["cbs_valor"], "80.00")
+        # RT27 E3: o valor não vai no payload (a Sefin calcula); a previsão usa a competência.
+        self.assertNotIn("cbs_valor", fatura._prepare_nfse_payload())
+        self.assertEqual(fatura._gz_ibs_cbs_previsto()["cbs_valor"], "80.00")
 
     # ── Contrato com a Focus ──────────────────────────────────────────
 
@@ -227,10 +228,14 @@ class TestIbsCbs(TransactionCase):
     def test_bloco_entra_no_payload_da_nota(self):
         self._exige_cidade()
         self.company.gz_classificacao_tributaria_id = self.integral.id
-        payload = self._fatura()._prepare_nfse_payload()
+        fatura = self._fatura()
+        payload = fatura._prepare_nfse_payload()
         self.assertEqual(
             payload["ibs_cbs_classificacao_tributaria"], "000001")
-        self.assertEqual(payload["cbs_valor"], "9.00")
+        self.assertEqual(payload["ibs_cbs_situacao_tributaria"], "000")
+        # RT27 E3 (FOCUS-2): só CST e cClassTrib vão; o valor é previsão.
+        self.assertNotIn("cbs_valor", payload)
+        self.assertEqual(fatura._gz_ibs_cbs_previsto()["cbs_valor"], "9.00")
 
     # ── A cascata ─────────────────────────────────────────────────────
 
@@ -245,7 +250,7 @@ class TestIbsCbs(TransactionCase):
         payload = fatura._prepare_nfse_payload()
         self.assertEqual(
             payload["ibs_cbs_classificacao_tributaria"], "200029")
-        self.assertEqual(payload["cbs_valor"], "3.60")
+        self.assertEqual(fatura._gz_ibs_cbs_previsto()["cbs_valor"], "3.60")
 
     def test_sem_classificacao_nao_derruba_a_emissao(self):
         """A nota é válida sem IBS/CBS até 2027 no Simples. Travar o
@@ -282,13 +287,13 @@ class TestIbsCbs(TransactionCase):
         fatura = self._fatura()
         fatura.write({"invoice_line_ids": [(0, 0, {
             "display_type": "line_section", "name": "Seção"})]})
-        payload = fatura._prepare_nfse_payload()
-        self.assertEqual(payload["ibs_cbs_base_calculo"], 1000.0)
+        self.assertIn("ibs_cbs_classificacao_tributaria", fatura._prepare_nfse_payload())
+        self.assertEqual(fatura._gz_ibs_cbs_previsto()["ibs_cbs_base_calculo"], 1000.0)
 
     def test_base_zero_nao_quebra(self):
         self._exige_cidade()
         self.company.gz_classificacao_tributaria_id = self.integral.id
         fatura = self._fatura()
         fatura.invoice_line_ids[0].price_unit = 0.0
-        payload = fatura._prepare_nfse_payload()
-        self.assertEqual(payload["cbs_valor"], "0.00")
+        self.assertIn("ibs_cbs_classificacao_tributaria", fatura._prepare_nfse_payload())
+        self.assertEqual(fatura._gz_ibs_cbs_previsto()["cbs_valor"], "0.00")
