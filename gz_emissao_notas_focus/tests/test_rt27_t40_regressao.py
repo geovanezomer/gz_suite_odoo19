@@ -154,7 +154,11 @@ ANTES = {'for': {'bairro_tomador': 'Morro da Fumaça',
 #: O que muda, por caso: {chave: valor novo}; ``None`` = a chave sai do payload.
 MUDA = {
     # F1: fatura de 28/11 emitida em 17/12 — antes ia o dia da emissão.
-    "gpr": {"data_competencia": "2026-11-30"},
+    # F4: o nome do produto, sem "[RECN]" e sem a linha de R$ 0,00.
+    "gpr": {"data_competencia": "2026-11-30",
+            "descricao_servico": "Administração de convênio - R$ 29494.19"},
+    "ica": {"descricao_servico": "Administração de convênio - R$ 4536.00"},
+    "for": {"descricao_servico": "Administração de convênio - R$ 1000.00"},
 }
 
 

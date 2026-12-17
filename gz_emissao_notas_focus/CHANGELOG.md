@@ -4,6 +4,24 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.16.0 — 2026-12-17 (RT27 E4: Lei 12.741 sem regex e descrição da NFS-e)
+
+MINOR (sem migração).
+
+- F3 (tempos 1 e 2): `_gz_percentuais_12741()` é o dono dos percentuais da Lei 12.741 — COMO
+  HOJE (decisão do dono 17/12: federal = PIS + COFINS + retenções federais sobre o serviço;
+  estadual e municipal "0.00"; sem ramo de 2027, sem texto de CBS/IBS em
+  `informacoes_complementares`), mas a partir de `_gz_valores_fiscais` pelo `gz_nfse_tributo`, e
+  não por regex no nome. `_gz_bloco_tributos` chama o dono. `_get_fiscal_tax_values` continua e
+  registra `warning` "método marcado para remoção chamado" a cada chamada (sai na E13, +30 dias,
+  se o log ficar mudo; nenhuma ação de servidor nem cron o cita, conferido no MCP).
+- F4: `_gz_descricao_servico()` — com texto na fatura, troca os marcadores `{cooperativa}`,
+  `{competencia}`, `{valor}` na emissão por `_gz_substituir_marcadores` (uma passada, sem
+  `str.format`: `{0.__class__}` fica literal); sem texto, o NOME do produto das linhas com valor
+  (sem "[RECN]", sem a linha de R$ 0,00). `_gz_pendencias_descricao()`: marcador desconhecido e
+  descrição acima de 1.000 caracteres recusam a emissão (nunca corta).
+- Testes `test_rt27_e4_descricao` (T18–T21, log do método velho); T40 atualizado (descrição).
+
 ## 19.0.18.15.0 — 2026-12-17 (RT27 E3: valores fiscais com CBS/IBS e payload enxuto)
 
 MINOR (sem migração). Muda o payload: saem os campos de VALOR de IBS/CBS.

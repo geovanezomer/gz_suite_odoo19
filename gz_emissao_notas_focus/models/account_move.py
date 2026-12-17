@@ -13,11 +13,12 @@ from zoneinfo import ZoneInfo
 from odoo import SUPERUSER_ID, _, api, fields, models
 from markupsafe import Markup
 from odoo.exceptions import UserError
-from odoo.tools import date_utils
+from odoo.tools import date_utils, formatLang
 
 from odoo.addons.gz_base.hoje import hoje as gz_hoje
 
 from .danfse import gerar_danfse_ou_none
+from .reforma_calculo import arredondar, dec
 
 _logger = logging.getLogger(__name__)
 
@@ -1128,6 +1129,9 @@ class AccountMove(models.Model):
         if not self.l10n_br_service_code:
             raise UserError(
                 _("Código de serviço LC 116 não informado na fatura."))
+        pendencias = self._gz_pendencias_descricao()
+        if pendencias:
+            raise UserError("\n".join(pendencias))
 
     def _gz_payload_regime(self):
         """Regime tributário do prestador e o que ele arrasta.
@@ -1254,15 +1258,7 @@ class AccountMove(models.Model):
         3 = Retido pelo intermediário.
         """
         self.ensure_one()
-        linhas = self.invoice_line_ids.filtered(
-            lambda l: l.display_type == "product")
-        discriminacao = self.l10n_br_service_description
-        if not discriminacao:
-            discriminacao = "\n".join(
-                "%s - R$ %.2f" % (
-                    linha.name or linha.product_id.name or "",
-                    linha.price_subtotal)
-                for linha in linhas)
+        discriminacao = self._gz_descricao_servico()
 
         bloco = {
             "codigo_municipio_prestacao": int(
@@ -1371,24 +1367,111 @@ class AccountMove(models.Model):
         lançado, que é melhor que inventar.
         """
         self.ensure_one()
-        base = self.amount_untaxed or self.amount_total or 0.0
-        impostos = self._get_fiscal_tax_values()
-
-        federais = sum(impostos.get(k, 0.0) for k in
-                       ("valor_pis", "valor_cofins", "valor_ir",
-                        "valor_csll", "valor_inss"))
-        percentual_federal = round(federais / base * 100, 2) if base else 0.0
-
-        bloco = {
-            "percentual_total_tributos_federais": "%.2f" % percentual_federal,
-            "percentual_total_tributos_estaduais": "0.00",
-            # O ISS é apurado pelo município a partir do código de
-            # tributação — o módulo não guarda alíquota própria. Zero aqui
-            # é declaração de carga municipal informada, não de isenção.
-            "percentual_total_tributos_municipais": "0.00",
-        }
+        bloco = dict(self._gz_percentuais_12741())
         bloco.update(self._gz_bloco_pis_cofins_retencoes())
         return bloco
+
+    # ── Lei 12.741 (RT27 E4, F3) ─────────────────────────────────────
+    #: Os tributos da NFS-e que entram no percentual FEDERAL da Lei 12.741 — os mesmos que o
+    #: regex por nome achava (PIS, COFINS, CSLL, IR, INSS), agora pelo campo técnico.
+    _GZ_FEDERAIS_12741 = ("pis", "cofins", "pis_ret", "cofins_ret", "csll_ret", "irrf_ret",
+                          "cp_ret")
+
+    def _gz_percentuais_12741(self):
+        """Os percentuais aproximados de tributos (Lei 12.741) — o DONO (PLANO RT27 §3).
+
+        COMO HOJE (decisão do dono, 17/12): federal = PIS + COFINS + retenções federais sobre o
+        valor do serviço; estadual e municipal "0.00" (o ISS é apurado pelo município). Em 2027
+        NÃO viram CBS/IBS: a Lei 12.741 é estimativa ao consumidor, e o destaque de CBS/IBS é da
+        Receita, nas tags próprias do XML.
+
+        O que muda é a FONTE (F3): os valores vêm de `_gz_valores_fiscais`, pelo campo técnico
+        `gz_nfse_tributo`, e não mais por regex no nome do imposto — renomear "CSLL" para
+        "Retenção Serviços" tirava 1% do percentual em silêncio."""
+        self.ensure_one()
+        v = self._gz_valores_fiscais()
+        base = dec(v["valor_servico"])
+        federais = sum(dec(v["soma"][k]) for k in self._GZ_FEDERAIS_12741)
+        percentual = arredondar(federais / base * 100) if base else arredondar(0)
+        return {
+            "percentual_total_tributos_federais": "%.2f" % percentual,
+            "percentual_total_tributos_estaduais": "0.00",
+            # O ISS é apurado pelo município a partir do código de
+            # tributação. Zero aqui é declaração de carga municipal
+            # informada, não de isenção.
+            "percentual_total_tributos_municipais": "0.00",
+        }
+
+    # ── Descrição da NFS-e (RT27 E4, F4) ─────────────────────────────
+    #: Marcadores do modelo de descrição do perfil (`description_template`).
+    _GZ_MARCADORES = ("cooperativa", "competencia", "valor")
+    #: xDescServ: até 1.000 caracteres. Acima disso a nota é recusada — nunca truncada.
+    _GZ_DESCRICAO_MAX = 1000
+
+    @api.model
+    def _gz_substituir_marcadores(self, texto, tabela):
+        """Troca ``{marcador}`` pelos valores da ``tabela``, numa passada só — o DONO da regra.
+
+        Sem ``str.format`` (SEG-5/BUG-13): ``{0.__class__}`` ou ``{cooperativa.__class__}`` num
+        modelo ou num nome de cliente ficam LITERAIS, sem exceção e sem acesso a atributo. O
+        valor substituído não é relido (uma passada), e perde os caracteres de controle."""
+        if not texto or not tabela:
+            return texto or ""
+        limpa = {chave: re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", str(valor or ""))
+                 for chave, valor in tabela.items()}
+        padrao = r"\{(%s)\}" % "|".join(re.escape(chave) for chave in limpa)
+        return re.sub(padrao, lambda m: limpa[m.group(1)], texto)
+
+    @api.model
+    def _gz_marcadores_desconhecidos(self, texto, conhecidos):
+        """Os ``{...}`` do texto que não são marcadores conhecidos (ficam literais)."""
+        achados = re.findall(r"\{([^{}\n]{1,60})\}", texto or "")
+        return sorted(set(achados) - set(conhecidos))
+
+    def _gz_tabela_marcadores(self):
+        """Valores dos marcadores da descrição. ``{valor}`` = valor do serviço (o "total
+        contratado" é do grupo B)."""
+        self.ensure_one()
+        env_ptbr = self.with_context(lang="pt_BR").env
+        return {
+            "cooperativa": self.partner_id.commercial_partner_id.name or "",
+            "competencia": self._gz_competencia().strftime("%m/%Y"),
+            "valor": formatLang(env_ptbr, self._gz_valores_fiscais()["valor_servico"]),
+        }
+
+    def _gz_descricao_servico(self):
+        """A discriminação da NFS-e (xDescServ) — o DONO (PLANO RT27 §3).
+
+        Com texto na fatura (digitado ou vindo do modelo do perfil): os marcadores são trocados
+        na emissão. Sem texto: uma linha por produto COM VALOR, pelo NOME do produto — nunca o
+        rótulo da linha nem o `display_name`, que trazem o código interno (`[RECN]`); a NFS-e 14
+        saiu com "[RECN] ... - R$ 0.00" (F4)."""
+        self.ensure_one()
+        texto = self.l10n_br_service_description
+        if texto:
+            return self._gz_substituir_marcadores(texto, self._gz_tabela_marcadores())
+        linhas = self.invoice_line_ids.filtered(
+            lambda l: l.display_type == "product" and l.price_subtotal > 0)
+        return "\n".join("%s - R$ %.2f" % (l.product_id.name or l.name or "", l.price_subtotal)
+                         for l in linhas)
+
+    def _gz_pendencias_descricao(self):
+        """O que impede a descrição de ir: marcador desconhecido e o teto do xDescServ."""
+        self.ensure_one()
+        pendencias = []
+        desconhecidos = self._gz_marcadores_desconhecidos(
+            self.l10n_br_service_description, self._GZ_MARCADORES)
+        if desconhecidos:
+            pendencias.append(_(
+                "A descrição da NFS-e tem marcador desconhecido: %(m)s. Os aceitos são "
+                "{cooperativa}, {competencia} e {valor}.") % {
+                "m": ", ".join("{%s}" % m for m in desconhecidos)})
+        tamanho = len(self._gz_descricao_servico() or "")
+        if tamanho > self._GZ_DESCRICAO_MAX:
+            pendencias.append(_(
+                "A descrição da NFS-e tem %(n)s caracteres; o máximo é %(m)s. Encurte o texto "
+                "(ele não é cortado).") % {"n": tamanho, "m": self._GZ_DESCRICAO_MAX})
+        return pendencias
 
     # ── Valores fiscais da nota (02/10/2026) ─────────────────────────
     def _gz_valores_fiscais(self):
@@ -1553,6 +1636,10 @@ class AccountMove(models.Model):
         PENDENTE: conferir no container qual metodo de achatamento existe
         e trocar a multiplicacao por ele.
         """
+        # F3 em três tempos (PLANO RT27 §3): substituído por `_gz_percentuais_12741`; fica 30
+        # dias avisando no log a cada chamada e sai na E13 se ninguém chamar.
+        _logger.warning("método marcado para remoção chamado: %s.%s por uid %s", self._name,
+                        "_get_fiscal_tax_values", self.env.uid)
         self.ensure_one()
 
         result = {chave: 0.0 for chave, _ in self._GZ_TRIBUTOS_FEDERAIS}

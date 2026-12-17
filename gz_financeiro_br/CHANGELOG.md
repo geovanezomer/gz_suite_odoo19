@@ -4,6 +4,12 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.43.1.2 — 2026-12-17 (RT27 E4: F3 tempo 2)
+
+PATCH, só testes. Os testes F6 (`test_numeros_financeiros.TestTributosFederais`) passam a testar
+`account.move._gz_percentuais_12741()` (gz_emissao_notas_focus 19.0.18.16.0), pelo campo técnico
+`gz_nfse_tributo`; `_get_fiscal_tax_values` só avisa no log até sair (E13).
+
 ## 19.0.43.1.1 — 2026-12-15 (obra ARQ, limpeza 1)
 
 PATCH. Sem migração, sem efeito externo observável.

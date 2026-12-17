@@ -5,7 +5,8 @@ Três defeitos sem sintoma, todos corrigidos em 29/08/2026:
 
 **F6.** O percentual de tributos federais impresso na nota contava o
 mesmo imposto uma vez por palavra do nome. "PIS/COFINS/CSLL 4,65%" —
-comum no l10n_br — virava 13,95%.
+comum no l10n_br — virava 13,95%. (RT27 E4: testado contra
+`_gz_percentuais_12741`, pelo campo técnico.)
 
 **F8.** Contrato migrado de outro sistema, com o valor já reajustado,
 aparecia como "reajuste vencido" no primeiro dia. Aplicá-lo cobraria
@@ -22,7 +23,13 @@ from odoo.tests import TransactionCase, tagged
 
 @tagged("post_install", "-at_install", "gz_numeros_financeiros")
 class TestTributosFederais(TransactionCase):
-    """F6 — um imposto contribui para no máximo um destino."""
+    """F6 — um imposto contribui para no máximo um destino.
+
+    Migrado na RT27 E4 (F3, tempo 2): o percentual da Lei 12.741 sai de
+    `account.move._gz_percentuais_12741()`, que lê o campo técnico `gz_nfse_tributo` do imposto
+    (um imposto = um tributo, por construção) em vez de regex no nome. Os quatro casos do F6
+    continuam valendo contra a função nova; `_get_fiscal_tax_values` só avisa no log até sair.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -31,13 +38,14 @@ class TestTributosFederais(TransactionCase):
         cls.parceiro = cls.env["res.partner"].create(
             {"name": "Cliente Tributos (teste)"})
 
-    def _imposto(self, nome, percentual):
+    def _imposto(self, nome, percentual, tributo):
         return self.env["account.tax"].create({
             "name": nome,
             "amount": percentual,
             "amount_type": "percent",
             "type_tax_use": "sale",
             "company_id": self.empresa.id,
+            "gz_nfse_tributo": tributo,
         })
 
     def _fatura_com(self, imposto, valor=1000.0):
@@ -54,48 +62,35 @@ class TestTributosFederais(TransactionCase):
             })],
         })
 
+    def _federal(self, fatura):
+        return fatura._gz_percentuais_12741()["percentual_total_tributos_federais"]
+
     def test_imposto_agrupado_conta_uma_vez(self):
-        """A regressão exata. Falha contra o código antigo.
-
-        4,65% casava "pis", "cofins" e "csll" — e somava nos três.
-        """
-        imposto = self._imposto("PIS/COFINS/CSLL 4,65%", 4.65)
-        fatura = self._fatura_com(imposto)
-        valores = fatura._get_fiscal_tax_values()
-
-        total = sum(valores.values())
-        self.assertAlmostEqual(
-            total, 46.5, places=2,
-            msg="O imposto agrupado foi contado mais de uma vez: %s"
-                % valores)
+        """A regressão exata: 4,65% casava "pis", "cofins" e "csll" e somava nos três."""
+        imposto = self._imposto("PIS/COFINS/CSLL 4,65%", 4.65, "csll_ret")
+        self.assertEqual(self._federal(self._fatura_com(imposto)), "4.65")
 
     def test_servico_nao_casa_com_ir(self):
-        """`"ir"` como substring casava "Serviço", "Diretoria", "Giro"...
-
-        O nome do imposto vem de quem o cadastrou, e a busca por duas
-        letras soltas encontra o que não deveria.
-        """
-        imposto = self._imposto("Imposto sobre Serviços 5%", 5.0)
-        fatura = self._fatura_com(imposto)
-        valores = fatura._get_fiscal_tax_values()
-        self.assertAlmostEqual(
-            valores["valor_ir"], 0.0, places=2,
-            msg="'Serviços' contém 'ir' e foi classificado como IR.")
+        """`"ir"` como substring casava "Serviço": agora o nome não importa."""
+        imposto = self._imposto("Imposto sobre Serviços 5%", 5.0, "iss")
+        self.assertEqual(self._federal(self._fatura_com(imposto)), "0.00")
 
     def test_irrf_continua_sendo_reconhecido(self):
-        """A outra metade: apertar a regra não pode cegar o caso real."""
-        imposto = self._imposto("Retenção IRRF 1,5%", 1.5)
-        fatura = self._fatura_com(imposto)
-        valores = fatura._get_fiscal_tax_values()
-        self.assertAlmostEqual(valores["valor_ir"], 15.0, places=2)
+        imposto = self._imposto("Retenção IRRF 1,5%", 1.5, "irrf_ret")
+        self.assertEqual(self._federal(self._fatura_com(imposto)), "1.50")
 
     def test_impostos_separados_somam_cada_um_no_seu(self):
-        pis = self._imposto("PIS 0,65%", 0.65)
-        cofins = self._imposto("COFINS 3%", 3.0)
+        pis = self._imposto("PIS 0,65%", 0.65, "pis")
+        cofins = self._imposto("COFINS 3%", 3.0, "cofins")
         fatura = self._fatura_com(pis | cofins)
-        valores = fatura._get_fiscal_tax_values()
-        self.assertAlmostEqual(valores["valor_pis"], 6.5, places=2)
-        self.assertAlmostEqual(valores["valor_cofins"], 30.0, places=2)
+        self.assertEqual(self._federal(fatura), "3.65")
+        soma = fatura._gz_valores_fiscais()["soma"]
+        self.assertEqual((soma["pis"], soma["cofins"]), (6.5, 30.0))
+
+    def test_nome_nao_importa(self):
+        """F3: o imposto renomeado continua no percentual."""
+        imposto = self._imposto("Retenção Serviços", 1.0, "csll_ret")
+        self.assertEqual(self._federal(self._fatura_com(imposto)), "1.00")
 
 
 @tagged("post_install", "-at_install", "gz_numeros_financeiros")
