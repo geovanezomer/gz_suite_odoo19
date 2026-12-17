@@ -38,3 +38,7 @@ from . import test_reserva_fiscal
 from . import test_pendencias_fiscais
 from . import test_limpeza_log_0612
 from . import test_pedir_cancelamento_nfse
+# RT27 (Reforma Tributária 2027, grupo A): função pura, competência, valores fiscais, Lei 12.741,
+# pendências, segurança e retenções por data.
+from . import test_rt27_calculo
+from . import test_rt27_e1_arredondamento

@@ -48,6 +48,8 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
+from .reforma_calculo import arredondar, dec
+
 _logger = logging.getLogger(__name__)
 
 class GzAliquotaIbsCbs(models.Model):
@@ -224,7 +226,9 @@ class GzClassificacaoTributaria(models.Model):
         reparte, e por isso os dois vêm da vigência em vez de um só.
         """
         self.ensure_one()
-        base = round(abs(float(base or 0.0)), 2)
+        # `arredondar` (reforma_calculo) é o único arredondamento fiscal: meio para cima em
+        # Decimal. O `round()` de float dava 4,00 para 20.025,00 × 0,02% (RT27 E1, ENG-03).
+        base = arredondar(abs(dec(base or 0.0)))
         aliquotas = self.gz_aliquotas(data, company)
         if aliquotas is None:
             _logger.info(
@@ -233,14 +237,14 @@ class GzClassificacaoTributaria(models.Model):
             return {}
         ibs_uf_pct, ibs_mun_pct, cbs_pct = aliquotas
 
-        ibs_uf = round(base * ibs_uf_pct / 100.0, 2)
-        ibs_mun = round(base * ibs_mun_pct / 100.0, 2)
-        cbs = round(base * cbs_pct / 100.0, 2)
+        ibs_uf = arredondar(base * dec(ibs_uf_pct) / 100)
+        ibs_mun = arredondar(base * dec(ibs_mun_pct) / 100)
+        cbs = arredondar(base * dec(cbs_pct) / 100)
 
         return {
             "ibs_cbs_situacao_tributaria": self._gz_cst(),
             "ibs_cbs_classificacao_tributaria": self.codigo,
-            "ibs_cbs_base_calculo": base,
+            "ibs_cbs_base_calculo": float(base),
             "cbs_aliquota": "%.4f" % cbs_pct,
             "cbs_valor": "%.2f" % cbs,
             "ibs_uf_aliquota": "%.4f" % ibs_uf_pct,

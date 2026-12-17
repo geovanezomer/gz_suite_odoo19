@@ -4,6 +4,21 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.13.0 — 2026-12-17 (RT27 E1: função pura e arredondamento único)
+
+MINOR (sem migração).
+
+- `models/reforma_calculo.py` (função PURA, sem ORM, `Decimal`, meio para cima): `arredondar`
+  (o único arredondamento fiscal a 2 casas), `decompor`, `soma_nota` e `calcular_embutido(total,
+  aliq_iss, a_cbs, a_uf, a_mun)` → `vserv, iss, base, cbs, ibs_uf, ibs_mun, residuo`. Revisto a
+  partir do rascunho: o laço procura o MAIOR `vServ` com soma ≤ total (a soma cresce estritamente
+  com o serviço), recusa total ≤ 0 e alíquota negativa, janela fixa. A sobra mínima é 0,01 em
+  ~3,9% dos totais e 0,02 em ~0,02% (medido); nunca acima do contrato. Ainda sem chamador na
+  fatura (grupo B, E10).
+- `gz.classificacao.tributaria.gz_calcular` passa a arredondar por `arredondar` (era `round` de
+  float: 20.025,00 × 0,02% dava 4,00; a Sefin cobra 4,01). ENG-03/FISC-14.
+- Testes `test_rt27_calculo` (T1–T6) e `test_rt27_e1_arredondamento` (vermelho contra 19.0.18.12.0).
+
 ## 19.0.18.12.0 — 2026-12-15 (obra ARQ, F3 etapa 3c: decisões 6, 7 e 8 do dono)
 
 MINOR (sem migração).
