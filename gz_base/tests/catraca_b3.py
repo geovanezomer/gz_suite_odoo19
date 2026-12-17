@@ -6,11 +6,13 @@ Sem servidor: ``python3 -I gz_base/lint.py <pasta_da_suite>`` mostra a contagem 
 """
 #: ARQ-1: data UTC do servidor ou do fuso do usuário (`lint.datas_utc`). Use gz_base.hoje.
 #: Medida 12/11: 240 em 18 módulos; o B3 migrou 5 (gz_clinica_caixa 3 → 0, gz_clinica 68 → 66).
+#: RT27 grupo A (17/12): gz_emissao_notas_focus 7 → 2 e gz_mcp 39 → 38 (competência, estorno e
+#: atividades pelo gz_base.hoje); no acoplamento, gz_emissao_notas_focus 1 → 0.
 PENDENTES_DATA_UTC = {
     "gz_addons": 3, "gz_automation": 14, "gz_clinica": 66, "gz_clinica_repasse": 1,
     "gz_conciliacao": 19, "gz_conciliacao_financeiro_br": 1, "gz_conciliacao_mcp": 3,
-    "gz_contratos": 1, "gz_emissao_notas_focus": 7, "gz_emissao_rapida": 1, "gz_fechamento": 9,
-    "gz_financeiro_br": 22, "gz_mcp": 39, "gz_portal_recepcao": 1, "gz_rh_clts_pjs": 35,
+    "gz_contratos": 1, "gz_emissao_notas_focus": 2, "gz_emissao_rapida": 1, "gz_fechamento": 9,
+    "gz_financeiro_br": 22, "gz_mcp": 38, "gz_portal_recepcao": 1, "gz_rh_clts_pjs": 35,
     "gz_sign": 6, "payment_asaas_novo": 7,
 }
 
@@ -28,7 +30,7 @@ PENDENTES_EXCEPT_SEM_SAVEPOINT = {
 #: pontes `auto_install` ficam fora). Medida 12/11: 63 em 11 módulos.
 PENDENTES_ACOPLAMENTO = {
     "gz_addons": 2, "gz_automation": 2, "gz_clinica": 5, "gz_clinica_caixa": 1,
-    "gz_conciliacao": 5, "gz_emissao_notas_focus": 1, "gz_financeiro_br": 12, "gz_mcp": 23,
+    "gz_conciliacao": 5, "gz_financeiro_br": 12, "gz_mcp": 23,
     "gz_rh_clts_pjs": 10, "gz_vigilancia": 1, "whatsapp_mkt": 1,
 }
 
