@@ -9,6 +9,8 @@ from . import fiscal_service_profile
 from . import product_template
 from . import gz_fiscal_reserva
 from . import account_move
+# RT27 grupo B: regime, embutido e conferência do XML (E9–E11).
+from . import account_move_reforma
 from . import account_move_send
 from . import res_config_settings
 from . import focus_nfe_client

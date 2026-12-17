@@ -43,7 +43,9 @@ class TestRt27Retencoes(Rt27Comum):
     def test_cst_vem_do_parametro(self):
         self.env["ir.config_parameter"].sudo().set_param(
             "gz_fiscal.cst_pis_cofins_sem_retencao", "08")
-        fatura = self._fatura(data=date(2027, 1, 5))
+        # Competência 12/2026 emitida em 2027: a regra das retenções é da EMISSÃO (Q4); com
+        # competência 2027 a empresa regular precisaria da reforma ligada (Q2, grupo B).
+        fatura = self._fatura(data=date(2027, 1, 5), taxable_supply_date=date(2026, 12, 31))
         fatura.action_post()
         self.assertEqual(fatura._prepare_nfse_payload()["situacao_tributaria_pis_cofins"], "08")
 

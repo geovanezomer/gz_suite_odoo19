@@ -53,6 +53,23 @@ class ResPartnerNif(models.Model):
              "nota leva o motivo da ausência configurado na empresa.",
     )
 
+    # Reforma 2027 (RT27 E10, §11/§13 do plano): a CBS/IBS sai EMBUTIDA no valor do contrato até
+    # o cliente assinar o aditivo "por fora". Por empresa (o mesmo cliente é da ICA e da GPR).
+    # Não marcado = embutida: o padrão vale para todo cliente sem precisar de dado gravado.
+    gz_rt_cbs_por_fora = fields.Boolean(
+        string="CBS/IBS por fora (aditivo assinado)", company_dependent=True,
+        help="Enquanto o aditivo de CBS/IBS por fora não for assinado com este cliente, deixe "
+             "DESMARCADO: a nota sai com CBS/IBS embutidos no valor do contrato, que nunca é "
+             "ultrapassado. Marcado: CBS/IBS somam por cima do valor do serviço. Vale para a "
+             "empresa ativa.")
+    gz_rt_empresa_regular = fields.Boolean(compute="_compute_gz_rt_empresa_regular")
+
+    @api.depends_context("company")
+    def _compute_gz_rt_empresa_regular(self):
+        regular = self.env.company.gz_rt_regime_ibscbs == "regular"
+        for parceiro in self:
+            parceiro.gz_rt_empresa_regular = regular
+
     @api.constrains("l10n_br_nif", "country_id")
     def _check_nif_estrangeiro(self):
         """NIF em cadastro brasileiro é quase sempre engano.

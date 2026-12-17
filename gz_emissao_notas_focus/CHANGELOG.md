@@ -4,6 +4,34 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.21.0 — 2026-12-17 (RT27 E9+E10: regime da nota e CBS/IBS embutidos)
+
+MINOR (sem migração; campos novos). Com o botão desligado, a única mudança é o bloqueio Q2.
+
+- E9 (models/account_move_reforma.py): `_gz_rt_regime_da_nota()` ('2027' = NFS-e + botão
+  ligado + competência ≥ início; a NC segue a origem), `_gz_rt_cbs_na_fatura()` (2027 + regime
+  regular), `gz_rt_regime_aplicado` gravado no `_post` (emissão recusa se a regra mudou depois,
+  T54). `_get_computed_taxes` acrescenta/retira os impostos da reforma DA EMPRESA (tela).
+- Q2: competência 2027 numa empresa regular com a reforma desligada não emite ("Ligue a Reforma
+  Tributária 2027"). Pendências do regime 2027 em `_gz_rt_pendencias_nota()` (lidas por
+  `_gz_pendencias_emissao`): empresa sem contas/impostos, vigência na competência (validação 6),
+  modelo de descrição do perfil (7), alíquota do imposto ≠ vigência e os bloqueios do embutido.
+- E10: `res.partner.gz_rt_cbs_por_fora` (por empresa; não marcado = EMBUTIDA, §11/§13);
+  `account.move.gz_rt_total_contratado` (travado com a nota enviada). Dono
+  `_gz_rt_preparar_fatura()` no `_post`, ordem fixa: linhas zero → impostos → vServ da função
+  pura → receita bruta conferida → CBS/IBS e base conferidos, centavo pelo inverse de
+  `tax_totals` (`_gz_rt_acertar_centavo`, único uso) → assertiva com a sobra (até R$ 0,02 abaixo
+  do contrato, nunca acima, chatter). Botão desligado: tira os impostos da reforma do rascunho.
+- Estorno: CBS/IBS espelham a origem (`_gz_rt_espelhar_estorno`, BUG-02); data pela regra de 2027
+  (`_gz_rt_data_estorno`: competência da origem com a apuração aberta, senão hoje da unidade).
+- `{valor}` da descrição = total contratado no embutido.
+- Tela: faixa "Regra 2026/2027/Simples", "Valor do contrato (total)", preço só leitura no
+  embutido, painel "Composição da NFS-e"; campo do cliente na aba de faturamento.
+- Testes `test_rt27_e9_regime`, `test_rt27_e10_embutido` (T49–T64, T55 = nota técnica centavo a
+  centavo) e `test_rt27_t62_estorno_prova` (vermelho em 5ed8682: NC com 1.563,21 para fatura de
+  1.563,20). Testes do grupo A ajustados ao Q2: T8 (o `min()` no dono), CST do parâmetro
+  (competência 12/2026) e T16 (com o botão ligado e o cliente "por fora").
+
 ## 19.0.18.20.0 — 2026-12-17 (RT27 E8: o botão da Reforma Tributária 2027)
 
 MINOR (sem migração; campos novos com padrão). Nada muda com o botão desligado.

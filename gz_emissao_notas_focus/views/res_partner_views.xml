@@ -29,4 +29,18 @@
         </field>
     </record>
 
+    <!-- RT27 E10 (§13): a CBS/IBS do cliente sai embutida até o aditivo "por fora". Na aba de
+         faturamento, só para empresa do regime regular. -->
+    <record id="view_partner_form_gz_rt27" model="ir.ui.view">
+        <field name="name">res.partner.form.gz.rt27</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_account_position_id']" position="after">
+                <field name="gz_rt_empresa_regular" invisible="1"/>
+                <field name="gz_rt_cbs_por_fora" invisible="not gz_rt_empresa_regular"/>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

@@ -48,9 +48,13 @@ class TestRt27Competencia(Rt27Comum):
         self.assertEqual(fatura.taxable_supply_date, date(2027, 1, 31), "padrão: mês da fatura")
         fatura.action_post()
         self.assertEqual(fatura.date, date(2027, 1, 4), "mesmo mês: data da fatura")
-        payload = fatura._prepare_nfse_payload()
-        self.assertEqual(payload["data_competencia"], "2027-01-04",
+        self.assertEqual(fatura._gz_data_competencia_dps(), date(2027, 1, 4),
                          "E0015: nunca depois da emissão")
+        # Grupo B (Q2): competência 2027 numa empresa regular com a reforma DESLIGADA não emite
+        # mais — o `min()` do payload é conferido acima, direto no dono (`_gz_data_competencia_dps`).
+        with self.assertRaises(UserError) as erro:
+            fatura._prepare_nfse_payload()
+        self.assertIn("Ligue a Reforma Tributária 2027", str(erro.exception))
 
     # ── T9 ────────────────────────────────────────────────────────────
     @freeze_time("2027-02-05 13:00:00")

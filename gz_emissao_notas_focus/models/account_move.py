@@ -68,7 +68,8 @@ class AccountMove(models.Model):
         Reversal = self.env["account.move.reversal"]
         # O dia da UNIDADE (RT27 E7): `context_today` dava o dia do usuário (UTC no cron). A
         # data do estorno de nota de 2027 espera o contador (Q6); os valores espelham a origem.
-        hoje = gz_hoje(self.env, self.company_id)
+        # Regra 2027 (grupo B, §13): a competência da origem enquanto a apuração estiver aberta.
+        hoje = self._gz_rt_data_estorno()
         valores = {"journal_id": self.journal_id.id}
         # Nomes variam entre versões — só preenche o que existe.
         if "date" in Reversal._fields:
@@ -735,6 +736,9 @@ class AccountMove(models.Model):
             faltam = self._gz_pendencias_ibs_cbs()
             if faltam:
                 pendencias.append(("ibs_cbs.obrigatorio", self._gz_mensagem_ibs_cbs(faltam)))
+        # Reforma 2027 (grupo B): Q2, regime mudado, vigência, modelo de descrição, embutido —
+        # o dono é `_gz_rt_pendencias_nota` (account_move_reforma.py).
+        pendencias.extend(self._gz_rt_pendencias_nota())
         pendencias.extend(("descricao", texto) for texto in self._gz_pendencias_descricao())
         return pendencias
 
@@ -922,7 +926,7 @@ class AccountMove(models.Model):
 
     #: Campos da fatura que não mudam com a NFS-e em emissão ou autorizada (SEG-7): a nota já
     #: declarou a competência (dCompet). Na linha: o valor (`AccountMoveLineNfse`).
-    _GZ_TRAVADOS_COM_NOTA = ("taxable_supply_date",)
+    _GZ_TRAVADOS_COM_NOTA = ("taxable_supply_date", "gz_rt_total_contratado")
 
     def _gz_recusar_se_nota_enviada(self, vals, campos=None):
         """Recusa mudar competência/valor de fatura com NFS-e pendente ou autorizada — vale
@@ -1021,6 +1025,13 @@ class AccountMove(models.Model):
             if bloqueio:
                 raise UserError(bloqueio)
             move._gz_retirar_retencoes_extintas()
+            # Grupo B (E9/E10): a regra da nota fica gravada, e a fatura é preparada por ela — o
+            # embutido e o centavo são o ÚLTIMO passo antes do core (ODO-2/BUG-03).
+            move.write({"gz_rt_regime_aplicado": move._gz_rt_regime_da_nota()})
+            move._gz_rt_preparar_fatura()
+        for estorno in self.filtered(lambda m: m.move_type == "out_refund"
+                                     and m.reversed_entry_id and m.state == "draft"):
+            estorno._gz_rt_espelhar_estorno()
         return super()._post(soft=soft)
 
     def _gz_ibs_cbs_obrigatorio(self):
@@ -1543,14 +1554,17 @@ class AccountMove(models.Model):
         return sorted(set(achados) - set(conhecidos))
 
     def _gz_tabela_marcadores(self):
-        """Valores dos marcadores da descrição. ``{valor}`` = valor do serviço (o "total
-        contratado" é do grupo B)."""
+        """Valores dos marcadores da descrição. ``{valor}`` = valor do serviço; com CBS/IBS
+        embutidos (regra 2027), o total contratado (grupo B)."""
         self.ensure_one()
         env_ptbr = self.with_context(lang="pt_BR").env
+        valor = self._gz_valores_fiscais()["valor_servico"]
+        if self.gz_rt_total_contratado and self._gz_rt_embutida_da_nota():
+            valor = self.gz_rt_total_contratado
         return {
             "cooperativa": self.partner_id.commercial_partner_id.name or "",
             "competencia": self._gz_competencia().strftime("%m/%Y"),
-            "valor": formatLang(env_ptbr, self._gz_valores_fiscais()["valor_servico"]),
+            "valor": formatLang(env_ptbr, valor),
         }
 
     def _gz_descricao_servico(self):
@@ -2517,6 +2531,14 @@ class AccountMoveLineNfse(models.Model):
         if move and move.move_type == "out_invoice" and move._gz_sem_retencao_pis_cofins():
             impostos = impostos.filtered(
                 lambda t: t.gz_nfse_tributo not in move._GZ_RETENCOES_EXTINTAS)
+        # Grupo B (E9, ODO-6): os impostos da reforma DA EMPRESA entram na regra 2027 regular e
+        # saem fora dela. Com o botão nunca ligado não há impostos da reforma: nada muda.
+        if move and move.move_type == "out_invoice" and self.display_type == "product":
+            reforma = move._gz_rt_impostos_empresa()
+            if reforma:
+                impostos = impostos or self.env["account.tax"]
+                impostos = (impostos | reforma) if move._gz_rt_cbs_na_fatura() \
+                    else (impostos - reforma)
         return impostos
 
     #: O valor do serviço na linha: travado com a NFS-e enviada (RT27 E6, SEG-7).

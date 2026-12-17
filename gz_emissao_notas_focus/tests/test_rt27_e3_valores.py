@@ -14,11 +14,11 @@ from datetime import date
 from odoo.exceptions import UserError
 from odoo.tests import freeze_time, tagged
 
-from .rt27_comum import Rt27Comum
+from .rt27_comum import Rt27Botao
 
 
 @tagged("post_install", "-at_install", "gz_rt27", "gz_rt27_e3")
-class TestRt27Valores(Rt27Comum):
+class TestRt27Valores(Rt27Botao):
 
     @classmethod
     def setUpClass(cls):
@@ -59,8 +59,17 @@ class TestRt27Valores(Rt27Comum):
 
     @freeze_time("2027-01-05 13:00:00")
     def test_t16_payload_2027_sem_valores_de_ibs_cbs(self):
+        # Grupo B: competência 2027 numa empresa regular só emite com a reforma LIGADA (Q2). O
+        # cliente com aditivo "por fora" mantém o preço da linha (28.339,63) como serviço; os
+        # impostos de CBS/IBS passam a ser os da empresa (o `_post` troca os de teste por eles).
+        self._ligar()
+        self.cliente.with_company(self.empresa).gz_rt_cbs_por_fora = True
+        self.perfil.description_template = "Serviços de {competencia} para {cooperativa}"
         fatura = self._fatura_2027()
         fatura.action_post()
+        self.assertEqual(fatura.gz_rt_regime_aplicado, "2027")
+        self.assertEqual(fatura.invoice_line_ids.tax_ids.filtered(
+            lambda t: t.gz_nfse_tributo in ("cbs", "ibs_uf", "ibs_mun")), self._rt_impostos())
         payload = fatura._prepare_nfse_payload()
         self.assertEqual(payload["valor_servico"], 28339.63)
         self.assertEqual(payload["valor_csll"], "283.40", "vRetCSLL = só a CSLL")

@@ -52,3 +52,6 @@ from . import test_rt27_e6_seguranca
 from . import test_rt27_e7_retencoes
 # RT27 grupo B (E8–E12): o botão da reforma e o que só age com ele ligado.
 from . import test_rt27_e8_botao
+from . import test_rt27_e9_regime
+from . import test_rt27_e10_embutido
+from . import test_rt27_t62_estorno_prova
