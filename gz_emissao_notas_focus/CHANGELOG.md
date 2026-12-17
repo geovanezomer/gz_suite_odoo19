@@ -4,6 +4,27 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.19.0 — 2026-12-17 (RT27 E7: retenções por data)
+
+MINOR (sem migração). Parâmetros novos (sem registro: valem os padrões).
+
+- Dono da regra: `account.move._gz_sem_retencao_pis_cofins()` — NFS-e (`_gz_rt_aplica`) de
+  cliente com EMISSÃO depois de `gz_fiscal.retencao_pis_cofins_ate` (padrão 2026-12-31) sai sem
+  PIS/COFINS retidos (LC 214, art. 509; a lei fala em pagamento, a emissão é o proxy). Independe
+  do botão da reforma (Q4) e da competência. Nota de crédito espelha a origem; FATES fica fora.
+- `account.move.line._get_computed_taxes` já não sugere PIS/COFINS retidos (tela); rede no
+  `_post` (`_gz_retirar_retencoes_extintas`) tira o que veio por código/MCP e registra no chatter
+  o que saiu e o líquido.
+- Payload: com a regra valendo, CST de PIS/COFINS do parâmetro `gz_fiscal.cst_pis_cofins_sem_retencao`
+  (padrão "00", veredito 2 do conselho fiscal; a E0 testa "00" e "08"), nunca o "01" do perfil, e
+  sem o grupo de PIS/COFINS próprios; `tipo_retencao_pis_cofins` "8" e `valor_csll` = só a CSLL
+  saem da tabela que já existia.
+- Dispensa da CSLL retida até R$ 10,00 (sobre o VALOR retido, art. 31 §3º Lei 10.833) atrás de
+  `gz_fiscal.dispensa_csll_ate_10`, DESLIGADO; IRRF nunca é dispensado.
+- `_gz_param_data`: leitura única dos parâmetros de data (a obrigatoriedade do IBS/CBS também).
+- `_gz_estornar_via_wizard` usa o dia da unidade (`gz_base.hoje`) em vez de `context_today`.
+- Testes `test_rt27_e7_retencoes` (T33–T36, CST, dispensa).
+
 ## 19.0.18.18.0 — 2026-12-17 (RT27 E6: segurança de base)
 
 MINOR (sem migração).

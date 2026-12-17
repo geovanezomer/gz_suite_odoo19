@@ -66,7 +66,9 @@ class AccountMove(models.Model):
         """
         self.ensure_one()
         Reversal = self.env["account.move.reversal"]
-        hoje = fields.Date.context_today(self)
+        # O dia da UNIDADE (RT27 E7): `context_today` dava o dia do usuário (UTC no cron). A
+        # data do estorno de nota de 2027 espera o contador (Q6); os valores espelham a origem.
+        hoje = gz_hoje(self.env, self.company_id)
         valores = {"journal_id": self.journal_id.id}
         # Nomes variam entre versões — só preenche o que existe.
         if "date" in Reversal._fields:
@@ -1018,6 +1020,7 @@ class AccountMove(models.Model):
             bloqueio = move._gz_bloqueio_competencia()
             if bloqueio:
                 raise UserError(bloqueio)
+            move._gz_retirar_retencoes_extintas()
         return super()._post(soft=soft)
 
     def _gz_ibs_cbs_obrigatorio(self):
@@ -1027,12 +1030,75 @@ class AccountMove(models.Model):
         simples = self.company_id.l10n_br_tax_regime in ("simples", "mei")
         chave, padrao = ((self.PARAM_IBS_CBS_SIMPLES, "2027-01-01") if simples
                          else (self.PARAM_IBS_CBS_REGIME_NORMAL, "2026-10-01"))
+        return self._gz_competencia() >= self._gz_param_data(chave, padrao)
+
+    @api.model
+    def _gz_param_data(self, chave, padrao):
+        """Data de um `ir.config_parameter` fiscal; texto inválido cai no padrão."""
         texto = self.env["ir.config_parameter"].sudo().get_param(chave, padrao)
         try:
-            desde = fields.Date.from_string(texto)
+            return fields.Date.from_string(texto)
         except (TypeError, ValueError):
-            desde = fields.Date.from_string(padrao)
-        return self._gz_competencia() >= desde
+            return fields.Date.from_string(padrao)
+
+    # ── Retenções a partir de 2027 (RT27 E7) ─────────────────────────
+    #: Último dia de EMISSÃO com PIS/COFINS retidos. A lei (LC 214, art. 509 + 542 + 544, III)
+    #: fala em PAGAMENTO a partir de 01/01/2027; a emissão é o proxy (toda nota emitida em 2027
+    #: é paga em 2027). Parâmetro, não constante (ENG-15).
+    PARAM_RETENCAO_PIS_COFINS_ATE = "gz_fiscal.retencao_pis_cofins_ate"
+    #: CST de PIS/COFINS da NFS-e emitida sem PIS/COFINS retidos (só a CSLL). Padrão "00"
+    #: (Nenhum), veredito 2 do conselho fiscal; a homologação (E0) testa "00" e "08".
+    PARAM_CST_SEM_RETENCAO = "gz_fiscal.cst_pis_cofins_sem_retencao"
+    #: Dispensa da CSLL retida de até R$ 10,00 (art. 31 §3º da Lei 10.833, sobre o VALOR
+    #: retido). Desligada até o "sim" do contador; o IRRF nunca é dispensado (FISC-09).
+    PARAM_DISPENSA_CSLL = "gz_fiscal.dispensa_csll_ate_10"
+    _GZ_RETENCOES_EXTINTAS = ("pis_ret", "cofins_ret")
+
+    def _gz_sem_retencao_pis_cofins(self):
+        """Esta NFS-e é emitida sem PIS/COFINS retidos? O DONO da regra (PLANO RT27 §2.4).
+
+        Fatura de cliente NFS-e (`_gz_rt_aplica`) com data de EMISSÃO (a da fatura; sem ela, o
+        hoje da unidade) depois do parâmetro (padrão 31/12/2026) — independe do botão da
+        reforma (decisão Q4) e da competência: a nota de dezembro emitida em janeiro já sai
+        sem eles. Nota de crédito espelha a origem (BUG-09); FATES fica de fora (BUG-04)."""
+        self.ensure_one()
+        if self.move_type != "out_invoice" or not self._gz_rt_aplica():
+            return False
+        emissao = self.invoice_date or gz_hoje(self.env, self.company_id)
+        return emissao > self._gz_param_data(self.PARAM_RETENCAO_PIS_COFINS_ATE, "2026-12-31")
+
+    def _gz_retirar_retencoes_extintas(self):
+        """Rede de segurança no `_post` (o onchange não roda no MCP nem no código): tira das
+        linhas os impostos de PIS/COFINS retidos — e a CSLL de até R$ 10,00, se a dispensa
+        estiver ligada — e registra no chatter o que saiu. Nada a tirar: nada no chatter."""
+        dispensa = self.env["ir.config_parameter"].sudo().get_param(self.PARAM_DISPENSA_CSLL)
+        for move in self.filtered(lambda m: m.state == "draft"):
+            if not move._gz_sem_retencao_pis_cofins():
+                continue
+            produtos = move.invoice_line_ids.filtered(lambda l: l.display_type == "product")
+            impostos = produtos.tax_ids
+            tirar = impostos.filtered(lambda t: t.gz_nfse_tributo in self._GZ_RETENCOES_EXTINTAS)
+            antes = move._gz_valores_fiscais()
+            csll = antes["soma"]["csll_ret"]
+            dispensou_csll = bool(dispensa and dispensa not in ("0", "False", "false")
+                                  and 0 < csll <= 10.0)
+            if dispensou_csll:
+                tirar |= impostos.filtered(lambda t: t.gz_nfse_tributo == "csll_ret")
+            if not tirar:
+                continue
+            for linha in produtos.filtered(lambda l: l.tax_ids & tirar):
+                linha.tax_ids = [(3, imposto.id) for imposto in linha.tax_ids & tirar]
+            corpo = Markup(_(
+                "Regra 2027: PIS e COFINS retidos foram retirados desta fatura (LC 214, art. "
+                "509). Saíram: PIS retido R$ %(pis).2f e COFINS retida R$ %(cofins).2f. Mantidos: "
+                "CSLL e IRRF, calculados sobre o valor do serviço. Líquido a receber: R$ "
+                "%(liquido).2f.")) % {
+                "pis": antes["soma"]["pis_ret"], "cofins": antes["soma"]["cofins_ret"],
+                "liquido": move.amount_total}
+            if dispensou_csll:
+                corpo += Markup(_(" CSLL retida de R$ %(c).2f dispensada (até R$ 10,00, art. 31 "
+                                  "§3º da Lei 10.833).")) % {"c": csll}
+            move.message_post(body=corpo)
 
     #: Itens da LC 116 que EXIGEM o tpOper na NFS-e Nacional (a mensagem da
     #: própria Receita na recusa de 02/10/2026).
@@ -1608,11 +1674,19 @@ class AccountMove(models.Model):
         self.ensure_one()
         v = self._gz_valores_fiscais()
         soma, aliquota = v["soma"], v["aliquota"]
-        tem_pis_cofins = any(soma[k] for k in ("pis", "cofins", "pis_ret", "cofins_ret"))
-        cst = (self.l10n_br_fiscal_profile_id.gz_cst_pis_cofins
-               or ("01" if tem_pis_cofins else "00"))
+        sem_retencao = self._gz_sem_retencao_pis_cofins()
+        if sem_retencao:
+            # Emissão de 2027 (RT27 E7, FOCUS-4): o CST vem do parâmetro do dono (padrão "00"),
+            # nunca o "01" do perfil; e o grupo de PIS/COFINS próprios não vai (a contribuição
+            # foi extinta). `tpRetPisCofins` sai "8" sozinho da tabela quando só a CSLL fica.
+            cst = self.env["ir.config_parameter"].sudo().get_param(
+                self.PARAM_CST_SEM_RETENCAO, "00") or "00"
+        else:
+            tem_pis_cofins = any(soma[k] for k in ("pis", "cofins", "pis_ret", "cofins_ret"))
+            cst = (self.l10n_br_fiscal_profile_id.gz_cst_pis_cofins
+                   or ("01" if tem_pis_cofins else "00"))
         bloco = {"situacao_tributaria_pis_cofins": cst}
-        if soma["pis"] or soma["cofins"]:
+        if (soma["pis"] or soma["cofins"]) and not sem_retencao:
             bloco.update({
                 "base_calculo_pis_cofins": "%.2f" % v["valor_servico"],
                 "aliquota_pis": "%.2f" % aliquota.get("pis", 0.0),
@@ -2433,6 +2507,17 @@ class AccountMove(models.Model):
 
 class AccountMoveLineNfse(models.Model):
     _inherit = "account.move.line"
+
+    def _get_computed_taxes(self):
+        """Os impostos sugeridos pelo produto, sem PIS/COFINS retidos na NFS-e emitida a partir
+        de 2027 (dono: `account.move._gz_sem_retencao_pis_cofins`, RT27 E7). Vale para a tela;
+        o código e o MCP passam pela rede do `_post`."""
+        impostos = super()._get_computed_taxes()
+        move = self.move_id
+        if move and move.move_type == "out_invoice" and move._gz_sem_retencao_pis_cofins():
+            impostos = impostos.filtered(
+                lambda t: t.gz_nfse_tributo not in move._GZ_RETENCOES_EXTINTAS)
+        return impostos
 
     #: O valor do serviço na linha: travado com a NFS-e enviada (RT27 E6, SEG-7).
     _GZ_TRAVADOS_COM_NOTA = ("price_unit", "quantity", "discount")
