@@ -13,6 +13,9 @@ from zoneinfo import ZoneInfo
 from odoo import SUPERUSER_ID, _, api, fields, models
 from markupsafe import Markup
 from odoo.exceptions import UserError
+from odoo.tools import date_utils
+
+from odoo.addons.gz_base.hoje import hoje as gz_hoje
 
 from .danfse import gerar_danfse_ou_none
 
@@ -21,6 +24,11 @@ _logger = logging.getLogger(__name__)
 
 def _only_digits(value):
     return re.sub(r"\D", "", value or "")
+
+
+def _fim_do_mes(data):
+    """Último dia do mês de ``data`` (a competência é sempre o mês inteiro, decisão Q1)."""
+    return date_utils.end_of(fields.Date.to_date(data), "month") if data else data
 
 
 class AccountMove(models.Model):
@@ -745,7 +753,7 @@ class AccountMove(models.Model):
 
         payload = {
             "data_emissao": self._get_fiscal_emission_timestamp(),
-            "data_competencia": fields.Date.context_today(self).isoformat(),
+            "data_competencia": self._gz_data_competencia_dps().isoformat(),
             "codigo_municipio_emissora": int(
                 self.company_id.l10n_br_city_ibge_code),
             "cnpj_prestador": _only_digits(self.company_id.vat),
@@ -810,9 +818,141 @@ class AccountMove(models.Model):
     PARAM_IBS_CBS_REGIME_NORMAL = "gz_fiscal.ibs_cbs_desde_regime_normal"
     PARAM_IBS_CBS_SIMPLES = "gz_fiscal.ibs_cbs_desde_simples"
 
+    # ── Competência (RT27 E2, F1) ─────────────────────────────────────
+    #
+    # Guardada no campo do CORE `taxable_supply_date` (account_move.py:396 do 19.0: armazenado,
+    # copy=False, precompute; o `_compute_date` já depende dele, :861), e não num campo novo: um
+    # segundo campo obrigaria um write(date) no _post brigando com o core (ENG-01). Nos textos e
+    # no MCP, "competência" = este campo. Sempre o ÚLTIMO dia do mês do serviço (decisão Q1).
+    taxable_supply_date = fields.Date(
+        string="Mês do serviço (competência)",
+        help="O mês em que o serviço foi prestado; guardado como o último dia do mês. Padrão: o "
+             "mês da data da fatura. Para um serviço de mês anterior (ex.: dezembro faturado em "
+             "janeiro), informe aqui o mês do serviço: a nota vai com essa competência e o "
+             "lançamento contábil cai no último dia daquele mês — por isso a fatura recebe o "
+             "número do ano do serviço (FAT/2026/… para dezembro de 2026).")
+
+    @api.depends("invoice_date", "move_type")
+    def _compute_taxable_supply_date(self):
+        """Padrão = mês da data da fatura (decisão Q5), só em fatura de cliente: a nota de
+        crédito não tem competência própria (T13)."""
+        super()._compute_taxable_supply_date()
+        for move in self:
+            if move.move_type == "out_invoice" and move.invoice_date:
+                move.taxable_supply_date = _fim_do_mes(move.invoice_date)
+
+    def _compute_show_taxable_supply_date(self):
+        super()._compute_show_taxable_supply_date()
+        for move in self:
+            if move.move_type == "out_invoice" and move.l10n_br_company_country_code == "BR":
+                move.show_taxable_supply_date = True
+
+    @api.onchange("taxable_supply_date")
+    def _onchange_gz_competencia(self):
+        for move in self:
+            if move.taxable_supply_date:
+                move.taxable_supply_date = _fim_do_mes(move.taxable_supply_date)
+
+    @api.model
+    def _gz_normalizar_competencia_vals(self, vals):
+        """O onchange não roda no MCP nem no código: a normalização vale também no create e no
+        write (BUG-06). 10/02/2027 → 28/02/2027."""
+        if vals.get("taxable_supply_date"):
+            vals["taxable_supply_date"] = _fim_do_mes(vals["taxable_supply_date"])
+        return vals
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._gz_normalizar_competencia_vals(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._gz_normalizar_competencia_vals(vals)
+        return super().write(vals)
+
     def _gz_competencia(self):
+        """A competência da nota — o DONO único (PLANO RT27 §3). Sempre o último dia do mês.
+
+        O campo; sem ele, a data da fatura; sem ela, o "hoje" da unidade. A `date` de uma fatura
+        em rascunho sem data é só o padrão de criação (no fuso do usuário, ou UTC no cron), por
+        isso não entra para fatura; entra para lançamento que não é fatura."""
         self.ensure_one()
-        return self.invoice_date or self.date or fields.Date.context_today(self)
+        data = self.taxable_supply_date or self.invoice_date
+        if not data and not self.is_invoice(include_receipts=True):
+            data = self.date
+        return _fim_do_mes(data or gz_hoje(self.env, self.company_id))
+
+    def _gz_data_competencia_dps(self):
+        """`dCompet` enviado na DPS = min(competência, dia da emissão na unidade).
+
+        A E0015 do Ambiente Nacional recusa competência posterior à emissão: a GPR fatura no dia
+        1 do próprio mês, e o último dia do mês seria futuro. O campo continua com o fim do mês
+        (Q1); só o envio leva o mínimo."""
+        self.ensure_one()
+        return min(self._gz_competencia(), gz_hoje(self.env, self.company_id))
+
+    def _gz_rt_aplica(self):
+        """Esta fatura é NFS-e? O critério ÚNICO (PLANO RT27 §2.6), que todos os ganchos chamam:
+        fatura de cliente num diário de venda, com perfil fiscal e código de serviço. A nota de
+        crédito segue a origem. O repasse FATES, no mesmo diário e sem perfil, fica de fora
+        (BUG-04)."""
+        self.ensure_one()
+        if self.move_type == "out_refund":
+            return bool(self.reversed_entry_id) and self.reversed_entry_id._gz_rt_aplica()
+        return (self.move_type == "out_invoice" and self.journal_id.type == "sale"
+                and bool(self.l10n_br_fiscal_profile_id) and bool(self.l10n_br_service_code))
+
+    def _gz_competencia_anterior(self):
+        """A competência é de um MÊS anterior ao da data da fatura (o caso da clínica da ICA)?"""
+        self.ensure_one()
+        comp, data = self.taxable_supply_date, self.invoice_date
+        return bool(comp and data and (comp.year, comp.month) < (data.year, data.month))
+
+    def _get_accounting_date_source(self):
+        """Override do core (account_move.py:857): NFS-e de competência de mês anterior é
+        lançada no último dia do mês da competência. No mesmo mês fica a data da fatura — a
+        apuração é a mesma, e o fim do mês seria data futura, que o core transforma em
+        lançamento automático (ODO-7)."""
+        if self._gz_competencia_anterior() and self._gz_rt_aplica():
+            return self.taxable_supply_date
+        return super()._get_accounting_date_source()
+
+    @api.depends("l10n_br_fiscal_profile_id", "l10n_br_service_code", "journal_id")
+    def _compute_date(self):
+        # Só acrescenta as dependências de `_gz_rt_aplica` às do core (que já tem a competência).
+        return super()._compute_date()
+
+    def _gz_bloqueio_competencia(self):
+        """Texto do bloqueio contábil que a competência viola, ou "" — o DONO da regra 3
+        (PLANO RT27 §2.2). O core moveria a data em silêncio para o primeiro dia aberto (:5761),
+        e a nota de dezembro iria para janeiro; aqui ela é recusada."""
+        self.ensure_one()
+        if not (self._gz_competencia_anterior() and self._gz_rt_aplica()):
+            return ""
+        violadas = self._get_violated_lock_dates(self.taxable_supply_date,
+                                                 self._affect_tax_report())
+        if not violadas:
+            return ""
+        return _("A competência %(c)s está em período bloqueado (%(b)s). Reabra o período ou "
+                 "confira o mês do serviço.") % {
+            "c": self.taxable_supply_date.strftime("%m/%Y"),
+            "b": self.env["res.company"]._format_lock_dates(violadas)}
+
+    def _post(self, soft=True):
+        for move in self.filtered(lambda m: m.move_type == "out_invoice" and m._gz_rt_aplica()):
+            if not move.invoice_date:
+                # O core preencheria com o dia do USUÁRIO (UTC no cron) e, ao mudar a data,
+                # recalcularia a competência por cima da digitada. Aqui: o dia da UNIDADE, com a
+                # competência preservada no mesmo write (o write protege o campo escrito).
+                vals = {"invoice_date": gz_hoje(move.env, move.company_id)}
+                if move.taxable_supply_date:
+                    vals["taxable_supply_date"] = move.taxable_supply_date
+                move.write(vals)
+            bloqueio = move._gz_bloqueio_competencia()
+            if bloqueio:
+                raise UserError(bloqueio)
+        return super()._post(soft=soft)
 
     def _gz_ibs_cbs_obrigatorio(self):
         """Regime normal: a partir de 01/10/2026 (Grupo 1); Simples: a partir
@@ -1185,9 +1325,8 @@ class AccountMove(models.Model):
         # A data da COMPETÊNCIA, não a de hoje. Nota de dezembro emitida
         # em janeiro precisa da alíquota de dezembro — e as alíquotas da
         # reforma mudam a cada virada de fase.
-        competencia = self.invoice_date or self.date or fields.Date.context_today(self)
         return classificacao.gz_calcular(
-            base, data=competencia, company=company)
+            base, data=self._gz_competencia(), company=company)
 
     def _gz_classificacao_da_nota(self):
         """Do mais específico para o mais geral.

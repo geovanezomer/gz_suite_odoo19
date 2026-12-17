@@ -42,3 +42,4 @@ from . import test_pedir_cancelamento_nfse
 # pendências, segurança e retenções por data.
 from . import test_rt27_calculo
 from . import test_rt27_e1_arredondamento
+from . import test_rt27_e2_competencia

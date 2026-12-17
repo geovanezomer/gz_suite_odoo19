@@ -4,6 +4,28 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.14.0 — 2026-12-17 (RT27 E2: competência, F1)
+
+MINOR (sem migração: o campo é do core e já existe; faturas antigas sem valor caem na data da
+fatura pelo `_gz_competencia`).
+
+- Competência no campo do core `taxable_supply_date` (19.0 `account_move.py:396`), rotulado
+  "Mês do serviço (competência)" e visível na fatura de cliente: compute = último dia do mês da
+  `invoice_date` (só `out_invoice`; nota de crédito e cópia ficam sem); normalizado para o fim do
+  mês no onchange, no `create` e no `write` (MCP/código).
+- Donos novos: `_gz_competencia()` (campo → data da fatura → hoje da UNIDADE, `gz_base.hoje`;
+  sempre fim do mês), `_gz_data_competencia_dps()` = min(competência, hoje da unidade) (E0015),
+  `_gz_rt_aplica()` (fatura NFS-e: `out_invoice`, diário de venda, perfil e código de serviço;
+  NC segue a origem; FATES sem perfil fica fora), `_gz_bloqueio_competencia()`.
+- Data contábil: override de `_get_accounting_date_source` (core :857) — NFS-e de competência de
+  mês ANTERIOR é lançada no último dia desse mês (FAT/2026/… para dezembro postado em janeiro);
+  `_compute_date` ganha as dependências do critério NFS-e.
+- `_post`: NFS-e sem data recebe o dia da unidade preservando a competência digitada; competência
+  em período bloqueado é RECUSADA (o core movia a data em silêncio, :5761).
+- Chamadores: `data_competencia` do payload (era `context_today`, a data da emissão),
+  `_gz_bloco_ibs_cbs` e o `nota_conferir_tributos` do gz_mcp chamam o dono.
+- Testes `test_rt27_e2_competencia` (T7–T13, FATES, balcão); base comum `tests/rt27_comum.py`.
+
 ## 19.0.18.13.0 — 2026-12-17 (RT27 E1: função pura e arredondamento único)
 
 MINOR (sem migração).

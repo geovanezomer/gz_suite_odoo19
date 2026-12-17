@@ -87,10 +87,10 @@ class AiToolConferenciaFiscal(models.Model):
             base = sum(
                 l.price_subtotal for l in m.invoice_line_ids
                 if l.display_type == "product")
-            competencia = (m.invoice_date or m.date
-                           or fields.Date.context_today(m))
+            # A competência é do dono (`account.move._gz_competencia`, RT27 E2/F1): aqui não
+            # se recalcula a data.
             recalc = classificacao.gz_calcular(
-                base, data=competencia, company=m.company_id)
+                base, data=m._gz_competencia(), company=m.company_id)
             if not recalc:
                 continue
 

@@ -4,6 +4,12 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.54.4.2 — 2026-12-17 (RT27 E2: competência, F1)
+
+PATCH. `nota_conferir_tributos` deixa de calcular a competência (`invoice_date or date or
+context_today`) e chama o dono `account.move._gz_competencia()` (gz_emissao_notas_focus
+19.0.18.14.0).
+
 ## 19.0.54.4.1 — 2026-12-15 (obra ARQ, limpeza 1)
 
 PATCH. Sem migração, sem efeito externo observável.
