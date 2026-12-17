@@ -4,6 +4,28 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.20.0 — 2026-12-17 (RT27 E8: o botão da Reforma Tributária 2027)
+
+MINOR (sem migração; campos novos com padrão). Nada muda com o botão desligado.
+
+- `res.company` (models/reforma_empresa.py): `gz_rt_ativo` e `gz_rt_data_inicio` (padrão
+  01/01/2027; dia 1 e ≥ 2027, BUG-14) só para `base.group_system` (Q8); `gz_rt_simples_regular`;
+  `gz_rt_regime_ibscbs` (compute armazenado do regime: regular / simples_das / simples_regular);
+  5 contas `gz_rt_conta_*` + `gz_rt_conta_arredondamento_id` e 3 impostos `gz_rt_tax_*`
+  (`check_company`, `account.group_account_manager`); `gz_rt_situacao`.
+- Dono `_gz_rt_ligar()`, disparado pelo `write` na passagem desligado→ligado (tela e MCP):
+  pré-requisitos de `_gz_rt_pendencias()` (faltou: `ValidationError` e nada gravado); contas
+  achadas pelo código (.17/.18/.19 a recolher; 1.01.02.03.09/.10 a recuperar, conselho fiscal),
+  estendidas da outra empresa no MESMO registro ou criadas; a .18 renomeada só se ainda tiver o
+  nome antigo; no regime regular, 3 grupos e 3 impostos (fora do preço, `is_base_affected=False`,
+  sequência 10/11/12, uma perna para a conta a recolher, alíquota = `gz_aliquotas` na data de
+  início). Simples: só contas. Idempotente; arquivado é reativado; chatter na empresa.
+- `_gz_pendencias_fiscais` mostra as pendências da reforma só com o botão ligado.
+- Configurações → Impostos: settings "Reforma Tributária (IBS/CBS)" e "Contas da CBS/IBS".
+- Tela e menu "Alíquotas de IBS/CBS" (não existiam, UX-4).
+- `gz_vigente`: `company_id desc nulls last` — a vigência da empresa vence a geral (BUG-14).
+- Testes `test_rt27_e8_botao` (T41–T48) e a base `Rt27Botao` em `rt27_comum`.
+
 ## 19.0.18.19.0 — 2026-12-17 (RT27 E7: retenções por data)
 
 MINOR (sem migração). Parâmetros novos (sem registro: valem os padrões).

@@ -49,6 +49,32 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
     )
 
+    # ── Reforma Tributária 2027 (RT27 E8): o botão e as contas da empresa ATIVA ──
+    gz_rt_ativo = fields.Boolean(
+        related="company_id.gz_rt_ativo", readonly=False, groups="base.group_system")
+    gz_rt_data_inicio = fields.Date(
+        related="company_id.gz_rt_data_inicio", readonly=False, groups="base.group_system")
+    gz_rt_regime_ibscbs = fields.Selection(related="company_id.gz_rt_regime_ibscbs")
+    gz_rt_situacao = fields.Text(related="company_id.gz_rt_situacao")
+    gz_rt_conta_cbs_id = fields.Many2one(
+        related="company_id.gz_rt_conta_cbs_id", readonly=False,
+        groups="account.group_account_manager")
+    gz_rt_conta_ibs_uf_id = fields.Many2one(
+        related="company_id.gz_rt_conta_ibs_uf_id", readonly=False,
+        groups="account.group_account_manager")
+    gz_rt_conta_ibs_mun_id = fields.Many2one(
+        related="company_id.gz_rt_conta_ibs_mun_id", readonly=False,
+        groups="account.group_account_manager")
+    gz_rt_conta_cbs_recuperar_id = fields.Many2one(
+        related="company_id.gz_rt_conta_cbs_recuperar_id", readonly=False,
+        groups="account.group_account_manager")
+    gz_rt_conta_ibs_recuperar_id = fields.Many2one(
+        related="company_id.gz_rt_conta_ibs_recuperar_id", readonly=False,
+        groups="account.group_account_manager")
+    gz_rt_conta_arredondamento_id = fields.Many2one(
+        related="company_id.gz_rt_conta_arredondamento_id", readonly=False,
+        groups="account.group_account_manager")
+
     def action_gz_registrar_gatilho_focus(self):
         """Registra o aviso da Focus para a empresa ATIVA."""
         self.ensure_one()

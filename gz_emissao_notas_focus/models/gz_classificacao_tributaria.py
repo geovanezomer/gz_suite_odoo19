@@ -135,7 +135,9 @@ class GzAliquotaIbsCbs(models.Model):
             ("data_inicio", "<=", data),
             "|", ("data_fim", "=", False), ("data_fim", ">=", data),
             "|", ("company_id", "=", False), ("company_id", "=", company.id),
-        ], order="company_id desc, data_inicio desc", limit=1)
+        # `nulls last` (RT27 E8, BUG-14): em `desc` o PostgreSQL põe NULL primeiro, e a vigência
+        # geral (sem empresa) vencia a específica da empresa.
+        ], order="company_id desc nulls last, data_inicio desc", limit=1)
 
 
 class GzClassificacaoTributaria(models.Model):

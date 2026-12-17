@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Emissão de Notas (Focus NFe)",
-    "version": "19.0.18.19.0",
+    "version": "19.0.18.20.0",
     "category": "Accounting/Localizations",
     "summary": "Emissão de NFS-e integrada ao faturamento via Focus NFe",
     "description": """
@@ -67,6 +67,7 @@ Funcionalidades:
         "views/res_company_views.xml",
         "views/res_config_settings_views.xml",
         "views/esteira_fiscal_views.xml",
+        "views/gz_aliquota_ibscbs_views.xml",
 
         # Wizards
         "wizard/fiscal_cancel_wizard_views.xml",

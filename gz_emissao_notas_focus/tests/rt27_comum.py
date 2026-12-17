@@ -101,3 +101,38 @@ class Rt27Comum(TransactionCase):
             vals["l10n_br_fiscal_profile_id"] = self.perfil.id
         vals.update(extra)
         return self.Move.create(vals)
+
+
+class Rt27Botao(Rt27Comum):
+    """Base do grupo B (E8–E12): a mesma empresa "como a GPR", com a vigência 2027 ativa (CBS
+    10,40%, como o dono vai configurar em 02/01) e as contas que já existem na produção (.17 e
+    .18 compartilhadas, com os nomes antigos; .09/.10 a recuperar). A .19 não existe: o botão
+    cria. Nada de id de produção: tudo criado aqui."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.vigencia_2027 = cls.env.ref("gz_emissao_notas_focus.aliquota_ibscbs_2027")
+        cls.vigencia_2027.write({"cbs": 10.40, "active": True})
+        cls.classificacao = cls.env.ref("gz_emissao_notas_focus.class_trib_200029")
+        cls.empresa.gz_classificacao_tributaria_id = cls.classificacao
+        Conta = cls.env["account.account"]
+        cls.conta_17 = Conta.create({"name": "CBS a pagar – corrente", "code": "2.01.01.09.17",
+                                     "account_type": "liability_current", "reconcile": True})
+        cls.conta_18 = Conta.create({"name": "IBS a pagar – corrente", "code": "2.01.01.09.18",
+                                     "account_type": "liability_current", "reconcile": True})
+        cls.conta_09 = Conta.create({"name": "CBS a Recuperar", "code": "1.01.02.03.09",
+                                     "account_type": "asset_current", "reconcile": True})
+        cls.conta_10 = Conta.create({"name": "IBS a Recuperar", "code": "1.01.02.03.10",
+                                     "account_type": "asset_current", "reconcile": True})
+
+    @classmethod
+    def _ligar(cls, empresa=None):
+        empresa = empresa or cls.empresa
+        empresa.write({"gz_rt_ativo": True})
+        return empresa
+
+    @classmethod
+    def _rt_impostos(cls, empresa=None):
+        empresa = empresa or cls.empresa
+        return empresa.gz_rt_tax_cbs_id | empresa.gz_rt_tax_ibs_uf_id | empresa.gz_rt_tax_ibs_mun_id

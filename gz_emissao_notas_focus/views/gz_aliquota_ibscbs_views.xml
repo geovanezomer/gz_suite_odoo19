@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- RT27 E8 (UX-4): a vigência de alíquotas de IBS/CBS não tinha tela nenhuma — a de 2027
+         só se ativava pelo MCP. Leitura para todos, edição para a contabilidade (ACL atual). -->
+    <record id="gz_aliquota_ibscbs_list" model="ir.ui.view">
+        <field name="name">gz.aliquota.ibscbs.list</field>
+        <field name="model">gz.aliquota.ibscbs</field>
+        <field name="arch" type="xml">
+            <list string="Alíquotas de IBS/CBS">
+                <field name="nome"/>
+                <field name="data_inicio"/>
+                <field name="data_fim"/>
+                <field name="cbs"/>
+                <field name="ibs_uf"/>
+                <field name="ibs_mun"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gz_aliquota_ibscbs_form" model="ir.ui.view">
+        <field name="name">gz.aliquota.ibscbs.form</field>
+        <field name="model">gz.aliquota.ibscbs</field>
+        <field name="arch" type="xml">
+            <form string="Vigência de IBS/CBS">
+                <sheet>
+                    <widget name="web_ribbon" title="Inativa" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="nome"/>
+                            <field name="data_inicio"/>
+                            <field name="data_fim"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Alíquotas cheias (antes da redução da classificação)">
+                            <field name="cbs"/>
+                            <field name="ibs_uf"/>
+                            <field name="ibs_mun"/>
+                        </group>
+                    </group>
+                    <field name="observacao" placeholder="Fonte legal, data da conferência..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="gz_aliquota_ibscbs_action" model="ir.actions.act_window">
+        <field name="name">Alíquotas de IBS/CBS</field>
+        <field name="res_model">gz.aliquota.ibscbs</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <menuitem id="gz_aliquota_ibscbs_menu" name="Alíquotas de IBS/CBS"
+              parent="account.account_account_menu" action="gz_aliquota_ibscbs_action"
+              sequence="3"/>
+</odoo>

@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from . import res_city
 from . import res_company
+# RT27 grupo B: o botão da reforma na empresa (E8).
+from . import reforma_empresa
 # B2 (0811r): o que falta para emitir nota, no ponto do gz_base.
 from . import gz_pendencias_fiscais
 from . import fiscal_service_profile

@@ -6,7 +6,7 @@ moravam no gz_mcp (`mcp_configuracao.py`, ferramenta `configuracao_pendente`); a
 emite a nota. Os textos, a gravidade e a ordem são os de antes — a ferramenta MCP devolve o mesmo
 (gz_mcp/tests/test_configuracao_pendente_mesma_saida.py).
 """
-from odoo import models
+from odoo import _, models
 
 EMPRESA = "base.action_res_company_form"
 
@@ -61,4 +61,12 @@ class ResCompanyPendenciasFiscais(models.Model):
                 "fiscal.inscricao_municipal", "Fiscal",
                 "Sem inscrição municipal — a maioria das prefeituras recusa a NFS-e sem ela",
                 "Configurações → Empresas", acao=EMPRESA, sequencia=20))
+        # ── Reforma Tributária 2027 (RT27 E8): só com o botão LIGADO — desligado, a lista é a
+        # de antes. O dono das verificações é `_gz_rt_pendencias`.
+        if empresa.sudo().gz_rt_ativo:
+            for codigo, texto, impede in empresa._gz_rt_pendencias(ligada=True):
+                itens.append(p(
+                    codigo, "Fiscal", _("Reforma 2027: %s") % texto,
+                    "Contabilidade → Configurações → Impostos → Reforma Tributária (IBS/CBS)",
+                    "impede" if impede else "atrapalha", sequencia=25))
         return itens

@@ -148,4 +148,74 @@
         </field>
     </record>
 
+    <!-- RT27 E8 (UX-2): o botão da Reforma Tributária 2027 em Configurações → Impostos, depois
+         do país fiscal. Dois settings por empresa (company_dependent): A = o botão (só o dono,
+         base.group_system); B = as contas (contabilidade), oculto no Simples/MEI. -->
+    <record id="gz_rt_config_form" model="ir.ui.view">
+        <field name="name">gz.rt27.config.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='tax_fiscal_country_234']" position="after">
+                <setting id="gz_rt27_botao" string="Reforma Tributária (IBS/CBS)"
+                         company_dependent="1"
+                         help="Liga a regra de 2027 nesta empresa: CBS/IBS na fatura a partir da competência de início. Ao ligar, cria ou reaproveita as contas e os impostos. Desligar não apaga nada.">
+                    <field name="gz_rt_ativo" groups="base.group_system"/>
+                    <div class="content-group">
+                        <div class="row mt-2" groups="base.group_system">
+                            <label for="gz_rt_data_inicio" class="col-lg-4 o_light_label"
+                                   string="A partir da competência"/>
+                            <field name="gz_rt_data_inicio"/>
+                        </div>
+                        <div class="row mt-2">
+                            <label for="gz_rt_regime_ibscbs" class="col-lg-4 o_light_label"
+                                   string="Tratamento"/>
+                            <field name="gz_rt_regime_ibscbs" readonly="1"/>
+                        </div>
+                        <div class="mt-2 text-muted small">
+                            <field name="gz_rt_situacao" readonly="1"/>
+                        </div>
+                    </div>
+                </setting>
+                <setting id="gz_rt27_contas" string="Contas da CBS/IBS" company_dependent="1"
+                         groups="account.group_account_manager"
+                         invisible="gz_rt_regime_ibscbs in ('simples_das', False)"
+                         help="Preenchidas pelo botão (a recolher 2.01.01.09.17/.18/.19; a recuperar 1.01.02.03.09/.10). Uma escolha manual não é sobrescrita.">
+                    <div class="content-group">
+                        <div class="row mt-2">
+                            <label for="gz_rt_conta_cbs_id" class="col-lg-4 o_light_label"
+                                   string="CBS a recolher (.17)"/>
+                            <field name="gz_rt_conta_cbs_id"/>
+                        </div>
+                        <div class="row mt-2">
+                            <label for="gz_rt_conta_ibs_uf_id" class="col-lg-4 o_light_label"
+                                   string="IBS estadual a recolher (.18)"/>
+                            <field name="gz_rt_conta_ibs_uf_id"/>
+                        </div>
+                        <div class="row mt-2">
+                            <label for="gz_rt_conta_ibs_mun_id" class="col-lg-4 o_light_label"
+                                   string="IBS municipal a recolher (.19)"/>
+                            <field name="gz_rt_conta_ibs_mun_id"/>
+                        </div>
+                        <div class="row mt-2">
+                            <label for="gz_rt_conta_cbs_recuperar_id"
+                                   class="col-lg-4 o_light_label" string="CBS a recuperar"/>
+                            <field name="gz_rt_conta_cbs_recuperar_id"/>
+                        </div>
+                        <div class="row mt-2">
+                            <label for="gz_rt_conta_ibs_recuperar_id"
+                                   class="col-lg-4 o_light_label" string="IBS a recuperar"/>
+                            <field name="gz_rt_conta_ibs_recuperar_id"/>
+                        </div>
+                        <div class="row mt-2">
+                            <label for="gz_rt_conta_arredondamento_id"
+                                   class="col-lg-4 o_light_label" string="Arredondamentos"/>
+                            <field name="gz_rt_conta_arredondamento_id"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>
