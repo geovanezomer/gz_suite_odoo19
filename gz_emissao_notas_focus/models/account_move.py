@@ -922,7 +922,11 @@ class AccountMove(models.Model):
     def write(self, vals):
         self._gz_normalizar_competencia_vals(vals)
         self._gz_recusar_se_nota_enviada(vals)
-        return super().write(vals)
+        res = super().write(vals)
+        if vals.get("l10n_br_fiscal_state") == "cancelled":
+            # NFS-e cancelada (tela, consulta, webhook): o complemento de CBS/IBS sai junto (E11).
+            self._gz_rt_estornar_complemento()
+        return res
 
     #: Campos da fatura que não mudam com a NFS-e em emissão ou autorizada (SEG-7): a nota já
     #: declarou a competência (dCompet). Na linha: o valor (`AccountMoveLineNfse`).
@@ -2196,6 +2200,9 @@ class AccountMove(models.Model):
         nenhuma delas pode impedir a gravação do estado.
         """
         self.ensure_one()
+        # A conferência com o XML (E11) só na PRIMEIRA autorização (SEG-3): a consulta manual de
+        # nota já autorizada não repete; para isso há o "Reconferir XML".
+        ja_autorizada = self.l10n_br_fiscal_state == "authorized"
         numero = data.get("numero", "")
         anexos = []
         falhas = []
@@ -2239,6 +2246,8 @@ class AccountMove(models.Model):
         if not self.l10n_br_fiscal_ref and self.l10n_br_fiscal_ref_seq:
             valores["l10n_br_fiscal_ref"] = self.l10n_br_fiscal_ref_seq
         self.write(valores)
+        if not ja_autorizada and xml_bytes:
+            self._gz_rt_conferir_xml_seguro(xml_bytes)
         self._gz_chatter_autorizada(data, numero, falhas, anexos)
 
     # ── Baixadores: devolvem (resultado, falha) e nunca levantam ──────

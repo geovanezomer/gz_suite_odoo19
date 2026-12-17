@@ -4,6 +4,24 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.22.0 — 2026-12-17 (RT27 E11: conferência com o XML autorizado)
+
+MINOR (sem migração; campos novos `gz_rt_divergencia_xml`, `gz_rt_conferencia`,
+`gz_rt_ajuste_move_id`, `gz_rt_xml_hash`, todos `copy=False`).
+
+- Dono `_gz_rt_conferir_xml()` (models/account_move_conferencia.py), lendo `nfse_xml.ler_ibs_cbs`.
+  Portão: regra 2027 aplicada e regime regular. Tributo a tributo (vCBS, vIBSUF, vIBSMun), mais
+  ISS (vISSQN, pAliqAplic) e base (tolerância 0,01); vTotNF só informativo até a homologação.
+  Soma das diferenças ≤ R$ 0,05 sem diferença de ISS: complemento receita ↔ CBS/IBS a recolher no
+  diário GERAL, na `date` da fatura (período bloqueado: divergência); acima: divergência +
+  atividade "Conferir CBS/IBS com o XML", nada lançado.
+- Gancho em `_process_fiscal_authorized` só na PRIMEIRA autorização, em savepoint, nunca levanta
+  (falha vira divergência). Idempotente; sha256 do XML (reconferir com anexo alterado é
+  recusado); botão "Reconferir XML" só para `account.group_account_manager`, autor no chatter.
+- NFS-e cancelada (qualquer caminho, pelo `write`): o complemento é estornado.
+- Filtro "Divergência de CBS" na lista de faturas; rodapé da conferência no painel.
+- Testes `test_rt27_e11_conferencia` (T65–T72).
+
 ## 19.0.18.21.0 — 2026-12-17 (RT27 E9+E10: regime da nota e CBS/IBS embutidos)
 
 MINOR (sem migração; campos novos). Com o botão desligado, a única mudança é o bloqueio Q2.

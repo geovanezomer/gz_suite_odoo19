@@ -428,7 +428,7 @@ class AccountMoveReforma(models.Model):
             else:
                 move.gz_rt_faixa = _("Regra 2026")
 
-    @api.depends("gz_rt_total_contratado", "line_ids.balance",
+    @api.depends("gz_rt_total_contratado", "line_ids.balance", "gz_rt_conferencia",
                  "taxable_supply_date", "invoice_date")
     def _compute_gz_rt_composicao(self):
         """O painel só leitura da tela (UX §2.2): sai de `_gz_valores_fiscais` e da função pura,
@@ -457,6 +457,8 @@ class AccountMoveReforma(models.Model):
                 Markup("<tr><td>%s</td><td class='text-end'>%s</td></tr>") % (rotulo, moeda(valor))
                 for rotulo, valor in linhas)
             rodape = Markup("")
+            if move.gz_rt_conferencia:
+                rodape = Markup("<p class='text-muted small mb-0'>%s</p>") % move.gz_rt_conferencia
             move.gz_rt_composicao = Markup(
                 "<table class='table table-sm mb-1'><tbody>%s</tbody></table>%s") % (corpo, rodape)
 
@@ -491,4 +493,5 @@ class AccountMoveReforma(models.Model):
     def _gz_rt_campos_protegidos(self):
         """Campos que o MCP genérico não grava (`update_record`/`gravar_lote`): são resultado da
         regra e da conferência, não dado digitado."""
-        return ("gz_rt_regime_aplicado",)
+        return ("gz_rt_regime_aplicado", "gz_rt_divergencia_xml", "gz_rt_conferencia",
+                "gz_rt_ajuste_move_id", "gz_rt_xml_hash")

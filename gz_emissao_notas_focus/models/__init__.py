@@ -11,6 +11,8 @@ from . import gz_fiscal_reserva
 from . import account_move
 # RT27 grupo B: regime, embutido e conferência do XML (E9–E11).
 from . import account_move_reforma
+# RT27 E11: conferência com o XML autorizado.
+from . import account_move_conferencia
 from . import account_move_send
 from . import res_config_settings
 from . import focus_nfe_client

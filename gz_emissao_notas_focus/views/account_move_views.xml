@@ -251,6 +251,12 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_gz_rt_reconferir_xml" type="object"
+                        string="Reconferir XML" class="btn-secondary"
+                        groups="account.group_account_manager"
+                        invisible="l10n_br_fiscal_state != 'authorized' or gz_rt_regime_aplicado != '2027'"/>
+            </xpath>
             <xpath expr="//field[@name='taxable_supply_date']" position="after">
                 <field name="gz_rt_faixa" invisible="not gz_rt_faixa" readonly="1"
                        decoration-success="gz_rt_regime_aplicado == '2027' or gz_rt_embutida"
@@ -271,6 +277,24 @@
                     <strong>Composição da NFS-e (regra 2027)</strong>
                     <field name="gz_rt_composicao" readonly="1"/>
                 </div>
+                <div class="alert alert-warning py-2" role="alert"
+                     invisible="not gz_rt_divergencia_xml">
+                    <strong>Divergência de CBS/IBS com o XML autorizado.</strong>
+                    <field name="gz_rt_conferencia" readonly="1"/>
+                    <field name="gz_rt_ajuste_move_id" readonly="1" invisible="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_invoice_filter_gz_rt27" model="ir.ui.view">
+        <field name="name">account.invoice.select.gz.rt27</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='posted']" position="after">
+                <filter name="gz_rt_divergencia" string="Divergência de CBS"
+                        domain="[('gz_rt_divergencia_xml', '=', True)]"/>
             </xpath>
         </field>
     </record>
