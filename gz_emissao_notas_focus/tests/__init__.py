@@ -47,3 +47,4 @@ from . import test_rt27_t40_regressao
 from . import test_rt27_e3_valores
 from . import test_rt27_e4_descricao
 from . import test_rt27_e5_pendencias
+from . import test_rt27_e6_download

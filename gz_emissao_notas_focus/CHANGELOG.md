@@ -4,6 +4,16 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.18.0 — 2026-12-17 (RT27 E6: segurança de base)
+
+MINOR (sem migração).
+
+- SEG-6/FOCUS-9 (commit próprio): `FocusNFeClient._download` só manda a credencial por HTTPS e
+  para o MESMO host da API (`_credencial_para`, `urllib.parse.urlsplit`); a regra antiga
+  (`"focusnfe.com.br" in url`) mandava o token para `https://evil.example/x?focusnfe.com.br` e
+  `focusnfe.com.br.evil.example`. Leitura em blocos com teto de 20 MB. Teste
+  `test_rt27_e6_download` (T28).
+
 ## 19.0.18.17.0 — 2026-12-17 (RT27 E5: pendências numa lista só, avisos, atividade por resumo)
 
 MINOR (sem migração). Campo novo não armazenado `l10n_br_fiscal_avisos`; faixa amarela na fatura.

@@ -11,6 +11,8 @@ import json
 import time
 import logging
 
+from urllib.parse import urlsplit
+
 import requests
 
 from odoo import _
@@ -38,6 +40,9 @@ TENTATIVAS_GET = 3
 
 # Download de PDF/XML: mais generoso que a consulta.
 TIMEOUT_DOWNLOAD = 60
+#: Teto de um download (PDF/XML de NFS-e tem dezenas de KB). Acima disto a resposta não é o
+#: documento, e ler tudo na memória do worker é o risco (SEG-6/FOCUS-9).
+TETO_DOWNLOAD = 20 * 1024 * 1024
 USER_AGENT = "Odoo19-FiscalEmission/1.0"
 
 ENVIRONMENTS = {
@@ -287,28 +292,46 @@ class FocusNFeClient:
         return not (inicio.startswith(b"<!doctype html")
                     or inicio.startswith(b"<html"))
 
+    def _credencial_para(self, url):
+        """A credencial da Focus vai para esta URL? Só HTTPS e só para o MESMO host da API.
+
+        A regra antiga — ``url.startswith(self.base_url) or "focusnfe.com.br" in url`` — mandava
+        o token para ``https://evil.example/x?focusnfe.com.br`` e para
+        ``https://focusnfe.com.br.evil.example`` (SEG-6): a URL do DANFSe vem da resposta da
+        API, e um valor adulterado bastava para vazar o token. O DANFSe vem de URL assinada do
+        S3, que não leva credencial (a Amazon responde 400 com Authorization)."""
+        alvo, base = urlsplit(url or ""), urlsplit(self.base_url)
+        return (alvo.scheme == "https" and bool(alvo.hostname)
+                and alvo.hostname.lower() == (base.hostname or "").lower())
+
     def _download(self, url):
         """Baixa arquivo (PDF/XML) da URL fornecida pela API.
 
-        A credencial só é enviada para o host da própria Focus. O DANFSe
-        vem de uma URL assinada do S3, e mandar Authorization junto faz a
-        Amazon responder 400 — a assinatura já está na própria URL, e um
-        cabeçalho de autenticação extra invalida a requisição.
+        A credencial só vai para o host da própria API, por HTTPS (`_credencial_para`). A
+        leitura é em blocos, com teto (`TETO_DOWNLOAD`): resposta maior que isso é recusada.
         """
-        interno = url.startswith(self.base_url) or "focusnfe.com.br" in url
         try:
-            resp = requests.get(
+            with requests.get(
                 url,
-                auth=self._auth() if interno else None,
+                auth=self._auth() if self._credencial_para(url) else None,
                 # Download tem timeout PRÓPRIO e maior: PDF de nota com
                 # muitos itens leva mais que a pré-validação de um POST,
                 # e falhar aqui significa anexo faltando num documento
                 # que precisa ser guardado cinco anos.
                 timeout=TIMEOUT_DOWNLOAD,
                 allow_redirects=True,
-            )
-            resp.raise_for_status()
-            return resp.content
+                stream=True,
+            ) as resp:
+                resp.raise_for_status()
+                partes, total = [], 0
+                for bloco in resp.iter_content(chunk_size=64 * 1024):
+                    total += len(bloco or b"")
+                    if total > TETO_DOWNLOAD:
+                        raise UserError(_(
+                            "O arquivo da Focus NFe passou de %s MB e foi recusado.")
+                            % (TETO_DOWNLOAD // (1024 * 1024)))
+                    partes.append(bloco)
+                return b"".join(partes)
         except requests.exceptions.RequestException as exc:
             _logger.exception("FocusNFe: erro ao baixar %s", url)
             raise UserError(_("Erro ao baixar arquivo da Focus NFe: %s") % exc)
