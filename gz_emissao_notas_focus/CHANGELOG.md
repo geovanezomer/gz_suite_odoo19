@@ -4,6 +4,17 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.24.0 — 2026-12-17 (RT27: aviso de emissão tardia só na apuração assistida)
+
+MINOR (sem migração).
+
+- `_gz_rt_avisos()` (PLANO RT27 §2.12): o aviso só existe na regra de 2027 com empresa do regime
+  regular de IBS/CBS (`_gz_rt_cbs_na_fatura`); 2026 e Simples não têm mais aviso. O limite deixa
+  de ser o 5º dia útil e passa a ser o dia 15 do mês seguinte à competência (apuração assistida).
+  Texto novo, com o vencimento da CBS. Continua só aviso (faixa amarela e chatter).
+- `_gz_rt_vencimento_cbs()`: dono do último dia útil do mês seguinte à competência, extraído de
+  `_gz_rt_data_estorno`; os dois chamam o mesmo método.
+
 ## 19.0.18.23.0 — 2026-12-17 (RT27 E12: o que o MCP lê)
 
 MINOR (sem migração).

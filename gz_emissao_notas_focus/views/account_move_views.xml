@@ -74,7 +74,7 @@
                            class="mb-0"/>
                 </div>
                 <!-- RT27 E5 (UX-9): AVISO, que não impede a emissão (ex.: fora do prazo de
-                     rotina do 5º dia útil). Amarelo, para não se confundir com a faixa azul
+                     apuração assistida, após o dia 15 do mês seguinte). Amarelo, para não se confundir com a faixa azul
                      de pendências, que bloqueia. O mesmo texto vai ao chatter ao emitir. -->
                 <div class="alert alert-warning mb-0 py-2" role="alert"
                      invisible="not l10n_br_fiscal_avisos">

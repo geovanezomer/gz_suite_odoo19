@@ -15,7 +15,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests import freeze_time, tagged
 
-from .rt27_comum import Rt27Comum
+from .rt27_comum import Rt27Botao, Rt27Comum
 
 
 @tagged("post_install", "-at_install", "gz_rt27", "gz_rt27_e5")
@@ -74,29 +74,6 @@ class TestRt27Pendencias(Rt27Comum):
         fatura._gz_avisar_erro_fiscal("de novo")
         self.assertEqual(len(fatura.activity_ids), 2, "não empilha a mesma")
 
-    # ── T26 ───────────────────────────────────────────────────────────
-    def _avisos_em(self, agora, data, competencia):
-        with freeze_time(agora):
-            fatura = self._fatura(data=data, taxable_supply_date=competencia)
-            return fatura._gz_rt_avisos(), fatura.l10n_br_fiscal_avisos
-
-    def test_t26_quinto_dia_util(self):
-        # Jan/2027: 1º é feriado; 4, 5, 6, 7 e 8 são os cinco dias úteis.
-        avisos, faixa = self._avisos_em("2027-01-08 15:00:00", date(2027, 1, 8),
-                                        date(2026, 12, 31))
-        self.assertEqual(avisos, [])
-        self.assertFalse(faixa)
-        avisos, faixa = self._avisos_em("2027-01-11 15:00:00", date(2027, 1, 11),
-                                        date(2026, 12, 31))
-        self.assertEqual(len(avisos), 1)
-        self.assertIn("08/01/2027", avisos[0])
-        self.assertIn("fora do prazo", faixa)
-        # Fev/2027: 1 a 5 são os cinco dias úteis.
-        avisos, _faixa = self._avisos_em("2027-02-08 15:00:00", date(2027, 2, 8),
-                                         date(2027, 1, 31))
-        self.assertEqual(len(avisos), 1)
-        self.assertIn("05/02/2027", avisos[0])
-
     # ── T27 ───────────────────────────────────────────────────────────
     def test_t27_forcar_nao_pula_bloqueio(self):
         fatura = self._fatura()
@@ -109,3 +86,82 @@ class TestRt27Pendencias(Rt27Comum):
             fatura.gz_emitir_nota(forcar=True)
         self.assertEqual(enviados, [], "nada foi enviado à Focus")
         self.assertEqual(fatura.l10n_br_fiscal_state, "not_sent")
+
+
+@tagged("post_install", "-at_install", "gz_rt27", "gz_rt27_e5")
+class TestRt27AvisoTardio(Rt27Botao):
+    """Aviso de emissão tardia (decisão do dono, 17/12): só na regra de 2027 com empresa do regime
+    regular, limite dia 15 do mês seguinte à competência (apuração assistida)."""
+
+    # ── T26 ───────────────────────────────────────────────────────────
+    # Aviso de emissão tardia (decisão do dono, 17/12): só regra 2027 + empresa regular, limite
+    # dia 15 do mês seguinte à competência; vencimento = último dia útil do mês seguinte.
+    def _avisos_em(self, agora, data, competencia):
+        with freeze_time(agora):
+            fatura = self._fatura(data=data, taxable_supply_date=competencia)
+            return fatura._gz_rt_avisos(), fatura.l10n_br_fiscal_avisos
+
+    def _ligar_2027(self):
+        self._ligar()
+
+    def test_t26_sem_aviso_na_regra_2026(self):
+        self.assertFalse(self.empresa.gz_rt_ativo)
+        avisos, faixa = self._avisos_em("2027-03-20 15:00:00", date(2027, 3, 20),
+                                        date(2027, 1, 31))
+        self.assertEqual(avisos, [])
+        self.assertFalse(faixa)
+        # Reforma ligada, mas a competência é de 2026: regra 2026, sem aviso.
+        self._ligar_2027()
+        avisos, _faixa = self._avisos_em("2027-01-20 15:00:00", date(2027, 1, 20),
+                                         date(2026, 12, 31))
+        self.assertEqual(avisos, [])
+
+    def test_t26_sem_aviso_no_simples(self):
+        self._ligar_2027()
+        self.empresa.l10n_br_tax_regime = "simples"
+        self.assertEqual(self.empresa.gz_rt_regime_ibscbs, "simples_das")
+        avisos, faixa = self._avisos_em("2027-02-20 15:00:00", date(2027, 2, 20),
+                                        date(2027, 1, 31))
+        self.assertEqual(avisos, [])
+        self.assertFalse(faixa)
+
+    def test_t26_ate_o_dia_15_sem_aviso(self):
+        self._ligar_2027()
+        self.assertEqual(self.empresa.gz_rt_regime_ibscbs, "regular")
+        avisos, faixa = self._avisos_em("2027-02-15 15:00:00", date(2027, 2, 15),
+                                        date(2027, 1, 31))
+        self.assertEqual(avisos, [])
+        self.assertFalse(faixa)
+        avisos, _faixa = self._avisos_em("2027-02-02 15:00:00", date(2027, 2, 2),
+                                         date(2027, 1, 31))
+        self.assertEqual(avisos, [])
+
+    def test_t26_dia_16_avisa_com_o_vencimento(self):
+        self._ligar_2027()
+        # Competência 31/01/2027: apuração 15/02/2027; fevereiro/2027 termina num
+        # domingo (28/02), então o vencimento é sexta, 26/02/2027.
+        avisos, faixa = self._avisos_em("2027-02-16 15:00:00", date(2027, 2, 16),
+                                        date(2027, 1, 31))
+        self.assertEqual(avisos, [
+            "Esta nota da competência 01/2027 não entrou na apuração assistida de 15/02/2027. "
+            "Inclua o ajuste na apuração antes de pagar a CBS (vence em 26/02/2027). "
+            "Nada foi bloqueado."])
+        self.assertIn("não entrou na apuração assistida", faixa)
+
+    def test_t26_vencimento_em_fim_de_semana(self):
+        self._ligar_2027()
+        # Último dia do mês seguinte num sábado: 31/07/2027 (competência 06/2027) -> vence sexta 30/07/2027.
+        avisos, _faixa = self._avisos_em("2027-07-16 15:00:00", date(2027, 7, 16),
+                                         date(2027, 6, 30))
+        self.assertIn("apuração assistida de 15/07/2027", avisos[0])
+        self.assertIn("vence em 30/07/2027", avisos[0])
+        # Num domingo: 31/10/2027 (competência 09/2027) -> vence sexta 29/10/2027.
+        avisos, _faixa = self._avisos_em("2027-10-16 15:00:00", date(2027, 10, 16),
+                                         date(2027, 9, 30))
+        self.assertIn("vence em 29/10/2027", avisos[0])
+
+    def test_t26_estorno_e_aviso_leem_o_mesmo_vencimento(self):
+        self._ligar_2027()
+        with freeze_time("2027-02-16 15:00:00"):
+            fatura = self._fatura(data=date(2027, 2, 16), taxable_supply_date=date(2027, 1, 31))
+            self.assertEqual(fatura._gz_rt_vencimento_cbs(), date(2027, 2, 26))

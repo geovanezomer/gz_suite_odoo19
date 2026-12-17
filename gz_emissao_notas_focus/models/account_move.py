@@ -7,7 +7,7 @@ import logging
 import re
 
 import psycopg2
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from odoo import SUPERUSER_ID, _, api, fields, models
@@ -15,7 +15,6 @@ from markupsafe import Markup
 from odoo.exceptions import UserError
 from odoo.tools import date_utils, formatLang
 
-from odoo.addons.gz_base.dias_uteis import somar_dias_uteis
 from odoo.addons.gz_base.hoje import hoje as gz_hoje
 
 from .danfse import gerar_danfse_ou_none
@@ -748,22 +747,26 @@ class AccountMove(models.Model):
         return [mensagem for _codigo, mensagem in self._gz_pendencias_emissao()]
 
     def _gz_rt_avisos(self):
-        """Avisos que NÃO bloqueiam — o DONO (PLANO RT27 §2.12, UX-9). Hoje: emissão depois do 5º
-        dia útil (calendário civil, `gz_base.dias_uteis`) do mês seguinte à competência. Sai na
-        faixa amarela antes de emitir e no chatter depois."""
+        """Avisos que NÃO bloqueiam — o DONO (PLANO RT27 §2.12, UX-9). Hoje: nota tardia para a
+        apuração assistida da CBS. Só existe quando a nota está na regra de 2027 e a empresa é do
+        regime regular de IBS/CBS (`_gz_rt_cbs_na_fatura`, o dono desse critério): 2026 não tem
+        CBS e o Simples não tem apuração assistida. O limite é o dia 15 do mês seguinte à
+        competência; emitida depois disso (hoje da unidade), a nota não entrou na apuração
+        assistida. O vencimento da CBS é do dono `_gz_rt_vencimento_cbs`. Sai na faixa amarela
+        antes de emitir e no chatter depois."""
         self.ensure_one()
-        if self.move_type != "out_invoice" or not self._gz_rt_aplica():
+        if self.move_type != "out_invoice" or not self._gz_rt_cbs_na_fatura():
             return []
         competencia = self._gz_competencia()
-        limite = somar_dias_uteis(competencia, 5)
-        if gz_hoje(self.env, self.company_id) <= limite:
+        apuracao = (competencia + timedelta(days=1)).replace(day=15)
+        if gz_hoje(self.env, self.company_id) <= apuracao:
             return []
         return [_(
-            "Emissão fora do prazo de rotina: esta nota é da competência %(comp)s e está sendo "
-            "emitida depois do 5º dia útil de %(mes)s (limite %(limite)s). Nada foi bloqueado. "
-            "Avise a contabilidade, caso a apuração do mês já tenha sido fechada.") % {
-            "comp": competencia.strftime("%m/%Y"), "mes": limite.strftime("%m/%Y"),
-            "limite": limite.strftime("%d/%m/%Y")}]
+            "Esta nota da competência %(comp)s não entrou na apuração assistida de %(apuracao)s. "
+            "Inclua o ajuste na apuração antes de pagar a CBS (vence em %(venc)s). "
+            "Nada foi bloqueado.") % {
+            "comp": competencia.strftime("%m/%Y"), "apuracao": apuracao.strftime("%d/%m/%Y"),
+            "venc": self._gz_rt_vencimento_cbs().strftime("%d/%m/%Y")}]
 
     @api.depends("company_id.vat", "company_id.l10n_br_city_ibge_code",
                  "partner_id.vat", "partner_id.name", "l10n_br_service_code", "state",

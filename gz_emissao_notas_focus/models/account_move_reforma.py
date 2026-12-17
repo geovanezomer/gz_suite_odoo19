@@ -462,7 +462,9 @@ class AccountMoveReforma(models.Model):
             move.gz_rt_composicao = Markup(
                 "<table class='table table-sm mb-1'><tbody>%s</tbody></table>%s") % (corpo, rodape)
 
-    @api.depends("gz_rt_total_contratado", "invoice_line_ids.quantity",
+    @api.depends("gz_rt_total_contratado", "company_id.gz_rt_regime_ibscbs",
+                 "company_id.gz_rt_ativo", "company_id.gz_rt_data_inicio",
+                 "invoice_line_ids.quantity",
                  "invoice_line_ids.discount", "invoice_line_ids.tax_ids")
     def _compute_fiscal_pendencias(self):
         # Só acrescenta as dependências da reforma às da lista (UX-7).
@@ -471,6 +473,16 @@ class AccountMoveReforma(models.Model):
     # ==================================================================
     # Estorno 2027: a data
     # ==================================================================
+    def _gz_rt_vencimento_cbs(self):
+        """Vencimento da CBS da competência desta nota — o DONO: o último dia útil (calendário
+        civil, `gz_base.dias_uteis`) do mês seguinte à competência. Lido por `_gz_rt_data_estorno`
+        (até quando a apuração está aberta) e por `_gz_rt_avisos` (texto do aviso)."""
+        self.ensure_one()
+        limite = date_utils.end_of(self._gz_competencia() + timedelta(days=1), "month")
+        while not dia_util(limite):
+            limite -= timedelta(days=1)
+        return limite
+
     def _gz_rt_data_estorno(self):
         """Data do estorno desta fatura (veredito 5 do conselho fiscal, §13): na regra de 2027, a
         competência da origem enquanto a apuração dela estiver aberta (hoje ≤ último dia útil do
@@ -483,9 +495,7 @@ class AccountMoveReforma(models.Model):
         competencia = self._gz_competencia()
         if hoje <= competencia:
             return hoje
-        limite = date_utils.end_of(competencia + timedelta(days=1), "month")
-        while not dia_util(limite):
-            limite -= timedelta(days=1)
+        limite = self._gz_rt_vencimento_cbs()
         if hoje <= limite and not self._get_violated_lock_dates(competencia, True):
             return competencia
         return hoje
