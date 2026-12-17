@@ -915,7 +915,27 @@ class AccountMove(models.Model):
 
     def write(self, vals):
         self._gz_normalizar_competencia_vals(vals)
+        self._gz_recusar_se_nota_enviada(vals)
         return super().write(vals)
+
+    #: Campos da fatura que não mudam com a NFS-e em emissão ou autorizada (SEG-7): a nota já
+    #: declarou a competência (dCompet). Na linha: o valor (`AccountMoveLineNfse`).
+    _GZ_TRAVADOS_COM_NOTA = ("taxable_supply_date",)
+
+    def _gz_recusar_se_nota_enviada(self, vals, campos=None):
+        """Recusa mudar competência/valor de fatura com NFS-e pendente ou autorizada — vale
+        para a tela, o código e o `update_record` do MCP (todos passam pelo write)."""
+        campos = [c for c in (campos or self._GZ_TRAVADOS_COM_NOTA) if c in vals]
+        if not campos:
+            return
+        enviadas = self.filtered(lambda m: m.l10n_br_fiscal_state in ("pending", "authorized"))
+        if enviadas:
+            raise UserError(_(
+                "A NFS-e de %(f)s já foi enviada à prefeitura (em emissão ou autorizada): a "
+                "competência e o valor do serviço não podem mais mudar (%(c)s). Para corrigir, "
+                "cancele a NFS-e primeiro.") % {
+                "f": ", ".join(enviadas.mapped(lambda m: m.name or str(m.id))),
+                "c": ", ".join(campos)})
 
     def _gz_competencia(self):
         """A competência da nota — o DONO único (PLANO RT27 §3). Sempre o último dia do mês.
@@ -2410,3 +2430,15 @@ class AccountMove(models.Model):
                     move.name, move.l10n_br_fiscal_ref,
                 )
 
+
+class AccountMoveLineNfse(models.Model):
+    _inherit = "account.move.line"
+
+    #: O valor do serviço na linha: travado com a NFS-e enviada (RT27 E6, SEG-7).
+    _GZ_TRAVADOS_COM_NOTA = ("price_unit", "quantity", "discount")
+
+    def write(self, vals):
+        if any(campo in vals for campo in self._GZ_TRAVADOS_COM_NOTA):
+            produtos = self.filtered(lambda l: l.display_type == "product")
+            produtos.move_id._gz_recusar_se_nota_enviada(vals, self._GZ_TRAVADOS_COM_NOTA)
+        return super().write(vals)

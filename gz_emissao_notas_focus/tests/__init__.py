@@ -48,3 +48,4 @@ from . import test_rt27_e3_valores
 from . import test_rt27_e4_descricao
 from . import test_rt27_e5_pendencias
 from . import test_rt27_e6_download
+from . import test_rt27_e6_seguranca

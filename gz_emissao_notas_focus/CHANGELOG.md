@@ -13,6 +13,14 @@ MINOR (sem migração).
   (`"focusnfe.com.br" in url`) mandava o token para `https://evil.example/x?focusnfe.com.br` e
   `focusnfe.com.br.evil.example`. Leitura em blocos com teto de 20 MB. Teste
   `test_rt27_e6_download` (T28).
+- `models/nfse_xml.py`: `ler_ibs_cbs(xml_bytes)` — leitor PURO do XML autorizado (vBC/vCBS/
+  vIBSUF/vIBSMun/vTotNF de `infNFSe/IBSCBS`, vISSQN/pAliqAplic de `infNFSe/valores`; nunca a base
+  do ISS nem a DPS). lxml sem entidades/rede/DTD, recusa `<!DOCTYPE`, teto de 2 MB, um único
+  grupo IBSCBS, números conferidos por regex; qualquer falha → `None`, sem exceção. Ainda sem
+  chamador na emissão (a conferência é do grupo B, E11). Testes T29–T31 com XML SINTÉTICO.
+- Trava (SEG-7): com a NFS-e pendente ou autorizada, `write` recusa mudar a competência
+  (`taxable_supply_date`) e o valor da linha de produto (`price_unit`, `quantity`, `discount`) —
+  tela, código e `update_record` do MCP. Teste T32.
 
 ## 19.0.18.17.0 — 2026-12-17 (RT27 E5: pendências numa lista só, avisos, atividade por resumo)
 
