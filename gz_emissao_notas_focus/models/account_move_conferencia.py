@@ -229,3 +229,47 @@ class AccountMoveConferenciaXml(models.Model):
                 "u": self.env.user.name, "t": move.gz_rt_conferencia or _("nada a conferir "
                                                                           "(regra 2026)")})
         return True
+
+    # ==================================================================
+    # Diagnóstico (lido pelo MCP `emissao_diagnostico`, RT27 E12)
+    # ==================================================================
+    def _gz_rt_diagnostico(self):
+        """O que o MCP mostra de uma nota — montado aqui, pelos donos de cada regra, para o
+        adaptador só repassar: regra calculada e aplicada, competência e ``dCompet``, valor do
+        serviço e do contrato, CBS/IBS previstos × XML, retenções retiradas e pendências. Nunca
+        o payload bruto (SEG-9)."""
+        self.ensure_one()
+        v = self._gz_valores_fiscais()
+        if self._gz_rt_cbs_na_fatura() or any(v["soma"][t] for t in GZ_RT_TRIBUTOS):
+            previsto = {t: v["soma"][t] for t in GZ_RT_TRIBUTOS}
+            previsto["base"] = v["base_ibs_cbs"]
+        else:
+            calculo = self._gz_ibs_cbs_previsto()
+            previsto = {"cbs": float(calculo.get("cbs_valor") or 0),
+                        "ibs_uf": float(calculo.get("ibs_uf_valor") or 0),
+                        "ibs_mun": float(calculo.get("ibs_mun_valor") or 0),
+                        "base": calculo.get("ibs_cbs_base_calculo")} if calculo else None
+        xml = None
+        anexo = self.l10n_br_fiscal_xml_id.sudo()
+        if anexo and anexo.raw:
+            lido = nfse_xml.ler_ibs_cbs(anexo.raw)
+            if lido:
+                xml = {"cbs": float(lido["vCBS"]), "ibs_uf": float(lido["vIBSUF"]),
+                       "ibs_mun": float(lido["vIBSMun"]), "base": float(lido["vBC"]),
+                       "iss": float(lido["vISSQN"])}
+        return {
+            "move_id": self.id, "fatura": self.name,
+            "regra": self._gz_rt_regime_da_nota(),
+            "regra_aplicada": self.gz_rt_regime_aplicado or None,
+            "competencia": str(self._gz_competencia()),
+            "dcompet": str(self._gz_data_competencia_dps()),
+            "valor_servico": v["valor_servico"],
+            "total_contratado": self.gz_rt_total_contratado or None,
+            "embutida": self._gz_rt_embutida_da_nota(),
+            "previsto": previsto, "xml": xml,
+            "conferencia": self.gz_rt_conferencia or None,
+            "divergencia_xml": self.gz_rt_divergencia_xml,
+            "pis_cofins_retidos_retirados": self._gz_sem_retencao_pis_cofins(),
+            "pendencias": self._gz_validar_pre_emissao(),
+        }
+

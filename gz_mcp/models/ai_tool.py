@@ -575,8 +575,26 @@ class AiTool(models.Model):
         record = model.browse(res_id)
         if not record.exists():
             raise UserError(_('Record %s not found') % res_id)
+        self._gz_recusar_campos_protegidos(model, parameters.get('values', {}))
         record.write(parameters.get('values', {}))
         return True
+
+    def _gz_recusar_campos_protegidos(self, model, valores):
+        """Gancho genérico (RT27 E12, SEG-8): o modelo pode declarar
+        ``_gz_rt_campos_protegidos()`` — campos que a gravação genérica do MCP
+        (`update_record`, `gravar_lote`) não toca. O botão da Reforma 2027 vai
+        pelo caminho oficial, `configuracao_definir`, com a confirmação do dono."""
+        declarar = getattr(model, '_gz_rt_campos_protegidos', None)
+        if not callable(declarar):
+            return
+        bloqueados = sorted(set(declarar()) & set(valores or {}))
+        if bloqueados:
+            raise UserError(_(
+                "Os campos %(c)s de %(m)s não são gravados pelo update_record nem pelo "
+                "gravar_lote. Para ligar/desligar a Reforma Tributária 2027 ou mudar as contas "
+                "dela, use configuracao_definir (com a confirmação do dono); os demais são "
+                "resultado do sistema e não se editam."
+            ) % {'c': ", ".join(bloqueados), 'm': model._name})
 
     def _builtin_delete_record(self, model, parameters: dict) -> dict:
         """

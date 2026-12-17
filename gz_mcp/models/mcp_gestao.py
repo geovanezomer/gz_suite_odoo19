@@ -516,14 +516,22 @@ class AiToolGestao(models.Model):
                 vals["account_id"] = conta_id
             vals_linhas.append((0, 0, vals))
 
-        move = Move.create({
+        vals_move = {
             "move_type": move_type,
             "partner_id": parceiro.id,
             "invoice_date": params.get("data") or fields.Date.context_today(
                 self),
             "company_id": self._gz_company().id,
             "invoice_line_ids": vals_linhas,
-        })
+        }
+        # RT27 E12: competência (mês do serviço) e total do contrato só são GRAVADOS — a
+        # normalização para o fim do mês e o valor do serviço do embutido são do focus
+        # (`_gz_normalizar_competencia_vals`, `_gz_rt_preparar_fatura`). Nenhuma conta aqui.
+        if params.get("competencia"):
+            vals_move["taxable_supply_date"] = params["competencia"]
+        if params.get("total_contratado") not in (None, ""):
+            vals_move["gz_rt_total_contratado"] = float(params["total_contratado"])
+        move = Move.create(vals_move)
         if params.get("vencimento"):
             move.invoice_date_due = params["vencimento"]
 
@@ -533,6 +541,8 @@ class AiToolGestao(models.Model):
             "numero": move.name,
             "parceiro": parceiro.display_name,
             "total": float(move.amount_total),
+            "competencia": str(move.taxable_supply_date or ""),
+            "total_contratado": float(move.gz_rt_total_contratado or 0) or None,
             "estado": move.state,
             "classificacao": razoes or [_(
                 "Sem histórico para este parceiro: a conta ficou como o "

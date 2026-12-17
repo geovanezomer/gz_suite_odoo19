@@ -183,6 +183,7 @@ class AiToolLote(models.Model):
         if not valores:
             raise UserError(_(
                 "Informe values para a operação 'atualizar'."))
+        self._gz_recusar_campos_protegidos(modelo, valores)
         desconhecidos = [c for c in valores if c not in modelo._fields]
         if desconhecidos:
             raise UserError(_(

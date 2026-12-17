@@ -4,6 +4,14 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.23.0 — 2026-12-17 (RT27 E12: o que o MCP lê)
+
+MINOR (sem migração).
+
+- `account.move._gz_rt_diagnostico()`: o diagnóstico da nota para o `emissao_diagnostico` do MCP.
+- `account.move._gz_alerta_classificacao()`: a regra "000001 suspeita", antes no adaptador MCP.
+- `_gz_rt_campos_protegidos()` em `res.company` e `account.move` (lido pelo gancho do gz_mcp).
+
 ## 19.0.18.22.0 — 2026-12-17 (RT27 E11: conferência com o XML autorizado)
 
 MINOR (sem migração; campos novos `gz_rt_divergencia_xml`, `gz_rt_conferencia`,

@@ -54,7 +54,7 @@ class AiToolConferenciaFiscal(models.Model):
 
         if params.get("move_ids") or params.get("move_id"):
             ids = params.get("move_ids") or [params["move_id"]]
-            moves = Move.browse([int(i) for i in ids]).exists()
+            moves = self._gz_notas_da_chamada(Move, ids)
         else:
             dominio = [
                 ("move_type", "in", ("out_invoice", "out_refund")),
@@ -92,6 +92,9 @@ class AiToolConferenciaFiscal(models.Model):
             recalc = m._gz_ibs_cbs_previsto()
             notas.append({
                 "move_id": m.id, "fatura": m.name,
+                "regra": m._gz_rt_regime_da_nota(),
+                "conferencia_xml": m.gz_rt_conferencia or None,
+                "divergencia_xml": m.gz_rt_divergencia_xml,
                 "competencia": str(m._gz_competencia()),
                 "valor_servico": float(valores["valor_servico"]),
                 "base_ibs_cbs": float(valores["base_ibs_cbs"]),
@@ -117,18 +120,15 @@ class AiToolConferenciaFiscal(models.Model):
             # O que JÁ pega o erro real: a classificação suspeita
             # abaixo. É ela que produz imposto 2,5x maior.
 
-            # Classificação suspeita: tributação integral numa empresa
-            # cuja atividade tem redução prevista.
-            if classificacao.codigo == "000001":
+            # Classificação suspeita: a regra é do focus (RT27 E12,
+            # `_gz_alerta_classificacao`); o adaptador só repassa.
+            alerta = m._gz_alerta_classificacao()
+            if alerta:
                 suspeitas.append({
                     "move_id": m.id, "fatura": m.name,
                     "classificacao": classificacao.codigo,
                     "cbs": esperado_cbs, "ibs": esperado_ibs,
-                    "alerta": _(
-                        "Tributação integral. Serviço de saúde humana usa "
-                        "200029 (Anexo III), com 60%% de redução — a nota "
-                        "seria autorizada de qualquer forma, com imposto "
-                        "2,5x maior."),
+                    "alerta": alerta,
                 })
             else:
                 ok += 1
@@ -152,6 +152,14 @@ class AiToolConferenciaFiscal(models.Model):
                 % (len(moves), problemas)),
         }
 
+    def _gz_notas_da_chamada(self, Move, ids):
+        """As faturas pedidas por id, só das empresas da chamada e com acesso de leitura do
+        usuário (SEG-9): id de outra empresa é FILTRADO, não lido."""
+        moves = Move.browse([int(i) for i in ids]).exists()
+        moves = moves.filtered(lambda m: m.company_id in Move.env.companies)
+        moves.check_access("read")
+        return moves
+
     # ------------------------------------------------------------------
     @gz_mcp_tool("emissao_diagnostico")
     def _gz_emissao_diagnostico(self, params):
@@ -167,6 +175,15 @@ class AiToolConferenciaFiscal(models.Model):
         Move = self._gz_env("account.move", "read")
         empresa = self._gz_company()
         agora = fields.Datetime.now()
+
+        # RT27 E12: diagnóstico de notas específicas — regra, competência, dCompet, vServ,
+        # CBS/IBS previstos × XML e retenções retiradas. Montado pelo dono
+        # (`account.move._gz_rt_diagnostico`, focus); sem payload bruto.
+        if params.get("move_ids") or params.get("move_id"):
+            ids = params.get("move_ids") or [params["move_id"]]
+            notas = self._gz_notas_da_chamada(Move, ids)
+            return {"sucesso": True, "empresa": empresa.name, "total": len(notas),
+                    "notas": [m._gz_rt_diagnostico() for m in notas[:50]]}
 
         base = [
             ("move_type", "in", ("out_invoice", "out_refund")),

@@ -4,6 +4,24 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.54.5.0 — 2026-12-17 (RT27 E12: adaptadores da reforma)
+
+MINOR (sem migração). Requer `gz_emissao_notas_focus` 19.0.18.23.0.
+
+- `nota_conferir_tributos`: ids filtrados pelas empresas da chamada + `check_access` (SEG-9,
+  vermelho em 5ed8682); devolve a regra (`_gz_rt_regime_da_nota`) e a conferência com o XML; a
+  regra "000001 suspeita" passou para o focus (`_gz_alerta_classificacao`).
+- `emissao_diagnostico` com `move_id`/`move_ids`: o diagnóstico da nota montado pelo dono
+  (`_gz_rt_diagnostico`): regra, competência, dCompet, vServ, previsto × XML, retenções
+  retiradas, pendências; sem payload bruto.
+- `fatura_criar`: `competencia` e `total_contratado`, só gravados (a normalização e o embutido
+  são do focus).
+- `update_record`/`gravar_lote`: gancho genérico `_gz_rt_campos_protegidos()` do modelo — o botão
+  da reforma, as contas e o resultado da conferência são recusados, apontando
+  `configuracao_definir` (SEG-8).
+- `configuracao_definir`: recusa empresa fora das empresas do usuário.
+- Teste `test_rt27_e12_mcp` (T73–T76, T45 pelo MCP).
+
 ## 19.0.54.4.3 — 2026-12-17 (RT27 E3: F2)
 
 PATCH. `nota_conferir_tributos` deixa de recalcular a base pelo `price_subtotal` (o serviço

@@ -1484,6 +1484,18 @@ class AccountMove(models.Model):
             "serviço ou na própria nota.", self.name or self.id)
         return False
 
+    def _gz_alerta_classificacao(self):
+        """A classificação da nota é SUSPEITA? Texto do alerta, ou "" — o DONO da regra (antes no
+        adaptador MCP `nota_conferir_tributos`, RT27 E12). `000001` (tributação integral) numa
+        nota de serviço de saúde: a nota é autorizada assim mesmo, com IBS/CBS 2,5x maior."""
+        self.ensure_one()
+        classificacao = self._gz_classificacao_da_nota()
+        if classificacao and classificacao.codigo == "000001":
+            return _("Tributação integral. Serviço de saúde humana usa 200029 (Anexo III), com 60% "
+                     "de redução — a nota seria autorizada de qualquer forma, com imposto 2,5x "
+                     "maior.")
+        return ""
+
     def _gz_bloco_tributos(self):
         """Monta o grupo de tributos exigido pelo schema nacional.
 

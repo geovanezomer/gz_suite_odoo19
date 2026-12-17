@@ -183,6 +183,11 @@ class AiToolConfiguracao(models.Model):
         empresa_id = params.get("company_id")
         empresa = (self.env["res.company"].browse(empresa_id)
                    if empresa_id else self.env.company)
+        # RT27 E12: só uma empresa do próprio usuário (o botão da reforma passa por aqui).
+        if empresa not in self.env.user.company_ids:
+            raise UserError(_(
+                "A empresa %(e)s não está entre as empresas de %(u)s. Nada foi gravado."
+            ) % {"e": empresa_id, "u": self.env.user.display_name})
 
         # `module_*` marcado INSTALA o módulo — e isso demora, roda
         # migração e não tem volta limpa. Quem chama precisa saber.
