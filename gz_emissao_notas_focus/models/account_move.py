@@ -15,6 +15,7 @@ from markupsafe import Markup
 from odoo.exceptions import UserError
 from odoo.tools import date_utils, formatLang
 
+from odoo.addons.gz_base.dias_uteis import somar_dias_uteis
 from odoo.addons.gz_base.hoje import hoje as gz_hoje
 
 from .danfse import gerar_danfse_ou_none
@@ -667,69 +668,117 @@ class AccountMove(models.Model):
              "Vazio = pronta.",
     )
 
-    def _gz_validar_pre_emissao(self):
-        """Todas as pendências de emissão de uma vez, sem levantar.
+    l10n_br_fiscal_avisos = fields.Text(
+        string="Avisos para emissão",
+        compute="_compute_fiscal_pendencias",
+        help="Avisos que NÃO impedem a emissão (ex.: fora do prazo de rotina). Vazio = nada.")
 
-        As mesmas validações existem no _prepare_nfse_payload como
-        UserError — mas lá elas disparam UMA POR VEZ, na hora do envio.
-        Quem emitia descobria os problemas em série: corrigia o CNPJ,
-        tentava, descobria que faltava código de serviço, tentava de
-        novo... Esta função devolve a lista completa, transformando a
-        emissão de tentativa-e-erro em conferência.
+    #: Pendências que só fazem sentido na tela: a emissão por código já confere o estado e o
+    #: tipo (`gz_emitir_nota`), e o payload de uma fatura em rascunho é montado nos testes.
+    _GZ_PENDENCIAS_SO_NA_TELA = ("fatura.rascunho", "fatura.tipo", "fatura.sem_linha")
 
-        As validações do payload CONTINUAM lá: são a última linha de
-        defesa para quem chama a emissão por código, sem passar pela
-        tela. Aqui é a primeira linha; lá é a garantia.
-        """
+    def _gz_pendencias_emissao(self):
+        """TODAS as pendências da emissão, de uma vez: ``[(codigo, mensagem)]`` — o DONO único
+        (PLANO RT27 §2.12, ENG-06). A lista da tela (`_gz_validar_pre_emissao`) e a recusa do
+        envio (`_gz_payload_validar`) leem daqui, com o mesmo texto. Antes eram quatro checagens
+        em dobro, com textos diferentes, e o envio parava na primeira.
+
+        Textos no padrão do UX §3: o que houve, por quê, como sair."""
         self.ensure_one()
         pendencias = []
         company = self.company_id
         partner = self.partner_id
+        perfil = self.l10n_br_fiscal_profile_id
 
         if not company.vat:
-            pendencias.append(_("CNPJ da empresa não configurado"))
+            pendencias.append(("empresa.cnpj", _("CNPJ da empresa não configurado")))
         if not company.l10n_br_city_ibge_code:
-            pendencias.append(_(
-                "Código IBGE do município da empresa não configurado"))
+            pendencias.append(("empresa.ibge", _(
+                "Código IBGE do município da empresa não configurado")))
         if not partner.vat:
-            pendencias.append(_(
-                "Cliente '%s' sem CPF/CNPJ") % partner.display_name)
+            pendencias.append(("cliente.documento", _(
+                "Cliente '%s' sem CPF/CNPJ — obrigatório para a emissão fiscal")
+                % partner.display_name))
         if not self.l10n_br_service_code:
-            pendencias.append(_(
-                "Código de serviço LC 116 não informado na fatura"))
+            pendencias.append(("servico.codigo", _(
+                "Código de serviço LC 116 não informado na fatura")))
         if self.state != "posted":
-            pendencias.append(_("Fatura ainda não lançada"))
+            pendencias.append(("fatura.rascunho", _("Fatura ainda não lançada")))
         if self.move_type != "out_invoice":
-            pendencias.append(_("Não é fatura de cliente"))
+            pendencias.append(("fatura.tipo", _("Não é fatura de cliente")))
 
-        tem_linha = any(l.display_type == "product"
-                        for l in self.invoice_line_ids)
-        if not tem_linha:
-            pendencias.append(_("Fatura sem linha de serviço"))
+        produtos = self.invoice_line_ids.filtered(lambda l: l.display_type == "product")
+        if not produtos:
+            pendencias.append(("fatura.sem_linha", _("Fatura sem linha de serviço")))
 
-        # IBS/CBS obrigatório (02/10/2026): a recepção vê a pendência ANTES
-        # de tentar emitir, e não só na recusa do envio.
-        if tem_linha and self._gz_ibs_cbs_obrigatorio():
+        # 4 — perfil arquivado (17.12 e 04.22 foram arquivados).
+        if perfil and not perfil.active:
+            pendencias.append(("perfil.arquivado", _(
+                "O perfil fiscal \"%s\" foi arquivado e não pode mais emitir notas. Troque o "
+                "perfil da fatura por um ativo ou peça ao dono para reativá-lo.") % perfil.name))
+        # 5 — uma NFS-e, uma natureza de serviço.
+        naturezas = produtos.product_id.l10n_br_fiscal_profile_id
+        if len(naturezas) > 1:
+            pendencias.append(("fatura.naturezas", _(
+                "Esta fatura mistura serviços de naturezas diferentes (%s). Cada NFS-e leva uma "
+                "só natureza. Separe em uma fatura por natureza. Nada foi emitido.")
+                % ", ".join(naturezas.mapped("name"))))
+        # 3 — competência em período bloqueado (só antes de lançar: depois, a data já é dela).
+        if self.state == "draft":
+            bloqueio = self._gz_bloqueio_competencia()
+            if bloqueio:
+                pendencias.append(("competencia.bloqueada", bloqueio))
+        # 1 — IBS/CBS obrigatório e incompleto (perfil sem NBS, cIndOp ou cClassTrib).
+        if produtos and self._gz_ibs_cbs_obrigatorio():
             faltam = self._gz_pendencias_ibs_cbs()
             if faltam:
-                pendencias.append(_("IBS/CBS obrigatório — falta: %s") % "; ".join(faltam))
-
+                pendencias.append(("ibs_cbs.obrigatorio", self._gz_mensagem_ibs_cbs(faltam)))
+        pendencias.extend(("descricao", texto) for texto in self._gz_pendencias_descricao())
         return pendencias
 
+    def _gz_validar_pre_emissao(self):
+        """As mensagens de `_gz_pendencias_emissao`, para a tela e o MCP, sem levantar."""
+        self.ensure_one()
+        return [mensagem for _codigo, mensagem in self._gz_pendencias_emissao()]
+
+    def _gz_rt_avisos(self):
+        """Avisos que NÃO bloqueiam — o DONO (PLANO RT27 §2.12, UX-9). Hoje: emissão depois do 5º
+        dia útil (calendário civil, `gz_base.dias_uteis`) do mês seguinte à competência. Sai na
+        faixa amarela antes de emitir e no chatter depois."""
+        self.ensure_one()
+        if self.move_type != "out_invoice" or not self._gz_rt_aplica():
+            return []
+        competencia = self._gz_competencia()
+        limite = somar_dias_uteis(competencia, 5)
+        if gz_hoje(self.env, self.company_id) <= limite:
+            return []
+        return [_(
+            "Emissão fora do prazo de rotina: esta nota é da competência %(comp)s e está sendo "
+            "emitida depois do 5º dia útil de %(mes)s (limite %(limite)s). Nada foi bloqueado. "
+            "Avise a contabilidade, caso a apuração do mês já tenha sido fechada.") % {
+            "comp": competencia.strftime("%m/%Y"), "mes": limite.strftime("%m/%Y"),
+            "limite": limite.strftime("%d/%m/%Y")}]
+
     @api.depends("company_id.vat", "company_id.l10n_br_city_ibge_code",
-                 "partner_id.vat", "l10n_br_service_code", "state",
-                 "move_type", "invoice_line_ids.display_type")
+                 "partner_id.vat", "partner_id.name", "l10n_br_service_code", "state",
+                 "move_type", "invoice_line_ids.display_type", "invoice_line_ids.price_unit",
+                 "invoice_line_ids.product_id", "invoice_date", "taxable_supply_date",
+                 "l10n_br_fiscal_profile_id", "l10n_br_fiscal_profile_id.active",
+                 "l10n_br_service_description", "l10n_br_fiscal_state")
     def _compute_fiscal_pendencias(self):
         for move in self:
             if (move.move_type not in ("out_invoice", "out_refund")
                     or move.l10n_br_fiscal_state in (
                         "authorized", "cancelled")):
                 move.l10n_br_fiscal_pendencias = False
+                move.l10n_br_fiscal_avisos = False
                 continue
             pendencias = move._gz_validar_pre_emissao()
             move.l10n_br_fiscal_pendencias = (
                 "\n".join(f"• {pend}" for pend in pendencias)
                 if pendencias else False)
+            avisos = move._gz_rt_avisos()
+            move.l10n_br_fiscal_avisos = "\n".join(avisos) if avisos else False
 
     def _prepare_nfse_payload(self):
         """Monta o dict de emissão da NFS-e (DPS) para a API Focus NFe
@@ -770,14 +819,10 @@ class AccountMove(models.Model):
         payload.update(self._gz_payload_servico())
         payload.update(self._gz_bloco_tributos())
         bloco_ibs_cbs = self._gz_bloco_ibs_cbs()
-        if self._gz_ibs_cbs_obrigatorio():
-            # A tolerância nacional (a nota sem IBS/CBS ainda é autorizada
-            # em 2026) não torna a nota REGULAR: obrigatório e incompleto,
-            # o próprio Odoo recusa, dizendo o que falta.
-            pendencias = self._gz_pendencias_ibs_cbs()
-            if pendencias:
-                raise UserError(self._gz_mensagem_ibs_cbs(pendencias))
-        elif self._gz_pendencias_ibs_cbs(so_essenciais=True):
+        # Obrigatório e incompleto: já recusado em `_gz_payload_validar` (pendência
+        # "ibs_cbs.obrigatorio" — a tolerância nacional não torna a nota regular).
+        if (not self._gz_ibs_cbs_obrigatorio()
+                and self._gz_pendencias_ibs_cbs(so_essenciais=True)):
             # Facultativo (o Simples em 2026): sem o ESSENCIAL — o cClassTrib
             # (a vigência deixou de ser, RT27 E3) — o bloco não sai. NBS e indicador só são
             # exigidos no obrigatório (a bateria de 02/10/2026 pegou a versão
@@ -1106,32 +1151,15 @@ class AccountMove(models.Model):
     # ── Blocos do payload ────────────────────────────────────────────
 
     def _gz_payload_validar(self):
-        """Última linha de defesa, uma pendência por vez.
-
-        As mesmas checagens existem em ``_gz_validar_pre_emissao``, que
-        devolve todas de uma vez e é a primeira linha. Aqui elas
-        levantam, porque este é o caminho de quem chama a emissão por
-        código sem passar pela tela — e nesse caso parar é mais seguro
-        que seguir com dado faltando.
-        """
+        """Última linha de defesa: recusa com TODAS as pendências de uma vez, no mesmo texto da
+        lista da tela (`_gz_pendencias_emissao`, RT27 E5). Antes eram quatro checagens copiadas,
+        que paravam na primeira."""
         self.ensure_one()
-        if not self.company_id.vat:
-            raise UserError(_("CNPJ da empresa não configurado."))
-        if not self.company_id.l10n_br_city_ibge_code:
-            raise UserError(
-                _("Código IBGE do município da empresa não configurado.")
-            )
-        if not self.partner_id.vat:
-            raise UserError(
-                _("Cliente '%s' precisa de CPF/CNPJ para emissão fiscal.")
-                % self.partner_id.display_name
-            )
-        if not self.l10n_br_service_code:
-            raise UserError(
-                _("Código de serviço LC 116 não informado na fatura."))
-        pendencias = self._gz_pendencias_descricao()
-        if pendencias:
-            raise UserError("\n".join(pendencias))
+        mensagens = [mensagem for codigo, mensagem in self._gz_pendencias_emissao()
+                     if codigo not in self._GZ_PENDENCIAS_SO_NA_TELA]
+        if mensagens:
+            raise UserError(_("A NFS-e não pode ser emitida:\n%s")
+                            % "\n".join("• %s" % m for m in mensagens))
 
     def _gz_payload_regime(self):
         """Regime tributário do prestador e o que ele arrasta.
@@ -1784,6 +1812,8 @@ class AccountMove(models.Model):
         ref_ja_era_desta = bool(self.l10n_br_fiscal_ref_seq
                                 or self._gz_reserva_atual()[0])
         ref = self._get_fiscal_ref()
+        # `forcar` pula só a guarda de nota autorizada/em emissão; as pendências (bloqueios)
+        # valem sempre, no `_gz_payload_validar` do payload (RT27 E5, SEG-8).
         payload = self._prepare_nfse_payload()
         cliente = self.company_id._get_fiscal_api_client()
 
@@ -1823,6 +1853,9 @@ class AccountMove(models.Model):
             "l10n_br_fiscal_state": "pending",
             "l10n_br_fiscal_sent_at": fields.Datetime.now(),
         })
+        avisos = self._gz_rt_avisos()
+        if avisos:
+            self.message_post(body=Markup("⚠️ %s") % " ".join(avisos))
         _logger.info("FiscalEmission: NFS-e ref=%s status=%s",
                      ref, resultado.get("status", ""))
         return {
@@ -2239,6 +2272,28 @@ class AccountMove(models.Model):
     # Cron
     # ------------------------------------------------------------------
 
+    def _gz_atividade_por_resumo(self, resumo, nota):
+        """Uma atividade "a fazer" para esta fatura com este RESUMO, se ainda não houver — o
+        auxiliar ÚNICO (RT27 E5, UX-8). A guarda é pelo resumo: a anterior contava qualquer
+        atividade "a fazer" da fatura, e uma atividade antiga de outro assunto fazia o aviso
+        novo ser pulado em silêncio. Destinatário: o responsável da fatura ou, sem ele, quem a
+        lançou. Prazo: hoje da unidade. Devolve a atividade criada (ou vazio)."""
+        self.ensure_one()
+        Atividade = self.env["mail.activity"].sudo()
+        modelo_id = self.env["ir.model"]._get_id("account.move")
+        if Atividade.search_count([("res_model_id", "=", modelo_id), ("res_id", "=", self.id),
+                                   ("summary", "=", resumo)]):
+            return Atividade
+        return Atividade.create({
+            "res_model_id": modelo_id,
+            "res_id": self.id,
+            "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
+            "user_id": (self.invoice_user_id or self.create_uid or self.env.user).id,
+            "summary": resumo,
+            "note": nota,
+            "date_deadline": gz_hoje(self.env, self.company_id),
+        })
+
     def _gz_avisar_erro_fiscal(self, detalhe=""):
         """Rejeição fiscal vira atividade — não só linha de chatter.
 
@@ -2247,42 +2302,20 @@ class AccountMove(models.Model):
         por acaso. Enquanto isso o serviço estava prestado, o cliente
         sem nota e o prazo de competência correndo.
 
-        Mesmo padrão do aviso de reajuste do gz_faturamento_recorrente:
-        mail.activity com guarda de duplicidade — o cron roda a cada
+        Uma atividade por fatura e assunto (`_gz_atividade_por_resumo`): o cron roda a cada
         execução e não pode empilhar dez atividades para a mesma nota.
-
-        Destinatário: invoice_user_id (o responsável comercial da
-        fatura) e, sem ele, o autor do lançamento. Melhor o dono do
-        problema que um grupo genérico onde ninguém se sente dono.
         """
-        modelo_id = self.env["ir.model"]._get_id("account.move")
-        tipo = self.env.ref("mail.mail_activity_data_todo")
         for move in self:
-            ja_tem = self.env["mail.activity"].search_count([
-                ("res_model_id", "=", modelo_id),
-                ("res_id", "=", move.id),
-                ("activity_type_id", "=", tipo.id),
-            ])
-            if ja_tem:
-                continue
-            responsavel = (move.invoice_user_id or move.create_uid
-                           or self.env.user)
-            self.env["mail.activity"].create({
-                "res_model_id": modelo_id,
-                "res_id": move.id,
-                "activity_type_id": tipo.id,
-                "user_id": responsavel.id,
-                "summary": _("NFS-e rejeitada: %s") % (move.name or ""),
-                "note": _(
+            move._gz_atividade_por_resumo(
+                _("NFS-e rejeitada: %s") % (move.name or ""),
+                _(
                     "<p>A emissão da NFS-e desta fatura falhou.</p>"
                     "<p>%(detalhe)s</p>"
                     "<p>Corrija a causa e use <b>Emitir NFS-e</b> "
                     "novamente. Os detalhes completos estão no chatter, "
                     "incluindo o payload enviado.</p>",
                     detalhe=detalhe or _("Veja o retorno no chatter."),
-                ),
-                "date_deadline": fields.Date.context_today(self),
-            })
+                ))
 
     @api.private
     def _gz_pedir_cancelamento_nfse(self, motivo=""):
@@ -2293,19 +2326,11 @@ class AccountMove(models.Model):
         nota ainda em emissão, consultar o status antes. Decisão 8 do dono (15/12, obra ARQ F3
         etapa 3c).
 
-        Só para notas autorizadas ou em emissão; uma atividade por fatura (não empilha). Mesmo
-        destinatário do aviso de rejeição (`_gz_avisar_erro_fiscal`): o responsável da fatura ou,
-        sem ele, quem a lançou. Devolve as atividades criadas."""
-        Atividade = self.env["mail.activity"].sudo()
-        criadas = Atividade
-        modelo_id = self.env["ir.model"]._get_id("account.move")
-        tipo = self.env.ref("mail.mail_activity_data_todo")
+        Só para notas autorizadas ou em emissão; uma atividade por fatura (não empilha), pelo
+        auxiliar único `_gz_atividade_por_resumo`. Devolve as atividades criadas."""
+        criadas = self.env["mail.activity"].sudo()
         for move in self.sudo().filtered(
                 lambda m: m.l10n_br_fiscal_state in ("authorized", "pending")):
-            resumo = _("Cancelar a NFS-e: %s") % (move.name or move.id)
-            if Atividade.search_count([("res_model_id", "=", modelo_id),
-                                       ("res_id", "=", move.id), ("summary", "=", resumo)]):
-                continue
             if move.l10n_br_fiscal_state == "authorized":
                 passo = Markup(_("Cancele a NFS-e %s pelo botão <b>Cancelar NFS-e</b> desta "
                                  "fatura, com a justificativa.")) % (
@@ -2313,17 +2338,11 @@ class AccountMove(models.Model):
             else:
                 passo = Markup(_("A NFS-e ainda está em emissão: consulte o status fiscal e, "
                                  "autorizada, cancele pelo botão <b>Cancelar NFS-e</b>."))
-            criadas |= Atividade.create({
-                "res_model_id": modelo_id,
-                "res_id": move.id,
-                "activity_type_id": tipo.id,
-                "user_id": (move.invoice_user_id or move.create_uid or self.env.user).id,
-                "summary": resumo,
-                "note": Markup("<p>%s</p><p>%s</p>") % (
+            criadas |= move._gz_atividade_por_resumo(
+                _("Cancelar a NFS-e: %s") % (move.name or move.id),
+                Markup("<p>%s</p><p>%s</p>") % (
                     _("O lançamento desta fatura foi estornado (%s), mas a NFS-e continua "
-                      "valendo na prefeitura.") % (motivo or _("estorno")), passo),
-                "date_deadline": fields.Date.context_today(self),
-            })
+                      "valendo na prefeitura.") % (motivo or _("estorno")), passo))
         return criadas
 
     @api.model
@@ -2390,3 +2409,4 @@ class AccountMove(models.Model):
                     "Cron fiscal: erro ao consultar move %s (ref %s)",
                     move.name, move.l10n_br_fiscal_ref,
                 )
+

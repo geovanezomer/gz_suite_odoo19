@@ -4,6 +4,27 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.17.0 — 2026-12-17 (RT27 E5: pendências numa lista só, avisos, atividade por resumo)
+
+MINOR (sem migração). Campo novo não armazenado `l10n_br_fiscal_avisos`; faixa amarela na fatura.
+
+- `_gz_pendencias_emissao()` → `[(codigo, mensagem)]` é o dono único das pendências (ENG-06): a
+  lista da tela (`_gz_validar_pre_emissao`) e a recusa do envio (`_gz_payload_validar`, agora com
+  TODAS de uma vez, no mesmo texto) leem dele; acabam as quatro checagens em dobro e a recusa de
+  IBS/CBS incompleto repetida no `_prepare_nfse_payload`. Novas (UX §3): perfil arquivado (3.5),
+  mais de uma natureza de serviço (3.6), competência em período bloqueado (rascunho), descrição
+  (E4).
+- `_gz_rt_avisos()`: emissão depois do 5º dia útil (`gz_base.dias_uteis`, calendário civil) do
+  mês seguinte à competência — faixa amarela antes e chatter na emissão; não bloqueia. `forcar`
+  continua sem pular bloqueio (SEG-8).
+- `_compute_fiscal_pendencias` ganha nos depends a competência, a data, o perfil, as linhas e a
+  descrição (UX-7).
+- `_gz_atividade_por_resumo()`: auxiliar único de atividade (guarda pelo RESUMO, prazo no dia da
+  unidade), chamado por `_gz_avisar_erro_fiscal` e `_gz_pedir_cancelamento_nfse` (UX-8). Antes
+  qualquer atividade "a fazer" na fatura fazia o aviso de rejeição ser pulado; e os dois usavam
+  `context_today`.
+- Testes `test_rt27_e5_pendencias` (T23–T27).
+
 ## 19.0.18.16.0 — 2026-12-17 (RT27 E4: Lei 12.741 sem regex e descrição da NFS-e)
 
 MINOR (sem migração).
