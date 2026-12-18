@@ -5,7 +5,12 @@
         <div class="o_gzc_lote d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-top" role="region" aria-label="Batch actions">
             <span class="fw-medium"><t t-esc="n"/> selected</span>
             <span class="o_gzc_num text-muted" t-esc="soma"/>
-            <t t-if="abaFeitas">
+            <t t-if="abaCompletar">
+                <button type="button" class="btn btn-primary btn-sm o_gzc_lote_completar" t-att-disabled="model.loteEmVoo" t-on-click="completar">
+                    <i class="fa fa-magic me-1" aria-hidden="true"/>Complete the <t t-esc="n"/> automatically
+                </button>
+            </t>
+            <t t-elif="abaFeitas">
                 <button type="button" class="btn btn-secondary btn-sm o_gzc_lote_desfazer" t-att-disabled="model.loteEmVoo or (n > 1 and !model.isGestor)"
                         t-att-title="tituloDesfazer" t-on-click="desfazer">
                     <i class="fa fa-undo me-1" aria-hidden="true"/>Undo the <t t-esc="n"/>

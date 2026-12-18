@@ -59,6 +59,37 @@ CAMPOS_PADRAO = ('sentido', 'tipo', 'tipo_chave', 'chave', 'destino_account_id',
 
 Contexto = namedtuple('Contexto', 'config regras padroes pares linhas_contraparte')
 
+try:
+    # Owner of "today of the unit" in the Convsul suite (gz_base: pure Python, depends only
+    # on ``base``). Imported, not declared as a dependency: this module stays installable on
+    # its own (account, mail, web), where the import fails and the old behaviour remains.
+    from odoo.addons.gz_base.hoje import agora as _agora_da_unidade, hoje as _hoje_da_unidade
+except ImportError:  # pragma: no cover - standalone install without the suite
+    _agora_da_unidade = _hoje_da_unidade = None
+
+
+# ----------------------------------------------------------------- unit day
+def hoje_unidade(company, momento=None):
+    """The date of ``momento`` (naive UTC datetime; default: now) in the company's unit.
+
+    CONC12 (finding 10): "the operator undoes/corrects only what they did today" is the day of
+    the BRANCH, not of the user's browser. The rule has one owner, ``gz_base.hoje.hoje``
+    (company partner's time zone, else America/Sao_Paulo); this function only calls it. Without
+    the suite (gz_base absent) it falls back to the user's day, the behaviour before CONC12.
+    """
+    if _hoje_da_unidade is not None:
+        return _hoje_da_unidade(company.env, company, momento)
+    return fields.Date.context_today(company, momento)  # data-utc: standalone, gz_base absent
+
+
+def agora_unidade(company, momento=None):
+    """Aware datetime of ``momento`` (naive UTC; default now) in the company's unit (same owner
+    and fallback as :func:`hoje_unidade`)."""
+    momento = momento or fields.Datetime.now()
+    if _agora_da_unidade is not None:
+        return _agora_da_unidade(company.env, company, momento)
+    return fields.Datetime.context_timestamp(company, momento)
+
 
 # --------------------------------------------------------------------- config
 def config_empresa(company, com_historico=True):

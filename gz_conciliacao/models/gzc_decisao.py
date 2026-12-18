@@ -58,7 +58,8 @@ class GzcDecisao(models.Model):
     exibicao = fields.Selection(_selecoes.EXIBICOES, string='Suggested level', readonly=True)
     resultado = fields.Selection(
         [('aceitou', 'Accepted'), ('ajustou', 'Adjusted'), ('manual', 'Manual'),
-         ('rejeitou', 'Rejected'), ('desfeita', 'Undo')],
+         ('rejeitou', 'Rejected'), ('desfeita', 'Undo'), ('corrigida', 'Corrected'),
+         ('dispensada', 'Dismissed from Complete')],
         string='Outcome', required=True, readonly=True)
     canal = fields.Selection(
         [('ui', 'Screen'), ('lote', 'Batch'), ('auto', 'Automatic'), ('mcp', 'MCP'),
@@ -73,6 +74,18 @@ class GzcDecisao(models.Model):
         'gzc.decisao', string='Undone decision', ondelete='set null', check_company=True,
         index='btree_not_null')
     justificativa = fields.Text(string='Justification', readonly=True)
+    # CONC12: versions of the booking. A correction is a new decision (``resultado =
+    # 'corrigida'``) pointing to the version it replaced; ``gravado_json`` is what each
+    # version left on the bank entry (counterpart lines), so Undo can go back to it.
+    decisao_anterior_id = fields.Many2one(
+        'gzc.decisao', string='Previous version', ondelete='set null', check_company=True,
+        index='btree_not_null', readonly=True)
+    gravado_json = fields.Json(string='What was booked', readonly=True)
+    # CONC12 (owner's decision 15/12): a copy of the bank line, so that the trail still says
+    # which line it was after a Manager undoes the import that created it (``valor`` is the
+    # amount). Filled on create; the 19.0.1.2.1 migration fills the older decisions.
+    linha_data = fields.Date(string='Bank line date', readonly=True)
+    linha_historico = fields.Char(string='Bank line description', readonly=True)
     # Indexed by the partial index ``_company_revisar_idx`` below.
     revisar = fields.Boolean(string='To review',
                              help="Applied outside the company policy: waits in the Manager's "
@@ -110,6 +123,12 @@ class GzcDecisao(models.Model):
                 linha = Linha.browse(vals['statement_line_id'])
                 vals.setdefault('company_id', linha.company_id.id)
                 vals.setdefault('journal_id', linha.journal_id.id)
+            if vals.get('statement_line_id'):
+                linha = Linha.browse(vals['statement_line_id'])
+                vals.setdefault('linha_data', linha.date)
+                vals.setdefault('linha_historico', linha.payment_ref or False)
+                if vals.get('valor') is None:
+                    vals['valor'] = linha.amount
         return super().create(vals_list)
 
     def write(self, vals):

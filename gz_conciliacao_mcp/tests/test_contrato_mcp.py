@@ -19,12 +19,14 @@ import os
 from collections import Counter
 from unittest.mock import patch
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
+from odoo.addons.gz_conciliacao.services import aplicador, versoes
 from odoo.addons.gz_mcp.models import mcp_banco
 from odoo.addons.gz_mcp.models.ai_tool_core import _GZ_BUILTIN_TOOLS
 from odoo.addons.gz_mcp.models.conciliacao_revisao import RevisaoConciliacao
@@ -221,3 +223,38 @@ class TestIsolamentoMcp(AccountTestInvoicingCommon):
         resposta = cenarios.chamador(self.ctx)('fila_conciliacao', {})
         self.assertNotIn(self.linha_outra.id, [l['id'] for l in resposta['linhas']])
         self.assertTrue(all(l['empresa'] == self.ctx['company'].name for l in resposta['linhas']))
+
+
+@tagged('post_install', '-at_install')
+class TestDesconciliarLinhaCorrigidaMcp(TransactionCase):
+    """CONC12 N4 (owner's decision 3): ``desconciliar_linhas`` on a corrected line is a TOTAL
+    undo — the adapter only passes ``total=True`` to ``gzc.api.desfazer``; the rule lives in
+    ``aplicador.desfazer``. Without it the line would go back to its previous version while the
+    gateway unmatches the invoice."""
+
+    def test_desconciliar_linha_corrigida_volta_a_pendentes(self):
+        ctx = cenarios.preparar(self.env)
+        env = self.env(user=ctx['user'])
+        fatura, aml = cenarios._fatura(ctx, 100.0)
+        linha = cenarios._linha(ctx, 99.0, 'PIX TRUXTON CLINICA')
+        despesa2 = self.env['account.account'].create({
+            'code': '6.99.77', 'name': 'GZC T16 Write-off', 'account_type': 'expense',
+            'company_ids': [Command.set(ctx['company'].ids)]})
+        aplicador.aplicar(env, linha.with_env(env), {
+            'acao': 'casar', 'aml_ids': aml.ids, 'justificativa': 'desconto',
+            'diferenca': {'modo': 'baixar', 'account_id': ctx['despesa'].id}}, 'c12-n4-a')
+        dif = linha.move_id.line_ids.filtered(lambda l: l.account_id == ctx['despesa'])
+        versoes.corrigir(env, linha.with_env(env),
+                         [{'aml_id': dif.id, 'account_id': despesa2.id}], 'conta', 'c12-n4-b')
+        self.assertEqual(versoes.versao_vigente(env, linha).resultado, 'corrigida')
+        chamar = cenarios.chamador(ctx)
+        plano = chamar('desconciliar_linhas', {'move_line_ids': aml.ids})
+        self.assertTrue(plano['token'])
+        res = chamar('desconciliar_linhas', {'token': plano['token']})
+        self.assertEqual(res['linhas_extrato_desfeitas'], [linha.id])
+        linha.invalidate_recordset()
+        fatura.invalidate_recordset()
+        self.assertFalse(linha.is_reconciled, "back to Pending, not to the previous version")
+        self.assertEqual(linha.gzc_estado, 'pendente')
+        self.assertEqual(fatura.payment_state, 'not_paid')
+        self.assertFalse(versoes.versao_vigente(env, linha))

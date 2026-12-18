@@ -17,4 +17,17 @@
             </xpath>
         </field>
     </record>
+
+    <!-- CONC12: the bank as a partner, given to bank fees, IOF and interest (services/preencher.py). -->
+    <record id="view_account_journal_form_gzc" model="ir.ui.view">
+        <field name="name">account.journal.form.inherit.gz_conciliacao</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <field name="bank_id" position="after">
+                <field name="gzc_parceiro_banco_id" invisible="type not in ('bank', 'credit')"
+                       groups="gz_conciliacao.group_gzc_gestor,base.group_system"/>
+            </field>
+        </field>
+    </record>
 </odoo>

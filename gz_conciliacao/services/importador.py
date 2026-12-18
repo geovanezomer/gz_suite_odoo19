@@ -816,10 +816,20 @@ def _disparar_sugestoes(env):
     return True
 
 
+#: Context key + token that let ``desfazer`` delete lines with decisions (see
+#: ``account.bank.statement.line._gzc_exigir_sem_decisao``). The token is a Python object:
+#: no RPC context can carry it.
+CONTEXTO_DESFAZER = 'gzc_desfazer_importacao'
+PERMISSAO_DESFAZER = object()
+
+
 def desfazer(env, importacao, chave=None):
     """Desfaz uma importação: apaga extrato e linhas, estado ``desfeita``.
 
-    Recusa se alguma linha já foi (mesmo parcialmente) conciliada. Repetir
+    Recusa se alguma linha já foi (mesmo parcialmente) conciliada. Linha conciliada e depois
+    desfeita (com decisões na trilha): só o Gestor da conciliação desfaz a importação (decisão
+    do dono, 15/12); as decisões guardam cópia de data, valor e histórico da linha
+    (``gzc.decisao.linha_data``/``valor``/``linha_historico``) e a trilha sobrevive. Repetir
     com a importação já desfeita devolve ``repetida=True``.
     """
     _checar_grupo(env)
@@ -856,6 +866,13 @@ def desfazer(env, importacao, chave=None):
             n=len(tocadas),
             exemplos=', '.join('%s %s' % (l.date, l.payment_ref or '') for l in tocadas[:3])))
 
+    com_decisao = env['gzc.decisao'].sudo().search_count(
+        [('statement_line_id', 'in', linhas.ids)])
+    if com_decisao and not env.user.has_group('gz_conciliacao.group_gzc_gestor'):
+        raise UserError(env._(
+            "%(n)s reconciliation decision(s) of this import's lines are in the audit trail. "
+            "Only a Reconciliation Manager can undo this import; the trail keeps a copy of "
+            "each line.", n=com_decisao))
     n = len(linhas)
     stmt = imp.statement_id
     # Mudança de estado só por este serviço (N-2, V30): o usuário só lê a trilha.
@@ -866,7 +883,7 @@ def desfazer(env, importacao, chave=None):
     imp.flush_recordset(['estado'])
     if stmt:
         stmt.unlink()
-    linhas.unlink()
+    linhas.with_context(**{CONTEXTO_DESFAZER: PERMISSAO_DESFAZER}).unlink()
     # sudo keeps the real user as author (same uid); posting needs write on the record.
     imp.sudo().message_post(body=env._(
         "Import undone: %(n)s statement line(s) deleted (request key %(chave)s).",

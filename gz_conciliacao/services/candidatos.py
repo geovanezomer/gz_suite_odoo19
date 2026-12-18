@@ -95,6 +95,9 @@ class IndiceCandidatos:
         return tuple(c for c in self.por_parceiro.get(partner_id, ())
                      if self.compativel(linha, c))
 
+    def da_raiz(self, linha, raiz):
+        return tuple(c for c in self.por_raiz.get(raiz, ()) if self.compativel(linha, c))
+
 
 def chave_ordem(cand):
     """Deterministic order of candidates: due date (or date), then aml id."""

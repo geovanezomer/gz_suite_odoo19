@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="gz_conciliacao.PainelFeita">
+        <section class="o_gzc_estado o_gzc_estado_feita d-flex flex-column gap-2" aria-live="polite">
+            <div class="o_gzc_selo_grande badge fs-6 o_gzc_selo_feita align-self-start">
+                <i class="fa fa-check-circle me-1" aria-hidden="true"/>
+                <t t-if="feita and feita.versao === 'corrigida'">Corrected</t>
+                <t t-else="">Reconciled</t>
+            </div>
+            <div t-if="feita and feita.quem" class="small o_gzc_feita_quem">
+                By <strong t-esc="feita.quem"/> on <t t-esc="feita.quando_txt"/> · <t t-esc="feita.canal"/>
+            </div>
+            <div t-else="" t-esc="model.linhaAtual.resumo"/>
+
+            <!-- What was booked -->
+            <div t-if="feita" class="o_gzc_gravado">
+                <div class="small fw-medium mb-1">What was booked</div>
+                <table class="table table-sm small mb-0 o_gzc_gravado_tabela">
+                    <thead>
+                        <tr><th>Account</th><th>Product</th><th>Partner</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="liquidez" class="text-muted">
+                            <td t-esc="liquidez.conta"/><td/>
+                            <td t-esc="liquidez.parceiro"/>
+                            <td class="text-end o_gzc_num" t-esc="fmt(liquidez.debito)"/>
+                            <td class="text-end o_gzc_num" t-esc="fmt(liquidez.credito)"/>
+                        </tr>
+                        <tr t-foreach="linhas" t-as="l" t-key="l.aml_id" t-att-class="{ 'o_gzc_gravado_falta': falta(l) }">
+                            <td t-esc="l.conta"/>
+                            <td><t t-if="l.produto" t-esc="l.produto"/><span t-elif="l.natureza" class="o_gzc_texto_aviso">missing</span></td>
+                            <td><t t-if="l.parceiro" t-esc="l.parceiro"/><span t-elif="l.natureza" class="o_gzc_texto_aviso">missing</span></td>
+                            <td class="text-end o_gzc_num" t-esc="fmt(l.debito)"/>
+                            <td class="text-end o_gzc_num" t-esc="fmt(l.credito)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Actions -->
+            <div t-if="!estado.modo" class="d-flex flex-wrap gap-2">
+                <button t-if="feita and feita.pode_corrigir" type="button" class="btn btn-sm btn-secondary o_gzc_corrigir"
+                        t-on-click="() => model.abrirFeita('corrigir')">
+                    <i class="fa fa-pencil me-1" aria-hidden="true"/>Correct
+                </button>
+                <button t-if="naFilaCompletar" type="button" class="btn btn-sm btn-secondary o_gzc_completar"
+                        t-att-disabled="model.loteEmVoo" t-on-click="completar">
+                    <i class="fa fa-magic me-1" aria-hidden="true"/>Complete automatically
+                </button>
+                <button t-if="podeDispensar and !dispensa.aberta" type="button" class="btn btn-sm btn-secondary o_gzc_dispensar"
+                        t-on-click="abrirDispensa" t-esc="textos.dispensar"/>
+                <button type="button" class="btn btn-sm btn-link px-0 o_gzc_abrir_lancamento" t-on-click="abrirLancamento">
+                    <i class="fa fa-external-link me-1" aria-hidden="true"/>Open the journal entry (O)
+                </button>
+            </div>
+
+            <!-- Dismiss from Complete (Manager) -->
+            <div t-if="!estado.modo and dispensa.aberta" class="o_gzc_dispensar_form d-grid gap-2 border rounded p-2">
+                <label class="small fw-medium" for="o_gzc_dispensa_motivo" t-esc="textos.motivo"/>
+                <textarea id="o_gzc_dispensa_motivo" class="form-control form-control-sm" rows="2"
+                          t-att-placeholder="textos.exemplo" t-model="dispensa.motivo"/>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-primary o_gzc_dispensar_confirmar"
+                            t-att-disabled="model.loteEmVoo or !dispensa.motivo.trim()"
+                            t-on-click="confirmarDispensa" t-esc="textos.confirmar"/>
+                    <button type="button" class="btn btn-sm btn-link" t-on-click="fecharDispensa"
+                            t-esc="textos.cancelar"/>
+                </div>
+            </div>
+
+            <!-- Correct -->
+            <div t-if="estado.modo === 'corrigir'" class="o_gzc_corrigir_form d-grid gap-2 border rounded p-2">
+                <div class="small fw-medium">Correct what this reconciliation booked</div>
+                <t t-foreach="natureza" t-as="item" t-key="item.aml_id">
+                    <div class="d-grid gap-1 o_gzc_corrigir_linha">
+                        <div class="small text-muted"><t t-esc="item.conta"/> · <t t-esc="fmt(item.debito or item.credito)"/></div>
+                        <RecordSelector resModel="'account.account'" resId="valor(item, 'account_id') || false" domain="dominioConta"
+                                        update="(id) => model.alterarCorrecao(item.aml_id, 'account_id', id || false)" placeholder.translate="Account"/>
+                        <RecordSelector resModel="'product.product'" resId="valor(item, 'product_id') || false" domain="dominioEmpresa"
+                                        update="(id) => model.alterarCorrecao(item.aml_id, 'product_id', id || false)" placeholder.translate="Product"/>
+                        <RecordSelector resModel="'res.partner'" resId="valor(item, 'partner_id') || false" domain="dominioEmpresa"
+                                        update="(id) => model.alterarCorrecao(item.aml_id, 'partner_id', id || false)" placeholder.translate="Partner"/>
+                        <RecordSelector resModel="'account.analytic.account'" resId="analitico(item)" domain="dominioEmpresa"
+                                        update="(id) => this.definirAnalitico(item, id)" placeholder.translate="Cost center (100%)"/>
+                        <input type="text" class="form-control form-control-sm o_gzc_corrigir_rotulo" aria-label="Description"
+                               t-att-value="valor(item, 'name')" t-on-change="(ev) => model.alterarCorrecao(item.aml_id, 'name', ev.target.value)"/>
+                    </div>
+                </t>
+                <div t-if="estado.previa" class="o_gzc_corrigir_previa small">
+                    <div t-if="textoCaminho" class="fw-medium o_gzc_corrigir_caminho" t-esc="textoCaminho"/>
+                    <ul t-if="estado.previa.depois and estado.previa.ok" class="mb-1 ps-3">
+                        <t t-foreach="estado.previa.depois.linhas" t-as="d" t-key="d.aml_id">
+                            <li t-if="d.mudou"><t t-esc="d.conta"/> · <t t-esc="d.produto"/> · <t t-esc="d.parceiro"/></li>
+                        </t>
+                    </ul>
+                    <ul t-if="estado.previa.avisos and estado.previa.avisos.length" class="mb-1 ps-3 o_gzc_texto_aviso">
+                        <li t-foreach="estado.previa.avisos" t-as="a" t-key="a_index" t-esc="a"/>
+                    </ul>
+                    <ul t-if="estado.previa.bloqueios and estado.previa.bloqueios.length" class="mb-1 ps-3 text-danger o_gzc_corrigir_bloqueios">
+                        <li t-foreach="estado.previa.bloqueios" t-as="b" t-key="b_index" t-esc="b"/>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Reason (Correct and Undo) -->
+            <div t-if="estado.modo" class="o_gzc_motivo d-grid gap-2">
+                <div t-if="estado.modo === 'desfazer'" class="small fw-medium" t-esc="rotuloDesfazer"/>
+                <div class="d-flex flex-wrap gap-1" role="radiogroup" aria-label="Reason">
+                    <t t-foreach="feita ? feita.motivos : []" t-as="m" t-key="m.codigo">
+                        <button type="button" role="radio" class="btn btn-sm o_gzc_motivo_opcao"
+                                t-attf-class="o_gzc_motivo_{{m.codigo}}"
+                                t-att-class="estado.motivo === m.codigo ? 'btn-primary' : 'btn-outline-secondary'"
+                                t-att-aria-checked="estado.motivo === m.codigo ? 'true' : 'false'"
+                                t-on-click="() => model.escolherMotivo(m.codigo)" t-esc="m.rotulo"/>
+                    </t>
+                </div>
+                <div t-if="model.exigeTextoFeita">
+                    <label for="gzc_feita_texto" class="form-label small mb-1">Why (required: it is someone else's or another day's work)</label>
+                    <textarea id="gzc_feita_texto" class="form-control form-control-sm o_gzc_feita_texto" rows="2"
+                              t-att-value="estado.texto" t-on-input="(ev) => estado.texto = ev.target.value"/>
+                </div>
+                <div t-if="estado.erro" class="alert alert-danger mb-0 small o_gzc_feita_erro" role="alert" t-esc="estado.erro"/>
+                <div class="d-flex gap-2">
+                    <button t-if="estado.modo === 'corrigir'" type="button" class="btn btn-sm btn-primary o_gzc_corrigir_salvar"
+                            t-att-disabled="!model.podeEnviarFeita" t-on-click="() => model.salvarCorrecao()">Save the correction</button>
+                    <button t-else="" type="button" class="btn btn-sm btn-primary o_gzc_desfazer_confirmar"
+                            t-att-disabled="!model.podeEnviarFeita" t-on-click="() => model.confirmarDesfazer()">Undo</button>
+                    <button type="button" class="btn btn-sm btn-link" t-on-click="() => model.fecharFeita()">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div t-if="feita and feita.versoes.length > 1" class="o_gzc_versoes small">
+                <div class="fw-medium mb-1">Versions</div>
+                <ol class="mb-0 ps-3">
+                    <li t-foreach="feita.versoes" t-as="v" t-key="v.id" class="o_gzc_versao"
+                        t-att-class="{ 'o_gzc_versao_desfeita': v.desfeita, 'fw-medium': v.vigente }">
+                        <t t-if="v.desfeita"><s><t t-esc="v.rotulo"/> · <t t-esc="v.usuario"/> · <t t-esc="v.quando_txt"/></s></t>
+                        <t t-else=""><t t-esc="v.rotulo"/> · <t t-esc="v.usuario"/> · <t t-esc="v.quando_txt"/></t>
+                        <span t-if="v.motivo" class="text-muted"> — <t t-esc="v.motivo"/></span>
+                    </li>
+                </ol>
+            </div>
+        </section>
+    </t>
+
+</templates>

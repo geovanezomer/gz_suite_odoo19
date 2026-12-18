@@ -137,7 +137,7 @@ export const CANDIDATOS_FULANO = [
 
 export function detalhes() {
     const l = Object.fromEntries(linhasFila().map((x) => [x.id, x]));
-    const base = { alternativas: [], categorias_habituais: [], par: null, acoes_permitidas: ["casar", "lancar", "transferir"] };
+    const base = { alternativas: [], categorias_habituais: [], par: null, feita: false, acoes_permitidas: ["casar", "lancar", "transferir"] };
     return {
         101: {
             ...base,

@@ -36,6 +36,12 @@ export class AbaLancar extends Component {
         return this.model.propostas.lancar;
     }
 
+    /** CONC12: the dry run of the current posting ("What will be booked"), if any. */
+    get previa() {
+        const p = this.model.previaLancar;
+        return p && (p.linhas_lancamento || []).length ? p : null;
+    }
+
     get companyId() {
         return this.model.linhaAtual?.empresa?.id;
     }

@@ -18,7 +18,7 @@ from odoo.tests import tagged
 
 from odoo.addons.gz_conciliacao.importacao import dedupe
 from odoo.addons.gz_conciliacao.motor import normalizar as motor_normalizar
-from odoo.addons.gz_conciliacao.services import importador
+from odoo.addons.gz_conciliacao.services import aplicador, importador
 
 from .common_gzc import GzcCommon
 
@@ -298,6 +298,35 @@ class TestImportador(GzcCommon):
             importador.desfazer(self.env, imp, 'k')
         self.assertEqual(imp.estado, 'importada')
         self.assertEqual(len(imp.linha_ids), 13)
+
+    def test_gestor_desfaz_importacao_com_linha_conciliada_e_desfeita(self):
+        """Owner's decision 15/12: a Manager undoes the import; the trail keeps a copy of the
+        line. An Operator is refused, without being sent to an administrator."""
+        _p, r = self.importar(_ler('santander_20260911_0709.ofx'))
+        imp = self.importacao(r)
+        linha = imp.linha_ids[0]
+        conta = self.dados['A']['default_account_expense']
+        aplicador.aplicar(self.env, linha, {'acao': 'lancar', 'rateio': [
+            {'account_id': conta.id, 'valor': abs(linha.amount)}]}, 'k-aplicar')
+        aplicador.desfazer(self.env, linha, 'diario errado', 'k-desfazer-linha')
+        data, historico, valor = linha.date, linha.payment_ref, linha.amount
+        decisoes = self.env['gzc.decisao'].search([('statement_line_id', '=', linha.id)])
+        self.assertEqual(len(decisoes), 2)
+        env_op = self.env(user=self.operador)
+        with self.assertRaisesRegex(UserError, 'Only a Reconciliation Manager') as erro:
+            importador.desfazer(env_op, env_op['gzc.importacao'].browse(imp.id), 'k-op')
+        self.assertNotIn('administrator', str(erro.exception))
+        res = importador.desfazer(self.env, imp, 'k-gestor')
+        self.assertTrue(res['ok'])
+        self.assertEqual(imp.estado, 'desfeita')
+        self.assertFalse(linha.exists())
+        decisoes.invalidate_recordset()
+        self.assertEqual(len(decisoes.exists()), 2, "the trail survives")
+        for decisao in decisoes:
+            self.assertFalse(decisao.statement_line_id)
+            self.assertEqual(decisao.linha_data, data)
+            self.assertEqual(decisao.linha_historico, historico)
+            self.assertAlmostEqual(decisao.valor, valor, 2)
 
     def test_desfazer_e_reimportar_mesmo_arquivo(self):
         conteudo = _ler('santander_20260911_0709.ofx')

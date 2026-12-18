@@ -277,6 +277,26 @@ class TestTours(GzcTourCommon):
                          ('ui', 'confira', 'ajustou'))
 
 
+    # ---------------------------------------------------------------- 9
+    def test_tour_9_corrigir_e_desfazer(self):
+        """CONC12: Done → Correct (description, in place) → Undo with one button: back to
+        the previous version, the line stays reconciled, the correction is struck."""
+        despesa = self.dados['A']['default_account_expense']
+        linha = self.criar_linha('A', -19.9, '2026-09-12', 'TARIFA CORRIGIR')
+        self.aplicar(linha, {'acao': 'lancar', 'rateio': [
+            {'account_id': despesa.id, 'valor': 19.9, 'rotulo': 'TARIFA CORRIGIR'}]})
+        nome = linha.move_id.name
+        self.abrir('gzc_tour_9_corrigir_desfazer')
+        linha.invalidate_recordset()
+        self.assertTrue(linha.is_reconciled)
+        self.assertEqual(linha.move_id.name, nome)
+        _liq, _susp, outras = linha._seek_for_lines()
+        self.assertEqual(outras.name, 'TARIFA CORRIGIR', "back to the previous version")
+        decisoes = self.env['gzc.decisao'].search([('statement_line_id', '=', linha.id)], order='id')
+        self.assertEqual(decisoes.mapped('resultado'), ['manual', 'corrigida', 'desfeita'])
+        self.assertIn('Tarifa de pacote 12/2026', str(decisoes[1].rateio_json['depois']))
+
+
 @tagged('post_install', '-at_install', 'gzc_tours', 'gzc_desempenho')
 class TestTourCemLinhas(GzcTourCommon):
     """Rubric §6 item 7: 100 lines (70 Ready / 20 Check / 10 Attention) end to end."""
