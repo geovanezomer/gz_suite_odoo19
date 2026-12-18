@@ -139,6 +139,56 @@ class GzAliquotaIbsCbs(models.Model):
         # geral (sem empresa) vencia a específica da empresa.
         ], order="company_id desc nulls last, data_inicio desc", limit=1)
 
+    # ── RT27 fase 1 (item C): 2027 e 2028 separadas ──────────────────
+    #: A vigência 2027 nasceu "2027-2028" (fim 2028-12-31): uma CBS de 2028 diferente sairia
+    #: com a de 2027 sem aviso. Fica 2027 até 2027-12-31 e 2028 separada, DESATIVADA (CBS a
+    #: confirmar): nota de competência 2028 para na validação 6 ("sem vigência ativa").
+    _GZ_RT_NOME_2027_ANTIGO = "2027-2028 — CBS a definir"
+
+    @api.model
+    def _gz_rt_separar_2028(self):
+        """Dono do ajuste (idempotente). Chamado pela migração post 19.0.18.25.0 e, na
+        instalação, pelo dado do módulo. Só mexe na linha 2027 do módulo se ela AINDA terminar em
+        2028-12-31 (uma edição manual vence) e só cria a 2028 se não houver linha geral que já
+        cubra 2028. Devolve o que fez, para o log."""
+        Vigencia = self.sudo().with_context(active_test=False)
+        feito = []
+        v2027 = self.env.ref("gz_emissao_notas_focus.aliquota_ibscbs_2027",
+                             raise_if_not_found=False)
+        v2027 = v2027.sudo() if v2027 else Vigencia
+        if v2027 and v2027.data_fim == fields.Date.to_date("2028-12-31"):
+            vals = {"data_fim": fields.Date.to_date("2027-12-31")}
+            if v2027.nome == self._GZ_RT_NOME_2027_ANTIGO:
+                vals["nome"] = "2027 — CBS a definir"
+            v2027.write(vals)
+            feito.append("2027 termina em 31/12/2027")
+        cobre_2028 = Vigencia.search([
+            ("id", "not in", v2027.ids), ("company_id", "=", False),
+            ("data_inicio", "<=", fields.Date.to_date("2028-12-31")),
+            "|", ("data_fim", "=", False), ("data_fim", ">=", fields.Date.to_date("2028-01-01")),
+        ], limit=1)
+        if not cobre_2028:
+            ref = v2027 or Vigencia.browse()
+            nova = Vigencia.create({
+                "nome": "2028 — CBS a confirmar",
+                "data_inicio": fields.Date.to_date("2028-01-01"),
+                "data_fim": fields.Date.to_date("2028-12-31"),
+                "ibs_uf": ref.ibs_uf if ref else 0.05,
+                "ibs_mun": ref.ibs_mun if ref else 0.05,
+                "cbs": ref.cbs if ref else 0.0,
+                "active": False,
+                "observacao": "DESATIVADA de propósito (RT27 fase 1). Mesmas alíquotas de "
+                              "referência de 2027; a CBS de 2028 ainda precisa ser confirmada. "
+                              "Enquanto desativada, nota de competência 2028 não é emitida "
+                              "(sem vigência ativa). Confirme a CBS e marque como ativa.",
+            })
+            self.env["ir.model.data"].sudo().create({
+                "module": "gz_emissao_notas_focus", "name": "aliquota_ibscbs_2028",
+                "model": self._name, "res_id": nova.id, "noupdate": True})
+            feito.append("2028 criada desativada (id %s)" % nova.id)
+        _logger.info("RT27: vigências 2027/2028: %s", "; ".join(feito) or "nada a fazer")
+        return feito
+
 
 class GzClassificacaoTributaria(models.Model):
     """Código de classificação tributária do IBS e da CBS (cClassTrib).

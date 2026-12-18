@@ -25,15 +25,19 @@
         </record>
 
         <record id="aliquota_ibscbs_2027" model="gz.aliquota.ibscbs">
-            <field name="nome">2027-2028 — CBS a definir</field>
+            <field name="nome">2027 — CBS a definir</field>
             <field name="data_inicio">2027-01-01</field>
-            <field name="data_fim">2028-12-31</field>
+            <field name="data_fim">2027-12-31</field>
             <field name="ibs_uf">0.05</field>
             <field name="ibs_mun">0.05</field>
             <field name="cbs">0.0</field>
             <field name="active" eval="False"/>
             <field name="observacao">DESATIVADA de propósito. O IBS já está fixado em 0,05% estadual + 0,05% municipal, mas a alíquota da CBS ainda não foi definida em lei. Emitir com CBS zero informaria imposto que não corresponde à realidade — melhor não enviar o bloco que enviar número inventado. Quando o valor sair: preencha a CBS e marque como ativa.</field>
         </record>
+
+        <!-- RT27 fase 1: a 2028 separada e desativada. Na INSTALAÇÃO, pelo mesmo dono da
+             migração 19.0.18.25.0 (`<function>` em noupdate só roda no init). -->
+        <function model="gz.aliquota.ibscbs" name="_gz_rt_separar_2028"/>
 
     </data>
 </odoo>
