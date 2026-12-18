@@ -738,6 +738,8 @@ class AccountMove(models.Model):
         # Reforma 2027 (grupo B): Q2, regime mudado, vigência, modelo de descrição, embutido —
         # o dono é `_gz_rt_pendencias_nota` (account_move_reforma.py).
         pendencias.extend(self._gz_rt_pendencias_nota())
+        # Retenção de PIS/COFINS pela data em que a nota é EMITIDA (RT27 fase 1, item D).
+        pendencias.extend(self._gz_pendencia_retencao_extinta())
         pendencias.extend(("descricao", texto) for texto in self._gz_pendencias_descricao())
         return pendencias
 
@@ -1075,15 +1077,41 @@ class AccountMove(models.Model):
     def _gz_sem_retencao_pis_cofins(self):
         """Esta NFS-e é emitida sem PIS/COFINS retidos? O DONO da regra (PLANO RT27 §2.4).
 
-        Fatura de cliente NFS-e (`_gz_rt_aplica`) com data de EMISSÃO (a da fatura; sem ela, o
-        hoje da unidade) depois do parâmetro (padrão 31/12/2026) — independe do botão da
-        reforma (decisão Q4) e da competência: a nota de dezembro emitida em janeiro já sai
-        sem eles. Nota de crédito espelha a origem (BUG-09); FATES fica de fora (BUG-04)."""
+        Fatura de cliente NFS-e (`_gz_rt_aplica`) com data de EMISSÃO depois do parâmetro
+        (padrão 31/12/2026) — independe do botão da reforma (decisão Q4) e da competência: a
+        nota de dezembro emitida em janeiro já sai sem eles. Data de emissão (RT27 fase 1): a do
+        envio (`l10n_br_fiscal_sent_at`, no fuso da unidade) se a nota já foi enviada; senão a
+        maior entre a da fatura e o hoje da unidade (a nota nunca sai antes de hoje). Nota de
+        crédito espelha a origem (BUG-09); FATES fica de fora (BUG-04)."""
         self.ensure_one()
         if self.move_type != "out_invoice" or not self._gz_rt_aplica():
             return False
-        emissao = self.invoice_date or gz_hoje(self.env, self.company_id)
+        # RT27 fase 1 (item D): a nota sai no dia em que é EMITIDA, que nunca é antes de hoje.
+        # Fatura de 30/12/2026 voltada a rascunho e confirmada em 02/01/2027 (a `invoice_date`
+        # fica) é emitida e paga em 2027: sem PIS/COFINS retidos.
+        if self.l10n_br_fiscal_sent_at:
+            emissao = gz_hoje(self.env, self.company_id, self.l10n_br_fiscal_sent_at)
+        else:
+            hoje = gz_hoje(self.env, self.company_id)
+            emissao = max(self.invoice_date or hoje, hoje)
         return emissao > self._gz_param_data(self.PARAM_RETENCAO_PIS_COFINS_ATE, "2026-12-31")
+
+    def _gz_pendencia_retencao_extinta(self):
+        """Fatura LANÇADA com PIS/COFINS retidos que será emitida depois do fim da retenção
+        (hoje da unidade > parâmetro) — ex.: lançada em 30/12/2026, emitida em 02/01/2027. O
+        `_post` só tira os impostos ao lançar; aqui a emissão para e diz como sair."""
+        self.ensure_one()
+        if self.state != "posted" or not self._gz_sem_retencao_pis_cofins():
+            return []
+        retidos = self.invoice_line_ids.filtered(
+            lambda l: l.display_type == "product").tax_ids.filtered(
+            lambda t: t.gz_nfse_tributo in self._GZ_RETENCOES_EXTINTAS)
+        if not retidos:
+            return []
+        return [("retencao.extinta", _(
+            "Esta nota é emitida em %(ano)s: PIS/COFINS não são mais retidos. Volte a fatura "
+            "para rascunho e confirme de novo para retirá-los.") % {
+            "ano": gz_hoje(self.env, self.company_id).year})]
 
     def _gz_retirar_retencoes_extintas(self):
         """Rede de segurança no `_post` (o onchange não roda no MCP nem no código): tira das
