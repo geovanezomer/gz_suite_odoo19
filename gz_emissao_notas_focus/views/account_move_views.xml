@@ -277,11 +277,25 @@
                     <strong>Composição da NFS-e (regra 2027)</strong>
                     <field name="gz_rt_composicao" readonly="1"/>
                 </div>
-                <div class="alert alert-warning py-2" role="alert"
+            </xpath>
+            <!-- RT27 fase 1 (item M): o resultado da conferência no TOPO da fatura. Uma fonte só:
+                 os campos que a conferência (`_gz_rt_conferir_xml`) já grava. Conferida = hash do
+                 XML gravado e sem divergência (igual, ou alinhada por complemento). -->
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="gz_rt_xml_hash" invisible="1"/>
+                <div class="alert alert-danger mb-0 py-2" role="alert"
                      invisible="not gz_rt_divergencia_xml">
                     <strong>Divergência de CBS/IBS com o XML autorizado.</strong>
-                    <field name="gz_rt_conferencia" readonly="1"/>
-                    <field name="gz_rt_ajuste_move_id" readonly="1" invisible="1"/>
+                    Confira na Receita, acerte à mão e use "Reconferir XML".
+                    <field name="gz_rt_conferencia" readonly="1" class="mb-0"/>
+                </div>
+                <div class="alert alert-success mb-0 py-2" role="status"
+                     invisible="not gz_rt_xml_hash or gz_rt_divergencia_xml">
+                    <i class="fa fa-check-circle" title="Conferidos"/>
+                    <strong>CBS/IBS conferidos com o XML autorizado.</strong>
+                    <span invisible="not gz_rt_ajuste_move_id">
+                        Complemento: <field name="gz_rt_ajuste_move_id" readonly="1"/>
+                    </span>
                 </div>
             </xpath>
         </field>
