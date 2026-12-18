@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "GZ Emissão de Notas (Focus NFe)",
-    "version": "19.0.18.24.0",
+    "version": "19.0.18.25.0",
     "category": "Accounting/Localizations",
     "summary": "Emissão de NFS-e integrada ao faturamento via Focus NFe",
     "description": """

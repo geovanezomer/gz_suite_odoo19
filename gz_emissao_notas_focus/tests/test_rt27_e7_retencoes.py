@@ -57,6 +57,9 @@ class TestRt27Retencoes(Rt27Comum):
             (0, 0, {"product_id": self.produto.id, "quantity": 1, "price_unit": 1000.0})])
         self.assertEqual(self._tributos(fatura), {"iss", "csll_ret", "irrf_ret"})
 
+    # Relógio fixo: a regra lê o hoje da unidade (RT27 fase 1); sem isto, o teste muda sozinho
+    # em 01/01/2027.
+    @freeze_time("2026-12-10 13:00:00")
     def test_emitida_em_2026_continua_igual(self):
         fatura = self._fatura(data=date(2026, 12, 10))
         fatura.action_post()

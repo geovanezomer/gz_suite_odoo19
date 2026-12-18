@@ -56,3 +56,4 @@ from . import test_rt27_e9_regime
 from . import test_rt27_e10_embutido
 from . import test_rt27_t62_estorno_prova
 from . import test_rt27_e11_conferencia
+from . import test_rt27_fase1

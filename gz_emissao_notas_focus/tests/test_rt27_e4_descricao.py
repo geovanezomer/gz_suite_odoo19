@@ -15,7 +15,7 @@ há texto de CBS/IBS em `informacoes_complementares` (T22 saiu do plano).
 from datetime import date
 
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import freeze_time, tagged
 
 from .rt27_comum import Rt27Comum
 
@@ -27,6 +27,9 @@ class TestRt27Descricao(Rt27Comum):
         fatura.action_post()
         return fatura._prepare_nfse_payload()
 
+    # Emissão em 2026 (com PIS/COFINS retidos): a regra da retenção lê o hoje da unidade
+    # (RT27 fase 1) — sem o relógio fixo o teste mudaria sozinho em 01/01/2027.
+    @freeze_time("2026-12-10 13:00:00")
     def test_t18_percentual_nao_depende_do_nome(self):
         self.csll_ret.name = "Retenção Serviços"
         self.irrf_ret.name = "Retenção na fonte"

@@ -4,6 +4,45 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.18.25.0 — 2026-12-17 (RT27 fase 1 / rt27d: contas do padrão, prévia, vigência 2028, retenção pela emissão)
+
+MINOR. **Migração post** `19.0.18.25.0` (só a vigência, idempotente). Modelo transitório novo
+`gz.rt.ligar.wizard` (ACL `base.group_system`). Com o botão desligado nada muda, exceto a
+retenção pela data de emissão (item 4), que independe do botão (decisão Q4).
+
+- **Contas alinhadas ao `l10n_br` 19.0** (`GZ_RT_CONTAS`): CBS a recolher 2.01.01.09.17, IBS UF
+  **.19**, IBS Mun **.20**; a recuperar CBS **1.01.02.03.10**, IBS **.11**. A .18 não é mais
+  renomeada nem usada (saiu o `GZ_RT_RENOMEAR` do grupo B). Contas criadas com o código, o nome
+  (en do padrão + rótulo pt) e o `account_type`/`reconcile` do padrão. Rótulos pt trocados no
+  padrão (.09 "CBS a Recuperar" → "IS Específico a Recuperar"; .10 "IBS a Recuperar" → "CBS a
+  Recuperar") corrigidos **só pela ação de ligar**, só se ainda estiverem com o rótulo errado.
+  A configuração guarda id; conta escolhida à mão não é sobrescrita.
+- **Ligar com prévia**: `res.company._gz_rt_previa()` (dono, sem efeito colateral) devolve o que
+  será reaproveitado, estendido, criado ou corrigido (contas, rótulos, grupos, impostos com a
+  alíquota da vigência) e uma assinatura. `_gz_rt_ligar(assinatura)` executa o MESMO plano e
+  recusa se a situação mudou desde a prévia. `_gz_rt_desligar()` com chatter. Na tela
+  (Configurações → Faturamento → Impostos) a caixa `gz_rt_ativo` é indicador somente leitura;
+  "Ligar a reforma nesta empresa" / "Completar (prévia)" abrem `gz.rt.ligar.wizard`; "Desligar"
+  pede confirmação. O `write(gz_rt_ativo=True)` continua como caminho interno (código/testes) e
+  chama o mesmo dono.
+- **Vigência**: `gz.aliquota.ibscbs._gz_rt_separar_2028()` (dono; chamado pela migração e, na
+  instalação, por `<function>` no dado noupdate): a 2027 termina em 2027-12-31 se ainda terminar
+  em 2028-12-31; cria a 2028 **desativada** (mesmas alíquotas de referência, CBS a confirmar,
+  xmlid `aliquota_ibscbs_2028`) se nenhuma linha geral cobrir 2028. Nota de competência 2028 fica
+  bloqueada pela validação 6 já existente (`rt.vigencia`). Não há campo `fator_iss`.
+- **Retenção pela data de emissão**: `_gz_sem_retencao_pis_cofins()` usa a data do envio
+  (`l10n_br_fiscal_sent_at`) se a nota já saiu; senão a maior entre a da fatura e o hoje da
+  unidade. Nova pendência bloqueante `retencao.extinta` em `_gz_pendencias_emissao`
+  (`_gz_pendencia_retencao_extinta`): fatura lançada com PIS/COFINS retidos emitida depois do
+  parâmetro → "Esta nota é emitida em 2027: PIS/COFINS não são mais retidos. Volte a fatura para
+  rascunho e confirme de novo para retirá-los." Reconfirmar agora retira (antes a `invoice_date`
+  de 2026 mantinha a retenção).
+- **Conferência com o XML na tela**: a faixa de divergência sobe para o topo da fatura e há o selo
+  "CBS/IBS conferidos" (hash gravado e sem divergência), lendo só os campos que a conferência já
+  grava.
+- Testes: `test_rt27_fase1` (15, inclusive plano `l10n_br` real e a migração); E8/E10/rt27_comum
+  ajustados às contas do padrão e à prévia.
+
 ## 19.0.18.24.0 — 2026-12-17 (RT27: aviso de emissão tardia só na apuração assistida)
 
 MINOR (sem migração).
