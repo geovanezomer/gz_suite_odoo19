@@ -85,6 +85,10 @@
                             <field name="gzc_disjuntor_ativo" invisible="1"/>
                         </div>
                     </setting>
+                    <setting id="gzc_completar" company_dependent="1"
+                             help="Reconciled lines whose posting lacks the product or the partner wait in the Complete tab. When enabled, the month-end closing refuses to close the month until that tab is empty.">
+                        <field name="gzc_completar_para_fechar"/>
+                    </setting>
                     <setting id="gzc_contas" string="Difference accounts" company_dependent="1"
                              help="Without an account, the matching difference option stays disabled in the Reconcile screen.">
                         <div class="content-group">

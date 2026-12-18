@@ -99,6 +99,13 @@ class ResCompany(models.Model):
         help="Set by the daily circuit breaker job. While set, batch confirmation and "
              "automatic rules are blocked for this company.",
     )
+    # --- Complete queue (CONC12) -------------------------------------------
+    gzc_completar_para_fechar = fields.Boolean(
+        string='Close the month only with the Complete queue empty',
+        help="When enabled, the month-end closing (if installed) does not close a month that "
+             "still has reconciled bank lines whose posting lacks the product or the partner "
+             "('Complete' tab of the Reconcile screen).",
+    )
     # --- Difference accounts ----------------------------------------------
     gzc_conta_tarifa_id = fields.Many2one(
         'account.account', string='Bank fees account', check_company=True,

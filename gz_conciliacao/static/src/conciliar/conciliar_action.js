@@ -210,7 +210,8 @@ export class ConciliarAction extends Component {
     registrarAtalhos() {
         const area = () => this.rootRef.el;
         const fora = (alvo) => !alvo?.closest?.(NATIVOS);
-        const foraEnter = (alvo) => !alvo?.closest?.(NATIVOS_ENTER);
+        // CONC12: a one-tap reason is a button, but Enter on it confirms (choose, then Enter).
+        const foraEnter = (alvo) => !alvo?.closest?.(NATIVOS_ENTER) || Boolean(alvo?.closest?.(".o_gzc_motivo_opcao"));
         const foraDeGrupo = (alvo) => !alvo?.closest?.(GRUPOS);
         const m = this.model;
         const comPainel = (cb) => () => {

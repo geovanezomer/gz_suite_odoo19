@@ -17,7 +17,11 @@ import { debounce } from "@web/core/utils/timing";
 export const API = "gzc.api";
 export const LIMITE_FILA = 80;
 export const LIMITE_CANDIDATOS = 20;
-export const ABAS = ["pendentes", "prontos", "aguardando_par", "depois", "feitas", "revisar"];
+export const ABAS = ["pendentes", "prontos", "aguardando_par", "depois", "feitas", "revisar", "completar"];
+/** CONC12: one-tap state of the Done panel (Correct / Undo), reset for every line. */
+export function feitaVazia() {
+    return { modo: null, alteracoes: {}, previa: null, motivo: null, texto: "", enviando: false, erro: null };
+}
 export const ABAS_PAINEL = ["casar", "lancar", "transferir"];
 /** Queue tab of a line by its `gzc_estado` (opening the screen on one line, V19). */
 export const ABA_DO_ESTADO = {
@@ -230,6 +234,10 @@ export class ConciliarModel {
         this.marcandoTodos = false;
         this.criarRegra = false;
         this.simulacao = null;
+        // CONC12: "what will be booked" of the Post tab (gzc.api.simular)
+        this.previaLancar = null;
+        // CONC12: Done panel — Correct / Undo with a one-tap reason
+        this.feita = feitaVazia();
         this.painelAberto = false;
         // writes
         this.emVoo = {};
@@ -482,6 +490,9 @@ export class ConciliarModel {
             return Boolean(linha && !this.loteEmVoo);
         }
         if (modo === "feita") {
+            if (this.feita.modo) {
+                return Boolean(linha) && this.podeEnviarFeita;
+            }
             return Boolean(linha && !this.loteEmVoo);
         }
         return this.podeConfirmar;
@@ -821,6 +832,10 @@ export class ConciliarModel {
     }
 
     _propostaDaSugestao(detalhe) {
+        if (this.feita?.linhaId !== detalhe?.linha?.id) {
+            this.feita = { ...feitaVazia(), linhaId: detalhe?.linha?.id };
+        }
+        this.previaLancar = null;
         const linha = detalhe.linha || this.linhaAtual || {};
         const sug = detalhe.sugestao || {};
         const exib = sug.exibicao || "sem";
@@ -900,6 +915,9 @@ export class ConciliarModel {
         }
         this.abaPainel = aba;
         this.erroAcao = null;
+        if (aba === "lancar") {
+            this._simularDepois();
+        }
     }
 
     /** Atenção options and "Other possibilities" share the same mechanism. */
@@ -1118,6 +1136,9 @@ export class ConciliarModel {
 
     async simular() {
         const linha = this.linhaAtual;
+        if (linha && this.abaPainel === "lancar") {
+            return this._simularLancar(linha);
+        }
         const p = this.propostas.casar;
         if (!linha || this.abaPainel !== "casar" || !p.aml_ids.length) {
             this.simulacao = null;
@@ -1150,6 +1171,254 @@ export class ConciliarModel {
         if (r) {
             Object.assign(r, valores);
             this.propostas.lancar.origem = "manual";
+        }
+        this._simularDepois();
+    }
+
+    /**
+     * CONC12: "What will be booked" before Post — the server's dry run (`simular`, the same
+     * planning as `aplicar`): debit/credit, account, product and partner of every line, with
+     * the common case already filled (product from the account, the bank on fees/interest).
+     */
+    async _simularLancar(linha) {
+        const p = this.propostas.lancar;
+        if (!p.rateio.length || !p.rateio.every((r) => r.account_id)) {
+            this.previaLancar = null;
+            return;
+        }
+        const seq = ++this._interno.seqSimulacao;
+        try {
+            const res = await this._svc.orm.call(API, "simular", [linha.id, this.decisao()]);
+            if (seq === this._interno.seqSimulacao && !this._interno.destruido) {
+                this.previaLancar = res;
+            }
+        } catch {
+            if (seq === this._interno.seqSimulacao) {
+                this.previaLancar = null;
+            }
+        }
+    }
+
+    // --- Done: Correct / Undo / Redo / Complete (CONC12) ---------------------
+
+    abrirFeita(modo) {
+        this.feita = { ...feitaVazia(), linhaId: this.focoId, modo };
+    }
+
+    fecharFeita() {
+        this.feita = { ...feitaVazia(), linhaId: this.focoId };
+        // The form's buttons leave the page: give the keyboard back to the queue (Enter, U, O).
+        this.focoPedido++;
+    }
+
+    escolherMotivo(codigo) {
+        this.feita.motivo = codigo;
+    }
+
+    /** Field of a nature line in the correction form; refreshes the preview. */
+    alterarCorrecao(amlId, campo, valor) {
+        const atual = this.feita.alteracoes[amlId] || { aml_id: amlId };
+        this.feita.alteracoes = { ...this.feita.alteracoes, [amlId]: { ...atual, [campo]: valor } };
+        this.previaCorrecao();
+    }
+
+    get alteracoesCorrecao() {
+        return Object.values(this.feita.alteracoes);
+    }
+
+    get exigeTextoFeita() {
+        const feita = this.detalhe?.feita;
+        // SEG-1: Correct is judged by the author of the booking, Undo by the current version.
+        const desfazer = this.feita.modo === "desfazer" && feita?.exige_texto_desfazer !== undefined;
+        return Boolean(desfazer ? feita.exige_texto_desfazer : feita?.exige_texto);
+    }
+
+    get podeEnviarFeita() {
+        const f = this.feita;
+        if (!f.modo || f.enviando || !f.motivo) {
+            return false;
+        }
+        if (this.exigeTextoFeita && !(f.texto || "").trim()) {
+            return false;
+        }
+        return f.modo === "desfazer" || Boolean(f.previa?.ok);
+    }
+
+    async previaCorrecao() {
+        const linha = this.linhaAtual;
+        const alteracoes = this.alteracoesCorrecao;
+        if (!linha || !alteracoes.length) {
+            this.feita.previa = null;
+            return;
+        }
+        const seq = ++this._interno.seqSimulacao;
+        try {
+            const res = await this._svc.orm.call(API, "corrigir_previa", [linha.id, alteracoes]);
+            if (seq === this._interno.seqSimulacao && !this._interno.destruido) {
+                this.feita.previa = res;
+            }
+        } catch (error) {
+            this.feita.previa = { ok: false, bloqueios: [mensagemErro(error).mensagem] };
+        }
+    }
+
+    async salvarCorrecao() {
+        const linha = this.linhaAtual;
+        if (!linha || !this.podeEnviarFeita || this.feita.modo !== "corrigir") {
+            return null;
+        }
+        const alteracoes = this.alteracoesCorrecao;
+        const escopo = `corrigir:${linha.id}`;
+        const chave = this._chavePara(escopo, { alteracoes, motivo: this.feita.motivo, texto: this.feita.texto });
+        this.feita.enviando = true;
+        this.feita.erro = null;
+        try {
+            const res = await this._svc.orm.call(API, "corrigir", [linha.id, alteracoes, this.feita.motivo, chave], {
+                texto: this.feita.texto || null,
+            });
+            this._liberarChave(escopo);
+            this._svc.notification.add(res.mensagem || _t("Corrected."), { type: "success" });
+            this.fecharFeita();
+            await this.carregarDetalhe(linha.id);
+            this.carregar({ silencioso: true });
+            return res;
+        } catch (error) {
+            this.feita.erro = mensagemErro(error).mensagem;
+            return null;
+        } finally {
+            this.feita.enviando = false;
+        }
+    }
+
+    /** One button: back to the previous version after a correction, else back to Pending. */
+    async confirmarDesfazer() {
+        const linha = this.linhaAtual;
+        if (!linha || !this.podeEnviarFeita || this.feita.modo !== "desfazer") {
+            return null;
+        }
+        const voltaVersao = Boolean(this.detalhe?.feita?.desfazer_volta_versao);
+        const escopo = `desfazer:${linha.id}`;
+        const chave = this._chavePara(escopo, { motivo: this.feita.motivo, texto: this.feita.texto });
+        this.feita.enviando = true;
+        this.feita.erro = null;
+        try {
+            const res = await this._svc.orm.call(API, "desfazer", [[linha.id], this.feita.motivo, chave], {
+                texto: this.feita.texto || null,
+            });
+            this._liberarChave(escopo);
+            const recusadas = res.recusadas || [];
+            if (recusadas.length) {
+                this.feita.erro = recusadas.map((r) => r.motivo).join("\n");
+                return res;
+            }
+            const decisaoId = (res.decisao_ids || [])[0];
+            this.pilhaDesfazer = this.pilhaDesfazer.filter((x) => x.linhaId !== linha.id);
+            this._svc.notification.add(
+                voltaVersao ? _t("Back to the previous version.") : _t("Undone: the line is back in Pending."),
+                {
+                    type: "info",
+                    buttons: decisaoId
+                        ? [{ name: _t("Redo"), primary: true, onClick: () => this.refazer(decisaoId) }]
+                        : [],
+                }
+            );
+            this.fecharFeita();
+            if (voltaVersao) {
+                await this.carregarDetalhe(linha.id);
+            } else if (this.filtros.aba === "feitas" || this.filtros.aba === "completar") {
+                this._focarDepoisDeRemover([linha.id]);
+                this._removerLinhas([linha.id]);
+            }
+            this.carregar({ silencioso: true });
+            return res;
+        } catch (error) {
+            this.feita.erro = mensagemErro(error).mensagem;
+            return null;
+        } finally {
+            this.feita.enviando = false;
+        }
+    }
+
+    async refazer(decisaoId) {
+        try {
+            const chave = this._svc.gerarChave();
+            const res = await this._svc.orm.call(API, "refazer", [decisaoId, chave]);
+            this._svc.notification.add(res.mensagem || _t("Redone."), { type: "success" });
+            if (this.focoId) {
+                this.carregarDetalhe(this.focoId);
+            }
+            this.carregar({ silencioso: true });
+            return res;
+        } catch (error) {
+            this._svc.notification.add(mensagemErro(error).mensagem, { type: "danger" });
+            return null;
+        }
+    }
+
+    /** Complete queue: fill the blank product/partner (common case, or the chosen ones). */
+    async completarLote(ids, { productId = null, partnerId = null } = {}) {
+        if (this.loteEmVoo || !ids.length) {
+            return null;
+        }
+        const escopo = "lote:completar";
+        const chave = this._chavePara(escopo, { ids: [...ids].sort((a, b) => a - b), productId, partnerId });
+        this.loteEmVoo = true;
+        try {
+            const res = await this._svc.orm.call(API, "completar_lote", [ids, chave], {
+                product_id: productId,
+                partner_id: partnerId,
+            });
+            this._liberarChave(escopo);
+            const puladas = res.puladas || [];
+            if (puladas.length) {
+                this._svc.notification.add(puladas.map((p) => p.motivo).join("\n"), {
+                    type: "warning",
+                    title: _t("%s line(s) not completed", puladas.length),
+                });
+            }
+            if ((res.feitas || []).length) {
+                this._svc.notification.add(_t("%s line(s) completed.", res.feitas.length), { type: "success" });
+            }
+            if (this.focoId) {
+                this.carregarDetalhe(this.focoId);
+            }
+            this.carregar({ silencioso: true });
+            return res;
+        } catch (error) {
+            this._svc.notification.add(mensagemErro(error).mensagem, { type: "danger" });
+            return null;
+        } finally {
+            this.loteEmVoo = false;
+        }
+    }
+
+    /** Complete queue: dismiss lines with a reason (Manager; recorded in the trail). */
+    async dispensarCompletar(ids, motivo) {
+        if (this.loteEmVoo || !ids.length || !(motivo || "").trim()) {
+            return null;
+        }
+        const escopo = "lote:dispensar";
+        const chave = this._chavePara(escopo, { ids: [...ids].sort((a, b) => a - b), motivo });
+        this.loteEmVoo = true;
+        try {
+            const res = await this._svc.orm.call(API, "dispensar_completar", [ids, motivo, chave]);
+            this._liberarChave(escopo);
+            const puladas = res.puladas || [];
+            if (puladas.length) {
+                this._svc.notification.add(puladas.map((p) => p.motivo).join("\n"), { type: "warning" });
+            }
+            if ((res.feitas || []).length) {
+                this._svc.notification.add(_t("%s line(s) dismissed from Complete.", res.feitas.length), {
+                    type: "success",
+                });
+            }
+            this.carregar({ silencioso: true });
+            return res;
+        } catch (error) {
+            this._svc.notification.add(mensagemErro(error).mensagem, { type: "danger" });
+            return null;
+        } finally {
+            this.loteEmVoo = false;
         }
     }
 
@@ -1225,6 +1494,7 @@ export class ConciliarModel {
         if (p.rateio.length > 1) {
             p.rateio = p.rateio.filter((_, i) => i !== indice);
         }
+        this._simularDepois();
     }
 
     // --- Transferir ----------------------------------------------------------
@@ -1396,7 +1666,15 @@ export class ConciliarModel {
             return this.marcarRevisado([linha.decisao_id], linha.id);
         }
         if (modo === "feita") {
-            return this.desfazerLinha(linha.id);
+            // CONC12: Undo asks the one-tap reason first; Enter again confirms it.
+            if (this.feita.modo === "desfazer") {
+                return this.confirmarDesfazer();
+            }
+            if (this.feita.modo === "corrigir") {
+                return this.salvarCorrecao();
+            }
+            this.abrirFeita("desfazer");
+            return null;
         }
         return this.confirmar();
     }

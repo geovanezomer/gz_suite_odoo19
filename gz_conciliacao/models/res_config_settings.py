@@ -19,6 +19,8 @@ class ResConfigSettings(models.TransientModel):
                                       currency_field='currency_id')
     gzc_exigir_parceiro = fields.Boolean(related='company_id.gzc_exigir_parceiro', readonly=False)
     gzc_lote_max = fields.Integer(related='company_id.gzc_lote_max', readonly=False)
+    gzc_completar_para_fechar = fields.Boolean(related='company_id.gzc_completar_para_fechar',
+                                               readonly=False)
     gzc_precisao_min = fields.Float(related='company_id.gzc_precisao_min', readonly=False)
     gzc_disjuntor_min = fields.Integer(related='company_id.gzc_disjuntor_min', readonly=False)
     gzc_disjuntor_ativo = fields.Boolean(related='company_id.gzc_disjuntor_ativo')

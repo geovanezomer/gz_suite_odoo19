@@ -89,7 +89,7 @@ class TestTela(ApiCommon):
     def test_tours_registrados(self):
         fonte = (STATIC / 'tests' / 'tours' / 'conciliar_tours.js').read_text(encoding='utf-8')
         nomes = re.findall(r'tours\.add\("(gzc_tour_\d_[a-z_]+)"', fonte)
-        self.assertEqual(len(nomes), 8)   # T12 (6) + audit: Check with an account change, 100 lines
+        self.assertEqual(len(nomes), 9)   # T12 (6) + audit (2) + CONC12: Correct and Undo
         teste = (Path(__file__).parent / 'test_tours.py').read_text(encoding='utf-8')
         for nome in nomes:
             self.assertIn("'%s'" % nome, teste, "tour without a Python test: %s" % nome)

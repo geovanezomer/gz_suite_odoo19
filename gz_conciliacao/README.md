@@ -8,7 +8,8 @@ sem nunca marcar como "Pronto" o que não tem certeza.
 - Depende só de `account`, `mail` e `web`.
 - Integrações ficam em pontes que se instalam sozinhas (`auto_install`):
   `gz_conciliacao_financeiro_br` (suíte Convsul), `gz_conciliacao_mcp` (assistente MCP) e
-  `gz_conciliacao_kit` (`base_accounting_kit`). Nenhum módulo de terceiro é alterado.
+  `gz_conciliacao_kit` (`base_accounting_kit`) e `gz_conciliacao_fechamento` (`gz_fechamento`).
+  Nenhum módulo de terceiro é alterado.
 - Idiomas: inglês (fonte) e português do Brasil (`i18n/pt_BR.po`, 100%).
 
 ---
@@ -114,6 +115,40 @@ na hora de aplicar e só aplicam se ela continuar Pronta (ou verde de regra auto
    prévia obrigatória; **Desfazer (U)** a última ação.
 5. **⋯ Mais › Relatório do mês**: saldo do banco × contabilidade, com a diferença explicada.
 
+### 4.1 Feitas: o que foi gravado, Corrigir e Desfazer (19.0.1.1.0)
+
+- **O que foi gravado.** Na aba **Feitas**, o painel mostra as linhas do lançamento (conta, produto,
+  parceiro, débito, crédito), quem conciliou, quando (hora da filial) e por qual canal (tela, lote,
+  automático, MCP). Linha de natureza sem produto ou parceiro aparece marcada "falta".
+- **Corrigir** muda conta, produto, parceiro, centro de custo e descrição das linhas que dizem o que foi
+  o dinheiro (nunca valor, data ou título casado — para isso, Desfazer e casar de novo). A prévia diz o
+  caminho antes de gravar:
+  - *no lugar*: o mesmo lançamento, o mesmo número, alterado direto — quando foi esta tela que lançou, não há
+    imposto e o diário não tem hash;
+  - *desfaz e refaz*: ainda o mesmo lançamento e número, desfeito e lançado de novo no mesmo passo (o banco
+    continua movido uma vez; o título volta quitado).
+  Lançamento já selado por hash não se altera. Toda correção deixa a nota "correção" no chatter, com antes → depois.
+- **Desfazer (um botão)**: se a última coisa feita na linha foi uma correção, volta à versão anterior (a
+  linha continua conciliada); se não, a linha volta a Pendentes. Por alguns segundos aparece **Refazer**.
+- **Versões**: a linha do tempo lista conciliação, correções e desfazimentos; a versão desfeita aparece riscada.
+- **Motivo**: um toque entre *Conta ou produto errado*, *Parceiro errado*, *Título errado* e *Lançado em
+  dobro*. Texto livre só é exigido ao mexer no que é de outra pessoa, de outro dia, automático ou sem
+  histórico na tela.
+- **Quem pode**: o Operador corrige e desfaz o que ele mesmo fez **hoje, no dia da filial** (fuso da empresa,
+  não o do navegador); o resto, só o Gestor. A recusa diz quem fez e quando. Período bloqueado não muda.
+
+### 4.2 Completar (produto e parceiro)
+
+- Ao lançar, o caso comum se preenche sozinho: o **produto vem da conta** (quando um só produto do catálogo
+  lança naquela conta) e **tarifa, IOF e juros levam o banco como parceiro** — o banco é o campo
+  *Banco (parceiro)* da ficha do diário bancário (Contabilidade › Configuração › Diários; só o Gestor vê).
+- O que ainda ficar sem produto ou parceiro vai para a aba **Completar**. Selecione as linhas e use
+  **Completar automaticamente**, ou abra uma linha e use Corrigir. Produto de outra conta nunca é forçado.
+- Com a opção *Fechar o mês só com a fila Completar vazia* ligada na empresa (Definições › Contabilidade ›
+  Conciliação bancária), o fechamento do mês (`gz_fechamento`, pela ponte `gz_conciliacao_fechamento`) não
+  fecha com linhas do mês nessa fila.
+- Linha de extrato que já teve conciliação (mesmo desfeita) **não pode ser apagada**: a trilha fica.
+
 ## 5. Atalhos de teclado (H mostra a folha na tela)
 
 | Tecla | Ação |
@@ -163,8 +198,9 @@ desaprende. Os padrões ficam em Contabilidade › Configuração › Conciliaç
 30 dias, o lote e as regras automáticas desligam na empresa até o Gestor revisar a aba
 "A revisar". A conciliação uma a uma continua funcionando.
 
-**Errei uma conciliação.** U desfaz a última; na aba **Feitas**, selecione e desfaça. Operador
-desfaz a própria do dia; o resto é com o Gestor. Período bloqueado não é alterado.
+**Errei uma conciliação.** U desfaz a última; na aba **Feitas**, abra a linha e use **Corrigir** (conta,
+produto, parceiro) ou **Desfazer** (seção 4.1). Operador corrige e desfaz o próprio do dia da filial; o
+resto é com o Gestor. Período bloqueado não é alterado.
 
 **Posso usar com o `base_accounting_kit`?** Sim: a ponte `gz_conciliacao_kit` faz o botão de
 conciliar do kit abrir esta tela e desliga a conciliação automática do kit (sem alterá-lo).
@@ -182,6 +218,11 @@ Contabilidade; a tela avisa.
   (`odoo-bin i18n export -d <banco> -o i18n/gz_conciliacao.pot gz_conciliacao`) e complete o
   `pt_BR.po`; `test_i18n` falha se faltar tradução ou se um placeholder mudar.
 - Corpus do motor: `tests/corpus/README.md`.
+- "Hoje" da filial (CONC12): `services/contexto.hoje_unidade` chama `gz_base.hoje.hoje` (dono da regra na
+  suíte) por import opcional — o módulo continua instalável só com `account`, `mail` e `web`; sem o
+  `gz_base` no caminho, volta ao dia do usuário.
+- Versões, Corrigir, Desfazer/Refazer e Completar: `services/versoes.py`; caso comum que se preenche
+  sozinho: `services/preencher.py`; linhas de natureza: `services/contas.linhas_natureza`.
 
 ## 8. Sombra antes da virada
 

@@ -41,7 +41,7 @@ from ..services import aplicador, apresentacao, aprendizado, auditoria, canais, 
 from ..services import candidatos as svc_candidatos
 from ..services import contas as svc_contas
 from ..services import contexto as svc_contexto
-from ..services import simulacao, sugestoes
+from ..services import simulacao, sugestoes, versoes
 from ..services import snapshot as svc_snapshot
 
 _logger = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ _logger = logging.getLogger(__name__)
 GRUPO_OPERADOR = 'gz_conciliacao.group_gzc_operador'
 GRUPO_GESTOR = 'gz_conciliacao.group_gzc_gestor'
 
-ABAS = ('pendentes', 'prontos', 'aguardando_par', 'depois', 'feitas', 'revisar')
+ABAS = ('pendentes', 'prontos', 'aguardando_par', 'depois', 'feitas', 'revisar', 'completar')
 LIMITE_FILA = 80
 #: 2611: "Mark all" brings at most this many items of one search.
 LIMITE_TODOS = 200
@@ -191,11 +191,12 @@ class GzcApi(models.AbstractModel):
 
     @api.model
     def _gzc_chave(self, chave):
-        chave = (chave or '').strip() if isinstance(chave, str) else chave
-        if not chave:
-            raise UserError(self.env._(
-                "This request has no key. Reload the screen and try again."))
-        return str(chave)
+        return aplicador.exigir_chave(self.env, chave)
+
+    @api.model
+    def _gzc_sumidas(self, ids):
+        """``[{id, motivo}]`` for requested bank lines that no longer exist."""
+        return [{'id': i, 'motivo': self.env._("This bank line no longer exists.")} for i in ids]
 
     # ==================================================================== queue
     @api.model
@@ -261,7 +262,21 @@ class GzcApi(models.AbstractModel):
                     ('resultado', 'in', aplicador.RESULTADOS_EFETIVOS)]).statement_line_id.ids
                 dominio &= Domain('id', 'in', ids)
             return dominio
+        if aba == 'completar':
+            return base & Domain('gzc_estado', '=', 'conciliada') \
+                & Domain('id', 'in', self._gzc_completar_ids(companies))
         raise UserError(self.env._("Unknown queue tab %(aba)s. Reload the screen.", aba=aba))
+
+    @api.model
+    def _gzc_completar_ids(self, companies):
+        """CONC12: reconciled lines whose nature lines lack product or partner (Complete)."""
+        ids = set()
+        AML = self.env['account.move.line']
+        for company in companies:
+            linhas = AML.with_company(company).search(
+                svc_contas.dominio_natureza_incompleta(self.env, company)).statement_line_id
+            ids.update(linhas.ids)
+        return sorted(ids)
 
     @api.model
     def _gzc_decisoes_revisar(self, companies):
@@ -303,12 +318,13 @@ class GzcApi(models.AbstractModel):
             linhas = pagina.statement_line_id
         else:
             dominio = self._gzc_dominio_aba(aba, base, companies, aguardando, filtros)
-            ordem = 'internal_index desc, id desc' if aba == 'feitas' else 'internal_index, id'
+            ordem = 'internal_index desc, id desc' if aba in ('feitas', 'completar') \
+                else 'internal_index, id'
             total = StLine.search_count(dominio)
             linhas = StLine.search(dominio, offset=offset, limit=limit, order=ordem)
 
         # Recalculate stale or missing suggestions of the page (§2.4).
-        if aba != 'feitas' and linhas:
+        if aba not in ('feitas', 'completar') and linhas:
             self._gzc_atualizar_sugestoes(linhas)
 
         por_estado = dict(StLine._read_group(base, ['gzc_estado'], ['__count']))
@@ -349,11 +365,12 @@ class GzcApi(models.AbstractModel):
         por_linha = {s.statement_line_id.id: s for s in sugs}
         apres = apresentacao.Apresentador(self.env, sugs)
         efetivas = {}
-        if aba in ('feitas', 'revisar'):
-            for decisao in self.env['gzc.decisao'].search(
-                    [('statement_line_id', 'in', linhas.ids),
-                     ('resultado', 'in', aplicador.RESULTADOS_EFETIVOS)], order='id desc'):
-                efetivas.setdefault(decisao.statement_line_id.id, decisao)
+        if aba in ('feitas', 'revisar', 'completar'):
+            # CONC12: the current version (a correction counts; an undone one does not).
+            for linha in linhas:
+                vigente = aplicador._ultima_decisao_efetiva(self.env, linha)
+                if vigente:
+                    efetivas[linha.id] = vigente
         saida = []
         for linha in linhas:
             sug = por_linha.get(linha.id)
@@ -385,6 +402,11 @@ class GzcApi(models.AbstractModel):
                 item['acao_principal'] = {'rotulo': self.env._("Undo"), 'acao': 'desfazer'}
                 item['resumo'] = self.env._("Reconciled by %(user)s", user=decisao.user_id.name) \
                     if decisao else self.env._("Reconciled")
+                if decisao and decisao.resultado == 'corrigida':
+                    item['resumo'] = self.env._("Corrected by %(user)s", user=decisao.user_id.name)
+                if aba == 'completar':
+                    item['acao_principal'] = {'rotulo': self.env._("Complete"),
+                                              'acao': 'completar'}
             if aba == 'revisar':
                 revisar = decisao_por_linha.get(linha.id)
                 item['decisao_id'] = revisar.id if revisar else False
@@ -403,6 +425,9 @@ class GzcApi(models.AbstractModel):
                 base & (Domain('gzc_estado', '=', 'aguardando_par') | Domain('id', 'in', aguardando))),
             'depois': por_estado.get('adiada', 0),
             'feitas': por_estado.get('conciliada', 0),
+            'completar': StLine.search_count(
+                base & Domain('gzc_estado', '=', 'conciliada')
+                & Domain('id', 'in', self._gzc_completar_ids(companies))),
         }
         if gestor:
             contadores['revisar'] = self.env['gzc.decisao'].search_count([
@@ -509,11 +534,51 @@ class GzcApi(models.AbstractModel):
             alternativas = []
         return {
             'linha': self._gzc_cabecalho(linha),
+            'feita': self._gzc_feita(linha) if linha.is_reconciled else False,
             'sugestao': bloco,
             'alternativas': alternativas[:4],
             'categorias_habituais': self._gzc_categorias(linha),
             'par': self._gzc_par(linha, sug),
             'acoes_permitidas': self._gzc_acoes_permitidas(linha),
+        }
+
+    @api.model
+    def _gzc_feita(self, linha):
+        """CONC12 — what the reconciliation booked (Done tab): the current lines with account,
+        product and partner; who, when and through which channel; the versions (timeline, the
+        undone ones flagged); what the user may do and the one-tap reasons."""
+        env = linha.env
+        vigente = aplicador._ultima_decisao_efetiva(env, linha)
+        canais = dict(env['gzc.decisao']._fields['canal']._description_selection(env))
+        snap = versoes.snapshot(linha)
+        natureza = svc_contas.linhas_natureza(linha.move_id)
+        autora = versoes.versao_autora(vigente)
+        propria = versoes.propria_do_dia(env, autora)          # Correct (SEG-1)
+        propria_desfazer = versoes.propria_do_dia(env, vigente)  # Undo of the current version
+        gestor = self._gzc_gestor()
+        try:
+            caminho = versoes.caminho(env, linha, autora)[0]
+        except UserError:
+            caminho = False
+        return {
+            'gravado': snap,
+            'quem': vigente.user_id.name if vigente else '',
+            'quando': apresentacao.iso(vigente.create_date) if vigente else False,
+            'quando_txt': versoes._quando(env, linha.company_id, vigente.create_date)
+            if vigente else '',
+            'canal': canais.get(vigente.canal, vigente.canal) if vigente else '',
+            'versao': vigente.resultado if vigente else False,
+            'versoes': versoes.linha_do_tempo(env, linha),
+            'pode_corrigir': bool(natureza) and caminho is not False and (propria or gestor)
+            and not (vigente and vigente.acao in ('transferir', 'intercompany')),
+            'pode_desfazer': propria_desfazer or gestor,
+            'exige_texto': not propria,
+            'exige_texto_desfazer': not propria_desfazer,
+            'caminho': caminho,
+            'desfazer_volta_versao': bool(vigente and vigente.resultado == 'corrigida'),
+            'motivos': versoes.motivos(env),
+            'falta': [l['aml_id'] for l in snap['linhas']
+                      if l['natureza'] and not (l['product_id'] and l['partner_id'])],
         }
 
     @api.model
@@ -825,8 +890,7 @@ class GzcApi(models.AbstractModel):
         if lotes and all(existia for _lote, existia in lotes.values()):
             return self._gzc_repetido(lotes, ids)
 
-        feitas, puladas = [], [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                               for i in sumidas]
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
         por_id = {l.id: l for l in linhas}
         vistas = self._gzc_revalidar(linhas, chave)
         for linha_id in ids:
@@ -915,8 +979,7 @@ class GzcApi(models.AbstractModel):
             sugestoes.recalcular(self.env, linhas=pendentes)
             linhas.invalidate_recordset(['gzc_sugestao_id', 'gzc_sugestao_ids'])
 
-        feitas, puladas = [], [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                               for i in sumidas]
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
         por_id = {l.id: l for l in linhas}
         for linha_id in ids:
             linha = por_id.get(linha_id)
@@ -998,20 +1061,106 @@ class GzcApi(models.AbstractModel):
 
     # ==================================================================== undo
     @api.model
-    def desfazer(self, linha_ids, motivo, chave):
-        """Undo reconciliations (§2.4 ``desfazer``): Manager for >1 line and automatic ones."""
+    def desfazer(self, linha_ids, motivo, chave, texto=None, total=False):
+        """Undo reconciliations (§2.4 ``desfazer``): Manager for >1 line and automatic ones.
+
+        CONC12: ``motivo`` is a one-tap reason code (``versoes.MOTIVOS``) or a free text;
+        ``texto`` the free text required when it is someone else's or another day's work. A
+        corrected line goes back to its previous version — unless ``total`` (back to Pending,
+        every version together: ``aplicador.desfazer``)."""
         self._gzc_exigir()
         chave = self._gzc_chave(chave)
         linhas, sumidas = self._gzc_linhas(linha_ids)
-        resultado = aplicador.desfazer(self.env, linhas, motivo, chave, canal='ui')
+        resultado = aplicador.desfazer(self.env, linhas, motivo, chave, canal='ui', texto=texto,
+                                       total=bool(total))
         recusadas = list(resultado.get('recusadas') or [])
-        recusadas += [{'id': i, 'motivo': self.env._("This bank line no longer exists.")}
-                      for i in sumidas]
+        recusadas += self._gzc_sumidas(sumidas)
         feitas = list(resultado.get('feitas') or [])
         repetidas = list(resultado.get('repetidas') or [])
         return {'feitas': feitas + [i for i in repetidas if i not in feitas],
                 'recusadas': recusadas, 'repetidas': repetidas,
                 'decisao_ids': list(resultado.get('decisao_ids') or [])}
+
+    @api.model
+    def refazer(self, decisao_id, chave):
+        """CONC12: Redo what the user has just undone (the few-seconds notice)."""
+        self._gzc_exigir()
+        chave = self._gzc_chave(chave)
+        decisao = self.env['gzc.decisao'].browse(int(decisao_id)).exists()
+        if decisao and not self.env.su and decisao.sudo().company_id not in self.env.companies:
+            raise AccessError(self.env._(
+                "The line belongs to %(company)s, which is not selected in the company "
+                "switcher. Select it and try again.", company=decisao.sudo().company_id.name))
+        resultado = versoes.refazer(self.env, decisao, chave)
+        return {'ok': bool(resultado.get('ok')), 'repetida': bool(resultado.get('repetida')),
+                'decisao_id': resultado.get('decisao_id') or False,
+                'mensagem': resultado.get('mensagem') or ''}
+
+    # ================================================================= correct
+    @api.model
+    def corrigir_previa(self, linha_id, alteracoes):
+        """CONC12: before → after of a correction and which path it takes (nothing written)."""
+        self._gzc_exigir()
+        linha = self._gzc_linha(linha_id)
+        return versoes.previa(linha.env, linha, alteracoes)
+
+    @api.model
+    def corrigir(self, linha_id, alteracoes, motivo, chave, texto=None):
+        """CONC12: correct account/product/partner/analytic/label of a reconciled line."""
+        self._gzc_exigir()
+        chave = self._gzc_chave(chave)
+        linha = self._gzc_linha(linha_id)
+        try:
+            return versoes.corrigir(linha.env, linha, alteracoes, motivo, chave, texto=texto)
+        except LockError as erro:
+            raise _erro(LockError, str(erro.args[0]), 'locked', linha_id=linha.id) from None
+
+    @api.model
+    def completar_lote(self, linha_ids, chave, product_id=None, partner_id=None):
+        """CONC12 — Complete queue: fill the blank product/partner of the nature lines of the
+        selected reconciled lines (the common case by default; or the chosen product/partner).
+        Never overwrites; one savepoint per line."""
+        self._gzc_exigir()
+        chave = self._gzc_chave(chave)
+        linhas, sumidas = self._gzc_linhas(linha_ids)
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
+        for linha in linhas:
+            linha = linha.with_company(linha.company_id)
+            if aplicador._decisao_da_chave(linha.env, linha, chave):
+                feitas.append(linha.id)
+                continue
+            if not linha.is_reconciled:
+                puladas.append({'id': linha.id, 'motivo': self.env._("Not reconciled.")})
+                continue
+            try:
+                with linha.env.cr.savepoint():
+                    res = versoes.completar(linha.env, linha, chave, product_id=product_id,
+                                            partner_id=partner_id)
+                if res.get('ok'):
+                    feitas.append(linha.id)
+                else:
+                    puladas.append({'id': linha.id, 'motivo': res.get('motivo') or ''})
+            except UserError as erro:
+                puladas.append({'id': linha.id, 'motivo': str(erro.args[0] if erro.args else erro)})
+        return {'feitas': feitas, 'puladas': puladas}
+
+    @api.model
+    def dispensar_completar(self, linha_ids, motivo, chave):
+        """CONC12 (owner's decision 15/12): dismiss lines from the Complete queue with a reason
+        (Manager). One savepoint per line; ``{feitas, puladas}``."""
+        self._gzc_exigir()
+        chave = self._gzc_chave(chave)
+        linhas, sumidas = self._gzc_linhas(linha_ids)
+        feitas, puladas = [], self._gzc_sumidas(sumidas)
+        for linha in linhas:
+            linha = linha.with_company(linha.company_id)
+            try:
+                with linha.env.cr.savepoint():
+                    versoes.dispensar(linha.env, linha, motivo, chave)
+                feitas.append(linha.id)
+            except UserError as erro:
+                puladas.append({'id': linha.id, 'motivo': str(erro.args[0] if erro.args else erro)})
+        return {'feitas': feitas, 'puladas': puladas}
 
     # =================================================================== later
     @api.model
@@ -1043,7 +1192,7 @@ class GzcApi(models.AbstractModel):
             return {'feitas': feitas, 'puladas': [], 'repetida': True}
 
         feitas = []
-        puladas = [{'id': i, 'motivo': self.env._("This bank line no longer exists.")} for i in sumidas]
+        puladas = self._gzc_sumidas(sumidas)
         for linha in linhas:
             linha = linha.with_company(linha.company_id)
             if linha.is_reconciled or linha.gzc_estado == 'conciliada':

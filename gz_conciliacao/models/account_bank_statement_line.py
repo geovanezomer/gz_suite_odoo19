@@ -2,6 +2,7 @@
 import logging
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -43,6 +44,10 @@ class AccountBankStatementLine(models.Model):
     gzc_adiada_ate = fields.Date(string='Postponed until', copy=False)
     gzc_adiada_motivo = fields.Char(string='Postpone reason', copy=False)
     gzc_responsavel_id = fields.Many2one('res.users', string='Responsible', copy=False)
+    # CONC12 (owner's decision 15/12): dismissed from the Complete queue with a reason (e.g.
+    # 999999, investment income without an identifiable partner). Recorded in the trail
+    # (``gzc.decisao`` ``dispensada``); cleared when the reconciliation is undone.
+    gzc_completar_dispensa = fields.Char(string='Dismissed from Complete', copy=False)
     gzc_linha_par_id = fields.Many2one(
         'account.bank.statement.line', string='Intercompany pair line', copy=False,
         ondelete='set null', index='btree_not_null',
@@ -89,6 +94,49 @@ class AccountBankStatementLine(models.Model):
     def _compute_gzc_sugestao_id(self):
         for linha in self:
             linha.gzc_sugestao_id = linha.gzc_sugestao_ids[:1]
+
+    @api.ondelete(at_uninstall=False)
+    def _gzc_unlink_sem_decisao(self):
+        """CONC12 (finding 9): a bank line with a reconciliation decision is never deleted.
+
+        Its decisions are the audit trail of what was booked, by whom and why; deleting the line
+        left them orphaned (``gzc.decisao.statement_line_id`` is ``ondelete='set null'``). The
+        refusal names the line and its last decision. Read as superuser: the trail is read-only
+        for everybody and the user may not see every company of the selection.
+
+        The same check guards the line's journal entry (``account.move``, whose deletion
+        cascades to the line without calling this hook — CONC12 BUG-5).
+        """
+        self._gzc_exigir_sem_decisao()
+
+    def _gzc_exigir_sem_decisao(self):
+        """Refuse when any of these bank lines has a reconciliation decision (see above).
+
+        Exception (owner's decision 15/12): a Reconciliation Manager undoing the import that
+        created the lines (``services.importador.desfazer``, which passes a context token no
+        RPC call can forge), once every decision keeps its copy of the line (date, amount,
+        description)."""
+        from ..services import importador
+        if self.env.context.get(importador.CONTEXTO_DESFAZER) is importador.PERMISSAO_DESFAZER \
+                and self.env.user.has_group('gz_conciliacao.group_gzc_gestor'):
+            sem_copia = self.env['gzc.decisao'].sudo().search_count(
+                [('statement_line_id', 'in', self.ids), ('linha_data', '=', False)])
+            if not sem_copia:
+                return
+        decisoes = self.env['gzc.decisao'].sudo().search(
+            [('statement_line_id', 'in', self.ids)], order='id desc')
+        if not decisoes:
+            return
+        ultima = decisoes[0]
+        linha = ultima.statement_line_id
+        raise UserError(self.env._(
+            "The bank line of %(data)s (%(historico)s) cannot be deleted: it has %(n)s "
+            "reconciliation decision(s) in the audit trail, the last one by %(user)s. Undo its "
+            "reconciliation in the Reconcile screen and keep the line; if it is a duplicate, "
+            "leave it reconciled against the duplicate entry. If the line came from an import "
+            "into the wrong account, a Reconciliation Manager can undo that import.",
+            data=linha.date.strftime('%d/%m/%Y') if linha.date else '-',
+            historico=linha.payment_ref or '-', n=len(decisoes), user=ultima.user_id.name))
 
     def _gzc_reabrir_adiadas(self, limite=LOTE_CRON):
         """Clear due postponements (``gzc_adiada_ate <= today``); returns (done, remaining)."""

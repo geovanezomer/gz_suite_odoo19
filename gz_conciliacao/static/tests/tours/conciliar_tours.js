@@ -321,3 +321,26 @@ function cemLinhas() {
 }
 
 tours.add("gzc_tour_8_cem_linhas", { steps: cemLinhas });
+
+// -----------------------------------------------------------------------------
+// 9. CONC12 — Correct in place, then Undo with one button (back to the previous version)
+// -----------------------------------------------------------------------------
+tours.add("gzc_tour_9_corrigir_desfazer", {
+    steps: () => [
+        { content: "[1] Done tab", trigger: ".o_gzc_aba_feitas", run: "click" },
+        { content: "what was booked is shown", trigger: ".o_gzc_painel:has(.o_gzc_cabecalho_historico:contains(TARIFA CORRIGIR)) .o_gzc_gravado_tabela" },
+        { content: "[2] Correct", trigger: ".o_gzc_corrigir", run: "click" },
+        { content: "[3] new description", trigger: ".o_gzc_corrigir_rotulo", run: "edit Tarifa de pacote 12/2026 && press Tab" },
+        { content: "the preview says the path", trigger: ".o_gzc_corrigir_caminho:contains(changed in place)" },
+        { content: "[4] reason: wrong account or product", trigger: ".o_gzc_motivo_conta", run: "click" },
+        { content: "[5] save", trigger: ".o_gzc_corrigir_salvar:enabled", run: "click" },
+        { content: "corrected", trigger: ".o_gzc_selo_feita:contains(Corrected)" },
+        { content: "two versions", trigger: ".o_gzc_versoes .o_gzc_versao:nth-child(2)" },
+        { content: "[6] Enter: undo", trigger: ".o_gzc_conciliar", run: "press Enter" },
+        { content: "[7] reason", trigger: ".o_gzc_motivo_conta", run: "click" },
+        { content: "[8] Enter confirms", trigger: ".o_gzc_principal:enabled", run: "click" },
+        { content: "a few seconds to Redo", trigger: ".o_notification:has(button:contains(Redo))" },
+        { content: "the correction is struck", trigger: ".o_gzc_versao_desfeita s" },
+        { content: "still reconciled", trigger: ".o_gzc_selo_feita:contains(Reconciled)" },
+    ],
+});

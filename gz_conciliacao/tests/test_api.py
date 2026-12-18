@@ -48,6 +48,8 @@ FIXTURE_FILA = {
 }
 FIXTURE_DETALHE_CASAR = {
     'alternativas': [], 'categorias_habituais': [], 'par': None,
+    # CONC12: what was booked (Done panel) — ``False`` while the line is not reconciled.
+    'feita': False,
     'acoes_permitidas': ['casar', 'lancar', 'transferir'],
     'linha': {'id': 102, 'data': '2026-09-05', 'historico': 'PIX ENV TRUXTON PROP',
               'valor': -1181.25, 'moeda': 1, 'empresa': _EMPRESA,

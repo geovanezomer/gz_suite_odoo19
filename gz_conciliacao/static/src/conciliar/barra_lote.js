@@ -109,6 +109,18 @@ export class BarraLote extends Component {
         return this.model.filtros.aba === "feitas";
     }
 
+    /** CONC12: Complete tab — fill the blank product/partner of the selected lines. */
+    get abaCompletar() {
+        return this.model.filtros.aba === "completar";
+    }
+
+    async completar() {
+        const res = await this.model.completarLote([...this.model.selecionadas]);
+        if (res) {
+            this.model.limparSelecao();
+        }
+    }
+
     /** Tooltip of the disabled bulk undo for an Operator (translatable: not a template literal). */
     get tituloDesfazer() {
         return this.n > 1 && !this.model.isGestor ? _t("Undoing several lines needs a Manager") : "";

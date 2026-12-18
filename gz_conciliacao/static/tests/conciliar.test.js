@@ -515,17 +515,51 @@ test("T10(1): 'Calculating' only for pending lines without a level", async () =>
     expect("#gzc_linha_103 .o_gzc_selo").toHaveText("Later");
 });
 
-test("T10(2): Done tab — Enter undoes the focused line", async () => {
-    const estado = mockApi({
+/** CONC12: what `detalhe` returns for a reconciled line (Done panel). */
+function feitaDetalhe(ajustes = {}) {
+    return {
+        gravado: {
+            parceiro_liquidez: 7,
+            liquidez: { conta: "1.1.02 Santander", parceiro: "Energy Co", debito: 0, credito: 80 },
+            linhas: [
+                { aml_id: 501, account_id: 79, conta: "3.1.07 Parking", product_id: false, produto: "",
+                  partner_id: 7, parceiro: "Energy Co", analytic_distribution: {}, name: "CELESC",
+                  debito: 80, credito: 0, natureza: true, conciliada_com: [] },
+            ],
+        },
+        quem: "Ana", quando: "2026-12-15 12:00:00", quando_txt: "15/12/2026 09:00", canal: "Screen",
+        versao: "manual",
+        versoes: [{ id: 1, resultado: "manual", rotulo: "Manual", usuario: "Ana", quando_txt: "15/12/2026 09:00",
+                    motivo: "", desfeita: false, vigente: true, canal: "ui", canal_rotulo: "Screen", gravado: [] }],
+        pode_corrigir: true, pode_desfazer: true, exige_texto: false, exige_texto_desfazer: false,
+        caminho: "no_lugar",
+        desfazer_volta_versao: false, falta: [501],
+        motivos: [
+            { codigo: "conta", rotulo: "Wrong account or product" },
+            { codigo: "parceiro", rotulo: "Wrong partner" },
+            { codigo: "titulo", rotulo: "Wrong item matched" },
+            { codigo: "duplicado", rotulo: "Posted twice" },
+        ],
+        ...ajustes,
+    };
+}
+
+function mockFeitas(ajustes = {}, feita = {}) {
+    return mockApi({
         fila: ({ args }) => {
             if (args[0].aba !== "feitas") {
                 return respostaFila();
             }
-            const feita = { ...linhasFila()[1], estado: "conciliada", exibicao: false, resumo: "Reconciled by Ana", acao_principal: { rotulo: "Undo", acao: "desfazer" } };
-            return respostaFila([feita], { contadores: { pendentes: 6, prontos: 2, aguardando_par: 1, depois: 0, feitas: 1 } });
+            const linha = { ...linhasFila()[1], estado: "conciliada", exibicao: false, resumo: "Reconciled by Ana", acao_principal: { rotulo: "Undo", acao: "desfazer" } };
+            return respostaFila([linha], { contadores: { pendentes: 6, prontos: 2, aguardando_par: 1, depois: 0, feitas: 1 } });
         },
-        detalhe: ({ args }, est) => ({ ...est.detalhes[args[0]], linha: { ...est.detalhes[args[0]].linha, estado: "conciliada" }, sugestao: { ...est.detalhes[101].sugestao }, acoes_permitidas: [] }),
+        detalhe: ({ args }, est) => ({ ...est.detalhes[args[0]], linha: { ...est.detalhes[args[0]].linha, estado: "conciliada" }, sugestao: { ...est.detalhes[101].sugestao }, acoes_permitidas: [], feita: feitaDetalhe(feita) }),
+        ...ajustes,
     });
+}
+
+test("T10(2) + CONC12: Done tab — Enter asks the one-tap reason, then undoes", async () => {
+    const estado = mockFeitas();
     await abrirTela();
     await click(".o_gzc_aba_feitas");
     await animationFrame();
@@ -533,11 +567,131 @@ test("T10(2): Done tab — Enter undoes the focused line", async () => {
     expect(".o_gzc_estado_feita").toHaveCount(1);
     expect(".o_gzc_principal").toHaveText(/Undo/);
     expect(".o_gzc_depois").toHaveCount(0);
+    // What was booked, with who/when/channel and the missing product flagged.
+    expect(".o_gzc_feita_quem").toHaveText(/Ana.*15\/12\/2026 09:00.*Screen/);
+    expect(".o_gzc_gravado_falta").toHaveCount(1);
+    await press("Enter");
+    await animationFrame();
+    expect(chamadas(estado, "desfazer")).toHaveLength(0);
+    expect(".o_gzc_motivo_opcao").toHaveCount(4);
+    expect(".o_gzc_principal").not.toBeEnabled();
+    await click(".o_gzc_motivo_parceiro");
+    await animationFrame();
     await press("Enter");
     await animationFrame();
     const [desfazer] = chamadas(estado, "desfazer");
     expect(desfazer.args[0]).toEqual([102]);
+    expect(desfazer.args[1]).toBe("parceiro");
     expect(typeof desfazer.args[2]).toBe("string");
+    // A few seconds to Redo.
+    expect(".o_notification_buttons button").toHaveText("Redo");
+});
+
+test("CONC12: Undo of someone else's work needs the free text", async () => {
+    const estado = mockFeitas({}, { exige_texto: true, exige_texto_desfazer: true, quem: "Bia" });
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    await press("Enter");
+    await animationFrame();
+    await click(".o_gzc_motivo_conta");
+    await animationFrame();
+    expect(".o_gzc_desfazer_confirmar").not.toBeEnabled();
+    await click(".o_gzc_feita_texto");
+    await edit("conta da filial errada");
+    await animationFrame();
+    await click(".o_gzc_desfazer_confirmar");
+    await animationFrame();
+    const [desfazer] = chamadas(estado, "desfazer");
+    expect(desfazer.kwargs.texto).toBe("conta da filial errada");
+});
+
+test("CONC12: Correct — the preview says the path, then saves with the reason", async () => {
+    const estado = mockFeitas({
+        corrigir_previa: () => ({
+            ok: true, caminho: "no_lugar", porque: [], avisos: [], bloqueios: [], exige_texto: false,
+            depois: { linhas: [{ aml_id: 501, mudou: true, conta: "6.1.03 Bank fees", produto: "Bank fee", parceiro: "Energy Co" }] },
+        }),
+        corrigir: () => ({ ok: true, repetida: false, decisao_id: 9, caminho: "no_lugar", mensagem: "Corrected." }),
+    });
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    await click(".o_gzc_corrigir");
+    await animationFrame();
+    expect(".o_gzc_corrigir_linha").toHaveCount(1);
+    await click(".o_gzc_corrigir_rotulo");
+    await edit("CELESC — energia 11/2026");
+    await press("Tab");
+    await animationFrame();
+    await animationFrame();
+    expect(".o_gzc_corrigir_caminho").toHaveText(/changed in place/);
+    await click(".o_gzc_motivo_conta");
+    await animationFrame();
+    await click(".o_gzc_corrigir_salvar");
+    await animationFrame();
+    const [corrigir] = chamadas(estado, "corrigir");
+    expect(corrigir.args[0]).toBe(102);
+    expect(corrigir.args[1]).toEqual([{ aml_id: 501, name: "CELESC — energia 11/2026" }]);
+    expect(corrigir.args[2]).toBe("conta");
+});
+
+test("CONC12 (owner 15/12): a Manager dismisses a Complete line with a reason", async () => {
+    onRpc("has_group", () => true); // Manager
+    const estado = mockFeitas({ dispensar_completar: () => ({ feitas: [102], puladas: [] }) });
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    await click(".o_gzc_dispensar");
+    await animationFrame();
+    expect(".o_gzc_dispensar_confirmar").not.toBeEnabled();
+    await click("#o_gzc_dispensa_motivo");
+    await edit("999999: rendimento sem parceiro");
+    await animationFrame();
+    await click(".o_gzc_dispensar_confirmar");
+    await animationFrame();
+    const [dispensar] = chamadas(estado, "dispensar_completar");
+    expect(dispensar.args[0]).toEqual([102]);
+    expect(dispensar.args[1]).toBe("999999: rendimento sem parceiro");
+    expect(typeof dispensar.args[2]).toBe("string");
+    expect("#o_gzc_dispensa_motivo").toHaveCount(0); // recorded: the form closes
+});
+
+test("CONC12 N3: a refused dismissal keeps the form open with the reason typed", async () => {
+    onRpc("has_group", () => true); // Manager
+    const estado = mockFeitas({
+        dispensar_completar: () => ({
+            feitas: [],
+            puladas: [{ id: 102, motivo: "This line is not reconciled." }],
+        }),
+    });
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    await click(".o_gzc_dispensar");
+    await animationFrame();
+    await click("#o_gzc_dispensa_motivo");
+    await edit("999999: rendimento sem parceiro");
+    await animationFrame();
+    await click(".o_gzc_dispensar_confirmar");
+    await animationFrame();
+    expect(chamadas(estado, "dispensar_completar")).toHaveLength(1);
+    expect("#o_gzc_dispensa_motivo").toHaveCount(1);
+    expect("#o_gzc_dispensa_motivo").toHaveValue("999999: rendimento sem parceiro");
+});
+
+test("CONC12 (owner 15/12): an Operator has no dismiss button", async () => {
+    mockFeitas();
+    await abrirTela();
+    await click(".o_gzc_aba_feitas");
+    await animationFrame();
+    await animationFrame();
+    expect(".o_gzc_completar").toHaveCount(1);
+    expect(".o_gzc_dispensar").toHaveCount(0);
 });
 
 test("§4.3 flow 8: Done tab — batch undo (Manager) with a confirmation", async () => {

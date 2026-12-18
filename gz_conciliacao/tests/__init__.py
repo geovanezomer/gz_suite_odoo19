@@ -32,3 +32,4 @@ from . import test_i18n
 from . import test_demo
 from . import test_conta_produto
 from . import test_2611_conciliar
+from . import test_conc12
