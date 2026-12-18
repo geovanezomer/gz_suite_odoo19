@@ -1,6 +1,6 @@
 # 07 · Como os módulos do Odoo 19 foram atualizados
 
-> Parte 7 do pacote de transferência da RT27. É a referência do que existe no 19, para o agente do 20 achar o equivalente. Repositório `geovanezomer/gz_suite_odoo19`, ramo `rt27_emissao`, de `a1636226` (base, `gz_emissao_notas_focus` 19.0.18.12.0) até **`a697648`**. Arquivo:linha = estado em `a697648`. Veja também: `03` (os números), `06` (por que) e `08` (o roteiro do 20).
+> Parte 7 do pacote de transferência da RT27. É a referência do que existe no 19, para o agente do 20 achar o equivalente. Repositório `geovanezomer/gz_suite_odoo19`, ramo `rt27_emissao`, de `a1636226` (base, `gz_emissao_notas_focus` 19.0.18.12.0) até **`a697648`** (rt27c) e, na fase 1 (rt27d), até **`ef4ca05`** (ver **§14**, que vale sobre o resto deste arquivo onde houver conflito). Arquivo:linha = estado em `a697648`. Veja também: `03` (os números), `06` (por que) e `08` (o roteiro do 20).
 
 ---
 
@@ -21,7 +21,8 @@
 | E9+E10 | `0fbbcc5` | 17:49 | regra da nota, Q2, CBS nativa, embutido, centavo, estorno espelho, painel, campo do cliente | 19.0.18.21.0 |
 | E11 | `069ad8f` | 17:51 | conferência com o XML | 19.0.18.22.0 |
 | E12 | `6e16cbf` | 18:00 | MCP | 19.0.18.23.0 |
-| aviso 15 | `a697648` | 20:01 | aviso de emissão tardia só na regra 2027 regular, dia 15; `_gz_rt_vencimento_cbs` | **19.0.18.24.0** |
+| aviso 15 | `a697648` | 20:01 | aviso de emissão tardia só na regra 2027 regular, dia 15; `_gz_rt_vencimento_cbs` | 19.0.18.24.0 |
+| fase 1 | `6c36933`…`ef4ca05` | 21:3x | contas do padrão `l10n_br`, ligar com prévia, vigência 2028, retenção pela emissão, faixa/selo, MCP em duas fases (§14) | **19.0.18.25.0** |
 
 Versões finais: `gz_emissao_notas_focus` **19.0.18.24.0**, `gz_mcp` **19.0.54.5.0**, `gz_financeiro_br` **19.0.43.1.2** (só testes). **Nenhuma migração** e nenhum dado de módulo novo: o campo da competência é do core, e contas/grupos/impostos só nascem pelo botão. Pacotes: `convsul_rt27a` (grupo A), `convsul_rt27b` (A+B, `6e16cbf`), **`convsul_rt27c`** (A+B+aviso, `a697648`).
 
@@ -89,7 +90,7 @@ Views: `account_move_views.xml`, `res_config_settings_views.xml`, `res_partner_v
 | Avisos (não bloqueiam) | `_gz_rt_avisos()` | `account_move.py:749` |
 | Atividade por resumo | `_gz_atividade_por_resumo()` | `account_move.py:2407` |
 | Trava com nota enviada | `_gz_recusar_se_nota_enviada()` (move e linha) | `account_move.py:938`, `:2571` |
-| Ligar (contas, grupos, impostos) | `res.company._gz_rt_ligar()` | `reforma_empresa.py:217` |
+| Ligar (contas, grupos, impostos) | `res.company._gz_rt_ligar()` — fase 1: executa `_gz_rt_previa()` (§14) | `reforma_empresa.py:217` |
 | Pendências da empresa | `res.company._gz_rt_pendencias()` | `reforma_empresa.py:148` |
 | Tratamento da CBS/IBS da empresa | `res.company.gz_rt_regime_ibscbs` (compute) | `reforma_empresa.py:71`, `:117` |
 | Regra da nota / leva CBS | `_gz_rt_regime_da_nota()` / `_gz_rt_cbs_na_fatura()` | `account_move_reforma.py:71` / `:88` |
@@ -107,7 +108,7 @@ Views: `account_move_views.xml`, `res_config_settings_views.xml`, `res_partner_v
 | Diagnóstico para o MCP | `_gz_rt_diagnostico()` | `account_move_conferencia.py:236` |
 | Campos que o MCP genérico não grava | `_gz_rt_campos_protegidos()` + `ai.tool._gz_recusar_campos_protegidos` | `reforma_empresa.py:210`, `account_move_reforma.py:503`, `gz_mcp/models/ai_tool.py` |
 | Credencial no download | `FocusNFeClient._credencial_para()` | `focus_nfe_client.py` |
-| Constantes de contas e impostos | `GZ_RT_CONTAS`, `GZ_RT_RENOMEAR`, `GZ_RT_IMPOSTOS`, `GZ_RT_INICIO_MINIMO` | `reforma_empresa.py:27–48` |
+| Constantes de contas e impostos | `GZ_RT_CONTAS`, `GZ_RT_RENOMEAR` (❌ saiu na fase 1 → `GZ_RT_ROTULOS`), `GZ_RT_IMPOSTOS`, `GZ_RT_INICIO_MINIMO` | `reforma_empresa.py:27–48` |
 | Centavo e tributos | `GZ_RT_CENTAVO = 0,01`, `GZ_RT_TRIBUTOS`, `GZ_RT_TETO_COMPLEMENTO = 0,05` | `account_move_reforma.py:38–40`, `account_move_conferencia.py:32` |
 
 ## 5. Campos novos
@@ -115,7 +116,7 @@ Views: `account_move_views.xml`, `res_config_settings_views.xml`, `res_partner_v
 ### 5.1 `res.company` (`reforma_empresa.py`)
 | Campo | Tipo | Grupo | Quem grava |
 |---|---|---|---|
-| `gz_rt_ativo` | Boolean, `copy=False` | `base.group_system` | o dono (tela ou `configuracao_definir`); o `write` dispara `_gz_rt_ligar` |
+| `gz_rt_ativo` | Boolean, `copy=False` | `base.group_system` | fase 1: **indicador** na tela (related somente leitura); liga pela ação com prévia ou pelo `configuracao_definir` em duas fases; o `write` continua chamando `_gz_rt_ligar` (caminho interno) |
 | `gz_rt_data_inicio` | Date, padrão 2027-01-01; constraint: dia 1 e ≥ 2027-01-01 | `base.group_system` | o dono |
 | `gz_rt_simples_regular` | Boolean | — | o dono. Marcado = pendência que **bloqueia** (`regApIBSCBSSN` não existe na Focus) |
 | `gz_rt_regime_ibscbs` | Selection compute **stored** (`regular`/`simples_das`/`simples_regular`) a partir de `l10n_br_tax_regime` + `gz_rt_simples_regular` | — | compute |
@@ -171,7 +172,7 @@ Para cada `out_refund` em rascunho com `reversed_entry_id`: `_gz_rt_espelhar_est
 ### 6.2 O botão (`reforma_empresa.py:201` e `:217`)
 `write(vals)`: se `vals['gz_rt_ativo']` é verdadeiro, separa as empresas que estavam desligadas, chama o `super`, e depois `_gz_rt_ligar()` nelas. Em `_gz_rt_ligar`, por empresa:
 1. Pré-requisitos (`_gz_rt_pendencias()` sem `ligada`): vigência ativa na data de início, regime, e no regular o ISS ativo (`gz_nfse_tributo='iss'`, venda) e a classificação padrão. Faltou → `ValidationError` com a lista, e a transação inteira volta (T44).
-2. Contas (`_gz_rt_conta`): busca pelo código na empresa (`with_context(active_test=False)`, `_check_company_domain`). Se não achar, procura em outra empresa e **estende o mesmo registro** (`code_mapping_ids: Command.create({company_id, code})`, `company_ids: Command.link`). Se não existir em lugar nenhum, cria (`reconcile=True`; `liability_current` para .17/.18/.19, `asset_current` para .09/.10). Reativa conta arquivada. Renomeia a .18 só se o nome for "IBS a pagar – corrente". Campo já preenchido não é sobrescrito.
+2. ❌ (fase 1: contas .17/.19/.20 e .10/.11, sem renomear a .18; ver §14) Contas (`_gz_rt_conta`): busca pelo código na empresa (`with_context(active_test=False)`, `_check_company_domain`). Se não achar, procura em outra empresa e **estende o mesmo registro** (`code_mapping_ids: Command.create({company_id, code})`, `company_ids: Command.link`). Se não existir em lugar nenhum, cria (`reconcile=True`; `liability_current` para .17/.18/.19, `asset_current` para .09/.10). Reativa conta arquivada. Renomeia a .18 só se o nome for "IBS a pagar – corrente". Campo já preenchido não é sobrescrito.
 3. Regular (`_gz_rt_garantir_impostos`): alíquotas = `gz_aliquotas(data_inicio)` da classificação padrão. Para CBS, IBS UF e IBS Mun: grupo por empresa (nome "CBS"/"IBS UF"/"IBS Mun", `country_id` = país fiscal); imposto `percent`, `tax_excluded`, `include_base_amount=False`, `is_base_affected=False`, `sequence` 10/11/12, `type_tax_use='sale'`, `gz_nfse_tributo`, pernas `[clear, base, tax 100% → conta]` iguais na fatura e na devolução. Já existe → atualiza `amount` e reativa.
 4. Chatter na empresa ("ligada por X, regra a partir de MM/AAAA" + lista do que foi criado ou reaproveitado) e log.
 
@@ -205,7 +206,7 @@ Desligar: só `gz_rt_ativo = False`. A regra volta a 2026; impostos de rascunho 
 | `emissao_diagnostico` | — | com `move_id`/`move_ids`: `_gz_rt_diagnostico()` por nota (regra calculada e aplicada, competência, `dCompet`, vServ, total contratado, embutida, previsto × XML, conferência, divergência, PIS/COFINS retirados, pendências). **Sem payload bruto** |
 | `fatura_criar` | `price_unit = valor` | novos `competencia` (→ `taxable_supply_date`) e `total_contratado` (→ `gz_rt_total_contratado`), **só gravados**; a normalização e o vServ são do focus |
 | `update_record`, `gravar_lote` | gravavam tudo | gancho genérico `_gz_recusar_campos_protegidos(model, valores)`: se o modelo declara `_gz_rt_campos_protegidos()`, recusa e aponta `configuracao_definir` |
-| `configuracao_definir` | `browse(empresa_id)` sem conferir | recusa empresa fora de `env.user.company_ids`; o ligar passa pelo mesmo `_gz_rt_ligar` |
+| `configuracao_definir` | `browse(empresa_id)` sem conferir | recusa empresa fora de `env.user.company_ids`; fase 1: `gz_rt_ativo` em **duas fases** (prévia + token do `gz.mcp.plano`), pelo `_gz_rt_previa`/`_gz_rt_ligar(assinatura)`/`_gz_rt_desligar` |
 
 Campos protegidos: em `res.company`, `gz_rt_ativo`, `gz_rt_data_inicio`, os 3 impostos e as 5 contas; em `account.move`, `gz_rt_regime_aplicado`, `gz_rt_divergencia_xml`, `gz_rt_conferencia`, `gz_rt_ajuste_move_id` e `gz_rt_xml_hash`.
 
@@ -312,7 +313,7 @@ Observação: o teste conjunto com a conciliação foi feito com o rt27b (`6e16c
 | 8 | `gz_mcp/nfse_parser.py` lê `valores/vBC` (base do ISS) com ET → deve chamar `nfse_xml.ler_ibs_cbs` | `gz_mcp` | duplicação pendente |
 | 9 | `gz_emissao_rapida/gz_emissao_registro.py:181 _gz_hoje` e o `context_today` do `fatura_criar` → `gz_base.hoje` | emissão rápida / `gz_mcp` | anterior |
 | 10 | `configuracao_ler` devolve `None` para campos `related` das configurações (o `aplicado` de `gz_rt_ativo` mostra `None`) | `gz_mcp` | anterior |
-| 11 | Prévia em duas fases do `configuracao_definir` (SEG-8) | `gz_mcp` | P3 |
+| 11 | ~~Prévia em duas fases do `configuracao_definir` (SEG-8)~~ | `gz_mcp` | **feito na fase 1** (§14) |
 | 12 | Substituição dos marcadores já no formulário (UX-10) | focus | opcional |
 | 13 | Webhook com `authorization_header`, processamento assíncrono e status `negado` (FOCUS-10); `limit_req` e máscara do token no nginx (SEG-10) | focus / ops | — |
 | 14 | `indDest` sempre e `regApIBSCBSSN` quando a DPS 1.02 entrar em produção na Focus | focus | FOCUS-6/12 |
@@ -321,3 +322,65 @@ Observação: o teste conjunto com a conciliação foi feito com o rt27b (`6e16c
 | 17 | `description_template` dos perfis 2, 12 e 13 (redação aprovada pela contabilidade) | configuração | pré-requisito da validação 7 em 2027 |
 | 18 | O teste T68 ("webhook 200") foi provado em `_process_fiscal_authorized`, não pelo controlador HTTP; o T52 foi provado no nível da empresa | teste | — |
 | 19 | Vencimento da CBS pelo calendário civil nacional, sem feriado municipal da matriz | contador | Decreto 12.955, art. 45 |
+
+## 14. Fase 1 (rt27d) — 17/12/2026, ~21h30
+
+Decisões do dono no arquivo 06, fase 11. Ramo `rt27_emissao`, de `647acb4` a `ef4ca05`. Versões: `gz_emissao_notas_focus` **19.0.18.25.0** (migração post `19.0.18.25.0`, só a vigência), `gz_mcp` **19.0.54.6.0**, `gz_financeiro_br` sem mudança.
+
+### 14.1 Commits
+| Commit | O quê |
+|---|---|
+| `6c36933` | contas do padrão `l10n_br`; `_gz_rt_previa`; `_gz_rt_ligar(assinatura)`; `_gz_rt_desligar`; `gz.rt.ligar.wizard`; caixa só leitura; botões na tela |
+| `2702d18` | `gz.aliquota.ibscbs._gz_rt_separar_2028` + migração + `<function>` na instalação |
+| `e05ca27` | retenção de PIS/COFINS pela data de emissão + pendência `retencao.extinta` |
+| `0ba350c` | faixa de divergência no topo e selo "CBS/IBS conferidos" |
+| `14cce29` | `gz_mcp`: `configuracao_definir` em duas fases |
+| `ef4ca05` | testes `test_rt27_fase1`, versão e CHANGELOG |
+
+### 14.2 Contas (substitui §6.2 passo 2)
+`GZ_RT_CONTAS` (campo → código, nome pt, nome en, tipo), conferido em `/opt/odoo19/src/addons/l10n_br/data/template/account.account-br.csv`:
+
+| Campo | Código | Nome ao criar (pt / en) | Tipo |
+|---|---|---|---|
+| `gz_rt_conta_cbs_id` | 2.01.01.09.17 | CBS a pagar – corrente / CBS Payable – Current | `liability_current` |
+| `gz_rt_conta_ibs_uf_id` | 2.01.01.09.19 | IBS UF a pagar – corrente / IBS UF Payable – Current | `liability_current` |
+| `gz_rt_conta_ibs_mun_id` | 2.01.01.09.20 | IBS Mun. a pagar – corrente / IBS Mun. Payable – Current | `liability_current` |
+| `gz_rt_conta_cbs_recuperar_id` | 1.01.02.03.10 | CBS a Recuperar / CBS to Recover - Credit | `asset_current` |
+| `gz_rt_conta_ibs_recuperar_id` | 1.01.02.03.11 | IBS a Recuperar / IBS to Recover - Credit | `asset_current` |
+
+- `reconcile` = falso, como no padrão (a coluna vem vazia). As .17/.18/.09/.10 da produção estão com `reconcile=True` (feitas à mão em 2026): ficam como estão.
+- Os nomes pt do padrão para a .20 ("IBS Mun. Pagável – Corrente") e a .11 ("IBS para se recuperar - Crédito") são tradução de máquina; usou-se a forma do plano aprovado (decisão do implementador).
+- `GZ_RT_ROTULOS`: .09 "CBS a Recuperar" → "IS Específico a Recuperar"; .10 "IBS a Recuperar" → "CBS a Recuperar". Só pela ação de ligar, só se o rótulo pt (lido com `lang=pt_BR`) ainda for o errado do padrão; sem o pt ativo, nada. Atenção no 19: com o `en_US` **inativo** (caso da base de teste), gravar em pt grava também o `en_US` (`fields_textual.py:335`).
+- A .18 não é tocada. O `GZ_RT_RENOMEAR` saiu.
+- No `account.tax-br.csv` do 19 a CBS de compra usa a .10 e o IBS de compra a .11; o IBS UF/Mun de venda usa .19/.20.
+
+### 14.3 Ligar com prévia (substitui §6.2)
+- **`res.company._gz_rt_previa()`** (dono, sem efeito colateral) → `{"bloqueios", "itens", "assinatura"}`. Itens com `tipo` (conta / rotulo / grupo / imposto), `chave`, `acao` (manter / reaproveitar / estender / criar / renomear / atualizar) e `texto`. A assinatura é o sha256 de `[tipo, chave, acao, id, aliquota]`.
+- **`_gz_rt_ligar(assinatura=None)`**: pré-requisitos → `ValidationError`, nada gravado; assinatura diferente da prévia atual → `UserError` ("a situação mudou… abra a prévia de novo"); senão `_gz_rt_executar(itens)` (contas, rótulos, grupos, impostos, `gz_rt_ativo=True` e chatter com os mesmos textos da prévia). Exige `base.group_system` (ou superusuário).
+- **`_gz_rt_desligar()`**: `gz_rt_ativo=False` + chatter; nada apagado nem arquivado.
+- **Tela** (Configurações → Faturamento → Impostos): `gz_rt_ativo` related **somente leitura**; botões "Ligar a reforma nesta empresa" (desligada), "Completar (prévia)" (ligada) → `action_gz_rt_ligar_previa` → `gz.rt.ligar.wizard`; "Desligar" com `confirm`. Salvar a tela não liga nada.
+- **`gz.rt.ligar.wizard`** (TransientModel, ACL só `base.group_system`): `default_get` preenche `previa` (Html), `assinatura`, `tem_bloqueio`; "Confirmar e ligar" chama `_gz_rt_ligar(assinatura)`.
+- **Caminho interno**: `write({"gz_rt_ativo": True})` numa empresa desligada continua chamando `_gz_rt_ligar()` (sem assinatura) — testes e código. A tela não grava o campo e o MCP genérico o recusa.
+
+### 14.4 MCP (duas fases)
+`configuracao_definir` com `gz_rt_ativo` (sozinho na chamada): sem `token` → `{"plano", "previa", "token", "expira_em", "nada_foi_gravado": true}` (ou `bloqueios`); com o `token` → `_gz_rt_ligar(assinatura)` / `_gz_rt_desligar()` e `gz_marcar_aplicado`. O token é o do `gz.mcp.plano` que o gateway já usava (validade 15 min, uma vez, mesmo usuário, mesma operação e modelo); a ferramenta confere também a empresa. Schema ganhou `token`.
+
+### 14.5 Vigência
+`gz.aliquota.ibscbs._gz_rt_separar_2028()` (dono, idempotente): se a linha `aliquota_ibscbs_2027` termina em 2028-12-31 → 2027-12-31 (e o nome "2027-2028 — CBS a definir" → "2027 — CBS a definir"); se nenhuma linha geral (`company_id` vazio) cobre 2028 → cria "2028 — CBS a confirmar", 01/01–31/12/2028, **inativa**, com as alíquotas da 2027 e xmlid `aliquota_ibscbs_2028` (noupdate). Chamado pela migração post `19.0.18.25.0` e, na instalação, por `<function>` dentro do `<data noupdate="1">` (no 19, `_tag_function` em noupdate só roda no `init`). O modelo **não tem** `fator_iss`. A nota de competência 2028 fica parada pela validação 6 (`rt.vigencia`), que já existia.
+
+### 14.6 Retenção pela data de emissão
+`_gz_sem_retencao_pis_cofins()` (o mesmo dono): data de emissão = `hoje(env, empresa, l10n_br_fiscal_sent_at)` se a nota já foi enviada; senão `max(invoice_date, hoje da unidade)`. Pendência nova **`retencao.extinta`** em `_gz_pendencias_emissao` (`_gz_pendencia_retencao_extinta`): fatura **lançada** com `pis_ret`/`cofins_ret` nas linhas e `_gz_sem_retencao_pis_cofins()` verdadeiro → "Esta nota é emitida em 2027: PIS/COFINS não são mais retidos. Volte a fatura para rascunho e confirme de novo para retirá-los." O `_post` (`_gz_retirar_retencoes_extintas`) tira na reconfirmação. Antes da fase 1 a `invoice_date` de 2026 mantinha a retenção mesmo reconfirmando em 2027.
+
+### 14.7 Tela da fatura
+Faixa vermelha "Divergência de CBS/IBS com o XML autorizado" (com o texto da conferência) e selo verde "CBS/IBS conferidos com o XML autorizado" (com o link do complemento, se houver), depois de `oe_title`. Conferida = `gz_rt_xml_hash` gravado e `gz_rt_divergencia_xml` falso. Nenhum campo novo; a faixa do rodapé saiu.
+
+### 14.8 Testes e resultados
+- `test_rt27_fase1` (15): prévia sem efeito colateral (contagens de contas, impostos e grupos, rótulo, chatter), janela = prévia, confirmar liga e é idempotente; assinatura vencida recusa; prévia com bloqueio sem "Confirmar"; desligar pela tela; caixa só leitura e botões na view; escolha manual e rótulo manual vencem; nota de competência 2028 bloqueada; instalação já separa; migração separa, é idempotente e respeita edição manual; 30/12 emitida em 02/01 (pendência com o texto, payload recusado, reconfirmar retira, tipo "8"); nota enviada em 2026 fica como foi; faixa e selo no topo; **plano `l10n_br` real** (`try_loading("br")`: as sete contas existem, prévia só "reaproveitar", ligar não cria conta, impostos em .17/.19/.20, rótulos .09/.10 corrigidos, .18 intocada).
+- `gz_mcp/test_rt27_e12_mcp`: T45 em duas fases; token de outra empresa e situação mudada recusados; `gz_rt_ativo` sozinho; desligar em duas fases.
+- E8/E10/`rt27_comum`: contas como o `l10n_br` as deixa e as novas expectativas (T41, T42, T44, T45 pela janela; T55 com IBS UF na .19 e IBS Mun na .20).
+- Resultados e vermelhos: ver `obra/rt27/RT27_fase1_relatorio.md`.
+
+### 14.9 Para o 20
+- Conferir se o `l10n_br` do 20 ainda traz os rótulos pt trocados de .09/.10 antes de portar `GZ_RT_ROTULOS` (se corrigidos, a regra vira no-op e pode sair).
+- Conferir no 20 a semântica de `<function>` em `noupdate` e de campo traduzível com `en_US` inativo.
+- O `gz.mcp.plano` (duas fases) é o mecanismo do gateway: portar junto.

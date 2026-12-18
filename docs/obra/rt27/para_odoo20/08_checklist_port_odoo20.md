@@ -10,7 +10,7 @@
 - [ ] Localizar na suíte 20 os módulos equivalentes a `gz_emissao_notas_focus`, `gz_mcp`, `gz_financeiro_br`, `gz_base` e `gz_conciliacao`, com a versão de cada um. Se a suíte 20 já tiver parte da obra (porte anterior, por exemplo), mapear o que existe **antes** de escrever.
 - [ ] Procurar na suíte 20, pelo nome e pelo assunto: `_gz_competencia`, `_gz_valores_fiscais`, `gz_nfse_tributo`, `gz.aliquota.ibscbs`, `gz_aliquotas`, `gz_calcular`, `_gz_validar_pre_emissao`, `_gz_payload_validar`, `_gz_bloco_ibs_cbs`, `_get_fiscal_tax_values`, `_process_fiscal_authorized`, `_download`, `_gz_estornar_via_wizard`, `gz_base.hoje`, `gz_base.dias_uteis`, `nfse_parser`. Anotar o arquivo:linha de cada um. **Se existe, chame; não recrie.**
 - [ ] Rodar a **linha de base** do 20 (os módulos envolvidos + dependências; no 19 foi preciso acrescentar `gz_addons` no `-i`, pendência 2) e guardar a lista de falhas e erros. "Nenhuma falha nova" é medido contra ela.
-- [ ] Conferir pelo MCP (só leitura) na produção do 20, se for outro banco: as 5 empresas e os regimes; os impostos de venda (ISS, retenções) com `gz_nfse_tributo`, `price_include_override`, `include_base_amount`, `sequence` e repartições; as contas 2.01.01.09.08/.13/.14/.17/.18/.19, 3.01.01.01.02.06, 1.01.02.03.09/.10/.94–.97 (ids, nomes, `company_ids`); a vigência 2027 (ativa? CBS?); os perfis fiscais; o `tax_calculation_rounding_method` das empresas.
+- [ ] Conferir pelo MCP (só leitura) na produção do 20, se for outro banco: as 5 empresas e os regimes; os impostos de venda (ISS, retenções) com `gz_nfse_tributo`, `price_include_override`, `include_base_amount`, `sequence` e repartições; as contas 2.01.01.09.08/.13/.14/.17/.18/.19/.20, 3.01.01.01.02.06, 1.01.02.03.09/.10/.11/.94–.97 (e os rótulos pt de .09/.10) (ids, nomes, `company_ids`); a vigência 2027 (ativa? CBS?); os perfis fiscais; o `tax_calculation_rounding_method` das empresas.
 
 ## 1. Conferências no fonte do Odoo 20 (antes de qualquer código)
 
@@ -31,7 +31,7 @@ Para cada linha: ache no fonte do 20, cite `arquivo:linha` no relatório e, quan
 | 1.11 | **`res.config.settings`** (19: `account/views/res_config_settings_views.xml:57` `block name="default_taxes_setting_container"`, `:104` `setting id="tax_fiscal_country_234"`; `company_dependent="1"` no `<setting>`) | O id/nome do setting "País fiscal" e do bloco Impostos no 20 | Tela com o botão na célula depois de "País fiscal" | Xpath pelo nome do campo `account_fiscal_country_id` (ou equivalente) |
 | 1.12 | **`execute()` grava na empresa ativa** pelo `write` de `res.company` (19: testado pelo ODO) | Como o 20 grava campos `related` da configuração | Ligar com `with_company(B)` liga só B | Se não passar pelo `write`: gatilho em `set_values` **e** no caminho do MCP, chamando o mesmo dono |
 | 1.13 | **`company_dependent`** (19: jsonb; sem valor gravado, lê do `ir.default`, não do `default=`, `fields.py:794`) | Armazenamento e leitura do padrão | Cliente sem valor gravado → "embutida" | Manter o campo invertido (`gz_rt_cbs_por_fora`, desmarcado = embutida), que não depende do padrão |
-| 1.14 | **`account.account` multiempresa** (19: `company_ids` m2m obrigatório; código por empresa raiz `code_store`/`_inverse_code`; `code_mapping_ids`; `_ensure_code_is_unique`; `_check_company_domain`) | Como achar uma conta pelo código numa empresa e como estender a outra | Achar .18 compartilhada; estender .19 da GPR à ICA no **mesmo** registro | Seguir o modelo do 20; a regra "guarda o id, nunca o código" não muda |
+| 1.14 | **`account.account` multiempresa** (19: `company_ids` m2m obrigatório; código por empresa raiz `code_store`/`_inverse_code`; `code_mapping_ids`; `_ensure_code_is_unique`; `_check_company_domain`) | Como achar uma conta pelo código numa empresa e como estender a outra | Achar .17 compartilhada; estender .19/.20/.11 da GPR à ICA no **mesmo** registro | Seguir o modelo do 20; a regra "guarda o id, nunca o código" não muda |
 | 1.15 | **`account.tax.group`** (19: `company_id` obrigatório; país do grupo = país do imposto, `account_tax.py:266`) e **repartições** (19: `:579–608`, 1 perna base e ≥ 1 de imposto, fatura e devolução espelhadas) | Restrições do 20 | Criar os 3 grupos e os 3 impostos | — |
 | 1.16 | **`res.company` com chatter** (19: `account` acrescenta `mail.thread`) | Se `message_post` existe na empresa | — | Log + registro no chatter de outro lugar (ou `ir.logging`) |
 | 1.17 | ORM: `check_access`, `with_company`, `with_user(SUPERUSER_ID)`, `cr.savepoint()`, `Command`, `api.depends_context`, `@api.private` | Nomes no 20 | — | — |
@@ -54,6 +54,7 @@ Para cada linha: ache no fonte do 20, cite `arquivo:linha` no relatório e, quan
 | E10 | Embutido, centavo, estorno espelho e data, painel, campo do cliente | T55–T64 |
 | E11 | Conferência do XML | T65–T72 |
 | E12 | MCP | T73–T76 |
+| F1 | **Fase 1 (rt27d)**: contas do padrão `l10n_br`, ligar com prévia (wizard + assinatura), desligar, vigência 2028, retenção pela emissão, faixa/selo, MCP em duas fases (arquivo 07 §14). No 20, pode entrar já dentro de E8/E7/E11/E12 | `test_rt27_fase1` + T41/T45/T55 novos |
 | E13 | (+30 dias) remover o método velho da Lei 12.741, se o log ficar mudo | — |
 
 Para cada etapa: teste vermelho guardado → código → verde → verificadores → versão + CHANGELOG → commit.
@@ -112,13 +113,20 @@ Alíquotas de teste: CBS 4,16%, IBS UF 0,02%, IBS Mun 0,02% (2027, 200029); ISS 
 ### 3.3 Botão, regra, embutido, conferência, MCP
 | # | Entrada | Esperado |
 |---|---|---|
-| T41 | ligar a GPR (com .17/.18 de nome antigo e .09/.10 existentes) | .17 reaproveitada; .18 reaproveitada e renomeada "IBS estadual a recolher"; .19 criada; .09/.10 reaproveitadas; 3 grupos + 3 impostos (4,16 / 0,02 / 0,02, seq. 10/11/12); ids nos campos; chatter |
-| T42 | ligar a ICA depois | .19 estendida no **mesmo** registro; impostos próprios da ICA |
+| T41 | ligar a GPR (com .17/.18 e .09/.10 como o `l10n_br` as deixa, rótulos pt de .09/.10 trocados) | .17 reaproveitada (CBS); **.19 (IBS UF), .20 (IBS Mun) e .11 (IBS a recuperar) criadas** com nome/tipo/`reconcile` do padrão; .10 reaproveitada (CBS a recuperar); **.18 intocada**; rótulos pt: .09 → "IS Específico a Recuperar", .10 → "CBS a Recuperar"; 3 grupos + 3 impostos (4,16 / 0,02 / 0,02, seq. 10/11/12) em .17/.19/.20; ids nos campos; chatter |
+| T42 | ligar a ICA depois | .17/.19/.20/.10/.11 estendidas no **mesmo** registro; impostos próprios da ICA |
 | T43 | ligar → desligar → ligar | mesmos ids, sem duplicata |
 | — | conta escolhida à mão antes de ligar | não sobrescrita |
 | T44 | sem vigência 2027 ativa | `ValidationError` com a lista; nada gravado |
 | — | sem ISS e sem classificação | a lista traz os dois |
-| T45 | tela com `with_company(GPR)`; MCP `configuracao_definir(company_id)` | só a GPR liga |
+| T45 | tela com `with_company(GPR)`: salvar a caixa não liga; ação → janela → confirmar; MCP `configuracao_definir(company_id)` em duas fases (prévia + token) | só a GPR liga; prévia não grava nada |
+| F1-a | prévia (método e janela) | **nada criado** (contagem de contas, impostos, grupos; rótulos; chatter) até confirmar; confirmar = o que a prévia mostrou |
+| F1-b | algo muda entre a prévia e o "sim" (tela ou MCP) | recusa "abra a prévia de novo", nada gravado |
+| F1-c | plano `l10n_br` real (`try_loading("br")`) | as sete contas existem; prévia só "reaproveitar"; ligar não cria conta; impostos em .17/.19/.20 |
+| F1-d | vigência: estado da produção (2027 até 2028-12-31, sem 2028) → migração duas vezes | 2027 até 2027-12-31; uma 2028 inativa com as alíquotas da 2027; edição manual vence |
+| F1-e | fatura de competência 2028 com a reforma ligada | pendência `rt.vigencia` |
+| F1-f | fatura de 30/12/2026 lançada em 30/12, emitida em 02/01/2027 | pendência `retencao.extinta` com o texto; payload recusado; rascunho + confirmar → sem PIS/COFINS, "8" |
+| F1-g | nota enviada em 2026, lida em 2027 | `_gz_sem_retencao_pis_cofins` falso (data do envio) |
 | T46 | FOR (Simples) | contas associadas, sem impostos |
 | T47 | usuário sem `base.group_system`; conta de outra empresa | recusa |
 | T48 | data de início 15/01/2027 ou 01/12/2026 | constraint |
@@ -129,7 +137,7 @@ Alíquotas de teste: CBS 4,16%, IBS UF 0,02%, IBS Mun 0,02% (2027, 200029); ISS 
 | T52 | ligar a GPR | a ICA inalterada |
 | T53 | alíquota do imposto ≠ vigência | bloqueio |
 | T54 | regra mudou depois do `_post` | pendência "volte para rascunho e lance de novo" |
-| T55 | **GPR 29.494,19 embutido** | Clientes D 28.785,70 · CSLL D 283,40 · IRRF D 425,09 · (−)ISS D 850,19 · Receita C 28.339,63 · CBS C 1.143,56 (.17) · IBS UF C 5,50 (.18) · IBS Mun C 5,50 (.19) · ISS C 850,19 · base 27.489,44 · **D = C = 30.344,38** |
+| T55 | **GPR 29.494,19 embutido** | Clientes D 28.785,70 · CSLL D 283,40 · IRRF D 425,09 · (−)ISS D 850,19 · Receita C 28.339,63 · CBS C 1.143,56 (.17) · IBS UF C 5,50 (**.19**) · IBS Mun C 5,50 (**.20**) · ISS C 850,19 · base 27.489,44 · **D = C = 30.344,38** |
 | T56 | ICA 87.033,21 e 4.536,00 | tabela do arquivo 03 §8.2 (D = C = 88.705,06 / 4.623,13) |
 | T57 | vServ 38.739,22 (`round_globally`) | CBS 1.563,20 após o acerto; mantida após `_post` e `button_draft` + `_post` |
 | T58 | mudar o total, o produto ou `tax_ids` depois; `update_record` do total | reacertado no `_post` |
@@ -167,15 +175,15 @@ Alíquotas de teste: CBS 4,16%, IBS UF 0,02%, IBS Mun 0,02% (2027, 200029); ISS 
 ## 4. Configuração e implantação (só com o dono)
 
 1. Docker local: backup (`pg_dump` + filestore, tamanho conferido) → `-u` dos módulos → contagem de `ERROR|CRITICAL` = 0 → só então reiniciar. Nunca reiniciar no meio de um `-u`.
-2. Teste manual no Docker (roteiro do `convsul_rt27c_INSTALAR.md` do 19, adaptado): ativar a vigência 2027 com CBS 10,40 **só no local**; ligar na GPR; conferir contas e impostos; fatura de 04/01/2027 com total 29.494,19 → o quadro e o lançamento do T55; competência 12/2026 com o botão ligado → regra 2026; desligar → Q2; cliente "por fora" → serviço 29.494,19 e CBS por cima. **Não emitir NFS-e** (o banco local é cópia da produção).
+2. Teste manual no Docker (roteiro do `convsul_rt27c_INSTALAR.md` do 19, adaptado): ativar a vigência 2027 com CBS 10,40 **só no local**; ligar na GPR **pela ação com prévia** (conferir a lista: .19/.20/.11 a criar, rótulos .09/.10 a corrigir, .18 fora); conferir contas e impostos; fatura de 04/01/2027 com total 29.494,19 → o quadro e o lançamento do T55; competência 12/2026 com o botão ligado → regra 2026; desligar → Q2; cliente "por fora" → serviço 29.494,19 e CBS por cima. **Não emitir NFS-e** (o banco local é cópia da produção).
 3. VPS: backup; `-u` dos módulos; **botão desligado** nas cinco empresas; nunca `--test-enable`.
 4. Configuração pelo MCP, com confirmação do dono **antes de cada gravação**:
    - imposto "ISS 2%" da ICA (duas pernas, **sequência menor que a das retenções**); trocar nos produtos RT da ICA; arquivar o de 3%;
    - `description_template` dos perfis clínico/odonto (redação da contabilidade);
    - retirar PIS/COFINS retidos dos produtos RT (a partir de 01/01);
-   - vigência 2027: CBS 10,40, ativa (02/01);
+   - vigência 2027: CBS 10,40, ativa (02/01) — depois da migração do rt27d ela vai até 31/12/2027; a 2028 fica desativada até a CBS de 2028 ser confirmada;
    - conta de arredondamentos (código do dono).
-5. Calendário: homologação 04/01 → ligar o botão nas cinco (04–05/01, cada uma com a empresa ativa na tela) → emitir GPR e odonto da ICA (05–06/01).
+5. Calendário: homologação 04/01 → ligar nas cinco pela ação com prévia (04–05/01, cada uma com a empresa ativa na tela; a correção dos rótulos .09/.10 acontece na primeira, porque a conta é compartilhada) → emitir GPR e odonto da ICA (05–06/01).
 
 > **Nota:** as datas acima são de janeiro de 2027. Se o porte ao 20 acontecer depois, a produção do 19 já estará na regra de 2027. Combine com o dono como migrar os dados (contas, impostos, `gz_rt_*`, competências gravadas, conferências) entre as versões. Essa migração **não** faz parte deste pacote.
 
