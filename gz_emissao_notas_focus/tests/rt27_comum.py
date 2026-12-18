@@ -105,9 +105,10 @@ class Rt27Comum(TransactionCase):
 
 class Rt27Botao(Rt27Comum):
     """Base do grupo B (E8–E12): a mesma empresa "como a GPR", com a vigência 2027 ativa (CBS
-    10,40%, como o dono vai configurar em 02/01) e as contas que já existem na produção (.17 e
-    .18 compartilhadas, com os nomes antigos; .09/.10 a recuperar). A .19 não existe: o botão
-    cria. Nada de id de produção: tudo criado aqui."""
+    10,40%, como o dono vai configurar em 02/01) e as contas que já existem na produção, como o
+    plano ``l10n_br`` as deixou (nome en do padrão + rótulo pt): .17 e .18 a pagar; .09/.10 a
+    recuperar com os rótulos pt TROCADOS do padrão 19.0. A .19, a .20 e a .11 não existem: o
+    botão cria (fase 1, contas alinhadas ao padrão). Nada de id de produção: tudo criado aqui."""
 
     @classmethod
     def setUpClass(cls):
@@ -116,15 +117,35 @@ class Rt27Botao(Rt27Comum):
         cls.vigencia_2027.write({"cbs": 10.40, "active": True})
         cls.classificacao = cls.env.ref("gz_emissao_notas_focus.class_trib_200029")
         cls.empresa.gz_classificacao_tributaria_id = cls.classificacao
-        Conta = cls.env["account.account"]
-        cls.conta_17 = Conta.create({"name": "CBS a pagar – corrente", "code": "2.01.01.09.17",
-                                     "account_type": "liability_current", "reconcile": True})
-        cls.conta_18 = Conta.create({"name": "IBS a pagar – corrente", "code": "2.01.01.09.18",
-                                     "account_type": "liability_current", "reconcile": True})
-        cls.conta_09 = Conta.create({"name": "CBS a Recuperar", "code": "1.01.02.03.09",
-                                     "account_type": "asset_current", "reconcile": True})
-        cls.conta_10 = Conta.create({"name": "IBS a Recuperar", "code": "1.01.02.03.10",
-                                     "account_type": "asset_current", "reconcile": True})
+        cls.conta_17 = cls._conta_padrao("2.01.01.09.17", "CBS Payable – Current",
+                                         "CBS a pagar – corrente", "liability_current")
+        cls.conta_18 = cls._conta_padrao("2.01.01.09.18", "IBS Payable – Current",
+                                         "IBS a pagar – corrente", "liability_current")
+        cls.conta_09 = cls._conta_padrao("1.01.02.03.09", "IS Specific to Recover - Credit",
+                                         "CBS a Recuperar", "asset_current")
+        cls.conta_10 = cls._conta_padrao("1.01.02.03.10", "CBS to Recover - Credit",
+                                         "IBS a Recuperar", "asset_current")
+
+    @classmethod
+    def _conta_padrao(cls, codigo, nome_en, nome_pt, tipo, empresa=None):
+        """Conta como a do plano ``l10n_br``: nome en + rótulo pt (se o pt estiver ativo),
+        ``reconcile`` como na produção (as existentes estão marcadas)."""
+        Conta = cls.env["account.account"].with_context(lang="en_US")
+        if empresa:
+            Conta = Conta.with_company(empresa)
+        conta = Conta.create({"name": nome_en, "code": codigo, "account_type": tipo,
+                              "reconcile": True,
+                              **({"company_ids": [(6, 0, empresa.ids)]} if empresa else {})})
+        if cls.env["res.lang"]._get_code("pt_BR"):
+            conta.with_context(lang="pt_BR").name = nome_pt
+        else:
+            conta.name = nome_pt
+        return conta
+
+    @classmethod
+    def _pt(cls, conta):
+        """O rótulo pt (ou o único, sem o pt ativo)."""
+        return conta.with_context(lang=cls.env["res.lang"]._get_code("pt_BR") or "en_US").name
 
     @classmethod
     def _ligar(cls, empresa=None):

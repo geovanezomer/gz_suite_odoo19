@@ -22,7 +22,9 @@ class TestRt27Embutido(Rt27Botao):
         cls.empresa.tax_calculation_rounding_method = "round_globally"
         cls.perfil.description_template = "Administração de convênio {competencia} — {valor}"
         cls._ligar()
-        cls.conta_19 = cls.empresa.gz_rt_conta_ibs_mun_id
+        # Fase 1 (contas do padrão l10n_br): IBS UF na .19, IBS Mun na .20.
+        cls.conta_ibs_uf = cls.empresa.gz_rt_conta_ibs_uf_id
+        cls.conta_ibs_mun = cls.empresa.gz_rt_conta_ibs_mun_id
         cls.conta_iss2 = cls.env["account.account"].create({
             "name": "ISS 2% a recolher (RT27)", "code": "201010996",
             "account_type": "liability_current"})
@@ -72,9 +74,11 @@ class TestRt27Embutido(Rt27Botao):
         self.assertEqual(round(tributo("cbs").credit, 2), 1143.56)
         self.assertEqual(tributo("cbs").account_id, self.conta_17)
         self.assertEqual(round(tributo("ibs_uf").credit, 2), 5.50)
-        self.assertEqual(tributo("ibs_uf").account_id, self.conta_18)
+        self.assertEqual(tributo("ibs_uf").account_id, self.conta_ibs_uf)
+        self.assertEqual(self.conta_ibs_uf.code, "2.01.01.09.19")
         self.assertEqual(round(tributo("ibs_mun").credit, 2), 5.50)
-        self.assertEqual(tributo("ibs_mun").account_id, self.conta_19)
+        self.assertEqual(tributo("ibs_mun").account_id, self.conta_ibs_mun)
+        self.assertEqual(self.conta_ibs_mun.code, "2.01.01.09.20")
         self.assertEqual(round(tributo("iss", -1).debit, 2), 850.19, "(−) ISS D")
         self.assertEqual(tributo("iss", -1).account_id, self.conta_deducao)
         self.assertEqual(round(tributo("iss", 1).credit, 2), 850.19, "ISS C")

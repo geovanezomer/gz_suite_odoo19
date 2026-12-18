@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gz_rt_ligar_wizard_form" model="ir.ui.view">
+        <field name="name">gz.rt.ligar.wizard.form</field>
+        <field name="model">gz.rt.ligar.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="company_id" invisible="1"/>
+                <field name="assinatura" invisible="1"/>
+                <field name="tem_bloqueio" invisible="1"/>
+                <field name="previa" readonly="1" nolabel="1"/>
+                <footer>
+                    <button name="action_confirmar" type="object" class="btn-primary"
+                            string="Confirmar e ligar" invisible="tem_bloqueio"
+                            groups="base.group_system"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -50,8 +50,10 @@ class ResConfigSettings(models.TransientModel):
     )
 
     # ── Reforma Tributária 2027 (RT27 E8): o botão e as contas da empresa ATIVA ──
+    # Fase 1 (rt27d): `gz_rt_ativo` é INDICADOR (related somente leitura). Salvar as
+    # configurações não liga nada; liga-se pela ação com prévia (`action_gz_rt_ligar_previa`).
     gz_rt_ativo = fields.Boolean(
-        related="company_id.gz_rt_ativo", readonly=False, groups="base.group_system")
+        related="company_id.gz_rt_ativo", readonly=True, groups="base.group_system")
     gz_rt_data_inicio = fields.Date(
         related="company_id.gz_rt_data_inicio", readonly=False, groups="base.group_system")
     gz_rt_regime_ibscbs = fields.Selection(related="company_id.gz_rt_regime_ibscbs")
@@ -74,6 +76,18 @@ class ResConfigSettings(models.TransientModel):
     gz_rt_conta_arredondamento_id = fields.Many2one(
         related="company_id.gz_rt_conta_arredondamento_id", readonly=False,
         groups="account.group_account_manager")
+
+    def action_gz_rt_ligar_previa(self):
+        """"Ligar a reforma nesta empresa" / "Completar (prévia)": abre a prévia da empresa da
+        tela. O dono é ``res.company`` (`action_gz_rt_ligar_previa` → `_gz_rt_ligar`)."""
+        self.ensure_one()
+        return self.company_id.action_gz_rt_ligar_previa()
+
+    def action_gz_rt_desligar(self):
+        """"Desligar" (com confirmação na tela): o dono é ``res.company._gz_rt_desligar``."""
+        self.ensure_one()
+        self.company_id._gz_rt_desligar()
+        return {"type": "ir.actions.client", "tag": "reload"}
 
     def action_gz_registrar_gatilho_focus(self):
         """Registra o aviso da Focus para a empresa ATIVA."""

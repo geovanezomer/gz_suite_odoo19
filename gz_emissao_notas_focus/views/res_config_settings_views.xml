@@ -159,9 +159,21 @@
             <xpath expr="//setting[@id='tax_fiscal_country_234']" position="after">
                 <setting id="gz_rt27_botao" string="Reforma Tributária (IBS/CBS)"
                          company_dependent="1"
-                         help="Liga a regra de 2027 nesta empresa: CBS/IBS na fatura a partir da competência de início. Ao ligar, cria ou reaproveita as contas e os impostos. Desligar não apaga nada.">
-                    <field name="gz_rt_ativo" groups="base.group_system"/>
+                         help="Regra de 2027 nesta empresa: CBS/IBS na fatura a partir da competência de início. A caixa só indica; ligar abre antes a prévia do que será criado ou reaproveitado. Desligar não apaga nada.">
+                    <field name="gz_rt_ativo" groups="base.group_system" readonly="1"/>
                     <div class="content-group">
+                        <div class="mt-2" groups="base.group_system">
+                            <button name="action_gz_rt_ligar_previa" type="object"
+                                    string="Ligar a reforma nesta empresa" icon="oi-arrow-right"
+                                    class="btn-link" invisible="gz_rt_ativo"/>
+                            <button name="action_gz_rt_ligar_previa" type="object"
+                                    string="Completar (prévia)" icon="oi-arrow-right"
+                                    class="btn-link" invisible="not gz_rt_ativo"/>
+                            <button name="action_gz_rt_desligar" type="object"
+                                    string="Desligar" class="btn-link text-danger"
+                                    invisible="not gz_rt_ativo"
+                                    confirm="Desligar a Reforma Tributária 2027 nesta empresa? As próximas notas voltam à regra de 2026. Nada é apagado e religar reaproveita as mesmas contas e impostos."/>
+                        </div>
                         <div class="row mt-2" groups="base.group_system">
                             <label for="gz_rt_data_inicio" class="col-lg-4 o_light_label"
                                    string="A partir da competência"/>
@@ -180,7 +192,7 @@
                 <setting id="gz_rt27_contas" string="Contas da CBS/IBS" company_dependent="1"
                          groups="account.group_account_manager"
                          invisible="gz_rt_regime_ibscbs in ('simples_das', False)"
-                         help="Preenchidas pelo botão (a recolher 2.01.01.09.17/.18/.19; a recuperar 1.01.02.03.09/.10). Uma escolha manual não é sobrescrita.">
+                         help="Preenchidas ao ligar, no padrão do plano l10n_br (a recolher 2.01.01.09.17 CBS / .19 IBS UF / .20 IBS Mun; a recuperar 1.01.02.03.10 CBS / .11 IBS). Uma escolha manual não é sobrescrita.">
                     <div class="content-group">
                         <div class="row mt-2">
                             <label for="gz_rt_conta_cbs_id" class="col-lg-4 o_light_label"
@@ -189,22 +201,22 @@
                         </div>
                         <div class="row mt-2">
                             <label for="gz_rt_conta_ibs_uf_id" class="col-lg-4 o_light_label"
-                                   string="IBS estadual a recolher (.18)"/>
+                                   string="IBS estadual a recolher (.19)"/>
                             <field name="gz_rt_conta_ibs_uf_id"/>
                         </div>
                         <div class="row mt-2">
                             <label for="gz_rt_conta_ibs_mun_id" class="col-lg-4 o_light_label"
-                                   string="IBS municipal a recolher (.19)"/>
+                                   string="IBS municipal a recolher (.20)"/>
                             <field name="gz_rt_conta_ibs_mun_id"/>
                         </div>
                         <div class="row mt-2">
                             <label for="gz_rt_conta_cbs_recuperar_id"
-                                   class="col-lg-4 o_light_label" string="CBS a recuperar"/>
+                                   class="col-lg-4 o_light_label" string="CBS a recuperar (.10)"/>
                             <field name="gz_rt_conta_cbs_recuperar_id"/>
                         </div>
                         <div class="row mt-2">
                             <label for="gz_rt_conta_ibs_recuperar_id"
-                                   class="col-lg-4 o_light_label" string="IBS a recuperar"/>
+                                   class="col-lg-4 o_light_label" string="IBS a recuperar (.11)"/>
                             <field name="gz_rt_conta_ibs_recuperar_id"/>
                         </div>
                         <div class="row mt-2">

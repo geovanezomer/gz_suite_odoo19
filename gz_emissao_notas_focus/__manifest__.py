@@ -71,6 +71,7 @@ Funcionalidades:
 
         # Wizards
         "wizard/fiscal_cancel_wizard_views.xml",
+        "wizard/gz_rt_ligar_wizard_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

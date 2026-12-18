@@ -7,3 +7,4 @@ access_gz_classificacao_tributaria_manager,gz.classificacao.tributaria manager,m
 access_gz_aliquota_ibscbs_user,gz.aliquota.ibscbs user,model_gz_aliquota_ibscbs,base.group_user,1,0,0,0
 access_gz_aliquota_ibscbs_manager,gz.aliquota.ibscbs manager,model_gz_aliquota_ibscbs,account.group_account_manager,1,1,1,1
 access_gz_fiscal_reserva_admin,gz.fiscal.reserva admin,model_gz_fiscal_reserva,base.group_system,1,0,0,0
+access_gz_rt_ligar_wizard,gz.rt.ligar.wizard,model_gz_rt_ligar_wizard,base.group_system,1,1,1,1

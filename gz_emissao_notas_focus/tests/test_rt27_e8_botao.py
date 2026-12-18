@@ -51,25 +51,44 @@ class TestRt27Botao(Rt27Botao):
 
     # ── T41 ───────────────────────────────────────────────────────────
     def test_t41_ligar_cria_e_reaproveita(self):
-        self.assertFalse(self._conta("2.01.01.09.19"))
+        """Fase 1: contas do padrão l10n_br — CBS .17, IBS UF .19, IBS Mun .20; a recuperar CBS
+        .10 e IBS .11. A .18 fica intocada; os rótulos pt trocados de .09/.10 são corrigidos."""
+        for codigo in ("2.01.01.09.19", "2.01.01.09.20", "1.01.02.03.11"):
+            self.assertFalse(self._conta(codigo))
         self._ligar()
         e = self.empresa
         self.assertEqual(e.gz_rt_conta_cbs_id, self.conta_17, "reaproveita a .17 (520)")
-        self.assertEqual(e.gz_rt_conta_ibs_uf_id, self.conta_18, "reaproveita a .18 (521)")
-        self.assertEqual(self.conta_18.name, "IBS estadual a recolher", "a .18 é renomeada")
-        self.assertEqual(self.conta_17.name, "CBS a pagar – corrente", ".17 fica como está")
-        self.assertEqual(e.gz_rt_conta_cbs_recuperar_id, self.conta_09, ".09 existente")
-        self.assertEqual(e.gz_rt_conta_ibs_recuperar_id, self.conta_10, ".10 existente")
-        nova = self._conta("2.01.01.09.19")
-        self.assertEqual(len(nova), 1)
-        self.assertEqual(e.gz_rt_conta_ibs_mun_id, nova)
-        self.assertEqual(nova.account_type, "liability_current")
-        self.assertTrue(nova.reconcile)
+        self.assertEqual(e.gz_rt_conta_cbs_recuperar_id, self.conta_10, "CBS a recuperar = .10")
+        self.assertEqual(self._pt(self.conta_18), "IBS a pagar – corrente", ".18 intocada")
+        self.assertEqual(self._pt(self.conta_17), "CBS a pagar – corrente", ".17 fica como está")
+        self.assertEqual(self._pt(self.conta_09), "IS Específico a Recuperar", "rótulo .09")
+        self.assertEqual(self._pt(self.conta_10), "CBS a Recuperar", "rótulo .10")
+        if (self.env["res.lang"]._get_code("pt_BR")
+                and self.env["res.lang"]._get_code("en_US")):
+            self.assertEqual(self.conta_09.with_context(lang="en_US").name,
+                             "IS Specific to Recover - Credit", "só o rótulo pt muda")
+        criadas = {
+            "gz_rt_conta_ibs_uf_id": ("2.01.01.09.19", "IBS UF a pagar – corrente",
+                                      "liability_current"),
+            "gz_rt_conta_ibs_mun_id": ("2.01.01.09.20", "IBS Mun. a pagar – corrente",
+                                       "liability_current"),
+            "gz_rt_conta_ibs_recuperar_id": ("1.01.02.03.11", "IBS a Recuperar",
+                                             "asset_current"),
+        }
+        for campo, (codigo, nome, tipo) in criadas.items():
+            nova = self._conta(codigo)
+            self.assertEqual(len(nova), 1, codigo)
+            self.assertEqual(e[campo], nova, campo)
+            self.assertEqual(self._pt(nova), nome)
+            self.assertEqual(nova.account_type, tipo, "tipo do padrão")
+            self.assertFalse(nova.reconcile, "reconcile do padrão (vazio)")
+        nova = self._conta("2.01.01.09.20")
         self.assertFalse(self._conta("1.01.02.03.98") | self._conta("1.01.02.03.99"),
                          "nada de .98/.99 (veredito do conselho fiscal)")
         impostos = self._rt_impostos()
         self.assertEqual(len(impostos), 3)
-        esperado = {"cbs": (4.16, 10, self.conta_17), "ibs_uf": (0.02, 11, self.conta_18),
+        esperado = {"cbs": (4.16, 10, self.conta_17),
+                    "ibs_uf": (0.02, 11, self._conta("2.01.01.09.19")),
                     "ibs_mun": (0.02, 12, nova)}
         for imposto in impostos:
             aliquota, sequencia, conta = esperado[imposto.gz_nfse_tributo]
@@ -98,9 +117,9 @@ class TestRt27Botao(Rt27Botao):
                       "gz_rt_conta_cbs_recuperar_id", "gz_rt_conta_ibs_recuperar_id"):
             self.assertEqual(ica[campo], self.empresa[campo], "o MESMO registro: %s" % campo)
             self.assertIn(ica, ica[campo].company_ids)
-        self.assertEqual(len(self._conta("2.01.01.09.19", ica)), 1)
-        self.assertEqual(self._conta("2.01.01.09.19", ica).with_company(ica).code,
-                         "2.01.01.09.19")
+        for codigo in ("2.01.01.09.19", "2.01.01.09.20", "1.01.02.03.11"):
+            self.assertEqual(len(self._conta(codigo, ica)), 1)
+            self.assertEqual(self._conta(codigo, ica).with_company(ica).code, codigo)
         self.assertFalse(self._rt_impostos(ica) & self._rt_impostos(), "impostos próprios")
         self.assertEqual(self._rt_impostos(ica).company_id, ica)
 
@@ -148,7 +167,7 @@ class TestRt27Botao(Rt27Botao):
         self.assertFalse(self.empresa.gz_rt_ativo)
         self.assertFalse(self.empresa.gz_rt_conta_cbs_id)
         self.assertFalse(self._conta("2.01.01.09.19"))
-        self.assertEqual(self.conta_18.name, "IBS a pagar – corrente")
+        self.assertEqual(self._pt(self.conta_09), "CBS a Recuperar", "rótulo não corrigido")
 
     def test_sem_iss_e_sem_classificacao_lista_tudo(self):
         self.iss.active = False
@@ -160,9 +179,18 @@ class TestRt27Botao(Rt27Botao):
 
     # ── T45 ───────────────────────────────────────────────────────────
     def test_t45_tela_liga_so_a_empresa_ativa(self):
+        """Fase 1: salvar as configurações não liga (a caixa é indicador); a ação abre a prévia
+        da empresa da tela e o "Confirmar" liga só ela."""
         ica = self._outra_empresa("ICA RT27")
-        self.env["res.config.settings"].with_company(self.empresa).create(
-            {"gz_rt_ativo": True}).execute()
+        config = self.env["res.config.settings"].with_company(self.empresa).create(
+            {"gz_rt_ativo": True})
+        config.execute()
+        self.assertFalse(self.empresa.gz_rt_ativo, "a caixa não liga mais")
+        acao = config.action_gz_rt_ligar_previa()
+        self.assertEqual(acao["res_model"], "gz.rt.ligar.wizard")
+        wizard = self.env["gz.rt.ligar.wizard"].with_context(acao["context"]).create({})
+        self.assertEqual(wizard.company_id, self.empresa)
+        wizard.action_confirmar()
         self.assertTrue(self.empresa.gz_rt_ativo)
         self.assertFalse(ica.gz_rt_ativo)
         self.assertFalse(ica.gz_rt_tax_cbs_id)
