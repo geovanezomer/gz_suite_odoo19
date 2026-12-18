@@ -4,6 +4,18 @@ Formato conforme `VERSIONAMENTO.md`: `19.0.MAJOR.MINOR.PATCH`.
 MAJOR é quebra de contrato; MINOR é acréscimo retrocompatível; PATCH é
 correção sem efeito externo observável.
 
+## 19.0.54.6.0 — 2026-12-17 (RT27 fase 1: a reforma não liga em silêncio)
+
+MINOR (sem migração; o `input_schema` de `configuracao_definir` ganha `token`, dado noupdate=0).
+Requer `gz_emissao_notas_focus` 19.0.18.25.0.
+
+- `configuracao_definir` com `gz_rt_ativo`: duas fases pelo `gz.mcp.plano` que o gateway já usa
+  (cheques, conciliação, faturas). Sem `token`: devolve a prévia do dono
+  (`res.company._gz_rt_previa`) e o token, nada gravado (com pré-requisito faltando, devolve os
+  bloqueios). Com o `token`: `_gz_rt_ligar(assinatura)` (recusa se a situação mudou) ou
+  `_gz_rt_desligar()`. `gz_rt_ativo` vai sozinho na chamada. Token de outra empresa, repetido ou
+  de outro usuário é recusado (regras do `gz.mcp.plano`).
+
 ## 19.0.54.5.0 — 2026-12-17 (RT27 E12: adaptadores da reforma)
 
 MINOR (sem migração). Requer `gz_emissao_notas_focus` 19.0.18.23.0.

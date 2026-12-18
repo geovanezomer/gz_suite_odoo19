@@ -1180,13 +1180,14 @@
         <record id="tool_configuracao_definir" model="ai.tool">
             <field name="name">configuracao_definir</field>
             <field name="implementation">builtin</field>
-            <field name="description">Aplica valores de configuracao pelo caminho oficial do Odoo (res.config.settings + execute), que e o que faz o valor chegar em ir.config_parameter e res.company. NAO use create_record em res.config.settings: e modelo transiente e o valor nao se aplica, em silencio. ATENCAO: campo module_* marcado INSTALA o modulo — a ferramenta recusa e pede confirmar_instalacao=true nesse caso. Devolve o que foi PEDIDO e o que ficou APLICADO, para que a diferenca apareca.</field>
+            <field name="description">Aplica valores de configuracao pelo caminho oficial do Odoo (res.config.settings + execute), que e o que faz o valor chegar em ir.config_parameter e res.company. NAO use create_record em res.config.settings: e modelo transiente e o valor nao se aplica, em silencio. ATENCAO: campo module_* marcado INSTALA o modulo — a ferramenta recusa e pede confirmar_instalacao=true nesse caso. REFORMA 2027: gz_rt_ativo vai SOZINHO e em duas fases — a primeira chamada devolve a previa (contas, rotulos, grupos e impostos que serao reaproveitados ou criados) e um token, sem gravar nada; mostre a previa ao dono e, com o sim dele, chame de novo com o token. Devolve o que foi PEDIDO e o que ficou APLICADO, para que a diferenca apareca.</field>
             <field name="input_schema">{
                 "type": "object",
                 "properties": {
                     "valores": {"type": "object", "description": "Dicionario campo: valor. Use configuracao_ler para os nomes tecnicos"},
                     "company_id": {"type": "integer", "description": "Empresa. Sem isto usa a ativa"},
-                    "confirmar_instalacao": {"type": "boolean", "description": "Necessario quando algum campo module_* for marcado", "default": false}
+                    "confirmar_instalacao": {"type": "boolean", "description": "Necessario quando algum campo module_* for marcado", "default": false},
+                    "token": {"type": "string", "description": "So para gz_rt_ativo: o token devolvido pela previa (segunda fase)"}
                 },
                 "required": ["valores"]
             }</field>

@@ -189,6 +189,11 @@ class AiToolConfiguracao(models.Model):
                 "A empresa %(e)s não está entre as empresas de %(u)s. Nada foi gravado."
             ) % {"e": empresa_id, "u": self.env.user.display_name})
 
+        # RT27 fase 1: a Reforma 2027 não liga em silêncio. `gz_rt_ativo` vai em DUAS FASES
+        # (gz.mcp.plano: prévia + token), pelo dono `res.company._gz_rt_previa/_gz_rt_ligar`.
+        if "gz_rt_ativo" in valores:
+            return self._gz_configuracao_reforma(empresa, valores, params.get("token"))
+
         # `module_*` marcado INSTALA o módulo — e isso demora, roda
         # migração e não tem volta limpa. Quem chama precisa saber.
         instalacoes = [
@@ -227,6 +232,60 @@ class AiToolConfiguracao(models.Model):
             "aplicado": aplicados,
             "modulos_instalados": instalacoes or None,
         }
+
+    def _gz_configuracao_reforma(self, empresa, valores, token=None):
+        """Ligar/desligar a Reforma Tributária 2027 pelo MCP — adaptador fino, em duas fases.
+
+        Fase 1 (sem ``token``): devolve a prévia do dono (``_gz_rt_previa``: o que será
+        reaproveitado, criado ou corrigido) e um token (``gz.mcp.plano``); nada é gravado.
+        Fase 2 (com o ``token``): ``_gz_rt_ligar(assinatura)`` — recusa se a situação mudou desde
+        a prévia — ou ``_gz_rt_desligar``. Mesma regra da tela: a tela abre a prévia e confirma.
+        """
+        if set(valores) != {"gz_rt_ativo"}:
+            raise UserError(_(
+                "gz_rt_ativo vai sozinho numa chamada (prévia e confirmação próprias). Grave os "
+                "demais campos em outra chamada. Nada foi gravado."))
+        ligar = bool(valores["gz_rt_ativo"])
+        operacao = "reforma_ligar" if ligar else "reforma_desligar"
+        empresa_su = empresa.sudo()
+        if not token:
+            if ligar:
+                previa = empresa._gz_rt_previa()
+                if previa["bloqueios"]:
+                    return {"plano": False, "empresa": empresa.display_name,
+                            "bloqueios": previa["bloqueios"], "nada_foi_gravado": True}
+                itens = [i["texto"] for i in previa["itens"]]
+                guardar = {"assinatura": previa["assinatura"]}
+            else:
+                itens = [_("Desligar a Reforma Tributária 2027: as próximas notas voltam à "
+                           "regra de 2026; nada é apagado e religar reaproveita as mesmas "
+                           "contas e impostos.")]
+                guardar = {}
+            plano = self.env["gz.mcp.plano"].gz_criar(
+                operacao=operacao, modelo="res.company", res_ids=[empresa.id],
+                valores=guardar, resumo=_("%(o)s em %(e)s") % {
+                    "o": operacao, "e": empresa.name})
+            return {
+                "plano": True, "empresa": empresa.display_name,
+                "ligada_agora": empresa_su.gz_rt_ativo, "previa": itens,
+                "token": plano.token, "expira_em": plano.expira_em, "nada_foi_gravado": True,
+                "proximo_passo": _("Mostre a prévia ao dono. Com o 'sim' dele, chame de novo "
+                                   "com o mesmo company_id, os mesmos valores e este token."),
+            }
+        plano = self.env["gz.mcp.plano"].gz_resgatar(
+            token, operacao=operacao, modelo="res.company")
+        if plano.gz_ids != [empresa.id]:
+            raise UserError(_("Este token é de outra empresa. Nada foi gravado."))
+        if ligar:
+            empresa._gz_rt_ligar(assinatura=plano.gz_valores.get("assinatura"))
+        else:
+            empresa._gz_rt_desligar()
+        resultado = {"aplicado": True, "empresa": empresa.display_name,
+                     "gz_rt_ativo": empresa_su.gz_rt_ativo}
+        plano.gz_marcar_aplicado(resultado)
+        _logger.info("GZ MCP: %s em %s por %s", operacao, empresa.display_name,
+                     self.env.user.display_name)
+        return resultado
 
     # ── 3. O que falta configurar ────────────────────────────────────
 

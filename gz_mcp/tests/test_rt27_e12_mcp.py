@@ -87,13 +87,66 @@ class TestRt27Mcp(Rt27Botao):
 
     # ── T45 pelo MCP ──────────────────────────────────────────────────
     def test_t45_configuracao_definir_liga_a_empresa_certa(self):
+        """Fase 1 (rt27d): duas fases. A primeira devolve a prévia do dono e um token, sem
+        gravar; a segunda, com o token, liga pelo `_gz_rt_ligar`."""
         outra = self._outra_empresa()
-        r = self._tool("configuracao_definir").gz_configuracao_definir({
+        tool = self._tool("configuracao_definir")
+        n_contas = self.env["account.account"].with_context(active_test=False).search_count([])
+        r = tool.gz_configuracao_definir({
             "company_id": self.empresa.id, "valores": {"gz_rt_ativo": True}})
-        self.assertEqual(r["pedido"], {"gz_rt_ativo": True})
+        self.assertTrue(r["plano"])
+        self.assertTrue(r["nada_foi_gravado"])
+        self.assertTrue(any("2.01.01.09.19" in t for t in r["previa"]), r["previa"])
+        self.assertFalse(self.empresa.gz_rt_ativo, "a prévia não liga")
+        self.assertFalse(self.empresa.gz_rt_tax_cbs_id)
+        self.assertEqual(n_contas, self.env["account.account"].with_context(
+            active_test=False).search_count([]), "a prévia não cria conta")
+        r2 = tool.gz_configuracao_definir({
+            "company_id": self.empresa.id, "valores": {"gz_rt_ativo": True},
+            "token": r["token"]})
+        self.assertTrue(r2["aplicado"])
         self.assertTrue(self.empresa.gz_rt_ativo)
         self.assertTrue(self.empresa.gz_rt_tax_cbs_id, "passou pelo _gz_rt_ligar")
         self.assertFalse(outra.gz_rt_ativo)
+        with self.assertRaises(UserError):     # o token vale uma vez
+            tool.gz_configuracao_definir({
+                "company_id": self.empresa.id, "valores": {"gz_rt_ativo": True},
+                "token": r["token"]})
+
+    def test_configuracao_definir_token_de_outra_empresa_ou_situacao_mudada(self):
+        outra = self._outra_empresa()
+        tool = self._tool("configuracao_definir")
+        r = tool.gz_configuracao_definir({
+            "company_id": self.empresa.id, "valores": {"gz_rt_ativo": True}})
+        with self.assertRaises(UserError):
+            tool.gz_configuracao_definir({
+                "company_id": outra.id, "valores": {"gz_rt_ativo": True}, "token": r["token"]})
+        # A situação mudou entre a prévia e o "sim": recusa e nada grava.
+        r = tool.gz_configuracao_definir({
+            "company_id": self.empresa.id, "valores": {"gz_rt_ativo": True}})
+        self._conta_padrao("2.01.01.09.19", "IBS UF Payable – Current",
+                           "IBS UF a pagar – corrente", "liability_current")
+        with self.assertRaises(UserError) as erro:
+            tool.gz_configuracao_definir({
+                "company_id": self.empresa.id, "valores": {"gz_rt_ativo": True},
+                "token": r["token"]})
+        self.assertIn("prévia", str(erro.exception))
+        self.assertFalse(self.empresa.gz_rt_ativo)
+
+    def test_configuracao_definir_reforma_vai_sozinha_e_desliga_em_duas_fases(self):
+        tool = self._tool("configuracao_definir")
+        with self.assertRaises(UserError):
+            tool.gz_configuracao_definir({"company_id": self.empresa.id, "valores": {
+                "gz_rt_ativo": True, "gz_rt_data_inicio": "2027-02-01"}})
+        self._ligar()
+        r = tool.gz_configuracao_definir({
+            "company_id": self.empresa.id, "valores": {"gz_rt_ativo": False}})
+        self.assertTrue(r["nada_foi_gravado"])
+        self.assertTrue(self.empresa.gz_rt_ativo)
+        tool.gz_configuracao_definir({"company_id": self.empresa.id,
+                                      "valores": {"gz_rt_ativo": False}, "token": r["token"]})
+        self.assertFalse(self.empresa.gz_rt_ativo)
+        self.assertTrue(self.empresa.gz_rt_tax_cbs_id.active, "desligar não arquiva")
 
     def test_configuracao_definir_recusa_empresa_alheia(self):
         alheia = self.env["res.company"].create({"name": "Alheia RT27"})
